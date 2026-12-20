@@ -1,0 +1,142 @@
+import { lazy, useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import type { NavItemId } from './components/Navbar';
+
+export interface ToolRouteProps {
+  onBack: () => void;
+}
+
+export interface ToolRoute {
+  path: string;
+  category: 'pdf' | 'image';
+  title: string;
+  description: string;
+  component: LazyExoticComponent<ComponentType<ToolRouteProps>>;
+}
+
+// Register lazy-loaded tool pages here as each tool is added.
+export const TOOL_ROUTES: ToolRoute[] = [
+  {
+    path: '/pdf/merge',
+    category: 'pdf',
+    title: 'Merge PDF',
+    description: 'Combine multiple PDFs into one file and reorder pages.',
+    component: lazy(() => import('./features/pdf/MergePdfTool')),
+  },
+  {
+    path: '/pdf/split',
+    category: 'pdf',
+    title: 'Split PDF',
+    description: 'Split by page ranges or save every page as its own file.',
+    component: lazy(() => import('./features/pdf/SplitPdfTool')),
+  },
+  {
+    path: '/pdf/extract',
+    category: 'pdf',
+    title: 'Extract Pages',
+    description: 'Pick pages by thumbnail to save as a new PDF or ZIP.',
+    component: lazy(() => import('./features/pdf/ExtractPagesTool')),
+  },
+  {
+    path: '/pdf/editor',
+    category: 'pdf',
+    title: 'Page Editor',
+    description: 'Delete, duplicate, rotate, reorder, and reverse pages.',
+    component: lazy(() => import('./features/pdf/PageEditorTool')),
+  },
+  {
+    path: '/pdf/images-to-pdf',
+    category: 'pdf',
+    title: 'Images to PDF',
+    description: 'Combine multiple images into a single PDF document.',
+    component: lazy(() => import('./features/pdf/ImagesToPdfTool')),
+  },
+  {
+    path: '/pdf/to-images',
+    category: 'pdf',
+    title: 'PDF to Images',
+    description: 'Export PDF pages as JPG or PNG with selectable DPI.',
+    component: lazy(() => import('./features/pdf/PdfToImagesTool')),
+  },
+  {
+    path: '/image/compress',
+    category: 'image',
+    title: 'Image Compress',
+    description: 'Reduce image file size with JPG or WebP output.',
+    component: lazy(() => import('./features/image/ImageCompressTool')),
+  },
+  {
+    path: '/image/resize',
+    category: 'image',
+    title: 'Image Resize',
+    description: 'Resize by pixels, percentage, or common presets.',
+    component: lazy(() => import('./features/image/ImageResizeTool')),
+  },
+  {
+    path: '/image/convert',
+    category: 'image',
+    title: 'Image Convert',
+    description: 'Convert between JPG, PNG, WebP, and BMP formats.',
+    component: lazy(() => import('./features/image/ImageConvertTool')),
+  },
+];
+
+export const PdfToolsPageLazy = lazy(() => import('./features/pdf/PdfToolsPage'));
+export const ImageToolsPageLazy = lazy(() => import('./features/image/ImageToolsPage'));
+
+export function normalizeHashPath(hash: string): string {
+  const raw = hash.replace(/^#/, '').trim();
+  if (!raw || raw === '/') return '/';
+  const withLeadingSlash = raw.startsWith('/') ? raw : `/${raw}`;
+  return withLeadingSlash.replace(/\/+$/, '') || '/';
+}
+
+export function getNavItemForPath(path: string): NavItemId {
+  if (path === '/pdf' || path.startsWith('/pdf/')) return 'pdf';
+  if (path === '/image' || path.startsWith('/image/')) return 'image';
+  if (path === '/privacy') return 'privacy';
+  return 'home';
+}
+
+export function getPathForNavItem(item: NavItemId): string {
+  switch (item) {
+    case 'pdf':
+      return '/pdf';
+    case 'image':
+      return '/image';
+    case 'privacy':
+      return '/privacy';
+    case 'home':
+    default:
+      return '/';
+  }
+}
+
+export function findToolRoute(path: string): ToolRoute | undefined {
+  return TOOL_ROUTES.find((route) => route.path === path);
+}
+
+export function useHashRoute() {
+  const [path, setPath] = useState<string>(() =>
+    normalizeHashPath(typeof window !== 'undefined' ? window.location.hash : '')
+  );
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      setPath(normalizeHashPath(window.location.hash));
+    };
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
+  }, []);
+
+  const navigate = useCallback((nextPath: string) => {
+    const normalized = normalizeHashPath(nextPath);
+    if (window.location.hash !== `#${normalized}`) {
+      window.location.hash = `#${normalized}`;
+    } else {
+      setPath(normalized);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  return { path, navigate };
+}

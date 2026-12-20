@@ -1,0 +1,156 @@
+import { useState } from 'react';
+import { Menu, X } from 'lucide-react';
+
+export type NavItemId = 'home' | 'pdf' | 'image' | 'privacy';
+
+export interface NavItem {
+  id: NavItemId;
+  label: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { id: 'home', label: 'Home' },
+  { id: 'pdf', label: 'PDF Tools' },
+  { id: 'image', label: 'Image Tools' },
+  { id: 'privacy', label: 'Privacy' },
+];
+
+interface NavbarProps {
+  activeItem: NavItemId;
+  onSelect: (id: NavItemId) => void;
+}
+
+export function Navbar({ activeItem, onSelect }: NavbarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const handleSelect = (id: NavItemId) => {
+    onSelect(id);
+    setMenuOpen(false);
+  };
+
+  return (
+    <header
+      className="sticky top-0 z-40 border-b backdrop-blur-md"
+      style={{
+        backgroundColor: 'var(--color-surface-elevated)',
+        borderColor: 'var(--color-border)',
+      }}
+    >
+      <div
+        className="mx-auto flex items-center justify-between gap-6 px-[var(--space-4)] md:px-[var(--space-6)]"
+        style={{
+          height: 'var(--nav-height)',
+          maxWidth: 'var(--container-max)',
+        }}
+      >
+        <a
+          href="#home"
+          onClick={(e) => {
+            e.preventDefault();
+            handleSelect('home');
+          }}
+          className="shrink-0 whitespace-nowrap font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4"
+          style={{
+            color: 'var(--color-text)',
+            fontSize: 'var(--text-base)',
+            outlineColor: 'var(--color-accent)',
+          }}
+        >
+          Private Toolkit
+        </a>
+
+        {/* Desktop navigation */}
+        <nav
+          aria-label="Primary"
+          className="hidden md:flex items-center gap-[var(--space-6)]"
+        >
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeItem === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleSelect(item.id);
+                }}
+                aria-current={isActive ? 'page' : undefined}
+                className="relative shrink-0 whitespace-nowrap py-1 text-[var(--text-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4"
+                style={{
+                  color: isActive ? 'var(--color-text)' : 'var(--color-text-muted)',
+                  fontWeight: isActive ? 600 : 400,
+                  outlineColor: 'var(--color-accent)',
+                }}
+              >
+                {item.label}
+                {isActive && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 -bottom-[1px] h-[1.5px] rounded-full"
+                    style={{ backgroundColor: 'var(--color-accent)' }}
+                  />
+                )}
+              </a>
+            );
+          })}
+        </nav>
+
+        {/* Mobile menu trigger */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-nav"
+          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          className="md:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{
+            color: 'var(--color-text)',
+            outlineColor: 'var(--color-accent)',
+          }}
+        >
+          {menuOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
+        </button>
+      </div>
+
+      {/* Mobile navigation drawer */}
+      {menuOpen && (
+        <nav
+          id="mobile-nav"
+          aria-label="Primary mobile"
+          className="md:hidden border-t px-[var(--space-4)] py-[var(--space-2)]"
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            borderColor: 'var(--color-border)',
+          }}
+        >
+          <ul className="flex flex-col">
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeItem === item.id;
+              return (
+                <li key={item.id}>
+                  <a
+                    href={`#${item.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleSelect(item.id);
+                    }}
+                    aria-current={isActive ? 'page' : undefined}
+                    className="flex min-h-[44px] items-center rounded-[var(--radius-sm)] px-[var(--space-3)] text-[var(--text-base)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                    style={{
+                      color: isActive ? 'var(--color-accent)' : 'var(--color-text)',
+                      backgroundColor: isActive ? 'var(--color-accent-soft)' : 'transparent',
+                      fontWeight: isActive ? 600 : 400,
+                      outlineColor: 'var(--color-accent)',
+                    }}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+      )}
+    </header>
+  );
+}
