@@ -1,5 +1,5 @@
 import { useState, type MouseEvent } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { getPathForNavItem } from '../routes';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -20,9 +20,10 @@ const NAV_ITEMS: NavItem[] = [
 interface NavbarProps {
   activeItem: NavItemId | null;
   onSelect: (id: NavItemId) => void;
+  onOpenSearch: () => void;
 }
 
-export function Navbar({ activeItem, onSelect }: NavbarProps) {
+export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleSelect = (id: NavItemId) => {
@@ -47,7 +48,7 @@ export function Navbar({ activeItem, onSelect }: NavbarProps) {
       }}
     >
       <div
-        className="mx-auto flex items-center justify-between gap-6 px-[var(--space-4)] md:px-[var(--space-6)]"
+        className="mx-auto flex items-center justify-between gap-8 px-[var(--space-4)] md:px-[var(--space-6)]"
         style={{
           height: 'var(--nav-height)',
           maxWidth: 'var(--container-max)',
@@ -97,24 +98,48 @@ export function Navbar({ activeItem, onSelect }: NavbarProps) {
               </a>
             );
           })}
-          <PWAInstallButton />
         </nav>
 
-        {/* Mobile menu trigger */}
-        <button
-          type="button"
-          onClick={() => setMenuOpen((open) => !open)}
-          aria-expanded={menuOpen}
-          aria-controls="mobile-nav"
-          aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="md:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-          style={{
-            color: 'var(--color-text)',
-            outlineColor: 'var(--color-accent)',
-          }}
-        >
-          {menuOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
-        </button>
+        {/* Actions + Mobile controls */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setMenuOpen(false);
+              onOpenSearch();
+            }}
+            aria-label="Search tools"
+            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-text)',
+              outlineColor: 'var(--color-accent)',
+            }}
+          >
+            <Search size={14} strokeWidth={1.75} aria-hidden="true" />
+            <span className="whitespace-nowrap">Search tools</span>
+          </button>
+
+          <div className="hidden md:flex items-center">
+            <PWAInstallButton />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav"
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="md:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              color: 'var(--color-text)',
+              outlineColor: 'var(--color-accent)',
+            }}
+          >
+            {menuOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile navigation drawer */}

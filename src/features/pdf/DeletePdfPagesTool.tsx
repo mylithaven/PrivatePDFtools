@@ -1,0 +1,371 @@
+import { useState, type FormEvent } from 'react';
+import { RotateCcw, Trash2 } from 'lucide-react';
+import { DownloadButton } from '../../components/DownloadButton';
+import { FileDropzone } from '../../components/FileDropzone';
+import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
+import { ProcessingStatus } from '../../components/ProcessingStatus';
+import { ToolLayout } from '../../components/ToolLayout';
+import { formatFileSize } from '../../lib';
+import { parsePageRanges } from '../../services/pdfService';
+import { usePdfPagesLoader } from './usePdfPagesLoader';
+
+export interface DeletePdfPagesToolProps {
+  onBack: () => void;
+}
+
+export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
+  const [removedPages, setRemovedPages] = useState<Set<number>>(new Set());
+  const [rangeInput, setRangeInput] = useState('');
+  const [rangeError, setRangeError] = useState<string | null>(null);
+
+  const loader = usePdfPagesLoader({
+    outputSuffix: 'pages-removed',
+    onLoaded: () => {
+      setRemovedPages(new Set());
+      setRangeInput('');
+      setRangeError(null);
+    },
+    onCleared: () => {
+      setRemovedPages(new Set());
+      setRangeInput('');
+      setRangeError(null);
+    },
+  });
+
+  const totalPages = loader.originalThumbnails.length;
+  const keptPages = loader.originalThumbnails.filter((t) => !removedPages.has(t.pageNumber));
+  const removedCount = removedPages.size;
+
+  const toggleRemove = (pageNumber: number) => {
+    loader.clearResult();
+    setRangeError(null);
+    setRemovedPages((prev) => {
+      const next = new Set(prev);
+      if (next.has(pageNumber)) {
+        next.delete(pageNumber);
+      } else {
+        next.add(pageNumber);
+      }
+      return next;
+    });
+  };
+
+  const keepAll = () => {
+    loader.clearResult();
+    setRemovedPages(new Set());
+    setRangeInput('');
+    setRangeError(null);
+  };
+
+  const handleRangeMark = (e: FormEvent) => {
+    e.preventDefault();
+    if (!totalPages) return;
+    setRangeError(null);
+    try {
+      const groups = parsePageRanges(rangeInput, totalPages);
+      const toRemove = new Set(removedPages);
+      for (const group of groups) {
+        for (const p of group) {
+          toRemove.add(p);
+        }
+      }
+      loader.clearResult();
+      setRemovedPages(toRemove);
+      setRangeInput('');
+    } catch (err) {
+      setRangeError(err instanceof Error ? err.message : 'Enter valid page numbers like 2, 4-6.');
+    }
+  };
+
+  const canSave = loader.hasLoadedPages && keptPages.length > 0 && !loader.isProcessing;
+
+  return (
+    <ToolLayout
+      title="Delete PDF Pages"
+      description="Click any pages you do not want, or type page numbers to remove them from your PDF."
+      onBack={onBack}
+      backLabel="PDF Tools"
+      onReset={loader.file || loader.downloadBlob ? loader.resetAll : undefined}
+      dropzone={
+        <div className="space-y-[var(--space-4)]">
+          <FileDropzone
+            files={loader.files}
+            onFilesChange={loader.handleFilesChange}
+            accept="application/pdf,.pdf"
+            multiple={false}
+            disabled={loader.isProcessing}
+            showFileList={false}
+            label={loader.file ? 'Replace PDF file' : 'Choose a PDF file'}
+            hint="Tap to browse or drag and drop a single PDF"
+          />
+
+          {loader.thumbStatus !== 'idle' && (
+            <ProcessingStatus
+              state={loader.thumbStatus}
+              progress={loader.thumbStatus === 'processing' ? loader.thumbProgress : undefined}
+              message={loader.thumbMessage}
+            />
+          )}
+
+          {loader.file && loader.needsPassword && (
+            <PdfPasswordPrompt
+              fileName={loader.file.name}
+              error={loader.passwordError}
+              busy={loader.thumbStatus === 'processing'}
+              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              onSubmit={(pwd) => loader.loadThumbnails(loader.file!, pwd)}
+            />
+          )}
+
+          {loader.hasLoadedPages && (
+            <div className="space-y-[var(--space-3)]">
+              <div
+                className="space-y-[var(--space-3)] rounded-[var(--radius-md)] border p-[var(--space-3)]"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                }}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
+                  <span
+                    className="tabular-nums"
+                    style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                  >
+                    <strong style={{ color: 'var(--color-text)' }}>{keptPages.length}</strong> kept ·{' '}
+                    <strong style={{ color: removedCount > 0 ? 'var(--color-error)' : 'var(--color-text)' }}>
+                      {removedCount}
+                    </strong>{' '}
+                    marked to delete
+                  </span>
+                  {removedCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={keepAll}
+                      disabled={loader.isProcessing}
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+                      style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+                    >
+                      <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
+                      <span>Keep all pages</span>
+                    </button>
+                  )}
+                </div>
+
+                <form onSubmit={handleRangeMark} className="flex flex-col gap-2 sm:flex-row">
+                  <label htmlFor="delete-range-input" className="sr-only">
+                    Pages to mark for removal
+                  </label>
+                  <input
+                    id="delete-range-input"
+                    type="text"
+                    value={rangeInput}
+                    onChange={(e) => {
+                      setRangeInput(e.target.value);
+                      setRangeError(null);
+                    }}
+                    disabled={loader.isProcessing}
+                    placeholder={`Enter pages to remove (e.g. 2, 4-6 out of ${totalPages})`}
+                    className="min-h-[42px] flex-1 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+                    style={{
+                      backgroundColor: 'var(--color-bg)',
+                      borderColor: rangeError ? 'var(--color-error)' : 'var(--color-border)',
+                      color: 'var(--color-text)',
+                      outlineColor: 'var(--color-accent)',
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    disabled={loader.isProcessing || !rangeInput.trim()}
+                    className="inline-flex min-h-[42px] shrink-0 items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-45"
+                    style={{
+                      backgroundColor: 'var(--color-bg)',
+                      borderColor: 'var(--color-border)',
+                      color: 'var(--color-text)',
+                      outlineColor: 'var(--color-accent)',
+                    }}
+                  >
+                    Mark for removal
+                  </button>
+                </form>
+
+                {rangeError && (
+                  <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-error)' }}>
+                    {rangeError}
+                  </p>
+                )}
+
+                {keptPages.length === 0 && (
+                  <p className="text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-error)' }}>
+                    At least 1 page must be kept to save a PDF. Click any page to restore it.
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 md:grid-cols-3">
+                {loader.originalThumbnails.map((thumb) => {
+                  const isRemoved = removedPages.has(thumb.pageNumber);
+                  return (
+                    <button
+                      key={thumb.pageNumber}
+                      type="button"
+                      onClick={() => toggleRemove(thumb.pageNumber)}
+                      disabled={loader.isProcessing}
+                      aria-pressed={isRemoved}
+                      aria-label={
+                        isRemoved
+                          ? `Page ${thumb.pageNumber} marked for deletion. Click to keep.`
+                          : `Page ${thumb.pageNumber}. Click to mark for deletion.`
+                      }
+                      className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border text-left transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+                      style={{
+                        backgroundColor: 'var(--color-surface)',
+                        borderColor: isRemoved ? 'var(--color-error)' : 'var(--color-border)',
+                        outlineColor: 'var(--color-accent)',
+                      }}
+                    >
+                      <div
+                        className="relative flex aspect-[3/4] w-full items-center justify-center overflow-hidden p-[var(--space-3)]"
+                        style={{ backgroundColor: 'var(--color-bg)' }}
+                      >
+                        <img
+                          src={thumb.thumbnailUrl}
+                          alt={`Page ${thumb.pageNumber}`}
+                          className={`max-h-full max-w-full rounded-[var(--radius-sm)] object-contain transition-opacity duration-150 ${
+                            isRemoved ? 'opacity-30' : 'opacity-100'
+                          }`}
+                          referrerPolicy="no-referrer"
+                        />
+                      </div>
+
+                      <div
+                        className="flex w-full items-center justify-between gap-2 border-t px-[var(--space-3)] py-[var(--space-2)]"
+                        style={{ borderColor: 'var(--color-border)' }}
+                      >
+                        <span
+                          className="tabular-nums font-medium"
+                          style={{
+                            color: isRemoved ? 'var(--color-text-muted)' : 'var(--color-text)',
+                            fontSize: 'var(--text-xs)',
+                            textDecoration: isRemoved ? 'line-through' : 'none',
+                          }}
+                        >
+                          Page {thumb.pageNumber}
+                        </span>
+                        <span
+                          className="inline-flex items-center gap-1 text-[var(--text-xs)] font-medium"
+                          style={{
+                            color: isRemoved ? 'var(--color-error)' : 'var(--color-text-muted)',
+                          }}
+                        >
+                          {isRemoved ? (
+                            <>
+                              <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
+                              <span>Removed · Undo</span>
+                            </>
+                          ) : (
+                            <>
+                              <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
+                              <span>Remove</span>
+                            </>
+                          )}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      }
+      settings={
+        loader.hasLoadedPages ? (
+          <div className="space-y-[var(--space-2)]">
+            <label
+              htmlFor="delete-filename"
+              className="block font-medium"
+              style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+            >
+              Output filename
+            </label>
+            <div className="flex items-center gap-[var(--space-2)]">
+              <input
+                id="delete-filename"
+                type="text"
+                value={loader.outputName}
+                onChange={(e) => {
+                  loader.setOutputName(e.target.value);
+                  loader.clearResult();
+                }}
+                disabled={loader.isProcessing}
+                placeholder="pages-removed"
+                className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+                style={{
+                  backgroundColor: 'var(--color-bg)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              />
+              <span
+                className="shrink-0 font-medium"
+                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+              >
+                .pdf
+              </span>
+            </div>
+          </div>
+        ) : undefined
+      }
+      actions={
+        loader.hasLoadedPages ? (
+          <button
+            type="button"
+            onClick={() =>
+              void loader.savePages(
+                keptPages.map((p) => ({ sourcePageNumber: p.pageNumber, rotation: 0 }))
+              )
+            }
+            disabled={!canSave}
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+            style={{
+              backgroundColor: 'var(--color-accent)',
+              color: '#ffffff',
+              fontSize: 'var(--text-sm)',
+              outlineColor: 'var(--color-accent)',
+            }}
+          >
+            {loader.isProcessing
+              ? 'Saving…'
+              : `Save PDF (${keptPages.length} page${keptPages.length === 1 ? '' : 's'})`}
+          </button>
+        ) : undefined
+      }
+      result={
+        loader.saveStatus !== 'idle' || loader.downloadBlob ? (
+          <div className="space-y-[var(--space-4)]">
+            <ProcessingStatus
+              state={loader.saveStatus}
+              progress={loader.saveProgress}
+              message={loader.saveMessage}
+            />
+            {loader.downloadBlob && loader.saveStatus === 'success' && (
+              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+                <p
+                  className="tabular-nums"
+                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+                >
+                  {loader.downloadName} · {loader.resultPages} page{loader.resultPages === 1 ? '' : 's'} ·{' '}
+                  {formatFileSize(loader.downloadBlob.size)}
+                </p>
+                <DownloadButton blob={loader.downloadBlob} filename={loader.downloadName} label="Download PDF" />
+              </div>
+            )}
+          </div>
+        ) : undefined
+      }
+    />
+  );
+}
+
+export default DeletePdfPagesTool;

@@ -22,3 +22,8 @@ export {
   useSeo,
   type UseSeoOptions,
 } from './seo';
+export {
+  POPULAR_SEARCH_EXAMPLES,
+  searchTools,
+} from './toolSearch';
+

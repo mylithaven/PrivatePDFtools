@@ -1,0 +1,307 @@
+import { useRef, useState } from 'react';
+import { Copy, RotateCcw, Trash2 } from 'lucide-react';
+import { DownloadButton } from '../../components/DownloadButton';
+import { FileDropzone } from '../../components/FileDropzone';
+import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
+import { ProcessingStatus } from '../../components/ProcessingStatus';
+import { ToolLayout } from '../../components/ToolLayout';
+import { formatFileSize } from '../../lib';
+import { usePdfPagesLoader } from './usePdfPagesLoader';
+
+interface DuplicablePage {
+  id: string;
+  sourcePageNumber: number;
+  thumbnailUrl: string;
+}
+
+export interface DuplicatePdfPagesToolProps {
+  onBack: () => void;
+}
+
+export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
+  const [pages, setPages] = useState<DuplicablePage[]>([]);
+  const idCounter = useRef(0);
+
+  const loader = usePdfPagesLoader({
+    outputSuffix: 'duplicated',
+    onLoaded: (thumbs) => {
+      setPages(
+        thumbs.map((t) => {
+          idCounter.current += 1;
+          return {
+            id: `dup-${idCounter.current}`,
+            sourcePageNumber: t.pageNumber,
+            thumbnailUrl: t.thumbnailUrl,
+          };
+        })
+      );
+    },
+    onCleared: () => {
+      setPages([]);
+    },
+  });
+
+  const duplicateAt = (index: number) => {
+    loader.clearResult();
+    setPages((prev) => {
+      const target = prev[index];
+      if (!target) return prev;
+      idCounter.current += 1;
+      const next = [...prev];
+      next.splice(index + 1, 0, {
+        ...target,
+        id: `dup-${idCounter.current}`,
+      });
+      return next;
+    });
+  };
+
+  const removeAt = (index: number) => {
+    if (pages.length <= 1) return;
+    loader.clearResult();
+    setPages((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const resetCopies = () => {
+    loader.clearResult();
+    setPages(
+      loader.originalThumbnails.map((t) => {
+        idCounter.current += 1;
+        return {
+          id: `dup-${idCounter.current}`,
+          sourcePageNumber: t.pageNumber,
+          thumbnailUrl: t.thumbnailUrl,
+        };
+      })
+    );
+  };
+
+  const addedCount = Math.max(0, pages.length - loader.originalThumbnails.length);
+
+  return (
+    <ToolLayout
+      title="Duplicate PDF Pages"
+      description="Click Copy on any page to insert extra copies right inside your PDF."
+      onBack={onBack}
+      backLabel="PDF Tools"
+      onReset={loader.file || loader.downloadBlob ? loader.resetAll : undefined}
+      dropzone={
+        <div className="space-y-[var(--space-4)]">
+          <FileDropzone
+            files={loader.files}
+            onFilesChange={loader.handleFilesChange}
+            accept="application/pdf,.pdf"
+            multiple={false}
+            disabled={loader.isProcessing}
+            showFileList={false}
+            label={loader.file ? 'Replace PDF file' : 'Choose a PDF file'}
+            hint="Tap to browse or drag and drop a single PDF"
+          />
+
+          {loader.thumbStatus !== 'idle' && (
+            <ProcessingStatus
+              state={loader.thumbStatus}
+              progress={loader.thumbStatus === 'processing' ? loader.thumbProgress : undefined}
+              message={loader.thumbMessage}
+            />
+          )}
+
+          {loader.file && loader.needsPassword && (
+            <PdfPasswordPrompt
+              fileName={loader.file.name}
+              error={loader.passwordError}
+              busy={loader.thumbStatus === 'processing'}
+              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              onSubmit={(pwd) => loader.loadThumbnails(loader.file!, pwd)}
+            />
+          )}
+
+          {loader.hasLoadedPages && (
+            <div className="space-y-[var(--space-3)]">
+              <div
+                className="flex flex-wrap items-center justify-between gap-[var(--space-2)] rounded-[var(--radius-md)] border p-[var(--space-2)]"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                }}
+              >
+                <span
+                  className="px-1.5 tabular-nums"
+                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                >
+                  {pages.length} page{pages.length === 1 ? '' : 's'} total
+                  {addedCount > 0 ? ` · +${addedCount} added` : ''}
+                </span>
+                {pages.length !== loader.originalThumbnails.length && (
+                  <button
+                    type="button"
+                    onClick={resetCopies}
+                    disabled={loader.isProcessing}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+                    style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+                  >
+                    <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
+                    <span className="whitespace-nowrap">Reset</span>
+                  </button>
+                )}
+              </div>
+
+              <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 md:grid-cols-3">
+                {pages.map((page, index) => (
+                  <div
+                    key={page.id}
+                    className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border"
+                    style={{
+                      backgroundColor: 'var(--color-surface)',
+                      borderColor: 'var(--color-border)',
+                    }}
+                  >
+                    <div
+                      className="flex aspect-[3/4] items-center justify-center overflow-hidden p-[var(--space-3)]"
+                      style={{ backgroundColor: 'var(--color-bg)' }}
+                    >
+                      <img
+                        src={page.thumbnailUrl}
+                        alt={`Page ${index + 1} (from original page ${page.sourcePageNumber})`}
+                        className="max-h-full max-w-full rounded-[var(--radius-sm)] object-contain"
+                        referrerPolicy="no-referrer"
+                      />
+                    </div>
+
+                    <div className="flex flex-col gap-1 p-[var(--space-2)]">
+                      <p
+                        className="px-1.5 text-center tabular-nums"
+                        style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                      >
+                        <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
+                          {index + 1}
+                        </span>
+                        {page.sourcePageNumber !== index + 1 && <> · copy of {page.sourcePageNumber}</>}
+                      </p>
+
+                      <div
+                        className="grid grid-cols-2 border-t pt-1"
+                        style={{ borderColor: 'var(--color-border)' }}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => duplicateAt(index)}
+                          disabled={loader.isProcessing}
+                          aria-label={`Make a copy of page ${index + 1}`}
+                          className="flex min-h-[44px] items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
+                          style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+                        >
+                          <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
+                          <span>+ Copy</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeAt(index)}
+                          disabled={loader.isProcessing || pages.length <= 1}
+                          aria-label={`Remove page ${index + 1}`}
+                          className="flex min-h-[44px] items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
+                          style={{ color: 'var(--color-error)', outlineColor: 'var(--color-accent)' }}
+                        >
+                          <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
+                          <span>Remove</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      }
+      settings={
+        loader.hasLoadedPages ? (
+          <div className="space-y-[var(--space-2)]">
+            <label
+              htmlFor="duplicate-filename"
+              className="block font-medium"
+              style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+            >
+              Output filename
+            </label>
+            <div className="flex items-center gap-[var(--space-2)]">
+              <input
+                id="duplicate-filename"
+                type="text"
+                value={loader.outputName}
+                onChange={(e) => {
+                  loader.setOutputName(e.target.value);
+                  loader.clearResult();
+                }}
+                disabled={loader.isProcessing}
+                placeholder="duplicated"
+                className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+                style={{
+                  backgroundColor: 'var(--color-bg)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              />
+              <span
+                className="shrink-0 font-medium"
+                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+              >
+                .pdf
+              </span>
+            </div>
+          </div>
+        ) : undefined
+      }
+      actions={
+        loader.hasLoadedPages ? (
+          <button
+            type="button"
+            onClick={() =>
+              void loader.savePages(
+                pages.map((p) => ({ sourcePageNumber: p.sourcePageNumber, rotation: 0 }))
+              )
+            }
+            disabled={pages.length === 0 || loader.isProcessing}
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+            style={{
+              backgroundColor: 'var(--color-accent)',
+              color: '#ffffff',
+              fontSize: 'var(--text-sm)',
+              outlineColor: 'var(--color-accent)',
+            }}
+          >
+            {loader.isProcessing
+              ? 'Saving…'
+              : `Save PDF (${pages.length} page${pages.length === 1 ? '' : 's'})`}
+          </button>
+        ) : undefined
+      }
+      result={
+        loader.saveStatus !== 'idle' || loader.downloadBlob ? (
+          <div className="space-y-[var(--space-4)]">
+            <ProcessingStatus
+              state={loader.saveStatus}
+              progress={loader.saveProgress}
+              message={loader.saveMessage}
+            />
+            {loader.downloadBlob && loader.saveStatus === 'success' && (
+              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+                <p
+                  className="tabular-nums"
+                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+                >
+                  {loader.downloadName} · {loader.resultPages} page{loader.resultPages === 1 ? '' : 's'} ·{' '}
+                  {formatFileSize(loader.downloadBlob.size)}
+                </p>
+                <DownloadButton blob={loader.downloadBlob} filename={loader.downloadName} label="Download PDF" />
+              </div>
+            )}
+          </div>
+        ) : undefined
+      }
+    />
+  );
+}
+
+export default DuplicatePdfPagesTool;

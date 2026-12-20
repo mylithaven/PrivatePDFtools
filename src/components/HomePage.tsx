@@ -1,6 +1,8 @@
-import type { MouseEvent } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { ChevronRight, Lock } from 'lucide-react';
+import { POPULAR_SEARCH_EXAMPLES, searchTools } from '../lib';
 import { TOOL_ROUTES, isModifiedLinkClick } from '../routes';
+import { ToolSearchBar } from './ToolSearchBar';
 
 export interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -8,9 +10,9 @@ export interface HomePageProps {
 
 const HOME_FAQS = [
   {
-    question: 'Are my PDFs or images ever uploaded to a server?',
+    question: 'Are my PDFs or photos ever uploaded to a server?',
     answer:
-      'No. Files are read into your browser memory and processed locally with client-side libraries (pdf-lib, pdf.js, JSZip, Tesseract.js, and Canvas). Closing the tab or resetting a tool clears the working copy.',
+      'No. Files are read into your browser memory and processed right on your device. Closing the tab or clicking Reset clears the working copy.',
   },
   {
     question: 'Do I need an account or subscription to use these tools?',
@@ -20,23 +22,28 @@ const HOME_FAQS = [
   {
     question: 'Can I work with password-protected PDFs?',
     answer:
-      'Yes, you can unlock password-protected PDFs in memory to view, split, merge, or export them. However, adding a password to protect a PDF is not supported in the browser version.',
+      'Yes, you can type the password to unlock a PDF in memory so you can split, merge, rotate, or export it. Adding a new password to lock a PDF is not supported here.',
   },
   {
-    question: 'Which languages are supported for OCR?',
+    question: 'Which languages are supported for reading text from scans or images?',
     answer:
-      'Image OCR and Scanned PDF to Text currently support English only, using locally bundled Tesseract.js data without calling any external CDN.',
+      'Image to Text and Scanned PDF to Text currently support English only, using locally bundled Tesseract.js data without calling any external servers.',
   },
   {
-    question: 'Why can very large files be slow or fail?',
+    question: 'Why can very large files feel slow on a phone?',
     answer:
-      'Because everything runs inside your device memory rather than on a remote server, very large PDFs, many pages, or high-DPI exports depend on your device memory and CPU.',
+      'Because everything runs inside your device memory rather than on a remote server, huge PDFs, long documents, or high-resolution images depend on your device memory and speed.',
   },
 ] as const;
 
 export function HomePage({ onNavigate }: HomePageProps) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const trimmedQuery = searchQuery.trim();
+  const isSearching = trimmedQuery.length > 0;
+
   const pdfTools = TOOL_ROUTES.filter((route) => route.category === 'pdf');
   const imageTools = TOOL_ROUTES.filter((route) => route.category === 'image');
+  const matchingTools = isSearching ? searchTools(trimmedQuery) : [];
 
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
     if (isModifiedLinkClick(e)) return;
@@ -49,7 +56,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       className="mx-auto w-full px-[var(--space-4)] md:px-[var(--space-6)]"
       style={{ maxWidth: 'var(--container-max)' }}
     >
-      {/* Hero */}
+      {/* Hero + Search */}
       <section className="py-[var(--space-10)] md:py-[var(--space-12)]">
         <h1
           className="max-w-2xl font-semibold tracking-tight"
@@ -69,163 +76,310 @@ export function HomePage({ onNavigate }: HomePageProps) {
             fontSize: 'var(--text-base)',
           }}
         >
-          Simple PDF and image tools that run completely inside your browser with no uploads and no accounts.
+          Simple PDF and image tools that work right in your browser—with no uploads, no sign-ups, and no waiting.
         </p>
 
-        <div className="mt-[var(--space-6)] flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
-          <a
-            href="/pdf"
-            onClick={(e) => handleLinkClick(e, '/pdf')}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90"
-            style={{
-              backgroundColor: 'var(--color-accent)',
-              color: '#ffffff',
-              outlineColor: 'var(--color-accent)',
-            }}
-          >
-            Browse PDF Tools
-          </a>
-          <a
-            href="/image"
-            onClick={(e) => handleLinkClick(e, '/image')}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{
-              backgroundColor: 'var(--color-surface)',
-              borderColor: 'var(--color-border)',
-              color: 'var(--color-text)',
-              outlineColor: 'var(--color-accent)',
-            }}
-          >
-            Browse Image Tools
-          </a>
-        </div>
-      </section>
+        <div className="mt-[var(--space-6)] max-w-xl space-y-[var(--space-3)]">
+          <ToolSearchBar
+            id="home-tool-search"
+            value={searchQuery}
+            onChange={setSearchQuery}
+            placeholder='What do you want to do? (e.g. "rotate pdf", "delete pages", "make smaller")'
+            ariaLabel="Search PDF and image tools"
+          />
 
-      {/* PDF Tools */}
-      <section
-        aria-labelledby="home-pdf-heading"
-        className="border-t py-[var(--space-8)]"
-        style={{ borderColor: 'var(--color-border)' }}
-      >
-        <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
-          <h2
-            id="home-pdf-heading"
-            className="font-semibold tracking-tight"
-            style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-          >
-            PDF Tools
-          </h2>
-          <a
-            href="/pdf"
-            onClick={(e) => handleLinkClick(e, '/pdf')}
-            className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-          >
-            View all
-          </a>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className="mr-1 text-[var(--text-xs)]"
+              style={{ color: 'var(--color-text-muted)' }}
+            >
+              Common searches:
+            </span>
+            {POPULAR_SEARCH_EXAMPLES.map((example) => (
+              <button
+                key={example}
+                type="button"
+                onClick={() => setSearchQuery(example)}
+                className="min-h-[30px] rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text-muted)',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              >
+                {example}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
-          {pdfTools.map((tool) => (
+        {!isSearching && (
+          <div className="mt-[var(--space-6)] flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
             <a
-              key={tool.path}
-              href={tool.path}
-              onClick={(e) => handleLinkClick(e, tool.path)}
-              className="flex min-h-[84px] w-full items-center justify-between gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+              href="/pdf"
+              onClick={(e) => handleLinkClick(e, '/pdf')}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90"
               style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: 'var(--color-border)',
+                backgroundColor: 'var(--color-accent)',
+                color: '#ffffff',
                 outlineColor: 'var(--color-accent)',
               }}
             >
-              <div className="min-w-0">
-                <p
-                  className="font-semibold"
-                  style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
-                >
-                  {tool.title}
-                </p>
-                <p
-                  className="mt-1 leading-snug"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                >
-                  {tool.description}
-                </p>
-              </div>
-              <ChevronRight
-                size={18}
-                strokeWidth={1.75}
-                className="shrink-0"
-                style={{ color: 'var(--color-text-muted)' }}
-                aria-hidden="true"
-              />
+              Browse PDF Tools
             </a>
-          ))}
-        </div>
-      </section>
-
-      {/* Image Tools */}
-      <section
-        aria-labelledby="home-image-heading"
-        className="border-t py-[var(--space-8)]"
-        style={{ borderColor: 'var(--color-border)' }}
-      >
-        <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
-          <h2
-            id="home-image-heading"
-            className="font-semibold tracking-tight"
-            style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-          >
-            Image Tools
-          </h2>
-          <a
-            href="/image"
-            onClick={(e) => handleLinkClick(e, '/image')}
-            className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-          >
-            View all
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
-          {imageTools.map((tool) => (
             <a
-              key={tool.path}
-              href={tool.path}
-              onClick={(e) => handleLinkClick(e, tool.path)}
-              className="flex min-h-[84px] w-full items-center justify-between gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+              href="/image"
+              onClick={(e) => handleLinkClick(e, '/image')}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: 'var(--color-surface)',
                 borderColor: 'var(--color-border)',
+                color: 'var(--color-text)',
                 outlineColor: 'var(--color-accent)',
               }}
             >
-              <div className="min-w-0">
-                <p
-                  className="font-semibold"
-                  style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
-                >
-                  {tool.title}
-                </p>
-                <p
-                  className="mt-1 leading-snug"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                >
-                  {tool.description}
-                </p>
-              </div>
-              <ChevronRight
-                size={18}
-                strokeWidth={1.75}
-                className="shrink-0"
-                style={{ color: 'var(--color-text-muted)' }}
-                aria-hidden="true"
-              />
+              Browse Image Tools
             </a>
-          ))}
-        </div>
+          </div>
+        )}
       </section>
+
+      {isSearching ? (
+        <section
+          aria-labelledby="home-search-heading"
+          className="border-t py-[var(--space-8)]"
+          style={{ borderColor: 'var(--color-border)' }}
+        >
+          <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
+            <h2
+              id="home-search-heading"
+              className="font-semibold tracking-tight tabular-nums"
+              style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
+            >
+              Matching tools ({matchingTools.length})
+            </h2>
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+            >
+              Clear search
+            </button>
+          </div>
+
+          {matchingTools.length === 0 ? (
+            <div
+              className="rounded-[var(--radius-lg)] border p-[var(--space-6)]"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-border)',
+              }}
+            >
+              <p
+                className="font-medium"
+                style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
+              >
+                No tools matched “{trimmedQuery}”.
+              </p>
+              <p
+                className="mt-1.5 leading-relaxed"
+                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+              >
+                Try everyday words like “rotate”, “delete pages”, “make smaller”, “jpg to pdf”, or “remove location”.
+              </p>
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                className="mt-[var(--space-4)] inline-flex min-h-[42px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{
+                  backgroundColor: 'var(--color-bg)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              >
+                Show all tools
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
+              {matchingTools.map((tool) => (
+                <a
+                  key={tool.path}
+                  href={tool.path}
+                  onClick={(e) => handleLinkClick(e, tool.path)}
+                  className="flex min-h-[84px] w-full items-center justify-between gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{
+                    backgroundColor: 'var(--color-surface)',
+                    borderColor: 'var(--color-border)',
+                    outlineColor: 'var(--color-accent)',
+                  }}
+                >
+                  <div className="min-w-0">
+                    <div className="flex items-baseline gap-2">
+                      <p
+                        className="font-semibold"
+                        style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
+                      >
+                        {tool.title}
+                      </p>
+                      <span
+                        className="shrink-0 text-[var(--text-xs)]"
+                        style={{ color: 'var(--color-text-muted)' }}
+                      >
+                        {tool.category === 'pdf' ? 'PDF' : 'Image'}
+                      </span>
+                    </div>
+                    <p
+                      className="mt-1 leading-snug"
+                      style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                    >
+                      {tool.description}
+                    </p>
+                  </div>
+                  <ChevronRight
+                    size={18}
+                    strokeWidth={1.75}
+                    className="shrink-0"
+                    style={{ color: 'var(--color-text-muted)' }}
+                    aria-hidden="true"
+                  />
+                </a>
+              ))}
+            </div>
+          )}
+        </section>
+      ) : (
+        <>
+          {/* PDF Tools */}
+          <section
+            aria-labelledby="home-pdf-heading"
+            className="border-t py-[var(--space-8)]"
+            style={{ borderColor: 'var(--color-border)' }}
+          >
+            <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
+              <h2
+                id="home-pdf-heading"
+                className="font-semibold tracking-tight"
+                style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
+              >
+                PDF Tools
+              </h2>
+              <a
+                href="/pdf"
+                onClick={(e) => handleLinkClick(e, '/pdf')}
+                className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+              >
+                View all
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
+              {pdfTools.map((tool) => (
+                <a
+                  key={tool.path}
+                  href={tool.path}
+                  onClick={(e) => handleLinkClick(e, tool.path)}
+                  className="flex min-h-[84px] w-full items-center justify-between gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{
+                    backgroundColor: 'var(--color-surface)',
+                    borderColor: 'var(--color-border)',
+                    outlineColor: 'var(--color-accent)',
+                  }}
+                >
+                  <div className="min-w-0">
+                    <p
+                      className="font-semibold"
+                      style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
+                    >
+                      {tool.title}
+                    </p>
+                    <p
+                      className="mt-1 leading-snug"
+                      style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                    >
+                      {tool.description}
+                    </p>
+                  </div>
+                  <ChevronRight
+                    size={18}
+                    strokeWidth={1.75}
+                    className="shrink-0"
+                    style={{ color: 'var(--color-text-muted)' }}
+                    aria-hidden="true"
+                  />
+                </a>
+              ))}
+            </div>
+          </section>
+
+          {/* Image Tools */}
+          <section
+            aria-labelledby="home-image-heading"
+            className="border-t py-[var(--space-8)]"
+            style={{ borderColor: 'var(--color-border)' }}
+          >
+            <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
+              <h2
+                id="home-image-heading"
+                className="font-semibold tracking-tight"
+                style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
+              >
+                Image Tools
+              </h2>
+              <a
+                href="/image"
+                onClick={(e) => handleLinkClick(e, '/image')}
+                className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+              >
+                View all
+              </a>
+            </div>
+
+            <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
+              {imageTools.map((tool) => (
+                <a
+                  key={tool.path}
+                  href={tool.path}
+                  onClick={(e) => handleLinkClick(e, tool.path)}
+                  className="flex min-h-[84px] w-full items-center justify-between gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{
+                    backgroundColor: 'var(--color-surface)',
+                    borderColor: 'var(--color-border)',
+                    outlineColor: 'var(--color-accent)',
+                  }}
+                >
+                  <div className="min-w-0">
+                    <p
+                      className="font-semibold"
+                      style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
+                    >
+                      {tool.title}
+                    </p>
+                    <p
+                      className="mt-1 leading-snug"
+                      style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                    >
+                      {tool.description}
+                    </p>
+                  </div>
+                  <ChevronRight
+                    size={18}
+                    strokeWidth={1.75}
+                    className="shrink-0"
+                    style={{ color: 'var(--color-text-muted)' }}
+                    aria-hidden="true"
+                  />
+                </a>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
 
       {/* Privacy Explainer */}
       <section
@@ -260,7 +414,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="max-w-2xl leading-relaxed"
                 style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
               >
-                Every PDF and image operation runs directly in your browser memory. Nothing is uploaded to a server, stored in a database, or tracked.
+                Every PDF and image tool runs directly in your browser memory. Nothing is uploaded to a server, stored in a database, or tracked.
               </p>
             </div>
           </div>

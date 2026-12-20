@@ -217,8 +217,8 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
 
   return (
     <ToolLayout
-      title="Page Tools"
-      description="Insert blank pages at any position or standardize PDF pages to A4 or Letter size."
+      title="Add Blank Pages & Resize"
+      description="Add empty pages at any spot or resize PDF pages to standard A4 or Letter size."
       onBack={onBack}
       backLabel="PDF Tools"
       onReset={file || downloadBlob ? handleReset : undefined}

@@ -1,4 +1,4 @@
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { HomePage } from './components/HomePage';
 import { Navbar, type NavItemId } from './components/Navbar';
 import { NotFoundPage } from './components/NotFoundPage';
@@ -6,6 +6,7 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { PrivacyPage } from './components/PrivacyPage';
 import { RouteFallback } from './components/RouteFallback';
 import { ToolInfoSection } from './components/ToolInfoSection';
+import { ToolSearchDialog } from './components/ToolSearchDialog';
 import { IMAGE_TOOL_CONTENT } from './features/image/imageToolContent';
 import { PDF_TOOL_CONTENT } from './features/pdf/pdfToolContent';
 import { useSeo } from './lib';
@@ -21,8 +22,37 @@ import {
 
 export default function App() {
   const { path, navigate } = useHashRoute();
+  const [searchOpen, setSearchOpen] = useState(false);
   const activeNav = getNavItemForPath(path);
   useSeo(getSeoForPath(path));
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+        return;
+      }
+
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        const target = e.target as HTMLElement | null;
+        const tag = target?.tagName;
+        if (
+          tag === 'INPUT' ||
+          tag === 'TEXTAREA' ||
+          tag === 'SELECT' ||
+          target?.isContentEditable
+        ) {
+          return;
+        }
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const handleNavSelect = (id: NavItemId) => {
     navigate(getPathForNavItem(id));
@@ -63,10 +93,19 @@ export default function App() {
 
   return (
     <div className="min-h-dvh">
-      <Navbar activeItem={activeNav} onSelect={handleNavSelect} />
+      <Navbar
+        activeItem={activeNav}
+        onSelect={handleNavSelect}
+        onOpenSearch={() => setSearchOpen(true)}
+      />
       <main>
         <Suspense fallback={<RouteFallback />}>{renderContent()}</Suspense>
       </main>
+      <ToolSearchDialog
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onNavigate={navigate}
+      />
       <OfflineIndicator />
     </div>
   );

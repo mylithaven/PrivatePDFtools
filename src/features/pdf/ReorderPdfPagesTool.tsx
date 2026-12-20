@@ -1,0 +1,327 @@
+import { useState } from 'react';
+import { ArrowLeft, ArrowLeftRight, ArrowRight, GripVertical } from 'lucide-react';
+import { DownloadButton } from '../../components/DownloadButton';
+import { FileDropzone } from '../../components/FileDropzone';
+import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
+import { ProcessingStatus } from '../../components/ProcessingStatus';
+import { ToolLayout } from '../../components/ToolLayout';
+import { formatFileSize } from '../../lib';
+import type { PdfPageThumbnail } from '../../services/pdfService';
+import { usePdfPagesLoader } from './usePdfPagesLoader';
+
+export interface ReorderPdfPagesToolProps {
+  onBack: () => void;
+}
+
+export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
+  const [pages, setPages] = useState<PdfPageThumbnail[]>([]);
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
+  const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
+
+  const loader = usePdfPagesLoader({
+    outputSuffix: 'reordered',
+    onLoaded: (thumbs) => {
+      setPages(thumbs);
+    },
+    onCleared: () => {
+      setPages([]);
+      setDragIndex(null);
+      setDragOverIndex(null);
+    },
+  });
+
+  const movePage = (fromIndex: number, toIndex: number) => {
+    if (toIndex < 0 || toIndex >= pages.length || fromIndex === toIndex) return;
+    loader.clearResult();
+    setPages((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(fromIndex, 1);
+      next.splice(toIndex, 0, moved);
+      return next;
+    });
+  };
+
+  const reverseOrder = () => {
+    if (pages.length < 2) return;
+    loader.clearResult();
+    setPages((prev) => [...prev].reverse());
+  };
+
+  const resetOrder = () => {
+    loader.clearResult();
+    setPages(loader.originalThumbnails);
+  };
+
+  return (
+    <ToolLayout
+      title="Reorder PDF Pages"
+      description="Drag pages into new spots or use the arrow buttons to arrange your PDF pages in order."
+      onBack={onBack}
+      backLabel="PDF Tools"
+      onReset={loader.file || loader.downloadBlob ? loader.resetAll : undefined}
+      dropzone={
+        <div className="space-y-[var(--space-4)]">
+          <FileDropzone
+            files={loader.files}
+            onFilesChange={loader.handleFilesChange}
+            accept="application/pdf,.pdf"
+            multiple={false}
+            disabled={loader.isProcessing}
+            showFileList={false}
+            label={loader.file ? 'Replace PDF file' : 'Choose a PDF file'}
+            hint="Tap to browse or drag and drop a single PDF"
+          />
+
+          {loader.thumbStatus !== 'idle' && (
+            <ProcessingStatus
+              state={loader.thumbStatus}
+              progress={loader.thumbStatus === 'processing' ? loader.thumbProgress : undefined}
+              message={loader.thumbMessage}
+            />
+          )}
+
+          {loader.file && loader.needsPassword && (
+            <PdfPasswordPrompt
+              fileName={loader.file.name}
+              error={loader.passwordError}
+              busy={loader.thumbStatus === 'processing'}
+              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              onSubmit={(pwd) => loader.loadThumbnails(loader.file!, pwd)}
+            />
+          )}
+
+          {loader.hasLoadedPages && (
+            <div className="space-y-[var(--space-3)]">
+              <div
+                className="flex flex-wrap items-center justify-between gap-[var(--space-2)] rounded-[var(--radius-md)] border p-[var(--space-2)]"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                }}
+              >
+                <span
+                  className="px-1.5 tabular-nums"
+                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                >
+                  {pages.length} page{pages.length === 1 ? '' : 's'} · Drag or use arrows to move
+                </span>
+                <div className="flex flex-wrap items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={reverseOrder}
+                    disabled={loader.isProcessing || pages.length < 2}
+                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+                    style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
+                  >
+                    <ArrowLeftRight size={14} strokeWidth={1.75} aria-hidden="true" />
+                    <span className="whitespace-nowrap">Reverse order</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={resetOrder}
+                    disabled={loader.isProcessing}
+                    className="inline-flex min-h-[40px] items-center rounded-[var(--radius-sm)] px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+                    style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+                  >
+                    <span className="whitespace-nowrap">Reset order</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 md:grid-cols-3">
+                {pages.map((page, index) => {
+                  const isDragged = dragIndex === index;
+                  const isDropTarget = dragOverIndex === index && dragIndex !== index;
+                  return (
+                    <div
+                      key={page.pageNumber}
+                      draggable={!loader.isProcessing}
+                      onDragStart={() => setDragIndex(index)}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (dragOverIndex !== index) {
+                          setDragOverIndex(index);
+                        }
+                      }}
+                      onDragLeave={() => {
+                        if (dragOverIndex === index) {
+                          setDragOverIndex(null);
+                        }
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        if (dragIndex !== null && dragIndex !== index) {
+                          movePage(dragIndex, index);
+                        }
+                        setDragIndex(null);
+                        setDragOverIndex(null);
+                      }}
+                      onDragEnd={() => {
+                        setDragIndex(null);
+                        setDragOverIndex(null);
+                      }}
+                      className={`flex flex-col overflow-hidden rounded-[var(--radius-lg)] border transition-opacity duration-150 ${
+                        isDragged ? 'opacity-50' : 'opacity-100'
+                      }`}
+                      style={{
+                        backgroundColor: 'var(--color-surface)',
+                        borderColor: isDropTarget ? 'var(--color-accent)' : 'var(--color-border)',
+                        cursor: loader.isProcessing ? 'default' : 'grab',
+                      }}
+                    >
+                      <div
+                        className="flex aspect-[3/4] items-center justify-center overflow-hidden p-[var(--space-3)]"
+                        style={{ backgroundColor: 'var(--color-bg)' }}
+                      >
+                        <img
+                          src={page.thumbnailUrl}
+                          alt={`Page ${index + 1} (originally page ${page.pageNumber})`}
+                          className="max-h-full max-w-full rounded-[var(--radius-sm)] object-contain pointer-events-none"
+                          referrerPolicy="no-referrer"
+                        />
+                      </div>
+
+                      <div className="flex flex-col gap-1 p-[var(--space-2)]">
+                        <div className="flex items-center justify-center gap-1 px-1.5">
+                          <GripVertical
+                            size={13}
+                            strokeWidth={1.75}
+                            style={{ color: 'var(--color-text-muted)' }}
+                            aria-hidden="true"
+                          />
+                          <p
+                            className="text-center tabular-nums"
+                            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                          >
+                            <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
+                              {index + 1}
+                            </span>
+                            {page.pageNumber !== index + 1 && <> · was {page.pageNumber}</>}
+                          </p>
+                        </div>
+
+                        <div
+                          className="grid grid-cols-2 border-t pt-1"
+                          style={{ borderColor: 'var(--color-border)' }}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => movePage(index, index - 1)}
+                            disabled={loader.isProcessing || index === 0}
+                            aria-label={`Move page ${index + 1} earlier`}
+                            className="flex min-h-[44px] items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
+                            style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
+                          >
+                            <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
+                            <span>Earlier</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => movePage(index, index + 1)}
+                            disabled={loader.isProcessing || index === pages.length - 1}
+                            aria-label={`Move page ${index + 1} later`}
+                            className="flex min-h-[44px] items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
+                            style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
+                          >
+                            <span>Later</span>
+                            <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </div>
+      }
+      settings={
+        loader.hasLoadedPages ? (
+          <div className="space-y-[var(--space-2)]">
+            <label
+              htmlFor="reorder-filename"
+              className="block font-medium"
+              style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+            >
+              Output filename
+            </label>
+            <div className="flex items-center gap-[var(--space-2)]">
+              <input
+                id="reorder-filename"
+                type="text"
+                value={loader.outputName}
+                onChange={(e) => {
+                  loader.setOutputName(e.target.value);
+                  loader.clearResult();
+                }}
+                disabled={loader.isProcessing}
+                placeholder="reordered"
+                className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+                style={{
+                  backgroundColor: 'var(--color-bg)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              />
+              <span
+                className="shrink-0 font-medium"
+                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+              >
+                .pdf
+              </span>
+            </div>
+          </div>
+        ) : undefined
+      }
+      actions={
+        loader.hasLoadedPages ? (
+          <button
+            type="button"
+            onClick={() =>
+              void loader.savePages(
+                pages.map((p) => ({ sourcePageNumber: p.pageNumber, rotation: 0 }))
+              )
+            }
+            disabled={pages.length === 0 || loader.isProcessing}
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+            style={{
+              backgroundColor: 'var(--color-accent)',
+              color: '#ffffff',
+              fontSize: 'var(--text-sm)',
+              outlineColor: 'var(--color-accent)',
+            }}
+          >
+            {loader.isProcessing ? 'Saving…' : 'Save reordered PDF'}
+          </button>
+        ) : undefined
+      }
+      result={
+        loader.saveStatus !== 'idle' || loader.downloadBlob ? (
+          <div className="space-y-[var(--space-4)]">
+            <ProcessingStatus
+              state={loader.saveStatus}
+              progress={loader.saveProgress}
+              message={loader.saveMessage}
+            />
+            {loader.downloadBlob && loader.saveStatus === 'success' && (
+              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+                <p
+                  className="tabular-nums"
+                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+                >
+                  {loader.downloadName} · {loader.resultPages} page{loader.resultPages === 1 ? '' : 's'} ·{' '}
+                  {formatFileSize(loader.downloadBlob.size)}
+                </p>
+                <DownloadButton blob={loader.downloadBlob} filename={loader.downloadName} label="Download PDF" />
+              </div>
+            )}
+          </div>
+        ) : undefined
+      }
+    />
+  );
+}
+
+export default ReorderPdfPagesTool;

@@ -4,17 +4,22 @@
 
 - **Merge PDF** (`/pdf/merge`): Combine multiple PDFs, preview page 1 thumbnails, reorder files, and unlock password-protected inputs.
 - **Split PDF** (`/pdf/split`): Split by custom page ranges or split every page into its own PDF (bundled as a ZIP when multiple files are produced).
-- **Extract Pages** (`/pdf/extract`): Select pages by thumbnail and save as a single PDF or ZIP.
-- **Page Editor** (`/pdf/editor`): Delete, duplicate, rotate (individual or all), reorder, reverse, and restore pages.
-- **Page Tools** (`/pdf/page-tools`): Insert blank pages (at start, before/after a page, or at end, with count and size options) and resize pages to A4 or Letter using `pdf-lib`.
-- **Images to PDF** (`/pdf/images-to-pdf`): Combine multiple images into one PDF with `Fit`, `A4`, or `Letter` page size, margins, and custom filename.
+- **Extract PDF Pages** (`/pdf/extract`): Select pages by thumbnail and save as a single PDF or ZIP.
+- **Rotate PDF** (`/pdf/rotate`): Turn individual pages or all pages 90° left, 90° right, or 180°.
+- **Delete PDF Pages** (`/pdf/delete-pages`): Remove unwanted pages by clicking previews or entering page numbers/ranges.
+- **Reorder PDF Pages** (`/pdf/reorder`): Drag pages or use arrow controls to arrange PDF pages in any order.
+- **Duplicate PDF Pages** (`/pdf/duplicate-pages`): Insert extra copies of any page inside a PDF.
+- **Reverse PDF Pages** (`/pdf/reverse`): Flip a PDF backwards so the last page becomes page 1.
+- **Edit PDF Pages (All-in-One)** (`/pdf/editor`): Delete, duplicate, rotate (individual or all), reorder, reverse, and restore pages in one view.
+- **Add Blank Pages & Resize** (`/pdf/page-tools`): Insert blank pages (at start, before/after a page, or at end, with count and size options) and resize pages to A4 or Letter using `pdf-lib`.
+- **Photos & Images to PDF** (`/pdf/images-to-pdf`): Combine multiple images into one PDF with `Fit`, `A4`, or `Letter` page size, margins, and custom filename.
 - **PDF to Images** (`/pdf/to-images`): Export pages one at a time as JPG, PNG, or WebP at 72, 150, 200, or 300 DPI (ZIP for multi-page documents).
-- **PDF Metadata** (`/pdf/metadata`): View title, author, subject, creator, producer, creation/modification dates, and page count; clear selected Info dictionary fields.
+- **View or Remove PDF Info** (`/pdf/metadata`): View title, author, subject, creator, producer, creation/modification dates, and page count; clear selected Info dictionary fields.
 - **Watermark & Page Numbers** (`/pdf/watermark`): Add text watermarks (opacity, size, rotation, position) and page numbers (position, start number, format) with a page range selector.
 - **Text to PDF** (`/pdf/text-to-pdf`): Paste text or upload a `.txt` file, set font size, margins, and A4/Letter size with automatic line wrapping and page breaks.
 - **PDF to Text** (`/pdf/to-text`): Extract selectable text with `pdf.js`, toggle page headers, and copy or download `.txt`.
 - **Compress PDF** (`/pdf/compress`): Re-render pages one at a time as JPEG at a chosen DPI and quality into a new PDF, compare sizes, and download the original if the output is larger.
-- **Scanned PDF to Text** (`/pdf/ocr`): Render pages one at a time with `pdf.js` and run local English OCR (`tesseract.js`) with page progress, cancel support, and copy or `.txt` download.
+- **Scanned PDF to Text (OCR)** (`/pdf/ocr`): Render pages one at a time with `pdf.js` and run local English OCR (`tesseract.js`) with page progress, cancel support, and copy or `.txt` download.
 
 ## Image Tools
 

@@ -85,11 +85,136 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  '/pdf/rotate': {
+    steps: [
+      'Choose a PDF file to see previews of all its pages.',
+      'Rotate individual pages left, right, or 180°, or use the top buttons to rotate every page at once.',
+      'Click Save rotated PDF and download your file.',
+    ],
+    privacyLines: [
+      'Page previews and rotations happen directly in your browser using pdf.js and pdf-lib.',
+      'Your PDF never leaves your device or touches any server.',
+    ],
+    faqs: [
+      {
+        question: 'Can I rotate just one sideways page instead of the whole PDF?',
+        answer: 'Yes. Each page card has its own left, right, and 180° buttons, or you can rotate all pages at once.',
+      },
+      {
+        question: 'Does rotating pages lower the text or image quality?',
+        answer: 'No. For standard unencrypted PDFs, rotation updates the PDF page orientation directly without re-rendering content.',
+      },
+      {
+        question: 'Will my rotation stay saved when I open the PDF in another app?',
+        answer: 'Yes. The new rotation angle is written permanently into the downloaded PDF.',
+      },
+    ],
+  },
+  '/pdf/delete-pages': {
+    steps: [
+      'Open a PDF file to preview every page.',
+      'Click any page to mark it for removal, or type page numbers like "2, 5-7" to mark them quickly.',
+      'Click Save PDF to download a clean copy without the deleted pages.',
+    ],
+    privacyLines: [
+      'Thumbnails and page removal run locally in browser memory using pdf.js and pdf-lib.',
+      'Your original document stays untouched on your device.',
+    ],
+    faqs: [
+      {
+        question: 'Does deleting pages change my original PDF file?',
+        answer: 'No. Your original file stays untouched and you download a brand-new PDF containing only the pages you kept.',
+      },
+      {
+        question: 'Can I undo a page I marked for deletion before saving?',
+        answer: 'Yes. Click the page again (or click Keep all) anytime before saving to restore it.',
+      },
+      {
+        question: 'Can I delete a range of pages like pages 4 to 8 at once?',
+        answer: 'Yes. Enter "4-8" in the quick box and click Mark for removal, or click those pages directly.',
+      },
+    ],
+  },
+  '/pdf/reorder': {
+    steps: [
+      'Select a PDF to view page previews in their current order.',
+      'Drag pages into new spots or use the arrow buttons to move them earlier or later.',
+      'Click Save reordered PDF to download the updated file.',
+    ],
+    privacyLines: [
+      'All previews and page reordering happen locally inside your browser.',
+      'Nothing is uploaded or stored on any server.',
+    ],
+    faqs: [
+      {
+        question: 'Can I reorder pages on a phone or tablet without dragging?',
+        answer: 'Yes. Every page card has tap-friendly Left and Right arrow buttons alongside drag-and-drop.',
+      },
+      {
+        question: 'Does reordering change text clarity or links inside pages?',
+        answer: 'No. Unencrypted PDF pages are copied in their new order without re-rendering.',
+      },
+      {
+        question: 'Can I jump back to the original page order if I make a mistake?',
+        answer: 'Yes. Click Reset order in the top bar at any time before downloading.',
+      },
+    ],
+  },
+  '/pdf/duplicate-pages': {
+    steps: [
+      'Open a PDF file to see previews of all pages.',
+      'Click "+ Copy" on any page to insert a duplicate right after it (repeat as many times as needed).',
+      'Click Save PDF to download the document with the added copies.',
+    ],
+    privacyLines: [
+      'Page duplication is handled locally in browser memory using pdf-lib.',
+      'Your files stay completely private on your device.',
+    ],
+    faqs: [
+      {
+        question: 'Can I make more than one copy of the same page?',
+        answer: 'Yes. Click "+ Copy" as many times as you like to add multiple copies of any page.',
+      },
+      {
+        question: 'Can I remove an extra copy if I clicked too many times?',
+        answer: 'Yes. Click Remove on any duplicate page card, or click Reset to start over.',
+      },
+      {
+        question: 'Does duplicating a page keep its original quality?',
+        answer: 'Yes. Pages are copied directly with pdf-lib without reducing resolution.',
+      },
+    ],
+  },
+  '/pdf/reverse': {
+    steps: [
+      'Choose a PDF file from your device.',
+      'Preview the flipped order where the last page becomes page 1.',
+      'Click Reverse & save PDF to download the reversed document.',
+    ],
+    privacyLines: [
+      'Page reversal runs locally in browser memory with pdf.js and pdf-lib.',
+      'No document data is ever uploaded over the network.',
+    ],
+    faqs: [
+      {
+        question: 'When is reversing PDF pages useful?',
+        answer: 'It is helpful when a scanner fed a stack of pages backwards so page 1 ended up at the end.',
+      },
+      {
+        question: 'Can I check the page order before downloading?',
+        answer: 'Yes. Page previews show each page’s new number alongside its original page number.',
+      },
+      {
+        question: 'Does reversing change page orientation or rotation?',
+        answer: 'No. Pages keep their original orientation; only the front-to-back page order is flipped.',
+      },
+    ],
+  },
   '/pdf/editor': {
     steps: [
-      'Load a PDF to view thumbnail cards for all pages.',
-      'Reorder, rotate, duplicate, delete, or reverse pages as needed.',
-      'Export and download the updated PDF.',
+      'Load a PDF to view previews for all pages.',
+      'Reorder, rotate, copy, delete, or reverse pages together in one view.',
+      'Save and download the updated PDF.',
     ],
     privacyLines: [
       'Previews and edits run locally with pdf.js and pdf-lib inside your browser memory.',
@@ -98,15 +223,15 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
     faqs: [
       {
         question: 'Can I undo edits before downloading?',
-        answer: 'You can keep adjusting pages or click Reset to reload from scratch without touching your original file.',
+        answer: 'You can keep adjusting pages or click Restore to reload the original order without touching your original file.',
       },
       {
         question: 'Are page rotations preserved in the downloaded PDF?',
         answer: 'Yes. Each page rotation is saved into the exported PDF using pdf-lib.',
       },
       {
-        question: 'Can I insert blank pages or resize pages here?',
-        answer: 'Use the separate Page Tools page to insert blank pages or resize pages to A4 or Letter.',
+        question: 'What if I only want to do one quick task like Rotate or Delete?',
+        answer: 'You can open dedicated Rotate PDF, Delete PDF Pages, Reorder PDF Pages, Duplicate PDF Pages, or Reverse PDF Pages tools directly.',
       },
     ],
   },

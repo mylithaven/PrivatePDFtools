@@ -269,8 +269,8 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
 
   return (
     <ToolLayout
-      title="Page Editor"
-      description="Rotate, reorder, duplicate, delete, or reverse pages in your PDF using thumbnails."
+      title="Edit PDF Pages (All-in-One)"
+      description="Rotate, delete, copy, reorder, or reverse PDF pages together in one place."
       onBack={onBack}
       backLabel="PDF Tools"
       onReset={file || downloadBlob ? handleReset : undefined}
