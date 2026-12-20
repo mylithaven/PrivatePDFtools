@@ -14,7 +14,7 @@ function collectDistAssets(dir: string, root: string): string[] {
       continue;
     }
     const rel = path.relative(root, full).split(path.sep).join('/');
-    if (rel === 'sw.js' || rel === '_headers' || rel.endsWith('.map')) continue;
+    if (rel === 'sw.js' || rel === '_headers' || rel.endsWith('.map') || rel.startsWith('tesseract/')) continue;
     if (/\.(html|js|mjs|css|json|svg|png|ico|woff2?)$/i.test(rel)) {
       results.push(`/${rel}`);
     }

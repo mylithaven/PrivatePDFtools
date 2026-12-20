@@ -127,6 +127,13 @@ export const TOOL_ROUTES: ToolRoute[] = [
     description: 'Inspect EXIF/GPS tags and strip metadata via canvas re-encode.',
     component: lazy(() => import('./features/image/ImageMetadataTool')),
   },
+  {
+    path: '/image/ocr',
+    category: 'image',
+    title: 'Image OCR',
+    description: 'Extract English text from images locally with Tesseract.js.',
+    component: lazy(() => import('./features/image/ImageOcrTool')),
+  },
 ];
 
 export const PdfToolsPageLazy = lazy(() => import('./features/pdf/PdfToolsPage'));
