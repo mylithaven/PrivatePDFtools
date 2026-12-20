@@ -93,6 +93,13 @@ export const TOOL_ROUTES: ToolRoute[] = [
     component: lazy(() => import('./features/pdf/CompressPdfTool')),
   },
   {
+    path: '/pdf/ocr',
+    category: 'pdf',
+    title: 'Scanned PDF to Text',
+    description: 'Run local OCR page by page on scanned PDFs (English).',
+    component: lazy(() => import('./features/pdf/ScannedPdfToTextTool')),
+  },
+  {
     path: '/image/compress',
     category: 'image',
     title: 'Image Compress',

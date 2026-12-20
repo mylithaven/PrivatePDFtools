@@ -112,6 +112,24 @@ export function PrivacyPage() {
             </li>
           </ul>
         </section>
+
+        <section className="py-[var(--space-6)]" style={{ borderColor: 'var(--color-border)' }}>
+          <h2
+            className="font-semibold tracking-tight"
+            style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
+          >
+            Limits
+          </h2>
+          <ul
+            className="mt-[var(--space-3)] list-disc space-y-2 pl-5 leading-relaxed"
+            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+          >
+            <li>Adding a password to a PDF is not supported in the browser version.</li>
+            <li>Removing metadata may not remove everything stored in the file.</li>
+            <li>Very large files may fail depending on device memory.</li>
+            <li>OCR accuracy varies and is English only.</li>
+          </ul>
+        </section>
       </div>
     </article>
   );

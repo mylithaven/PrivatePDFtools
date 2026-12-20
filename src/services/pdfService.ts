@@ -24,7 +24,7 @@ export async function loadPdfJs(): Promise<typeof import('pdfjs-dist')> {
   return pdfJsPromise;
 }
 
-function mapPdfJsError(
+export function mapPdfJsError(
   err: unknown,
   pdfjs: typeof import('pdfjs-dist'),
   hadPassword: boolean

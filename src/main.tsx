@@ -5,10 +5,36 @@ import './index.css';
 createRoot(document.getElementById('root')!).render(<App />);
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {
-      // Ignore registration failures in restricted preview contexts
+  if (import.meta.env.PROD) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js').catch(() => {
+        // Ignore registration failures in restricted preview contexts
+      });
     });
-  });
+  } else {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((registrations) =>
+        Promise.all(registrations.map((registration) => registration.unregister()))
+      )
+      .catch(() => {
+        // Ignore cleanup failures in restricted preview contexts
+      });
+
+    if ('caches' in window) {
+      caches
+        .keys()
+        .then((keys) =>
+          Promise.all(
+            keys
+              .filter((key) => key.startsWith('private-toolkit-'))
+              .map((key) => caches.delete(key))
+          )
+        )
+        .catch(() => {
+          // Ignore cache cleanup failures
+        });
+    }
+  }
 }
 

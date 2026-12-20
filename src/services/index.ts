@@ -77,4 +77,17 @@ export {
   type StripMetadataFormat,
   type StripMetadataResult,
 } from './exifService';
+export {
+  OCR_OFFLINE_ASSETS,
+  areOcrAssetsCached,
+  cacheOcrAssetsOffline,
+  runImageOcr,
+  runScannedPdfOcr,
+  type OcrResult,
+  type RunOcrOptions,
+  type ScannedPdfOcrOptions,
+  type ScannedPdfOcrPage,
+  type ScannedPdfOcrResult,
+} from './ocrService';
+
 

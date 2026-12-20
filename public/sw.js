@@ -42,6 +42,12 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'GET_CACHE_NAME' && event.ports?.[0]) {
+    event.ports[0].postMessage({ cacheName: CACHE_NAME });
+  }
+});
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
