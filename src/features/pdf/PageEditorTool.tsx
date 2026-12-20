@@ -10,9 +10,10 @@ import {
 } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
+import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
-import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
+import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import { applyPdfPageEdits, renderPdfPageThumbnails } from '../../services/pdfService';
 
 interface EditablePage {
@@ -42,6 +43,9 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
   const [thumbProgress, setThumbProgress] = useState(0);
   const [thumbMessage, setThumbMessage] = useState('');
   const [outputName, setOutputName] = useState('');
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [pdfPassword, setPdfPassword] = useState<string | undefined>(undefined);
 
   const [status, setStatus] = useState<ProcessingState>('idle');
   const [progress, setProgress] = useState(0);
@@ -70,35 +74,20 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
     setResultPages(0);
   };
 
-  const handleFilesChange = (nextFiles: File[]) => {
+  const loadThumbnails = (target: File, password?: string) => {
     abortRef.current?.abort();
-    clearResult();
-    setOriginalPages([]);
-    setPages([]);
-
-    const selected = nextFiles.slice(0, 1);
-    setFiles(selected);
-
-    if (selected.length === 0) {
-      setOutputName('');
-      setThumbStatus('idle');
-      setThumbProgress(0);
-      setThumbMessage('');
-      return;
-    }
-
-    setOutputName(`${getBaseName(selected[0].name)}-edited`);
-
     const controller = new AbortController();
     abortRef.current = controller;
 
     setThumbStatus('processing');
     setThumbProgress(5);
     setThumbMessage('Rendering page thumbnails…');
+    setPasswordError(null);
 
-    void renderPdfPageThumbnails(selected[0], {
+    void renderPdfPageThumbnails(target, {
       targetWidth: 220,
       signal: controller.signal,
+      password,
       onProgress: (done, total) => {
         setThumbProgress(Math.round((done / total) * 100));
         setThumbMessage(`Rendering page ${done} of ${total}…`);
@@ -117,16 +106,54 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
         });
         setOriginalPages(editable);
         setPages(editable);
+        setNeedsPassword(false);
+        setPasswordError(null);
+        setPdfPassword(password);
         setThumbStatus('idle');
         setThumbProgress(100);
         setThumbMessage('');
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
-        setThumbStatus('error');
-        setThumbProgress(0);
-        setThumbMessage(getFriendlyErrorMessage(err));
+        const message = getFriendlyErrorMessage(err);
+        if (isPasswordRequiredError(err)) {
+          setNeedsPassword(true);
+          setPasswordError(password ? message : null);
+          setPdfPassword(undefined);
+          setThumbStatus('idle');
+          setThumbProgress(0);
+          setThumbMessage('');
+        } else {
+          setNeedsPassword(false);
+          setThumbStatus('error');
+          setThumbProgress(0);
+          setThumbMessage(message);
+        }
       });
+  };
+
+  const handleFilesChange = (nextFiles: File[]) => {
+    abortRef.current?.abort();
+    clearResult();
+    setOriginalPages([]);
+    setPages([]);
+    setNeedsPassword(false);
+    setPasswordError(null);
+    setPdfPassword(undefined);
+
+    const selected = nextFiles.slice(0, 1);
+    setFiles(selected);
+
+    if (selected.length === 0) {
+      setOutputName('');
+      setThumbStatus('idle');
+      setThumbProgress(0);
+      setThumbMessage('');
+      return;
+    }
+
+    setOutputName(`${getBaseName(selected[0].name)}-edited`);
+    loadThumbnails(selected[0]);
   };
 
   const movePage = (fromIndex: number, toIndex: number) => {
@@ -208,7 +235,8 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
         (pct, msg) => {
           setProgress(pct);
           setStatusMessage(msg);
-        }
+        },
+        pdfPassword
       );
       setDownloadBlob(output.blob);
       setDownloadName(output.name);
@@ -230,6 +258,9 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
     setThumbProgress(0);
     setThumbMessage('');
     setOutputName('');
+    setNeedsPassword(false);
+    setPasswordError(null);
+    setPdfPassword(undefined);
     clearResult();
   };
 
@@ -261,6 +292,16 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
               state={thumbStatus}
               progress={thumbStatus === 'processing' ? thumbProgress : undefined}
               message={thumbMessage}
+            />
+          )}
+
+          {file && needsPassword && (
+            <PdfPasswordPrompt
+              fileName={file.name}
+              error={passwordError}
+              busy={thumbStatus === 'processing'}
+              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              onSubmit={(pwd) => loadThumbnails(file, pwd)}
             />
           )}
 

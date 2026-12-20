@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
+import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
-import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
+import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import {
   extractPdfPages,
   renderPdfPageThumbnails,
@@ -31,6 +32,9 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
   const [thumbMessage, setThumbMessage] = useState('');
   const [selectedPages, setSelectedPages] = useState<Set<number>>(new Set());
   const [outputMode, setOutputMode] = useState<OutputMode>('single');
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [pdfPassword, setPdfPassword] = useState<string | undefined>(undefined);
 
   const [status, setStatus] = useState<ProcessingState>('idle');
   const [progress, setProgress] = useState(0);
@@ -55,11 +59,63 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
     setDownloadName('');
   };
 
+  const loadThumbnails = (target: File, password?: string) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    setThumbStatus('processing');
+    setThumbProgress(5);
+    setThumbMessage('Rendering page thumbnails…');
+    setPasswordError(null);
+
+    void renderPdfPageThumbnails(target, {
+      targetWidth: 220,
+      signal: controller.signal,
+      password,
+      onProgress: (done, total) => {
+        const pct = Math.round((done / total) * 100);
+        setThumbProgress(pct);
+        setThumbMessage(`Rendering page ${done} of ${total}…`);
+      },
+    })
+      .then((rendered) => {
+        if (controller.signal.aborted) return;
+        setThumbnails(rendered);
+        setNeedsPassword(false);
+        setPasswordError(null);
+        setPdfPassword(password);
+        setThumbStatus('idle');
+        setThumbProgress(100);
+        setThumbMessage('');
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        const message = getFriendlyErrorMessage(err);
+        if (isPasswordRequiredError(err)) {
+          setNeedsPassword(true);
+          setPasswordError(password ? message : null);
+          setPdfPassword(undefined);
+          setThumbStatus('idle');
+          setThumbProgress(0);
+          setThumbMessage('');
+        } else {
+          setNeedsPassword(false);
+          setThumbStatus('error');
+          setThumbProgress(0);
+          setThumbMessage(message);
+        }
+      });
+  };
+
   const handleFilesChange = (nextFiles: File[]) => {
     abortRef.current?.abort();
     clearResult();
     setThumbnails([]);
     setSelectedPages(new Set());
+    setNeedsPassword(false);
+    setPasswordError(null);
+    setPdfPassword(undefined);
 
     const selected = nextFiles.slice(0, 1);
     setFiles(selected);
@@ -71,35 +127,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
       return;
     }
 
-    const controller = new AbortController();
-    abortRef.current = controller;
-
-    setThumbStatus('processing');
-    setThumbProgress(5);
-    setThumbMessage('Rendering page thumbnails…');
-
-    void renderPdfPageThumbnails(selected[0], {
-      targetWidth: 220,
-      signal: controller.signal,
-      onProgress: (done, total) => {
-        const pct = Math.round((done / total) * 100);
-        setThumbProgress(pct);
-        setThumbMessage(`Rendering page ${done} of ${total}…`);
-      },
-    })
-      .then((rendered) => {
-        if (controller.signal.aborted) return;
-        setThumbnails(rendered);
-        setThumbStatus('idle');
-        setThumbProgress(100);
-        setThumbMessage('');
-      })
-      .catch((err) => {
-        if (controller.signal.aborted) return;
-        setThumbStatus('error');
-        setThumbProgress(0);
-        setThumbMessage(getFriendlyErrorMessage(err));
-      });
+    loadThumbnails(selected[0]);
   };
 
   const togglePage = (pageNumber: number) => {
@@ -142,7 +170,8 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
           (pct, msg) => {
             setProgress(pct);
             setStatusMessage(msg);
-          }
+          },
+          pdfPassword
         );
         const zipBlob = await createZipBlob(
           outputs.map((entry) => ({ name: entry.name, blob: entry.blob })),
@@ -156,10 +185,16 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
         setProgress(100);
         setStatusMessage(`Extracted ${sortedPages.length} PDFs into a ZIP archive`);
       } else {
-        const output = await extractPdfPages(file, sortedPages, undefined, (pct, msg) => {
-          setProgress(pct);
-          setStatusMessage(msg);
-        });
+        const output = await extractPdfPages(
+          file,
+          sortedPages,
+          undefined,
+          (pct, msg) => {
+            setProgress(pct);
+            setStatusMessage(msg);
+          },
+          pdfPassword
+        );
         setDownloadBlob(output.blob);
         setDownloadName(output.name);
         setProgress(100);
@@ -185,6 +220,9 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
     setThumbMessage('');
     setSelectedPages(new Set());
     setOutputMode('single');
+    setNeedsPassword(false);
+    setPasswordError(null);
+    setPdfPassword(undefined);
     clearResult();
   };
 
@@ -216,6 +254,16 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
               state={thumbStatus}
               progress={thumbStatus === 'processing' ? thumbProgress : undefined}
               message={thumbMessage}
+            />
+          )}
+
+          {file && needsPassword && (
+            <PdfPasswordPrompt
+              fileName={file.name}
+              error={passwordError}
+              busy={thumbStatus === 'processing'}
+              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              onSubmit={(pwd) => loadThumbnails(file, pwd)}
             />
           )}
 

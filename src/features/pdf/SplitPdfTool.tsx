@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { AlertCircle, FileText, Loader2 } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
+import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
-import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
+import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import {
   parsePageRanges,
   renderPdfFirstPageThumbnail,
@@ -30,6 +31,9 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [metaLoading, setMetaLoading] = useState(false);
   const [metaError, setMetaError] = useState<string | null>(null);
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [pdfPassword, setPdfPassword] = useState<string | undefined>(undefined);
 
   const [mode, setMode] = useState<SplitMode>('range');
   const [rangeInput, setRangeInput] = useState('');
@@ -54,9 +58,41 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
     setIsZipOutput(false);
   };
 
+  const loadPdfMeta = (target: File, password?: string) => {
+    setMetaLoading(true);
+    setMetaError(null);
+    setPasswordError(null);
+
+    void renderPdfFirstPageThumbnail(target, 120, password)
+      .then((res) => {
+        setThumbnailUrl(res.thumbnailUrl);
+        setPageCount(res.pageCount);
+        setRangeInput(res.pageCount > 1 ? `1-${res.pageCount}` : '1');
+        setNeedsPassword(false);
+        setPasswordError(null);
+        setPdfPassword(password);
+        setMetaLoading(false);
+      })
+      .catch((err) => {
+        const message = getFriendlyErrorMessage(err);
+        if (isPasswordRequiredError(err)) {
+          setNeedsPassword(true);
+          setPasswordError(password ? message : null);
+          setPdfPassword(undefined);
+        } else {
+          setNeedsPassword(false);
+          setMetaError(message);
+        }
+        setMetaLoading(false);
+      });
+  };
+
   const handleFilesChange = (nextFiles: File[]) => {
     clearResult();
     setMetaError(null);
+    setNeedsPassword(false);
+    setPasswordError(null);
+    setPdfPassword(undefined);
     setThumbnailUrl(null);
     setPageCount(null);
     setRangeInput('');
@@ -69,18 +105,7 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
       return;
     }
 
-    setMetaLoading(true);
-    void renderPdfFirstPageThumbnail(selected[0], 120)
-      .then((res) => {
-        setThumbnailUrl(res.thumbnailUrl);
-        setPageCount(res.pageCount);
-        setRangeInput(res.pageCount > 1 ? `1-${res.pageCount}` : '1');
-        setMetaLoading(false);
-      })
-      .catch((err) => {
-        setMetaError(getFriendlyErrorMessage(err));
-        setMetaLoading(false);
-      });
+    loadPdfMeta(selected[0]);
   };
 
   const rangePreview = useMemo(() => {
@@ -107,16 +132,25 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
       let outputs: PdfOutputFile[];
 
       if (mode === 'every') {
-        outputs = await splitPdfEveryPage(file, (pct, msg) => {
-          setProgress(pct);
-          setStatusMessage(msg);
-        });
+        outputs = await splitPdfEveryPage(
+          file,
+          (pct, msg) => {
+            setProgress(pct);
+            setStatusMessage(msg);
+          },
+          pdfPassword
+        );
       } else {
         const groups = parsePageRanges(rangeInput, pageCount);
-        outputs = await splitPdfByGroups(file, groups, (pct, msg) => {
-          setProgress(pct);
-          setStatusMessage(msg);
-        });
+        outputs = await splitPdfByGroups(
+          file,
+          groups,
+          (pct, msg) => {
+            setProgress(pct);
+            setStatusMessage(msg);
+          },
+          pdfPassword
+        );
       }
 
       setOutputFiles(outputs);
@@ -156,6 +190,9 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
     setThumbnailUrl(null);
     setMetaLoading(false);
     setMetaError(null);
+    setNeedsPassword(false);
+    setPasswordError(null);
+    setPdfPassword(undefined);
     setRangeInput('');
     clearResult();
   };
@@ -265,6 +302,15 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
                 )}
               </div>
             </div>
+          )}
+
+          {file && needsPassword && (
+            <PdfPasswordPrompt
+              error={passwordError}
+              busy={metaLoading}
+              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when splitting."
+              onSubmit={(pwd) => loadPdfMeta(file, pwd)}
+            />
           )}
         </div>
       }

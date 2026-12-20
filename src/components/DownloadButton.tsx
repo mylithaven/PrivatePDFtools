@@ -7,6 +7,7 @@ export interface DownloadButtonProps {
   label?: string;
   showSize?: boolean;
   disabled?: boolean;
+  variant?: 'primary' | 'secondary';
   className?: string;
   onDownloaded?: () => void;
 }
@@ -17,10 +18,12 @@ export function DownloadButton({
   label = 'Download',
   showSize = false,
   disabled = false,
+  variant = 'primary',
   className = '',
   onDownloaded,
 }: DownloadButtonProps) {
   const isDisabled = disabled || !blob;
+  const isSecondary = variant === 'secondary';
 
   const handleDownload = () => {
     if (!blob || disabled) return;
@@ -48,10 +51,13 @@ export function DownloadButton({
       type="button"
       onClick={handleDownload}
       disabled={isDisabled}
-      className={`inline-flex min-h-[44px] w-full items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-5)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto ${className}`}
+      className={`inline-flex min-h-[44px] w-full items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-5)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto ${
+        isSecondary ? 'border' : ''
+      } ${className}`}
       style={{
-        backgroundColor: 'var(--color-accent)',
-        color: '#ffffff',
+        backgroundColor: isSecondary ? 'var(--color-surface)' : 'var(--color-accent)',
+        borderColor: isSecondary ? 'var(--color-border)' : undefined,
+        color: isSecondary ? 'var(--color-text)' : '#ffffff',
         fontSize: 'var(--text-sm)',
         outlineColor: 'var(--color-accent)',
       }}

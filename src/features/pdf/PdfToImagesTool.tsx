@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertCircle, FileText, Loader2 } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
+import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
-import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
+import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import {
   pdfToImages,
   renderPdfFirstPageThumbnail,
@@ -28,6 +29,9 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
   const [metaLoading, setMetaLoading] = useState(false);
   const [metaError, setMetaError] = useState<string | null>(null);
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
+  const [pdfPassword, setPdfPassword] = useState<string | undefined>(undefined);
 
   const [format, setFormat] = useState<PdfImageFormat>('image/jpeg');
   const [dpi, setDpi] = useState<number>(150);
@@ -60,10 +64,41 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
     setConvertedCount(0);
   };
 
+  const loadPdfMeta = (target: File, password?: string) => {
+    setMetaLoading(true);
+    setMetaError(null);
+    setPasswordError(null);
+
+    void renderPdfFirstPageThumbnail(target, 120, password)
+      .then((res) => {
+        setThumbnailUrl(res.thumbnailUrl);
+        setPageCount(res.pageCount);
+        setNeedsPassword(false);
+        setPasswordError(null);
+        setPdfPassword(password);
+        setMetaLoading(false);
+      })
+      .catch((err) => {
+        const message = getFriendlyErrorMessage(err);
+        if (isPasswordRequiredError(err)) {
+          setNeedsPassword(true);
+          setPasswordError(password ? message : null);
+          setPdfPassword(undefined);
+        } else {
+          setNeedsPassword(false);
+          setMetaError(message);
+        }
+        setMetaLoading(false);
+      });
+  };
+
   const handleFilesChange = (nextFiles: File[]) => {
     abortRef.current?.abort();
     clearResult();
     setMetaError(null);
+    setNeedsPassword(false);
+    setPasswordError(null);
+    setPdfPassword(undefined);
     setThumbnailUrl(null);
     setPageCount(null);
 
@@ -75,17 +110,7 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
       return;
     }
 
-    setMetaLoading(true);
-    void renderPdfFirstPageThumbnail(selected[0], 120)
-      .then((res) => {
-        setThumbnailUrl(res.thumbnailUrl);
-        setPageCount(res.pageCount);
-        setMetaLoading(false);
-      })
-      .catch((err) => {
-        setMetaError(getFriendlyErrorMessage(err));
-        setMetaLoading(false);
-      });
+    loadPdfMeta(selected[0]);
   };
 
   const handleConvert = async () => {
@@ -108,6 +133,7 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
           dpi,
           quality: quality / 100,
           signal: controller.signal,
+          password: pdfPassword,
         },
         (pct, msg) => {
           setProgress(pct);
@@ -154,6 +180,9 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
     setThumbnailUrl(null);
     setMetaLoading(false);
     setMetaError(null);
+    setNeedsPassword(false);
+    setPasswordError(null);
+    setPdfPassword(undefined);
     clearResult();
   };
 
@@ -257,6 +286,14 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
                 )}
               </div>
             </div>
+          )}
+
+          {file && needsPassword && (
+            <PdfPasswordPrompt
+              error={passwordError}
+              busy={metaLoading}
+              onSubmit={(pwd) => loadPdfMeta(file, pwd)}
+            />
           )}
         </div>
       }

@@ -1,6 +1,7 @@
 import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { AlertCircle, File as FileIcon, Upload, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, File as FileIcon, Upload, X } from 'lucide-react';
 import { formatFileSize } from '../lib/format';
+import { checkFileSizeLimits, type FileSizeWarning } from '../lib/limits';
 
 export interface FileDropzoneProps {
   files: File[];
@@ -51,6 +52,8 @@ export function FileDropzone({
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [pendingFiles, setPendingFiles] = useState<File[] | null>(null);
+  const [sizeWarning, setSizeWarning] = useState<FileSizeWarning | null>(null);
 
   const handleIncomingFiles = (incoming: FileList | null) => {
     if (!incoming || incoming.length === 0 || disabled) return;
@@ -77,16 +80,35 @@ export function FileDropzone({
 
     if (valid.length === 0) return;
 
-    if (multiple) {
-      onFilesChange([...files, ...valid]);
-    } else {
-      onFilesChange([valid[0]]);
+    const nextSelection = multiple ? [...files, ...valid] : [valid[0]];
+    const warning = checkFileSizeLimits(nextSelection);
+
+    if (warning) {
+      setPendingFiles(nextSelection);
+      setSizeWarning(warning);
+      return;
     }
+
+    setPendingFiles(null);
+    setSizeWarning(null);
+    onFilesChange(nextSelection);
+  };
+
+  const handleContinueAnyway = () => {
+    if (!pendingFiles) return;
+    const confirmed = pendingFiles;
+    setPendingFiles(null);
+    setSizeWarning(null);
+    onFilesChange(confirmed);
+  };
+
+  const handleCancelPending = () => {
+    setPendingFiles(null);
+    setSizeWarning(null);
   };
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     handleIncomingFiles(e.target.files);
-    // Reset so selecting the same file again still triggers onChange
     e.target.value = '';
   };
 
@@ -114,7 +136,11 @@ export function FileDropzone({
     if (disabled) return;
     const next = files.filter((_, i) => i !== index);
     onFilesChange(next);
-    if (next.length === 0) setError(null);
+    if (next.length === 0) {
+      setError(null);
+      setPendingFiles(null);
+      setSizeWarning(null);
+    }
   };
 
   const openPicker = () => {
@@ -179,6 +205,49 @@ export function FileDropzone({
           {hint ?? (multiple ? 'Tap to browse or drag and drop files' : 'Tap to browse or drag and drop a file')}
         </p>
       </div>
+
+      {sizeWarning && pendingFiles && (
+        <div
+          role="alert"
+          className="space-y-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-3)]"
+          style={{
+            backgroundColor: 'var(--color-warning-soft)',
+            borderColor: 'var(--color-border)',
+            color: 'var(--color-warning)',
+            fontSize: 'var(--text-xs)',
+          }}
+        >
+          <div className="flex items-start gap-[var(--space-2)]">
+            <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
+            <p className="leading-snug">{sizeWarning.message}</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-[var(--space-2)] pl-6">
+            <button
+              type="button"
+              onClick={handleContinueAnyway}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-[var(--radius-sm)] px-[var(--space-3)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{
+                backgroundColor: 'var(--color-warning)',
+                color: '#ffffff',
+                outlineColor: 'var(--color-accent)',
+              }}
+            >
+              Continue anyway
+            </button>
+            <button
+              type="button"
+              onClick={handleCancelPending}
+              className="inline-flex min-h-[40px] items-center justify-center rounded-[var(--radius-sm)] px-[var(--space-3)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{
+                color: 'var(--color-warning)',
+                outlineColor: 'var(--color-accent)',
+              }}
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
 
       {error && (
         <div

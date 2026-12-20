@@ -1,0 +1,223 @@
+/// <reference lib="webworker" />
+
+export type WorkerImageFormat = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/bmp';
+
+export type ImageWorkerRequest =
+  | {
+      type: 'compress';
+      files: File[];
+      format: 'image/jpeg' | 'image/webp';
+      quality: number;
+    }
+  | {
+      type: 'resize';
+      files: File[];
+      width: number;
+      height: number;
+      format: 'image/jpeg' | 'image/png' | 'image/webp';
+      quality: number;
+    }
+  | {
+      type: 'convert';
+      files: File[];
+      format: WorkerImageFormat;
+      quality: number;
+    };
+
+export interface WorkerImageResult {
+  name: string;
+  blob: Blob;
+  originalSize: number;
+  newSize: number;
+  savedPercent: number;
+  width: number;
+  height: number;
+  originalWidth: number;
+  originalHeight: number;
+}
+
+export type ImageWorkerResponse =
+  | { type: 'progress'; progress: number; message: string }
+  | { type: 'done'; results: WorkerImageResult[] }
+  | { type: 'error'; message: string };
+
+function getBaseName(filename: string): string {
+  const dotIndex = filename.lastIndexOf('.');
+  return (dotIndex > 0 ? filename.slice(0, dotIndex) : filename).trim() || 'image';
+}
+
+function extensionForMime(mime: WorkerImageFormat): string {
+  switch (mime) {
+    case 'image/jpeg':
+      return 'jpg';
+    case 'image/png':
+      return 'png';
+    case 'image/webp':
+      return 'webp';
+    case 'image/bmp':
+      return 'bmp';
+  }
+}
+
+function encodeOffscreenToBmp(canvas: OffscreenCanvas): Blob {
+  const width = canvas.width;
+  const height = canvas.height;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    throw new Error('Not enough memory to encode BMP.');
+  }
+
+  const { data } = ctx.getImageData(0, 0, width, height);
+  const rowStride = Math.ceil((width * 3) / 4) * 4;
+  const pixelArraySize = rowStride * height;
+  const headerSize = 54;
+  const fileSize = headerSize + pixelArraySize;
+  const buffer = new ArrayBuffer(fileSize);
+  const view = new DataView(buffer);
+  const bytes = new Uint8Array(buffer);
+
+  bytes[0] = 0x42;
+  bytes[1] = 0x4d;
+  view.setUint32(2, fileSize, true);
+  view.setUint32(10, headerSize, true);
+
+  view.setUint32(14, 40, true);
+  view.setInt32(18, width, true);
+  view.setInt32(22, height, true);
+  view.setUint16(26, 1, true);
+  view.setUint16(28, 24, true);
+  view.setUint32(30, 0, true);
+  view.setUint32(34, pixelArraySize, true);
+
+  for (let y = 0; y < height; y++) {
+    const srcRow = (height - 1 - y) * width * 4;
+    const dstRow = headerSize + y * rowStride;
+    for (let x = 0; x < width; x++) {
+      const si = srcRow + x * 4;
+      const di = dstRow + x * 3;
+      bytes[di] = data[si + 2];
+      bytes[di + 1] = data[si + 1];
+      bytes[di + 2] = data[si];
+    }
+  }
+
+  return new Blob([buffer], { type: 'image/bmp' });
+}
+
+async function processSingleFile(
+  file: File,
+  req: ImageWorkerRequest
+): Promise<WorkerImageResult> {
+  if (!file || file.size === 0) {
+    throw new Error(`"${file?.name ?? 'Image'}" appears to be empty.`);
+  }
+
+  const bitmap = await createImageBitmap(file);
+  const originalWidth = bitmap.width;
+  const originalHeight = bitmap.height;
+
+  const targetWidth = req.type === 'resize' ? Math.max(1, Math.round(req.width)) : originalWidth;
+  const targetHeight = req.type === 'resize' ? Math.max(1, Math.round(req.height)) : originalHeight;
+
+  const canvas = new OffscreenCanvas(targetWidth, targetHeight);
+  try {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('Not enough browser memory to process this image.');
+    }
+
+    if (req.format === 'image/jpeg' || req.format === 'image/bmp') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, targetWidth, targetHeight);
+    }
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
+
+    let blob: Blob;
+    if (req.format === 'image/bmp') {
+      blob = encodeOffscreenToBmp(canvas);
+    } else {
+      const quality =
+        req.format === 'image/png' ? undefined : Math.max(0.1, Math.min(1, req.quality));
+      blob = await canvas.convertToBlob({ type: req.format, quality });
+      if (req.format === 'image/webp' && blob.type !== 'image/webp') {
+        throw new Error('WebP encoding is not supported in this browser. Try JPG instead.');
+      }
+    }
+
+    const ext = extensionForMime(req.format);
+    const base = getBaseName(file.name);
+    const name =
+      req.type === 'compress'
+        ? `${base}-compressed.${ext}`
+        : req.type === 'resize'
+          ? `${base}-${targetWidth}x${targetHeight}.${ext}`
+          : `${base}.${ext}`;
+
+    const savedPercent =
+      file.size > 0 ? Math.round(((file.size - blob.size) / file.size) * 100) : 0;
+
+    return {
+      name,
+      blob,
+      originalSize: file.size,
+      newSize: blob.size,
+      savedPercent,
+      width: targetWidth,
+      height: targetHeight,
+      originalWidth,
+      originalHeight,
+    };
+  } finally {
+    bitmap.close();
+    canvas.width = 0;
+    canvas.height = 0;
+  }
+}
+
+self.addEventListener('message', async (event: MessageEvent<ImageWorkerRequest>) => {
+  const req = event.data;
+  const files = req.files;
+
+  try {
+    if (!files || files.length === 0) {
+      throw new Error('Please select at least one image.');
+    }
+
+    const results: WorkerImageResult[] = [];
+    const actionLabel =
+      req.type === 'compress'
+        ? 'Compressing'
+        : req.type === 'resize'
+          ? 'Resizing'
+          : 'Converting';
+
+    for (let i = 0; i < files.length; i++) {
+      const pct = Math.round((i / files.length) * 88);
+      const progressMsg: ImageWorkerResponse = {
+        type: 'progress',
+        progress: pct,
+        message: `${actionLabel} ${i + 1} of ${files.length}…`,
+      };
+      self.postMessage(progressMsg);
+
+      const res = await processSingleFile(files[i], req);
+      results.push(res);
+    }
+
+    const doneMsg: ImageWorkerResponse = {
+      type: 'done',
+      results,
+    };
+    self.postMessage(doneMsg);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Image processing failed.';
+    const errorMsg: ImageWorkerResponse = {
+      type: 'error',
+      message,
+    };
+    self.postMessage(errorMsg);
+  }
+});

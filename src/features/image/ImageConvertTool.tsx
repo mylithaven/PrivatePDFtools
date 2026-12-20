@@ -4,7 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
-import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
+import { checkMegapixelLimit, formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   convertImage,
   detectImageTransparency,
@@ -127,6 +127,7 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
 
   const isProcessing = status === 'processing';
   const willLoseTransparency = hasTransparency && !formatSupportsTransparency(format);
+  const mpWarning = width && height ? checkMegapixelLimit(width, height) : null;
   const selectedFormatLabel = FORMAT_OPTIONS.find((f) => f.id === format)?.label ?? '';
   const showQuality = format === 'image/jpeg' || format === 'image/webp';
 
@@ -188,6 +189,21 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
                   {hasTransparency && ' · Transparent'}
                 </p>
               </div>
+            </div>
+          )}
+
+          {mpWarning && (
+            <div
+              role="alert"
+              className="flex items-start gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)]"
+              style={{
+                backgroundColor: 'var(--color-warning-soft)',
+                color: 'var(--color-warning)',
+                fontSize: 'var(--text-xs)',
+              }}
+            >
+              <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <p className="leading-snug">{mpWarning.message}</p>
             </div>
           )}
         </div>

@@ -1,5 +1,7 @@
 import { Suspense } from 'react';
+import { HomePage } from './components/HomePage';
 import { Navbar, type NavItemId } from './components/Navbar';
+import { PrivacyPage } from './components/PrivacyPage';
 import { RouteFallback } from './components/RouteFallback';
 import {
   ImageToolsPageLazy,
@@ -35,28 +37,10 @@ export default function App() {
     }
 
     if (path === '/privacy') {
-      return (
-        <section
-          className="mx-auto w-full px-[var(--space-4)] py-[var(--space-8)] md:px-[var(--space-6)]"
-          style={{ maxWidth: 'var(--container-max)' }}
-        >
-          <h1
-            className="font-semibold tracking-tight"
-            style={{ color: 'var(--color-text)', fontSize: 'var(--text-2xl)' }}
-          >
-            Privacy
-          </h1>
-          <p
-            className="mt-[var(--space-2)] max-w-prose leading-relaxed"
-            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-          >
-            All file processing happens directly inside your browser. No files are uploaded, stored, or tracked.
-          </p>
-        </section>
-      );
+      return <PrivacyPage />;
     }
 
-    return null;
+    return <HomePage onNavigate={navigate} />;
   };
 
   return (

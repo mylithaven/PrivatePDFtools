@@ -10,9 +10,14 @@ import {
 } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
+import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
-import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
+import {
+  formatFileSize,
+  getFriendlyErrorMessage,
+  isPasswordRequiredError,
+} from '../../lib';
 import { mergePdfFiles, renderPdfFirstPageThumbnail } from '../../services/pdfService';
 
 interface PdfItem {
@@ -22,6 +27,9 @@ interface PdfItem {
   thumbnailUrl: string | null;
   thumbnailLoading: boolean;
   thumbnailError: string | null;
+  needsPassword: boolean;
+  passwordError: string | null;
+  password?: string;
 }
 
 export interface MergePdfToolProps {
@@ -54,23 +62,48 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
     setStatusMessage('');
   };
 
-  const loadThumbnailForItem = (id: string, file: File) => {
-    void renderPdfFirstPageThumbnail(file, 112)
+  const loadThumbnailForItem = (id: string, file: File, password?: string) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, thumbnailLoading: true, passwordError: null, thumbnailError: null }
+          : item
+      )
+    );
+
+    void renderPdfFirstPageThumbnail(file, 112, password)
       .then(({ thumbnailUrl, pageCount }) => {
         setItems((prev) =>
           prev.map((item) =>
             item.id === id
-              ? { ...item, thumbnailUrl, pageCount, thumbnailLoading: false, thumbnailError: null }
+              ? {
+                  ...item,
+                  thumbnailUrl,
+                  pageCount,
+                  thumbnailLoading: false,
+                  thumbnailError: null,
+                  needsPassword: false,
+                  passwordError: null,
+                  password,
+                }
               : item
           )
         );
       })
       .catch((err) => {
         const message = getFriendlyErrorMessage(err);
+        const locked = isPasswordRequiredError(err);
         setItems((prev) =>
           prev.map((item) =>
             item.id === id
-              ? { ...item, thumbnailLoading: false, thumbnailError: message }
+              ? {
+                  ...item,
+                  thumbnailLoading: false,
+                  thumbnailError: locked ? null : message,
+                  needsPassword: locked,
+                  passwordError: locked && password ? message : null,
+                  password: locked ? undefined : item.password,
+                }
               : item
           )
         );
@@ -94,6 +127,8 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
         thumbnailUrl: null,
         thumbnailLoading: true,
         thumbnailError: null,
+        needsPassword: false,
+        passwordError: null,
       };
     });
 
@@ -159,7 +194,8 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
         (pct, msg) => {
           setProgress(pct);
           setStatusMessage(msg);
-        }
+        },
+        items.map((item) => item.password)
       );
       setResultBlob(blob);
       setResultPages(pageCount);
@@ -178,6 +214,7 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
   };
 
   const isProcessing = status === 'processing';
+  const hasLockedItems = items.some((item) => item.needsPassword);
   const totalSelectedPages = items.reduce((sum, item) => sum + (item.pageCount ?? 0), 0);
   const allPagesKnown = items.length > 0 && items.every((item) => item.pageCount !== null);
   const downloadFilename = sanitizePdfFilename(outputName);
@@ -232,139 +269,151 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
                   return (
                     <li
                       key={item.id}
-                      draggable={!isProcessing && items.length > 1}
+                      draggable={!isProcessing && items.length > 1 && !item.needsPassword}
                       onDragStart={() => handleDragStart(index)}
                       onDragOver={(e) => handleDragOver(e, index)}
                       onDrop={(e) => handleDrop(e, index)}
                       onDragEnd={handleDragEnd}
-                      className="flex items-center gap-[var(--space-3)] p-[var(--space-3)] transition-colors duration-150"
+                      className="space-y-[var(--space-2)] p-[var(--space-3)] transition-colors duration-150"
                       style={{
                         borderColor: 'var(--color-border)',
                         backgroundColor: isDropTarget ? 'var(--color-accent-soft)' : 'transparent',
                         opacity: dragIndex === index ? 0.55 : 1,
                       }}
                     >
-                      <span
-                        className="hidden sm:flex shrink-0 cursor-grab items-center justify-center active:cursor-grabbing"
-                        style={{ color: 'var(--color-text-muted)' }}
-                        aria-hidden="true"
-                      >
-                        <GripVertical size={16} strokeWidth={1.75} />
-                      </span>
+                      <div className="flex items-center gap-[var(--space-3)]">
+                        <span
+                          className="hidden sm:flex shrink-0 cursor-grab items-center justify-center active:cursor-grabbing"
+                          style={{ color: 'var(--color-text-muted)' }}
+                          aria-hidden="true"
+                        >
+                          <GripVertical size={16} strokeWidth={1.75} />
+                        </span>
 
-                      <div
-                        className="relative flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border"
-                        style={{
-                          backgroundColor: 'var(--color-bg)',
-                          borderColor: 'var(--color-border)',
-                        }}
-                      >
-                        {item.thumbnailLoading && (
-                          <Loader2
-                            size={16}
-                            strokeWidth={2}
-                            className="animate-spin"
-                            style={{ color: 'var(--color-text-muted)' }}
-                            aria-hidden="true"
-                          />
-                        )}
-                        {!item.thumbnailLoading && item.thumbnailUrl && (
-                          <img
-                            src={item.thumbnailUrl}
-                            alt={`First page preview of ${item.file.name}`}
-                            className="h-full w-full object-cover"
-                            referrerPolicy="no-referrer"
-                          />
-                        )}
-                        {!item.thumbnailLoading && !item.thumbnailUrl && (
-                          item.thumbnailError ? (
-                            <AlertCircle
-                              size={18}
-                              strokeWidth={1.75}
-                              style={{ color: 'var(--color-error)' }}
-                              aria-hidden="true"
-                            />
-                          ) : (
-                            <FileText
-                              size={18}
-                              strokeWidth={1.75}
+                        <div
+                          className="relative flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border"
+                          style={{
+                            backgroundColor: 'var(--color-bg)',
+                            borderColor: 'var(--color-border)',
+                          }}
+                        >
+                          {item.thumbnailLoading && (
+                            <Loader2
+                              size={16}
+                              strokeWidth={2}
+                              className="animate-spin"
                               style={{ color: 'var(--color-text-muted)' }}
                               aria-hidden="true"
                             />
-                          )
-                        )}
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <p
-                          className="truncate font-medium"
-                          style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
-                        >
-                          {item.file.name}
-                        </p>
-                        <p
-                          className="mt-0.5 tabular-nums"
-                          style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                        >
-                          {index + 1} · {formatFileSize(item.file.size)}
-                          {item.pageCount !== null && (
-                            <>
-                              {' · '}
-                              {item.pageCount} page{item.pageCount === 1 ? '' : 's'}
-                            </>
                           )}
-                        </p>
-                        {item.thumbnailError && (
+                          {!item.thumbnailLoading && item.thumbnailUrl && (
+                            <img
+                              src={item.thumbnailUrl}
+                              alt={`First page preview of ${item.file.name}`}
+                              className="h-full w-full object-cover"
+                              referrerPolicy="no-referrer"
+                            />
+                          )}
+                          {!item.thumbnailLoading && !item.thumbnailUrl && (
+                            item.thumbnailError ? (
+                              <AlertCircle
+                                size={18}
+                                strokeWidth={1.75}
+                                style={{ color: 'var(--color-error)' }}
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <FileText
+                                size={18}
+                                strokeWidth={1.75}
+                                style={{ color: 'var(--color-text-muted)' }}
+                                aria-hidden="true"
+                              />
+                            )
+                          )}
+                        </div>
+
+                        <div className="min-w-0 flex-1">
                           <p
-                            className="mt-1 text-[var(--text-xs)]"
-                            style={{ color: 'var(--color-error)' }}
+                            className="truncate font-medium"
+                            style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                           >
-                            {item.thumbnailError}
+                            {item.file.name}
                           </p>
-                        )}
+                          <p
+                            className="mt-0.5 tabular-nums"
+                            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                          >
+                            {index + 1} · {formatFileSize(item.file.size)}
+                            {item.pageCount !== null && (
+                              <>
+                                {' · '}
+                                {item.pageCount} page{item.pageCount === 1 ? '' : 's'}
+                              </>
+                            )}
+                            {item.needsPassword && ' · Password required'}
+                          </p>
+                          {item.thumbnailError && (
+                            <p
+                              className="mt-1 text-[var(--text-xs)]"
+                              style={{ color: 'var(--color-error)' }}
+                            >
+                              {item.thumbnailError}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex shrink-0 items-center">
+                          <button
+                            type="button"
+                            onClick={() => moveItem(index, index - 1)}
+                            disabled={isProcessing || index === 0}
+                            aria-label={`Move ${item.file.name} up`}
+                            className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
+                            style={{
+                              color: 'var(--color-text-muted)',
+                              outlineColor: 'var(--color-accent)',
+                            }}
+                          >
+                            <ArrowUp size={16} strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveItem(index, index + 1)}
+                            disabled={isProcessing || index === items.length - 1}
+                            aria-label={`Move ${item.file.name} down`}
+                            className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
+                            style={{
+                              color: 'var(--color-text-muted)',
+                              outlineColor: 'var(--color-accent)',
+                            }}
+                          >
+                            <ArrowDown size={16} strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRemove(item.id)}
+                            disabled={isProcessing}
+                            aria-label={`Remove ${item.file.name}`}
+                            className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
+                            style={{
+                              color: 'var(--color-text-muted)',
+                              outlineColor: 'var(--color-accent)',
+                            }}
+                          >
+                            <X size={17} strokeWidth={1.75} aria-hidden="true" />
+                          </button>
+                        </div>
                       </div>
 
-                      <div className="flex shrink-0 items-center">
-                        <button
-                          type="button"
-                          onClick={() => moveItem(index, index - 1)}
-                          disabled={isProcessing || index === 0}
-                          aria-label={`Move ${item.file.name} up`}
-                          className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
-                          style={{
-                            color: 'var(--color-text-muted)',
-                            outlineColor: 'var(--color-accent)',
-                          }}
-                        >
-                          <ArrowUp size={16} strokeWidth={1.75} aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => moveItem(index, index + 1)}
-                          disabled={isProcessing || index === items.length - 1}
-                          aria-label={`Move ${item.file.name} down`}
-                          className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
-                          style={{
-                            color: 'var(--color-text-muted)',
-                            outlineColor: 'var(--color-accent)',
-                          }}
-                        >
-                          <ArrowDown size={16} strokeWidth={1.75} aria-hidden="true" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRemove(item.id)}
-                          disabled={isProcessing}
-                          aria-label={`Remove ${item.file.name}`}
-                          className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
-                          style={{
-                            color: 'var(--color-text-muted)',
-                            outlineColor: 'var(--color-accent)',
-                          }}
-                        >
-                          <X size={17} strokeWidth={1.75} aria-hidden="true" />
-                        </button>
-                      </div>
+                      {item.needsPassword && (
+                        <PdfPasswordPrompt
+                          error={item.passwordError}
+                          busy={item.thumbnailLoading}
+                          note="Used only in memory to unlock this file. Unlocked pages are rebuilt from rendered images when merging."
+                          onSubmit={(pwd) => loadThumbnailForItem(item.id, item.file, pwd)}
+                        />
+                      )}
                     </li>
                   );
                 })}
@@ -414,7 +463,7 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
           <button
             type="button"
             onClick={handleMerge}
-            disabled={items.length < 2 || isProcessing}
+            disabled={items.length < 2 || isProcessing || hasLockedItems}
             className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
             style={{
               backgroundColor: 'var(--color-accent)',
@@ -423,7 +472,13 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {isProcessing ? 'Merging…' : items.length < 2 ? 'Add at least 2 PDFs' : 'Merge PDFs'}
+            {isProcessing
+              ? 'Merging…'
+              : hasLockedItems
+                ? 'Unlock locked PDFs'
+                : items.length < 2
+                  ? 'Add at least 2 PDFs'
+                  : 'Merge PDFs'}
           </button>
         ) : undefined
       }

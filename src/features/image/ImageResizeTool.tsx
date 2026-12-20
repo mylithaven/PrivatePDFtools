@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Lock, Unlock } from 'lucide-react';
+import { AlertTriangle, Lock, Unlock } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
-import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
+import { checkMegapixelLimit, formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   getImageDimensions,
   resizeImage,
@@ -189,6 +189,9 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
   };
 
   const isProcessing = status === 'processing';
+  const mpWarning =
+    (origWidth && origHeight ? checkMegapixelLimit(origWidth, origHeight) : null) ??
+    (computedDims ? checkMegapixelLimit(computedDims.width, computedDims.height) : null);
 
   return (
     <ToolLayout
@@ -252,6 +255,21 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
                   )}
                 </p>
               </div>
+            </div>
+          )}
+
+          {mpWarning && (
+            <div
+              role="alert"
+              className="flex items-start gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)]"
+              style={{
+                backgroundColor: 'var(--color-warning-soft)',
+                color: 'var(--color-warning)',
+                fontSize: 'var(--text-xs)',
+              }}
+            >
+              <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <p className="leading-snug">{mpWarning.message}</p>
             </div>
           )}
         </div>

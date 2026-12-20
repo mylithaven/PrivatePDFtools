@@ -444,3 +444,185 @@ export async function convertImage(
     cleanup();
   }
 }
+
+export interface ImageCropRect {
+  /** Normalized 0..1 coordinates on the oriented (rotated/flipped) image */
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface ImageEditOptions {
+  rotation: number;
+  flipX: boolean;
+  flipY: boolean;
+  /** 50 to 150 (100 = unchanged) */
+  brightness: number;
+  /** 50 to 150 (100 = unchanged) */
+  contrast: number;
+  grayscale: boolean;
+  crop: ImageCropRect;
+  format: 'image/jpeg' | 'image/png' | 'image/webp';
+  quality?: number;
+}
+
+function clamp01(value: number): number {
+  return Math.max(0, Math.min(1, value));
+}
+
+function applyPixelAdjustments(
+  ctx: CanvasRenderingContext2D,
+  width: number,
+  height: number,
+  brightness: number,
+  contrast: number,
+  grayscale: boolean
+): void {
+  const imageData = ctx.getImageData(0, 0, width, height);
+  const data = imageData.data;
+  const bFactor = brightness / 100;
+  const cFactor = contrast / 100;
+
+  for (let i = 0; i < data.length; i += 4) {
+    let r = data[i] * bFactor;
+    let g = data[i + 1] * bFactor;
+    let b = data[i + 2] * bFactor;
+
+    r = (r - 128) * cFactor + 128;
+    g = (g - 128) * cFactor + 128;
+    b = (b - 128) * cFactor + 128;
+
+    if (grayscale) {
+      const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      r = luma;
+      g = luma;
+      b = luma;
+    }
+
+    data[i] = Math.max(0, Math.min(255, r));
+    data[i + 1] = Math.max(0, Math.min(255, g));
+    data[i + 2] = Math.max(0, Math.min(255, b));
+  }
+
+  ctx.putImageData(imageData, 0, 0);
+}
+
+export async function applyImageEdits(
+  file: File,
+  options: ImageEditOptions
+): Promise<ImageTransformResult> {
+  if (!file || file.size === 0) {
+    throw new ToolkitError('INVALID_FILE', `"${file?.name ?? 'Image'}" appears to be empty.`);
+  }
+
+  const { img, cleanup } = await decodeImageFile(file);
+  const orientedCanvas = document.createElement('canvas');
+  const outCanvas = document.createElement('canvas');
+
+  try {
+    const normalizedRot = ((options.rotation % 360) + 360) % 360;
+    const swapSides = normalizedRot === 90 || normalizedRot === 270;
+    const orientedWidth = swapSides ? img.naturalHeight : img.naturalWidth;
+    const orientedHeight = swapSides ? img.naturalWidth : img.naturalHeight;
+
+    orientedCanvas.width = orientedWidth;
+    orientedCanvas.height = orientedHeight;
+    const oCtx = orientedCanvas.getContext('2d');
+    if (!oCtx) {
+      throw new ToolkitError('FILE_TOO_LARGE', 'Not enough browser memory to edit this image.');
+    }
+
+    oCtx.save();
+    oCtx.translate(orientedWidth / 2, orientedHeight / 2);
+    oCtx.rotate((normalizedRot * Math.PI) / 180);
+    oCtx.scale(options.flipX ? -1 : 1, options.flipY ? -1 : 1);
+    oCtx.drawImage(img, -img.naturalWidth / 2, -img.naturalHeight / 2);
+    oCtx.restore();
+
+    const cropX = clamp01(options.crop.x);
+    const cropY = clamp01(options.crop.y);
+    const cropW = Math.max(0.01, Math.min(1 - cropX, options.crop.width));
+    const cropH = Math.max(0.01, Math.min(1 - cropY, options.crop.height));
+
+    const sx = Math.round(cropX * orientedWidth);
+    const sy = Math.round(cropY * orientedHeight);
+    const sw = Math.max(1, Math.round(cropW * orientedWidth));
+    const sh = Math.max(1, Math.round(cropH * orientedHeight));
+
+    outCanvas.width = sw;
+    outCanvas.height = sh;
+    const ctx = outCanvas.getContext('2d');
+    if (!ctx) {
+      throw new ToolkitError('FILE_TOO_LARGE', 'Not enough browser memory to save this image.');
+    }
+
+    if (options.format === 'image/jpeg') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, sw, sh);
+    }
+
+    const supportsFilter = 'filter' in ctx;
+    const needsAdjustment =
+      options.brightness !== 100 || options.contrast !== 100 || options.grayscale;
+
+    if (supportsFilter && needsAdjustment) {
+      ctx.filter = `brightness(${options.brightness}%) contrast(${options.contrast}%)${
+        options.grayscale ? ' grayscale(100%)' : ''
+      }`;
+    }
+
+    ctx.drawImage(orientedCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    if (supportsFilter) {
+      ctx.filter = 'none';
+    } else if (needsAdjustment) {
+      applyPixelAdjustments(ctx, sw, sh, options.brightness, options.contrast, options.grayscale);
+    }
+
+    const quality =
+      options.format === 'image/png'
+        ? undefined
+        : Math.max(0.1, Math.min(1, options.quality ?? 0.92));
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      outCanvas.toBlob(
+        (b) =>
+          b
+            ? resolve(b)
+            : reject(new ToolkitError('UNSUPPORTED_FORMAT', 'Could not export edited image.')),
+        options.format,
+        quality
+      );
+    });
+
+    if (options.format === 'image/webp' && blob.type !== 'image/webp') {
+      throw new ToolkitError(
+        'UNSUPPORTED_FORMAT',
+        'WebP encoding is not supported in this browser. Try JPG or PNG.'
+      );
+    }
+
+    const ext = extensionForMime(options.format);
+    const name = `${getBaseName(file.name)}-edited.${ext}`;
+
+    return {
+      name,
+      blob,
+      originalSize: file.size,
+      newSize: blob.size,
+      width: sw,
+      height: sh,
+      originalWidth: img.naturalWidth,
+      originalHeight: img.naturalHeight,
+    };
+  } catch (err) {
+    throw normalizeError(err);
+  } finally {
+    orientedCanvas.width = 0;
+    orientedCanvas.height = 0;
+    outCanvas.width = 0;
+    outCanvas.height = 0;
+    cleanup();
+  }
+}

@@ -1,16 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { AlertTriangle, X } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
-import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
+import { checkMegapixelLimit, formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
-  compressImagesBatch,
   getImageDimensions,
   type CompressImageFormat,
   type CompressedImageResult,
 } from '../../services/imageService';
+import { runCompressInWorker } from '../../services/imageWorkerClient';
 import { createZipBlob } from '../../services/zipService';
 
 interface CompressItem {
@@ -112,7 +112,7 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
     setStatusMessage('Preparing images…');
 
     try {
-      const results = await compressImagesBatch(
+      const results = await runCompressInWorker(
         items.map((i) => i.file),
         { format, quality: quality / 100 },
         (pct, msg) => {
@@ -273,6 +273,15 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                               {item.width}×{item.height}
                             </>
                           )}
+                        </p>
+                      )}
+                      {item.width && item.height && checkMegapixelLimit(item.width, item.height) && (
+                        <p
+                          className="mt-1 flex items-center gap-1 text-[var(--text-xs)]"
+                          style={{ color: 'var(--color-warning)' }}
+                        >
+                          <AlertTriangle size={13} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                          <span>{checkMegapixelLimit(item.width, item.height)?.message}</span>
                         </p>
                       )}
                     </div>

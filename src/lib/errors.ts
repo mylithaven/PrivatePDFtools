@@ -2,6 +2,7 @@ export type ToolkitErrorCode =
   | 'INVALID_FILE'
   | 'CORRUPTED_PDF'
   | 'ENCRYPTED_PDF'
+  | 'WRONG_PASSWORD'
   | 'FILE_TOO_LARGE'
   | 'UNSUPPORTED_FORMAT'
   | 'UNKNOWN';
@@ -9,7 +10,8 @@ export type ToolkitErrorCode =
 const FRIENDLY_MESSAGES: Record<ToolkitErrorCode, string> = {
   INVALID_FILE: 'This file could not be read. Please choose a valid file and try again.',
   CORRUPTED_PDF: 'This PDF appears to be damaged or unreadable. Try another copy of the file.',
-  ENCRYPTED_PDF: 'This PDF is password-protected. Please unlock it before processing.',
+  ENCRYPTED_PDF: 'This PDF is password-protected. Enter the password to unlock it.',
+  WRONG_PASSWORD: 'Incorrect password. Please try again.',
   FILE_TOO_LARGE: 'This file is too large to process safely in your browser. Try a smaller file.',
   UNSUPPORTED_FORMAT: 'This file format is not supported by this tool.',
   UNKNOWN: 'Something went wrong while processing your file. Please try again.',
@@ -39,6 +41,10 @@ export function normalizeError(error: unknown): ToolkitError {
     error && typeof error === 'object' && 'name' in error
       ? String((error as { name: unknown }).name)
       : '';
+  const rawCode =
+    error && typeof error === 'object' && 'code' in error
+      ? Number((error as { code: unknown }).code)
+      : NaN;
   const rawMessage =
     error instanceof Error
       ? error.message
@@ -48,10 +54,17 @@ export function normalizeError(error: unknown): ToolkitError {
 
   const haystack = `${rawName} ${rawMessage}`.toLowerCase();
 
+  if (rawName === 'PasswordException' || haystack.includes('incorrect password')) {
+    if (rawCode === 2 || haystack.includes('incorrect password') || haystack.includes('wrong password')) {
+      return new ToolkitError('WRONG_PASSWORD', undefined, error);
+    }
+    return new ToolkitError('ENCRYPTED_PDF', undefined, error);
+  }
+
   if (
     haystack.includes('password') ||
     haystack.includes('encrypted') ||
-    rawName === 'PasswordException'
+    rawName === 'EncryptedPDFError'
   ) {
     return new ToolkitError('ENCRYPTED_PDF', undefined, error);
   }
@@ -101,4 +114,13 @@ export function normalizeError(error: unknown): ToolkitError {
 
 export function getFriendlyErrorMessage(error: unknown): string {
   return normalizeError(error).friendlyMessage;
+}
+
+export function isPasswordRequiredError(error: unknown): boolean {
+  const code = normalizeError(error).code;
+  return code === 'ENCRYPTED_PDF' || code === 'WRONG_PASSWORD';
+}
+
+export function isWrongPasswordError(error: unknown): boolean {
+  return normalizeError(error).code === 'WRONG_PASSWORD';
 }

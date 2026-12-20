@@ -58,6 +58,41 @@ export const TOOL_ROUTES: ToolRoute[] = [
     component: lazy(() => import('./features/pdf/PdfToImagesTool')),
   },
   {
+    path: '/pdf/metadata',
+    category: 'pdf',
+    title: 'PDF Metadata',
+    description: 'View and clear standard document info fields from a PDF.',
+    component: lazy(() => import('./features/pdf/PdfMetadataTool')),
+  },
+  {
+    path: '/pdf/watermark',
+    category: 'pdf',
+    title: 'Watermark & Page Numbers',
+    description: 'Add text watermarks and page numbers to selected pages.',
+    component: lazy(() => import('./features/pdf/WatermarkPageNumbersTool')),
+  },
+  {
+    path: '/pdf/text-to-pdf',
+    category: 'pdf',
+    title: 'Text to PDF',
+    description: 'Turn pasted text or a .txt file into a paginated PDF.',
+    component: lazy(() => import('./features/pdf/TextToPdfTool')),
+  },
+  {
+    path: '/pdf/to-text',
+    category: 'pdf',
+    title: 'PDF to Text',
+    description: 'Extract selectable text from a PDF to copy or download as .txt.',
+    component: lazy(() => import('./features/pdf/PdfToTextTool')),
+  },
+  {
+    path: '/pdf/compress',
+    category: 'pdf',
+    title: 'Compress PDF',
+    description: 'Re-render pages as JPEG at chosen DPI and quality to reduce size.',
+    component: lazy(() => import('./features/pdf/CompressPdfTool')),
+  },
+  {
     path: '/image/compress',
     category: 'image',
     title: 'Image Compress',
@@ -77,6 +112,13 @@ export const TOOL_ROUTES: ToolRoute[] = [
     title: 'Image Convert',
     description: 'Convert between JPG, PNG, WebP, and BMP formats.',
     component: lazy(() => import('./features/image/ImageConvertTool')),
+  },
+  {
+    path: '/image/editor',
+    category: 'image',
+    title: 'Image Editor',
+    description: 'Crop, rotate, flip, and adjust brightness, contrast, or grayscale.',
+    component: lazy(() => import('./features/image/ImageEditorTool')),
   },
 ];
 
