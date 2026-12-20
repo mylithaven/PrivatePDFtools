@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useState, type MouseEvent } from 'react';
 import { Menu, X } from 'lucide-react';
+import { getPathForNavItem } from '../routes';
 import { PWAInstallButton } from './PWAInstallButton';
 
 export type NavItemId = 'home' | 'pdf' | 'image' | 'privacy';
@@ -17,7 +18,7 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 interface NavbarProps {
-  activeItem: NavItemId;
+  activeItem: NavItemId | null;
   onSelect: (id: NavItemId) => void;
 }
 
@@ -27,6 +28,14 @@ export function Navbar({ activeItem, onSelect }: NavbarProps) {
   const handleSelect = (id: NavItemId) => {
     onSelect(id);
     setMenuOpen(false);
+  };
+
+  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, id: NavItemId) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+      return;
+    }
+    e.preventDefault();
+    handleSelect(id);
   };
 
   return (
@@ -45,11 +54,8 @@ export function Navbar({ activeItem, onSelect }: NavbarProps) {
         }}
       >
         <a
-          href="#home"
-          onClick={(e) => {
-            e.preventDefault();
-            handleSelect('home');
-          }}
+          href="/"
+          onClick={(e) => handleLinkClick(e, 'home')}
           className="shrink-0 whitespace-nowrap font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4"
           style={{
             color: 'var(--color-text)',
@@ -70,11 +76,8 @@ export function Navbar({ activeItem, onSelect }: NavbarProps) {
             return (
               <a
                 key={item.id}
-                href={`#${item.id}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleSelect(item.id);
-                }}
+                href={getPathForNavItem(item.id)}
+                onClick={(e) => handleLinkClick(e, item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className="relative shrink-0 whitespace-nowrap py-1 text-[var(--text-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4"
                 style={{
@@ -131,11 +134,8 @@ export function Navbar({ activeItem, onSelect }: NavbarProps) {
               return (
                 <li key={item.id}>
                   <a
-                    href={`#${item.id}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      handleSelect(item.id);
-                    }}
+                    href={getPathForNavItem(item.id)}
+                    onClick={(e) => handleLinkClick(e, item.id)}
                     aria-current={isActive ? 'page' : undefined}
                     className="flex min-h-[44px] items-center rounded-[var(--radius-sm)] px-[var(--space-3)] text-[var(--text-base)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
                     style={{

@@ -16,3 +16,9 @@ export {
   type FileSizeWarning,
   type MegapixelWarning,
 } from './limits';
+export {
+  SITE_URL,
+  buildCanonicalUrl,
+  useSeo,
+  type UseSeoOptions,
+} from './seo';

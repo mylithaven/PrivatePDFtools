@@ -1,0 +1,338 @@
+export interface ToolFaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface ToolGuideContent {
+  steps: [string, string, string];
+  privacyLines: [string, string];
+  faqs: [ToolFaqItem, ToolFaqItem, ToolFaqItem];
+}
+
+export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
+  '/pdf/merge': {
+    steps: [
+      'Drop two or more PDF files into the picker.',
+      'Drag files or use the arrow buttons to set the exact order.',
+      'Click Merge PDFs and download the combined document.',
+    ],
+    privacyLines: [
+      'Pages are combined locally in your browser memory using pdf-lib, with zero file uploads.',
+      'Removing files, resetting the tool, or closing the tab clears your PDFs from memory.',
+    ],
+    faqs: [
+      {
+        question: 'Can I reorder pages or files before merging?',
+        answer: 'You can reorder the PDF files in the list before merging. To reorder individual pages afterward, open the result in Page Editor.',
+      },
+      {
+        question: 'What happens if one of my PDFs is password-protected?',
+        answer: 'You will be prompted for the password so the tool can unlock that file in memory on your device.',
+      },
+      {
+        question: 'Is there a file size limit?',
+        answer: 'There is no server limit, but browser memory limits apply. Warnings appear above 50 MB per file or 200 MB total.',
+      },
+    ],
+  },
+  '/pdf/split': {
+    steps: [
+      'Choose a PDF file from your device.',
+      'Pick custom page ranges or choose to split every page into its own PDF.',
+      'Download the split PDF or a ZIP archive containing all generated files.',
+    ],
+    privacyLines: [
+      'Your PDF is split directly in browser memory using pdf-lib and packaged with JSZip.',
+      'No document pages or extracted ranges are sent over the network.',
+    ],
+    faqs: [
+      {
+        question: 'How should I write custom page ranges?',
+        answer: 'Use commas and hyphens, such as "1-3, 5, 8-10". Each range can be saved as its own file.',
+      },
+      {
+        question: 'Does splitting re-compress or lower page quality?',
+        answer: 'No. Existing PDF pages are copied into new PDFs without re-rendering them.',
+      },
+      {
+        question: 'When does Split PDF download a ZIP file?',
+        answer: 'Whenever your split produces more than one output PDF, the files are bundled into a single ZIP download.',
+      },
+    ],
+  },
+  '/pdf/extract': {
+    steps: [
+      'Open a PDF to render thumbnails for every page.',
+      'Click the pages you want to keep, or enter a selection range.',
+      'Save the chosen pages as one PDF or separate files in a ZIP.',
+    ],
+    privacyLines: [
+      'Thumbnails are rendered locally by pdf.js and pages are extracted by pdf-lib inside your browser.',
+      'Your original document stays on your device from start to finish.',
+    ],
+    faqs: [
+      {
+        question: 'Can I extract non-adjacent pages into a single PDF?',
+        answer: 'Yes. Select any combination of pages and export them together as one combined PDF.',
+      },
+      {
+        question: 'Does extracting pages modify my original PDF?',
+        answer: 'No. Your source file stays untouched and a new file is generated for download.',
+      },
+      {
+        question: 'Why do thumbnails load gradually on large PDFs?',
+        answer: 'Each page preview is rendered locally on your device CPU to avoid spiking browser memory.',
+      },
+    ],
+  },
+  '/pdf/editor': {
+    steps: [
+      'Load a PDF to view thumbnail cards for all pages.',
+      'Reorder, rotate, duplicate, delete, or reverse pages as needed.',
+      'Export and download the updated PDF.',
+    ],
+    privacyLines: [
+      'Previews and edits run locally with pdf.js and pdf-lib inside your browser memory.',
+      'Nothing is uploaded, saved on a server, or tracked.',
+    ],
+    faqs: [
+      {
+        question: 'Can I undo edits before downloading?',
+        answer: 'You can keep adjusting pages or click Reset to reload from scratch without touching your original file.',
+      },
+      {
+        question: 'Are page rotations preserved in the downloaded PDF?',
+        answer: 'Yes. Each page rotation is saved into the exported PDF using pdf-lib.',
+      },
+      {
+        question: 'Can I insert blank pages or resize pages here?',
+        answer: 'Use the separate Page Tools page to insert blank pages or resize pages to A4 or Letter.',
+      },
+    ],
+  },
+  '/pdf/page-tools': {
+    steps: [
+      'Select a PDF file from your device.',
+      'Enable blank page insertion (position and count) and/or A4 or Letter resizing.',
+      'Click Apply and download the updated PDF.',
+    ],
+    privacyLines: [
+      'Blank pages and resizing are applied locally in browser memory using pdf-lib.',
+      'Your document never leaves your device.',
+    ],
+    faqs: [
+      {
+        question: 'Where can I insert blank pages?',
+        answer: 'You can add 1 to 100 blank pages at the start, end, or before or after any specific page number.',
+      },
+      {
+        question: 'Does resizing to A4 or Letter crop my pages?',
+        answer: 'No. Existing pages are scaled proportionally and centered to fit inside the chosen target page size.',
+      },
+      {
+        question: 'Can I insert blank pages and resize all pages at the same time?',
+        answer: 'Yes. Both options can be enabled together and applied in a single pass.',
+      },
+    ],
+  },
+  '/pdf/images-to-pdf': {
+    steps: [
+      'Add one or more JPG, PNG, or WebP images.',
+      'Drag to reorder images and choose page size, orientation, and margins.',
+      'Build and download the resulting PDF.',
+    ],
+    privacyLines: [
+      'Images are read locally in browser memory and embedded into a PDF with pdf-lib.',
+      'Your photos never touch a remote server.',
+    ],
+    faqs: [
+      {
+        question: 'Which image formats are supported?',
+        answer: 'JPG, PNG, and WebP images are supported directly in the browser.',
+      },
+      {
+        question: 'Can each PDF page match the size of its image?',
+        answer: 'Yes. Pick "Match image" for native dimensions, or pick A4 or Letter for uniform document pages.',
+      },
+      {
+        question: 'Does image order affect the PDF page order?',
+        answer: 'Yes. Pages appear in the exact order shown in your image list.',
+      },
+    ],
+  },
+  '/pdf/to-images': {
+    steps: [
+      'Open a PDF file from your device.',
+      'Choose JPG, PNG, or WebP output format and a DPI resolution (72 to 300).',
+      'Export the pages and download them individually or as a ZIP.',
+    ],
+    privacyLines: [
+      'Each page is rendered onto a local HTML canvas by pdf.js inside your browser.',
+      'Converted images remain in local memory until you save them.',
+    ],
+    faqs: [
+      {
+        question: 'Which image format should I choose?',
+        answer: 'PNG preserves crisp edges and text, while JPG and WebP produce much smaller files.',
+      },
+      {
+        question: 'Why does 300 DPI take longer or use more memory?',
+        answer: 'Higher DPI multiplies canvas pixel dimensions, which requires more device memory per page.',
+      },
+      {
+        question: 'How are multi-page exports packaged?',
+        answer: 'Single-page exports download directly as an image; multi-page exports download as a ZIP archive.',
+      },
+    ],
+  },
+  '/pdf/metadata': {
+    steps: [
+      'Select a PDF to inspect its Title, Author, Subject, Keywords, Creator, and Producer fields.',
+      'Edit any field or clear the standard metadata values.',
+      'Save and download the updated PDF.',
+    ],
+    privacyLines: [
+      'Document metadata is read and updated locally in browser memory via pdf-lib.',
+      'Neither your PDF content nor its metadata is uploaded.',
+    ],
+    faqs: [
+      {
+        question: 'Does clearing fields remove every piece of metadata in the PDF?',
+        answer: 'No. Standard document info fields are cleared, but custom XMP streams or embedded objects may remain.',
+      },
+      {
+        question: 'Are the pages or text inside my PDF changed?',
+        answer: 'No. Only the standard PDF metadata fields are modified when saving.',
+      },
+      {
+        question: 'Can I view metadata without saving a new file?',
+        answer: 'Yes. Dropping a PDF immediately shows the current values on screen.',
+      },
+    ],
+  },
+  '/pdf/watermark': {
+    steps: [
+      'Load a PDF file and choose all pages or a custom page range.',
+      'Customize your text watermark, page numbers, or both.',
+      'Click Apply and download the stamped PDF.',
+    ],
+    privacyLines: [
+      'Watermarks and page numbers are drawn locally onto pages using pdf-lib.',
+      'Your file stays inside your browser memory the entire time.',
+    ],
+    faqs: [
+      {
+        question: 'Can I add page numbers without a watermark?',
+        answer: 'Yes. Toggle the text watermark off and keep page numbers enabled.',
+      },
+      {
+        question: 'Can I skip cover pages when stamping?',
+        answer: 'Yes. Switch Pages to update to Custom range and list only the pages you want stamped.',
+      },
+      {
+        question: 'What page number formats are available?',
+        answer: 'You can choose plain numbers (1), "Page 1", "1 / N", or "Page 1 of N" with a custom starting number.',
+      },
+    ],
+  },
+  '/pdf/text-to-pdf': {
+    steps: [
+      'Type or paste text, or load a plain .txt file.',
+      'Select page size (A4 or Letter), font size, and page margins.',
+      'Click Create PDF and download your document.',
+    ],
+    privacyLines: [
+      'Text layout and pagination run locally in browser memory using pdf-lib.',
+      'Your notes and text files are never uploaded anywhere.',
+    ],
+    faqs: [
+      {
+        question: 'Does long text wrap across multiple pages automatically?',
+        answer: 'Yes. Lines wrap to fit the chosen page width and flow onto new pages automatically.',
+      },
+      {
+        question: 'Can I upload a .txt file instead of pasting?',
+        answer: 'Yes. You can load a local .txt file directly into the editor before generating the PDF.',
+      },
+      {
+        question: 'Which characters are supported?',
+        answer: 'Standard PDF built-in Helvetica (WinAnsi) characters are supported cleanly.',
+      },
+    ],
+  },
+  '/pdf/to-text': {
+    steps: [
+      'Select a PDF file from your device.',
+      'Choose whether to include page header separators.',
+      'Extract text, then copy it or download it as a .txt file.',
+    ],
+    privacyLines: [
+      'Text items are read locally in browser memory with pdf.js.',
+      'No document text is sent to any server.',
+    ],
+    faqs: [
+      {
+        question: 'Why did my PDF return no selectable text?',
+        answer: 'Scanned PDFs store pages as images rather than text. Use Scanned PDF to Text (OCR) for those files.',
+      },
+      {
+        question: 'Can I turn off the page separator headers?',
+        answer: 'Yes. Toggle page headers off before copying or downloading the .txt output.',
+      },
+      {
+        question: 'Does this tool use OCR?',
+        answer: 'No. PDF to Text extracts embedded selectable text quickly without running OCR.',
+      },
+    ],
+  },
+  '/pdf/compress': {
+    steps: [
+      'Open a PDF file on your device.',
+      'Pick a target DPI and JPEG quality, noting that text becomes non-selectable.',
+      'Compress pages one at a time and compare before and after file sizes.',
+    ],
+    privacyLines: [
+      'Each page is rendered on a local canvas and rebuilt with pdf-lib inside your browser.',
+      'Your PDF never leaves your device.',
+    ],
+    faqs: [
+      {
+        question: 'Why does text become non-selectable after compression?',
+        answer: 'Pages are re-rendered as JPEG images to reduce size, which flattens selectable text into pixels.',
+      },
+      {
+        question: 'What if the compressed PDF ends up larger than the original?',
+        answer: 'The tool shows both sizes, warns you if the new file is larger, and offers a download button for the original file.',
+      },
+      {
+        question: 'Why are pages processed one by one?',
+        answer: 'Processing sequentially keeps browser memory usage lower on large documents.',
+      },
+    ],
+  },
+  '/pdf/ocr': {
+    steps: [
+      'Select a scanned PDF and choose a render DPI (150, 200, or 300).',
+      'Click Run OCR to render and recognize each page one at a time.',
+      'Copy the combined text or download it as a .txt file.',
+    ],
+    privacyLines: [
+      'Pages render with pdf.js and run through local bundled Tesseract.js files in a Web Worker.',
+      'No page images, OCR data, or recognized text are sent to external servers or CDNs.',
+    ],
+    faqs: [
+      {
+        question: 'Which languages does Scanned PDF to Text support?',
+        answer: 'OCR currently supports English only, using the bundled local English language data.',
+      },
+      {
+        question: 'Can I stop a long OCR job partway through?',
+        answer: 'Yes. Click Cancel at any time to terminate the OCR worker.',
+      },
+      {
+        question: 'Can I cache the OCR files for offline use?',
+        answer: 'Yes. Click "Make OCR available offline" on the page to store the local worker, WASM cores, and language data in browser cache.',
+      },
+    ],
+  },
+};

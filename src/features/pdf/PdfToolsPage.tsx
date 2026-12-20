@@ -1,5 +1,6 @@
+import type { MouseEvent } from 'react';
 import { ChevronRight } from 'lucide-react';
-import { TOOL_ROUTES } from '../../routes';
+import { TOOL_ROUTES, isModifiedLinkClick } from '../../routes';
 
 export interface ToolSectionPageProps {
   onOpenTool: (routePath: string) => void;
@@ -7,6 +8,12 @@ export interface ToolSectionPageProps {
 
 export function PdfToolsPage({ onOpenTool }: ToolSectionPageProps) {
   const pdfTools = TOOL_ROUTES.filter((route) => route.category === 'pdf');
+
+  const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
+    if (isModifiedLinkClick(e)) return;
+    e.preventDefault();
+    onOpenTool(path);
+  };
 
   return (
     <section
@@ -28,10 +35,10 @@ export function PdfToolsPage({ onOpenTool }: ToolSectionPageProps) {
 
       <div className="mt-[var(--space-6)] grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
         {pdfTools.map((tool) => (
-          <button
+          <a
             key={tool.path}
-            type="button"
-            onClick={() => onOpenTool(tool.path)}
+            href={tool.path}
+            onClick={(e) => handleLinkClick(e, tool.path)}
             className="flex min-h-[72px] w-full items-center justify-between gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               backgroundColor: 'var(--color-surface)',
@@ -60,7 +67,7 @@ export function PdfToolsPage({ onOpenTool }: ToolSectionPageProps) {
               style={{ color: 'var(--color-text-muted)' }}
               aria-hidden="true"
             />
-          </button>
+          </a>
         ))}
       </div>
     </section>

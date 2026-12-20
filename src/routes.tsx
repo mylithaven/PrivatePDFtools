@@ -1,170 +1,83 @@
-import { lazy, useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent } from 'react';
+import { lazy, useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent, type MouseEvent } from 'react';
 import type { NavItemId } from './components/Navbar';
+import { buildCanonicalUrl, type UseSeoOptions } from './lib/seo';
+import { STATIC_PAGE_SEO, TOOL_ROUTE_META, type ToolRouteMeta } from './routeMeta';
+
+export function isModifiedLinkClick(e: MouseEvent<HTMLAnchorElement>): boolean {
+  return e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
+}
 
 export interface ToolRouteProps {
   onBack: () => void;
 }
 
-export interface ToolRoute {
-  path: string;
-  category: 'pdf' | 'image';
-  title: string;
-  description: string;
+export interface ToolRoute extends ToolRouteMeta {
   component: LazyExoticComponent<ComponentType<ToolRouteProps>>;
 }
 
-// Register lazy-loaded tool pages here as each tool is added.
-export const TOOL_ROUTES: ToolRoute[] = [
-  {
-    path: '/pdf/merge',
-    category: 'pdf',
-    title: 'Merge PDF',
-    description: 'Combine multiple PDFs into one file and reorder pages.',
-    component: lazy(() => import('./features/pdf/MergePdfTool')),
-  },
-  {
-    path: '/pdf/split',
-    category: 'pdf',
-    title: 'Split PDF',
-    description: 'Split by page ranges or save every page as its own file.',
-    component: lazy(() => import('./features/pdf/SplitPdfTool')),
-  },
-  {
-    path: '/pdf/extract',
-    category: 'pdf',
-    title: 'Extract Pages',
-    description: 'Pick pages by thumbnail to save as a new PDF or ZIP.',
-    component: lazy(() => import('./features/pdf/ExtractPagesTool')),
-  },
-  {
-    path: '/pdf/editor',
-    category: 'pdf',
-    title: 'Page Editor',
-    description: 'Delete, duplicate, rotate, reorder, and reverse pages.',
-    component: lazy(() => import('./features/pdf/PageEditorTool')),
-  },
-  {
-    path: '/pdf/page-tools',
-    category: 'pdf',
-    title: 'Page Tools',
-    description: 'Insert blank pages and resize pages to A4 or Letter.',
-    component: lazy(() => import('./features/pdf/PageToolsTool')),
-  },
-  {
-    path: '/pdf/images-to-pdf',
-    category: 'pdf',
-    title: 'Images to PDF',
-    description: 'Combine multiple images into a single PDF document.',
-    component: lazy(() => import('./features/pdf/ImagesToPdfTool')),
-  },
-  {
-    path: '/pdf/to-images',
-    category: 'pdf',
-    title: 'PDF to Images',
-    description: 'Export PDF pages as JPG, PNG, or WebP with selectable DPI.',
-    component: lazy(() => import('./features/pdf/PdfToImagesTool')),
-  },
-  {
-    path: '/pdf/metadata',
-    category: 'pdf',
-    title: 'PDF Metadata',
-    description: 'View and clear standard document info fields from a PDF.',
-    component: lazy(() => import('./features/pdf/PdfMetadataTool')),
-  },
-  {
-    path: '/pdf/watermark',
-    category: 'pdf',
-    title: 'Watermark & Page Numbers',
-    description: 'Add text watermarks and page numbers to selected pages.',
-    component: lazy(() => import('./features/pdf/WatermarkPageNumbersTool')),
-  },
-  {
-    path: '/pdf/text-to-pdf',
-    category: 'pdf',
-    title: 'Text to PDF',
-    description: 'Turn pasted text or a .txt file into a paginated PDF.',
-    component: lazy(() => import('./features/pdf/TextToPdfTool')),
-  },
-  {
-    path: '/pdf/to-text',
-    category: 'pdf',
-    title: 'PDF to Text',
-    description: 'Extract selectable text from a PDF to copy or download as .txt.',
-    component: lazy(() => import('./features/pdf/PdfToTextTool')),
-  },
-  {
-    path: '/pdf/compress',
-    category: 'pdf',
-    title: 'Compress PDF',
-    description: 'Re-render pages as JPEG at chosen DPI and quality to reduce size.',
-    component: lazy(() => import('./features/pdf/CompressPdfTool')),
-  },
-  {
-    path: '/pdf/ocr',
-    category: 'pdf',
-    title: 'Scanned PDF to Text',
-    description: 'Run local OCR page by page on scanned PDFs (English).',
-    component: lazy(() => import('./features/pdf/ScannedPdfToTextTool')),
-  },
-  {
-    path: '/image/compress',
-    category: 'image',
-    title: 'Image Compress',
-    description: 'Reduce image file size with quality slider or target size.',
-    component: lazy(() => import('./features/image/ImageCompressTool')),
-  },
-  {
-    path: '/image/resize',
-    category: 'image',
-    title: 'Image Resize',
-    description: 'Resize by pixels, percentage, or common presets.',
-    component: lazy(() => import('./features/image/ImageResizeTool')),
-  },
-  {
-    path: '/image/convert',
-    category: 'image',
-    title: 'Image Convert',
-    description: 'Convert between JPG, PNG, WebP, and BMP formats.',
-    component: lazy(() => import('./features/image/ImageConvertTool')),
-  },
-  {
-    path: '/image/editor',
-    category: 'image',
-    title: 'Image Editor',
-    description: 'Crop, rotate, flip, and adjust brightness, contrast, or grayscale.',
-    component: lazy(() => import('./features/image/ImageEditorTool')),
-  },
-  {
-    path: '/image/metadata',
-    category: 'image',
-    title: 'Image Metadata',
-    description: 'Inspect EXIF/GPS tags and strip metadata via canvas re-encode.',
-    component: lazy(() => import('./features/image/ImageMetadataTool')),
-  },
-  {
-    path: '/image/ocr',
-    category: 'image',
-    title: 'Image OCR',
-    description: 'Extract English text from images locally with Tesseract.js.',
-    component: lazy(() => import('./features/image/ImageOcrTool')),
-  },
-];
+const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRouteProps>>> = {
+  '/pdf/merge': lazy(() => import('./features/pdf/MergePdfTool')),
+  '/pdf/split': lazy(() => import('./features/pdf/SplitPdfTool')),
+  '/pdf/extract': lazy(() => import('./features/pdf/ExtractPagesTool')),
+  '/pdf/editor': lazy(() => import('./features/pdf/PageEditorTool')),
+  '/pdf/page-tools': lazy(() => import('./features/pdf/PageToolsTool')),
+  '/pdf/images-to-pdf': lazy(() => import('./features/pdf/ImagesToPdfTool')),
+  '/pdf/to-images': lazy(() => import('./features/pdf/PdfToImagesTool')),
+  '/pdf/metadata': lazy(() => import('./features/pdf/PdfMetadataTool')),
+  '/pdf/watermark': lazy(() => import('./features/pdf/WatermarkPageNumbersTool')),
+  '/pdf/text-to-pdf': lazy(() => import('./features/pdf/TextToPdfTool')),
+  '/pdf/to-text': lazy(() => import('./features/pdf/PdfToTextTool')),
+  '/pdf/compress': lazy(() => import('./features/pdf/CompressPdfTool')),
+  '/pdf/ocr': lazy(() => import('./features/pdf/ScannedPdfToTextTool')),
+  '/image/compress': lazy(() => import('./features/image/ImageCompressTool')),
+  '/image/resize': lazy(() => import('./features/image/ImageResizeTool')),
+  '/image/convert': lazy(() => import('./features/image/ImageConvertTool')),
+  '/image/editor': lazy(() => import('./features/image/ImageEditorTool')),
+  '/image/metadata': lazy(() => import('./features/image/ImageMetadataTool')),
+  '/image/ocr': lazy(() => import('./features/image/ImageOcrTool')),
+};
+
+// Register lazy-loaded tool pages in src/routeMeta.ts and TOOL_COMPONENTS above.
+export const TOOL_ROUTES: ToolRoute[] = TOOL_ROUTE_META.map((meta) => ({
+  ...meta,
+  component: TOOL_COMPONENTS[meta.path],
+}));
 
 export const PdfToolsPageLazy = lazy(() => import('./features/pdf/PdfToolsPage'));
 export const ImageToolsPageLazy = lazy(() => import('./features/image/ImageToolsPage'));
 
-export function normalizeHashPath(hash: string): string {
-  const raw = hash.replace(/^#/, '').trim();
-  if (!raw || raw === '/') return '/';
-  const withLeadingSlash = raw.startsWith('/') ? raw : `/${raw}`;
+export function normalizePath(rawPath: string): string {
+  const trimmed = rawPath.replace(/^#/, '').split('?')[0].trim();
+  if (!trimmed || trimmed === '/') return '/';
+  const withLeadingSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
   return withLeadingSlash.replace(/\/+$/, '') || '/';
 }
 
-export function getNavItemForPath(path: string): NavItemId {
-  if (path === '/pdf' || path.startsWith('/pdf/')) return 'pdf';
-  if (path === '/image' || path.startsWith('/image/')) return 'image';
+function getTargetPathFromHash(hash: string): string | null {
+  const trimmed = hash.trim();
+  if (!trimmed || trimmed === '#') return null;
+  if (trimmed.startsWith('#/')) {
+    return normalizePath(trimmed);
+  }
+  if (trimmed === '#home') return '/';
+  if (trimmed === '#pdf' || trimmed === '#image' || trimmed === '#privacy') {
+    return `/${trimmed.slice(1)}`;
+  }
+  return null;
+}
+
+function getCurrentPath(): string {
+  if (typeof window === 'undefined') return '/';
+  return getTargetPathFromHash(window.location.hash) ?? normalizePath(window.location.pathname);
+}
+
+export function getNavItemForPath(path: string): NavItemId | null {
+  if (path === '/') return 'home';
+  if (path === '/pdf') return 'pdf';
+  if (path === '/image') return 'image';
   if (path === '/privacy') return 'privacy';
-  return 'home';
+  const matched = findToolRoute(path);
+  return matched ? matched.category : null;
 }
 
 export function getPathForNavItem(item: NavItemId): string {
@@ -185,26 +98,91 @@ export function findToolRoute(path: string): ToolRoute | undefined {
   return TOOL_ROUTES.find((route) => route.path === path);
 }
 
+export function getSeoForPath(path: string): UseSeoOptions {
+  const matchedTool = findToolRoute(path);
+  if (matchedTool) {
+    return {
+      title: matchedTool.seoTitle,
+      description: matchedTool.seoDescription,
+      path: matchedTool.path,
+      jsonLd: {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        name: `${matchedTool.title} – Private Toolkit`,
+        url: buildCanonicalUrl(matchedTool.path),
+        applicationCategory: 'UtilitiesApplication',
+        operatingSystem: 'All',
+        browserRequirements: 'Requires JavaScript. Runs locally in a modern web browser.',
+        isAccessibleForFree: true,
+        description: matchedTool.seoDescription,
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+      },
+    };
+  }
+
+  const staticPage = STATIC_PAGE_SEO.find((page) => page.path === path);
+  if (staticPage) {
+    return {
+      title: staticPage.seoTitle,
+      description: staticPage.seoDescription,
+      path: staticPage.path,
+    };
+  }
+
+  return {
+    title: 'Page Not Found | Private Toolkit',
+    description:
+      'The requested page was not found in Private Toolkit. Return home to browse local PDF and image tools.',
+    path,
+    noindex: true,
+  };
+}
+
 export function useHashRoute() {
-  const [path, setPath] = useState<string>(() =>
-    normalizeHashPath(typeof window !== 'undefined' ? window.location.hash : '')
-  );
+  const [path, setPath] = useState<string>(() => getCurrentPath());
 
   useEffect(() => {
-    const handleHashChange = () => {
-      setPath(normalizeHashPath(window.location.hash));
+    const redirectIfHash = () => {
+      const hashTarget = getTargetPathFromHash(window.location.hash);
+      if (hashTarget !== null) {
+        const nextUrl = `${hashTarget}${window.location.search}`;
+        window.history.replaceState(null, '', nextUrl);
+        setPath(hashTarget);
+        return true;
+      }
+      return false;
     };
+
+    redirectIfHash();
+
+    const handlePopState = () => {
+      if (!redirectIfHash()) {
+        setPath(normalizePath(window.location.pathname));
+      }
+    };
+
+    const handleHashChange = () => {
+      redirectIfHash();
+    };
+
+    window.addEventListener('popstate', handlePopState);
     window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
+    return () => {
+      window.removeEventListener('popstate', handlePopState);
+      window.removeEventListener('hashchange', handleHashChange);
+    };
   }, []);
 
   const navigate = useCallback((nextPath: string) => {
-    const normalized = normalizeHashPath(nextPath);
-    if (window.location.hash !== `#${normalized}`) {
-      window.location.hash = `#${normalized}`;
-    } else {
-      setPath(normalized);
+    const normalized = normalizePath(nextPath);
+    if (window.location.pathname !== normalized || window.location.hash) {
+      window.history.pushState(null, '', normalized);
     }
+    setPath(normalized);
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, []);
 

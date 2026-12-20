@@ -4,6 +4,92 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import {IMAGE_TOOL_CONTENT} from './src/features/image/imageToolContent';
+import {PDF_TOOL_CONTENT, type ToolGuideContent} from './src/features/pdf/pdfToolContent';
+import {SITE_URL, STATIC_PAGE_SEO, TOOL_ROUTE_META} from './src/routeMeta';
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+interface PrerenderRoute {
+  path: string;
+  heading: string;
+  seoTitle: string;
+  seoDescription: string;
+  staticDescription: string;
+  guide?: ToolGuideContent;
+}
+
+function renderToolGuideHtml(guide?: ToolGuideContent): string {
+  if (!guide) {
+    return '';
+  }
+  const stepsHtml = guide.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('');
+  const privacyHtml = guide.privacyLines.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
+  const faqsHtml = guide.faqs
+    .map((faq) => `<dt>${escapeHtml(faq.question)}</dt><dd>${escapeHtml(faq.answer)}</dd>`)
+    .join('');
+
+  return `<aside aria-label="Tool guide and privacy details"><section><h2>How it works</h2><ol>${stepsHtml}</ol></section><section><h2>Why it's private</h2>${privacyHtml}</section><section><h2>Frequently asked questions</h2><dl>${faqsHtml}</dl></section></aside>`;
+}
+
+function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
+  const cleanPath = route.path === '/' ? '/' : route.path;
+  const canonicalUrl = `${SITE_URL}${cleanPath}`;
+  const ogImageUrl = `${SITE_URL}/og-image.png`;
+  const titleEscaped = escapeHtml(route.seoTitle);
+  const descEscaped = escapeHtml(route.seoDescription);
+  const urlEscaped = escapeHtml(canonicalUrl);
+  const ogImageEscaped = escapeHtml(ogImageUrl);
+  const guideHtml = renderToolGuideHtml(route.guide);
+  const rootMarkup = `<div id="root"><main><h1>${escapeHtml(route.heading)}</h1><p>${escapeHtml(route.staticDescription)}</p></main>${guideHtml}</div>`;
+
+  return templateHtml
+    .replace(/<title>[\s\S]*?<\/title>/, `<title>${titleEscaped}</title>`)
+    .replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/s,
+      `<meta name="description" content="${descEscaped}" />`
+    )
+    .replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/s,
+      `<meta property="og:title" content="${titleEscaped}" />`
+    )
+    .replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/s,
+      `<meta property="og:description" content="${descEscaped}" />`
+    )
+    .replace(
+      /<meta\s+property="og:url"\s+content="[^"]*"\s*\/?>/s,
+      `<meta property="og:url" content="${urlEscaped}" />`
+    )
+    .replace(
+      /<meta\s+property="og:image"\s+content="[^"]*"\s*\/?>/s,
+      `<meta property="og:image" content="${ogImageEscaped}" />`
+    )
+    .replace(
+      /<link\s+rel="canonical"\s+href="[^"]*"\s*\/?>/s,
+      `<link rel="canonical" href="${urlEscaped}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:title"\s+content="[^"]*"\s*\/?>/s,
+      `<meta name="twitter:title" content="${titleEscaped}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:description"\s+content="[^"]*"\s*\/?>/s,
+      `<meta name="twitter:description" content="${descEscaped}" />`
+    )
+    .replace(
+      /<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/s,
+      `<meta name="twitter:image" content="${ogImageEscaped}" />`
+    )
+    .replace(/<div id="root"><\/div>/, rootMarkup);
+}
 
 function collectDistAssets(dir: string, root: string): string[] {
   const results: string[] = [];
@@ -14,7 +100,15 @@ function collectDistAssets(dir: string, root: string): string[] {
       continue;
     }
     const rel = path.relative(root, full).split(path.sep).join('/');
-    if (rel === 'sw.js' || rel === '_headers' || rel.endsWith('.map') || rel.startsWith('tesseract/')) continue;
+    if (
+      rel === 'sw.js' ||
+      rel === '_headers' ||
+      rel === 'google13220ef8171582fa.html' ||
+      rel.endsWith('.map') ||
+      rel.startsWith('tesseract/') ||
+      rel.startsWith('assets/aistudio/')
+    )
+      continue;
     if (/\.(html|js|mjs|css|json|svg|png|ico|woff2?)$/i.test(rel)) {
       results.push(`/${rel}`);
     }
@@ -45,7 +139,57 @@ export default defineConfig(() => {
           }
         },
       },
-      // Injects exact built app shell, lazy chunks, and worker URLs into dist/sw.js.
+      // Prerenders per-route index.html snapshots and sitemap.xml before SW precache runs.
+      {
+        name: 'prerender-routes',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const indexHtmlPath = path.join(distDir, 'index.html');
+          if (!fs.existsSync(distDir) || !fs.existsSync(indexHtmlPath)) {
+            return;
+          }
+          const templateHtml = fs.readFileSync(indexHtmlPath, 'utf8');
+
+          const routes: PrerenderRoute[] = [
+            ...STATIC_PAGE_SEO,
+            ...TOOL_ROUTE_META.map((tool) => ({
+              path: tool.path,
+              heading: tool.title,
+              seoTitle: tool.seoTitle,
+              seoDescription: tool.seoDescription,
+              staticDescription: tool.staticDescription,
+              guide: PDF_TOOL_CONTENT[tool.path] ?? IMAGE_TOOL_CONTENT[tool.path],
+            })),
+          ];
+
+          for (const route of routes) {
+            const html = renderRouteHtml(templateHtml, route);
+            const targetPath =
+              route.path === '/'
+                ? indexHtmlPath
+                : path.join(distDir, route.path.replace(/^\/+/, ''), 'index.html');
+            fs.mkdirSync(path.dirname(targetPath), {recursive: true});
+            fs.writeFileSync(targetPath, html, 'utf8');
+          }
+
+          const urlEntries = routes
+            .map((route) => {
+              const loc = `${SITE_URL}${route.path === '/' ? '/' : route.path}`;
+              return `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n  </url>`;
+            })
+            .join('\n');
+          const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries}\n</urlset>\n`;
+          fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
+
+          const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`;
+          fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf8');
+        },
+      },
+      // Injects exact built app shell, lazy chunks, prerendered HTML, and worker URLs into dist/sw.js.
       {
         name: 'generate-sw-precache',
         apply: 'build',

@@ -2,5 +2,7 @@
   "name": "Private Toolkit",
   "description": "Merge, split, edit, and convert PDFs and images directly in your browser. No uploads, no accounts, and no tracking on your files.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
