@@ -6,6 +6,8 @@ export interface CompressImageOptions {
   format: CompressImageFormat;
   /** Quality in range 0.1 to 1.0 */
   quality: number;
+  /** Optional target max size in bytes; triggers binary search on quality */
+  targetSizeBytes?: number;
 }
 
 export interface CompressedImageResult {
@@ -16,6 +18,8 @@ export interface CompressedImageResult {
   savedPercent: number;
   width: number;
   height: number;
+  usedQuality?: number;
+  targetMet?: boolean;
 }
 
 function getBaseName(filename: string): string {
@@ -54,6 +58,29 @@ export async function getImageDimensions(file: File): Promise<{ width: number; h
   }
 }
 
+function canvasToEncodedBlob(
+  canvas: HTMLCanvasElement,
+  format: CompressImageFormat,
+  quality: number,
+  filename: string
+): Promise<Blob> {
+  return new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob(
+      (b) =>
+        b
+          ? resolve(b)
+          : reject(
+              new ToolkitError(
+                'UNSUPPORTED_FORMAT',
+                `Could not encode "${filename}" in the selected format.`
+              )
+            ),
+      format,
+      quality
+    );
+  });
+}
+
 export async function compressImage(
   file: File,
   options: CompressImageOptions
@@ -88,28 +115,67 @@ export async function compressImage(
 
     ctx.drawImage(img, 0, 0, width, height);
 
-    const clampedQuality = Math.max(0.1, Math.min(1, options.quality));
-    const blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (b) =>
-          b
-            ? resolve(b)
-            : reject(
-                new ToolkitError(
-                  'UNSUPPORTED_FORMAT',
-                  `Could not encode "${file.name}" in the selected format.`
-                )
-              ),
-        options.format,
-        clampedQuality
-      );
-    });
+    let blob: Blob;
+    let usedQuality: number;
+    let targetMet: boolean | undefined;
 
-    if (options.format === 'image/webp' && blob.type !== 'image/webp') {
-      throw new ToolkitError(
-        'UNSUPPORTED_FORMAT',
-        'WebP encoding is not supported in this browser. Try JPG instead.'
-      );
+    if (options.targetSizeBytes && options.targetSizeBytes > 0) {
+      const target = options.targetSizeBytes;
+      let low = 0.05;
+      let high = 0.96;
+
+      // Check high quality first so we don't degrade images that already fit.
+      const highBlob = await canvasToEncodedBlob(canvas, options.format, high, file.name);
+      if (options.format === 'image/webp' && highBlob.type !== 'image/webp') {
+        throw new ToolkitError(
+          'UNSUPPORTED_FORMAT',
+          'WebP encoding is not supported in this browser. Try JPG instead.'
+        );
+      }
+
+      if (highBlob.size <= target) {
+        blob = highBlob;
+        usedQuality = high;
+        targetMet = true;
+      } else {
+        let bestFit: { blob: Blob; quality: number } | null = null;
+        let smallest: { blob: Blob; quality: number } = { blob: highBlob, quality: high };
+
+        for (let iter = 0; iter < 7; iter++) {
+          const mid = (low + high) / 2;
+          const candidate = await canvasToEncodedBlob(canvas, options.format, mid, file.name);
+
+          if (candidate.size < smallest.blob.size) {
+            smallest = { blob: candidate, quality: mid };
+          }
+
+          if (candidate.size <= target) {
+            bestFit = { blob: candidate, quality: mid };
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+
+        if (bestFit) {
+          blob = bestFit.blob;
+          usedQuality = bestFit.quality;
+          targetMet = true;
+        } else {
+          blob = smallest.blob;
+          usedQuality = smallest.quality;
+          targetMet = false;
+        }
+      }
+    } else {
+      usedQuality = Math.max(0.1, Math.min(1, options.quality));
+      blob = await canvasToEncodedBlob(canvas, options.format, usedQuality, file.name);
+      if (options.format === 'image/webp' && blob.type !== 'image/webp') {
+        throw new ToolkitError(
+          'UNSUPPORTED_FORMAT',
+          'WebP encoding is not supported in this browser. Try JPG instead.'
+        );
+      }
     }
 
     const ext = options.format === 'image/webp' ? 'webp' : 'jpg';
@@ -127,6 +193,8 @@ export async function compressImage(
       savedPercent,
       width,
       height,
+      usedQuality,
+      targetMet,
     };
   } catch (err) {
     throw normalizeError(err);

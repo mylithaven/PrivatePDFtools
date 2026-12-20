@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { PWAInstallButton } from './PWAInstallButton';
 
 export type NavItemId = 'home' | 'pdf' | 'image' | 'privacy';
 
@@ -93,6 +94,7 @@ export function Navbar({ activeItem, onSelect }: NavbarProps) {
               </a>
             );
           })}
+          <PWAInstallButton />
         </nav>
 
         {/* Mobile menu trigger */}
@@ -149,6 +151,9 @@ export function Navbar({ activeItem, onSelect }: NavbarProps) {
               );
             })}
           </ul>
+          <div className="mt-[var(--space-2)] px-[var(--space-3)] pb-[var(--space-1)]">
+            <PWAInstallButton className="w-full min-h-[44px]" />
+          </div>
         </nav>
       )}
     </header>

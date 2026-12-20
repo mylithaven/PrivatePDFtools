@@ -157,7 +157,8 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
             setStatusMessage(msg);
           }
         );
-        const extLabel = format === 'image/png' ? 'png' : 'jpg';
+        const extLabel =
+          format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg';
         setDownloadBlob(zipBlob);
         setDownloadName(`${getBaseName(file.name)}-${extLabel}-${dpi}dpi.zip`);
         setIsZipOutput(true);
@@ -187,12 +188,13 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
   };
 
   const isProcessing = status === 'processing';
-  const formatLabel = format === 'image/png' ? 'PNG' : 'JPG';
+  const formatLabel =
+    format === 'image/png' ? 'PNG' : format === 'image/webp' ? 'WebP' : 'JPG';
 
   return (
     <ToolLayout
       title="PDF to Images"
-      description="Convert PDF pages to JPG or PNG at your chosen resolution. Pages render one at a time to keep memory usage low."
+      description="Convert PDF pages to JPG, PNG, or WebP at your chosen resolution. Pages render one at a time to keep memory usage low."
       onBack={onBack}
       backLabel="PDF Tools"
       onReset={file || downloadBlob ? handleReset : undefined}
@@ -310,12 +312,13 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
               <div
                 role="group"
                 aria-label="Image format"
-                className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
+                className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
                 {([
                   { id: 'image/jpeg', label: 'JPG' },
                   { id: 'image/png', label: 'PNG' },
+                  { id: 'image/webp', label: 'WebP' },
                 ] as const).map((option) => {
                   const active = format === option.id;
                   return (
@@ -389,15 +392,15 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
               </p>
             </div>
 
-            {format === 'image/jpeg' && (
+            {format !== 'image/png' && (
               <div className="space-y-[var(--space-2)]">
                 <div className="flex items-center justify-between">
                   <label
-                    htmlFor="jpg-quality"
+                    htmlFor="img-quality"
                     className="font-medium"
                     style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                   >
-                    JPG quality
+                    {formatLabel} quality
                   </label>
                   <span
                     className="tabular-nums font-medium"
@@ -407,7 +410,7 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
                   </span>
                 </div>
                 <input
-                  id="jpg-quality"
+                  id="img-quality"
                   type="range"
                   min={40}
                   max={100}

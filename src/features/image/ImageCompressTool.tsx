@@ -29,7 +29,10 @@ export interface ImageCompressToolProps {
 export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
   const [items, setItems] = useState<CompressItem[]>([]);
   const [format, setFormat] = useState<CompressImageFormat>('image/jpeg');
+  const [mode, setMode] = useState<'quality' | 'target'>('quality');
   const [quality, setQuality] = useState<number>(78);
+  const [targetValue, setTargetValue] = useState<string>('200');
+  const [targetUnit, setTargetUnit] = useState<'kb' | 'mb'>('kb');
 
   const [status, setStatus] = useState<ProcessingState>('idle');
   const [progress, setProgress] = useState(0);
@@ -112,9 +115,15 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
     setStatusMessage('Preparing images…');
 
     try {
+      const numericTarget = Number(targetValue);
+      const targetSizeBytes =
+        mode === 'target' && Number.isFinite(numericTarget) && numericTarget > 0
+          ? Math.round(numericTarget * (targetUnit === 'mb' ? 1024 * 1024 : 1024))
+          : undefined;
+
       const results = await runCompressInWorker(
         items.map((i) => i.file),
-        { format, quality: quality / 100 },
+        { format, quality: quality / 100, targetSizeBytes },
         (pct, msg) => {
           setProgress(pct);
           setStatusMessage(msg);
@@ -242,6 +251,7 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                       </p>
 
                       {res ? (
+                        <>
                         <p
                           className="mt-0.5 tabular-nums leading-snug"
                           style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
@@ -260,7 +270,25 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                           </span>
                           {' · '}
                           {res.width}×{res.height}
+                          {res.usedQuality !== undefined && mode === 'target' && (
+                            <>
+                              {' · '}
+                              q={Math.round(res.usedQuality * 100)}%
+                            </>
+                          )}
                         </p>
+                        {res.targetMet === false && (
+                          <p
+                            className="mt-1 flex items-center gap-1 text-[var(--text-xs)]"
+                            style={{ color: 'var(--color-warning)' }}
+                          >
+                            <AlertTriangle size={13} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                            <span>
+                              Smallest possible at full resolution ({formatFileSize(res.newSize)}). Try WebP or resize smaller.
+                            </span>
+                          </p>
+                        )}
+                      </>
                       ) : (
                         <p
                           className="mt-0.5 tabular-nums"
@@ -353,39 +381,151 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
             </div>
 
             <div className="space-y-[var(--space-2)]">
-              <div className="flex items-center justify-between">
+              <span
+                className="block font-medium"
+                style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+              >
+                Compression mode
+              </span>
+              <div
+                role="group"
+                aria-label="Compression mode"
+                className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
+                style={{ backgroundColor: 'var(--color-bg)' }}
+              >
+                {([
+                  { id: 'quality', label: 'Quality slider' },
+                  { id: 'target', label: 'Target file size' },
+                ] as const).map((option) => {
+                  const active = mode === option.id;
+                  return (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={active}
+                      disabled={isProcessing}
+                      onClick={() => {
+                        setMode(option.id);
+                        clearResults();
+                      }}
+                      className="min-h-[40px] rounded-[var(--radius-sm)] px-[var(--space-3)] text-[var(--text-sm)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+                      style={{
+                        backgroundColor: active ? 'var(--color-surface)' : 'transparent',
+                        color: active ? 'var(--color-text)' : 'var(--color-text-muted)',
+                        boxShadow: active ? '0 1px 2px rgba(0, 0, 0, 0.06)' : 'none',
+                        outlineColor: 'var(--color-accent)',
+                      }}
+                    >
+                      {option.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {mode === 'quality' ? (
+              <div className="space-y-[var(--space-2)]">
+                <div className="flex items-center justify-between">
+                  <label
+                    htmlFor="compress-quality"
+                    className="font-medium"
+                    style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+                  >
+                    Quality
+                  </label>
+                  <span
+                    className="font-medium tabular-nums"
+                    style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                  >
+                    {quality}%
+                  </span>
+                </div>
+                <input
+                  id="compress-quality"
+                  type="range"
+                  min={10}
+                  max={100}
+                  step={2}
+                  value={quality}
+                  disabled={isProcessing}
+                  onChange={(e) => {
+                    setQuality(Number(e.target.value));
+                    clearResults();
+                  }}
+                  className="w-full accent-[var(--color-accent)]"
+                />
+                <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+                  Lower values create smaller files. 70–85% usually balances size and clarity well.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-[var(--space-2)]">
                 <label
-                  htmlFor="compress-quality"
-                  className="font-medium"
+                  htmlFor="compress-target"
+                  className="block font-medium"
                   style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                 >
-                  Quality
+                  Max size per image
                 </label>
-                <span
-                  className="font-medium tabular-nums"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                >
-                  {quality}%
-                </span>
+                <div className="flex gap-[var(--space-2)]">
+                  <input
+                    id="compress-target"
+                    type="number"
+                    min={1}
+                    step="any"
+                    inputMode="decimal"
+                    value={targetValue}
+                    disabled={isProcessing}
+                    onChange={(e) => {
+                      setTargetValue(e.target.value);
+                      clearResults();
+                    }}
+                    placeholder="200"
+                    className="min-h-[44px] min-w-0 flex-1 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+                    style={{
+                      backgroundColor: 'var(--color-bg)',
+                      borderColor: 'var(--color-border)',
+                      color: 'var(--color-text)',
+                      outlineColor: 'var(--color-accent)',
+                    }}
+                  />
+                  <div
+                    role="group"
+                    aria-label="Size unit"
+                    className="grid shrink-0 grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
+                    style={{ backgroundColor: 'var(--color-bg)' }}
+                  >
+                    {(['kb', 'mb'] as const).map((unit) => {
+                      const active = targetUnit === unit;
+                      return (
+                        <button
+                          key={unit}
+                          type="button"
+                          aria-pressed={active}
+                          disabled={isProcessing}
+                          onClick={() => {
+                            setTargetUnit(unit);
+                            clearResults();
+                          }}
+                          className="min-h-[36px] rounded-[var(--radius-sm)] px-3 text-[var(--text-xs)] font-semibold uppercase focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+                          style={{
+                            backgroundColor: active ? 'var(--color-surface)' : 'transparent',
+                            color: active ? 'var(--color-text)' : 'var(--color-text-muted)',
+                            boxShadow: active ? '0 1px 2px rgba(0, 0, 0, 0.06)' : 'none',
+                            outlineColor: 'var(--color-accent)',
+                          }}
+                        >
+                          {unit}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+                  Automatically searches quality (5–96%) to find the highest quality that fits under your target.
+                </p>
               </div>
-              <input
-                id="compress-quality"
-                type="range"
-                min={10}
-                max={100}
-                step={2}
-                value={quality}
-                disabled={isProcessing}
-                onChange={(e) => {
-                  setQuality(Number(e.target.value));
-                  clearResults();
-                }}
-                className="w-full accent-[var(--color-accent)]"
-              />
-              <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                Lower values create smaller files. 70–85% usually balances size and clarity well.
-              </p>
-            </div>
+            )}
           </div>
         ) : undefined
       }
@@ -394,7 +534,10 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
           <button
             type="button"
             onClick={handleCompress}
-            disabled={isProcessing}
+            disabled={
+              isProcessing ||
+              (mode === 'target' && (!Number.isFinite(Number(targetValue)) || Number(targetValue) <= 0))
+            }
             className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
             style={{
               backgroundColor: 'var(--color-accent)',

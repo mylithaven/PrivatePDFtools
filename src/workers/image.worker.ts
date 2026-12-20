@@ -8,6 +8,7 @@ export type ImageWorkerRequest =
       files: File[];
       format: 'image/jpeg' | 'image/webp';
       quality: number;
+      targetSizeBytes?: number;
     }
   | {
       type: 'resize';
@@ -34,6 +35,8 @@ export interface WorkerImageResult {
   height: number;
   originalWidth: number;
   originalHeight: number;
+  usedQuality?: number;
+  targetMet?: boolean;
 }
 
 export type ImageWorkerResponse =
@@ -136,11 +139,59 @@ async function processSingleFile(
     ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
 
     let blob: Blob;
+    let usedQuality: number | undefined;
+    let targetMet: boolean | undefined;
+
     if (req.format === 'image/bmp') {
       blob = encodeOffscreenToBmp(canvas);
+    } else if (req.type === 'compress' && req.targetSizeBytes && req.targetSizeBytes > 0) {
+      const target = req.targetSizeBytes;
+      let low = 0.05;
+      let high = 0.96;
+
+      const highBlob = await canvas.convertToBlob({ type: req.format, quality: high });
+      if (req.format === 'image/webp' && highBlob.type !== 'image/webp') {
+        throw new Error('WebP encoding is not supported in this browser. Try JPG instead.');
+      }
+
+      if (highBlob.size <= target) {
+        blob = highBlob;
+        usedQuality = high;
+        targetMet = true;
+      } else {
+        let bestFit: { blob: Blob; quality: number } | null = null;
+        let smallest: { blob: Blob; quality: number } = { blob: highBlob, quality: high };
+
+        for (let iter = 0; iter < 7; iter++) {
+          const mid = (low + high) / 2;
+          const candidate = await canvas.convertToBlob({ type: req.format, quality: mid });
+
+          if (candidate.size < smallest.blob.size) {
+            smallest = { blob: candidate, quality: mid };
+          }
+
+          if (candidate.size <= target) {
+            bestFit = { blob: candidate, quality: mid };
+            low = mid;
+          } else {
+            high = mid;
+          }
+        }
+
+        if (bestFit) {
+          blob = bestFit.blob;
+          usedQuality = bestFit.quality;
+          targetMet = true;
+        } else {
+          blob = smallest.blob;
+          usedQuality = smallest.quality;
+          targetMet = false;
+        }
+      }
     } else {
       const quality =
         req.format === 'image/png' ? undefined : Math.max(0.1, Math.min(1, req.quality));
+      usedQuality = quality;
       blob = await canvas.convertToBlob({ type: req.format, quality });
       if (req.format === 'image/webp' && blob.type !== 'image/webp') {
         throw new Error('WebP encoding is not supported in this browser. Try JPG instead.');
@@ -169,6 +220,8 @@ async function processSingleFile(
       height: targetHeight,
       originalWidth,
       originalHeight,
+      usedQuality,
+      targetMet,
     };
   } finally {
     bitmap.close();

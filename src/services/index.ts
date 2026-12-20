@@ -69,3 +69,12 @@ export {
   runCompressInWorker,
   supportsOffscreenImageWorker,
 } from './imageWorkerClient';
+export {
+  readImageMetadata,
+  stripImageMetadata,
+  type ImageMetadataEntry,
+  type ImageMetadataReport,
+  type StripMetadataFormat,
+  type StripMetadataResult,
+} from './exifService';
+

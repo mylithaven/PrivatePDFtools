@@ -54,7 +54,7 @@ export const TOOL_ROUTES: ToolRoute[] = [
     path: '/pdf/to-images',
     category: 'pdf',
     title: 'PDF to Images',
-    description: 'Export PDF pages as JPG or PNG with selectable DPI.',
+    description: 'Export PDF pages as JPG, PNG, or WebP with selectable DPI.',
     component: lazy(() => import('./features/pdf/PdfToImagesTool')),
   },
   {
@@ -96,7 +96,7 @@ export const TOOL_ROUTES: ToolRoute[] = [
     path: '/image/compress',
     category: 'image',
     title: 'Image Compress',
-    description: 'Reduce image file size with JPG or WebP output.',
+    description: 'Reduce image file size with quality slider or target size.',
     component: lazy(() => import('./features/image/ImageCompressTool')),
   },
   {
@@ -119,6 +119,13 @@ export const TOOL_ROUTES: ToolRoute[] = [
     title: 'Image Editor',
     description: 'Crop, rotate, flip, and adjust brightness, contrast, or grayscale.',
     component: lazy(() => import('./features/image/ImageEditorTool')),
+  },
+  {
+    path: '/image/metadata',
+    category: 'image',
+    title: 'Image Metadata',
+    description: 'Inspect EXIF/GPS tags and strip metadata via canvas re-encode.',
+    component: lazy(() => import('./features/image/ImageMetadataTool')),
   },
 ];
 

@@ -50,6 +50,8 @@ export async function runCompressInWorker(
             savedPercent: item.savedPercent,
             width: item.width,
             height: item.height,
+            usedQuality: item.usedQuality,
+            targetMet: item.targetMet,
           }))
         );
       } else if (msg.type === 'error') {
@@ -69,6 +71,7 @@ export async function runCompressInWorker(
       files,
       format: options.format,
       quality: options.quality,
+      targetSizeBytes: options.targetSizeBytes,
     };
     worker.postMessage(request);
   });

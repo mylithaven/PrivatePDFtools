@@ -795,7 +795,7 @@ export async function imagesToPdf(
   }
 }
 
-export type PdfImageFormat = 'image/jpeg' | 'image/png';
+export type PdfImageFormat = 'image/jpeg' | 'image/png' | 'image/webp';
 
 export interface PdfToImageResult {
   name: string;
@@ -838,12 +838,17 @@ export async function pdfToImages(
     const totalPages = pdfDoc.numPages;
     const baseName = getBaseFilename(file.name);
     const padLength = String(totalPages).length;
-    const ext = options.format === 'image/png' ? 'png' : 'jpg';
+    const ext =
+      options.format === 'image/png'
+        ? 'png'
+        : options.format === 'image/webp'
+          ? 'webp'
+          : 'jpg';
     const scale = Math.max(0.5, options.dpi / 72);
     const quality =
-      options.format === 'image/jpeg'
-        ? Math.max(0.1, Math.min(1, options.quality ?? 0.88))
-        : undefined;
+      options.format === 'image/png'
+        ? undefined
+        : Math.max(0.1, Math.min(1, options.quality ?? 0.88));
 
     const results: PdfToImageResult[] = [];
 
@@ -886,6 +891,13 @@ export async function pdfToImages(
           quality
         );
       });
+
+      if (options.format === 'image/webp' && blob.type !== 'image/webp') {
+        throw new ToolkitError(
+          'UNSUPPORTED_FORMAT',
+          'WebP encoding is not supported in this browser. Try JPG or PNG.'
+        );
+      }
 
       canvas.width = 0;
       canvas.height = 0;

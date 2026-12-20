@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { HomePage } from './components/HomePage';
 import { Navbar, type NavItemId } from './components/Navbar';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { PrivacyPage } from './components/PrivacyPage';
 import { RouteFallback } from './components/RouteFallback';
 import {
@@ -49,6 +50,7 @@ export default function App() {
       <main>
         <Suspense fallback={<RouteFallback />}>{renderContent()}</Suspense>
       </main>
+      <OfflineIndicator />
     </div>
   );
 }
