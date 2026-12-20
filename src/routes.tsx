@@ -44,6 +44,13 @@ export const TOOL_ROUTES: ToolRoute[] = [
     component: lazy(() => import('./features/pdf/PageEditorTool')),
   },
   {
+    path: '/pdf/page-tools',
+    category: 'pdf',
+    title: 'Page Tools',
+    description: 'Insert blank pages and resize pages to A4 or Letter.',
+    component: lazy(() => import('./features/pdf/PageToolsTool')),
+  },
+  {
     path: '/pdf/images-to-pdf',
     category: 'pdf',
     title: 'Images to PDF',

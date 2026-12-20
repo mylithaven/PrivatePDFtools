@@ -76,11 +76,46 @@ export default defineConfig(() => {
           fs.writeFileSync(swPath, swContent, 'utf8');
         },
       },
+      // In dev mode, replace /sw.js with a self-unregistering cleanup worker so any
+      // previously registered SW stops serving stale cache-first Vite modules.
+      {
+        name: 'dev-sw-cleanup',
+        apply: 'serve',
+        configureServer(server) {
+          server.middlewares.use('/sw.js', (_req, res) => {
+            res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+            res.end(`
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('private-toolkit-')).map((k) => caches.delete(k))))
+      .then(() => self.registration.unregister())
+      .then(() => self.clients.matchAll({ type: 'window' }))
+      .then((clients) => Promise.all(clients.map((c) => c.navigate(c.url).catch(() => undefined))))
+  );
+});
+`);
+          });
+        },
+      },
     ],
-    // Pre-bundle pre-installed React hook libraries at boot so lazy discovery
+    // Pre-bundle React and all lazy-loaded dependencies at boot so lazy discovery
     // with HMR disabled cannot split React across mismatched .vite/deps hashes.
     optimizeDeps: {
-      include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
+      include: [
+        'react',
+        'react/jsx-runtime',
+        'react/jsx-dev-runtime',
+        'react-dom',
+        'react-dom/client',
+        'lucide-react',
+        'pdf-lib',
+        'pdfjs-dist',
+        'jszip',
+        'tesseract.js',
+      ],
     },
     resolve: {
       dedupe: ['react', 'react-dom'],

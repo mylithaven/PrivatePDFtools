@@ -89,35 +89,6 @@ export function PrivacyPage() {
             className="font-semibold tracking-tight"
             style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
           >
-            Honest limits
-          </h2>
-          <ul
-            className="mt-[var(--space-3)] list-disc space-y-2 pl-5 leading-relaxed"
-            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-          >
-            <li>
-              Standard hosting infrastructure may log basic HTTP request details (such as IP address, timestamp, browser user agent, and requested code assets) for delivery and security, though it never receives your file contents.
-            </li>
-            <li>
-              Processing happens inside your device memory, so very large PDFs, long documents, or high-DPI exports can be slow or run out of memory on mobile devices.
-            </li>
-            <li>
-              When you open a tool for the first time, your browser must download that tool&apos;s code chunk from the host before it can run locally.
-            </li>
-            <li>
-              Output files you download are saved by your browser onto your device; manage or delete them from your Downloads folder as needed.
-            </li>
-            <li>
-              Because you are running code delivered by the web host, you can inspect the browser network tab at any time to see what is loaded while using the tools.
-            </li>
-          </ul>
-        </section>
-
-        <section className="py-[var(--space-6)]" style={{ borderColor: 'var(--color-border)' }}>
-          <h2
-            className="font-semibold tracking-tight"
-            style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
-          >
             Limits
           </h2>
           <ul
@@ -126,8 +97,22 @@ export function PrivacyPage() {
           >
             <li>Adding a password to a PDF is not supported in the browser version.</li>
             <li>Removing metadata may not remove everything stored in the file.</li>
-            <li>Very large files may fail depending on device memory.</li>
+            <li>
+              Processing happens inside your device memory, so very large files, long documents, or high-DPI exports can be slow or fail depending on available memory (especially on mobile devices).
+            </li>
             <li>OCR accuracy varies and is English only.</li>
+            <li>
+              When you open a tool for the first time, your browser must download that tool&apos;s code chunk from the host before it can run locally.
+            </li>
+            <li>
+              Standard hosting infrastructure may log basic HTTP request details (such as IP address, timestamp, browser user agent, and requested code assets) for delivery and security, though it never receives your file contents.
+            </li>
+            <li>
+              Output files you download are saved by your browser onto your device; manage or delete them from your Downloads folder as needed.
+            </li>
+            <li>
+              Because you are running code delivered by the web host, you can inspect the browser network tab at any time to see what is loaded while using the tools.
+            </li>
           </ul>
         </section>
       </div>

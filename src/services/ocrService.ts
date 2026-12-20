@@ -356,6 +356,8 @@ export async function runScannedPdfOcr(
   }
 }
 
+export const OCR_CACHE_NAME = 'toolkit-ocr-v1';
+
 export const OCR_OFFLINE_ASSETS = [
   '/tesseract/worker.min.js',
   '/tesseract/core/tesseract-core-lstm.wasm.js',
@@ -364,58 +366,14 @@ export const OCR_OFFLINE_ASSETS = [
   '/tesseract/lang/eng.traineddata.gz',
 ] as const;
 
-async function resolveSwCacheName(): Promise<string> {
-  // 1. Ask active service worker directly when controlling this page.
-  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
-    const controller = navigator.serviceWorker.controller;
-    const fromSw = await new Promise<string | null>((resolve) => {
-      const channel = new MessageChannel();
-      const timeout = window.setTimeout(() => resolve(null), 1000);
-      channel.port1.onmessage = (event: MessageEvent<{ cacheName?: string }>) => {
-        window.clearTimeout(timeout);
-        resolve(typeof event.data?.cacheName === 'string' ? event.data.cacheName : null);
-      };
-      try {
-        controller.postMessage({ type: 'GET_CACHE_NAME' }, [channel.port2]);
-      } catch {
-        window.clearTimeout(timeout);
-        resolve(null);
-      }
-    });
-    if (fromSw) return fromSw;
-  }
-
-  // 2. Parse CACHE_NAME directly from /sw.js so it matches even before SW controls the page.
-  try {
-    const swRes = await fetch('/sw.js', { cache: 'no-store' });
-    if (swRes.ok) {
-      const source = await swRes.text();
-      const match = source.match(/const\s+CACHE_NAME\s*=\s*['"]([^'"]+)['"]/);
-      if (match?.[1]) return match[1];
-    }
-  } catch {
-    // Ignore when offline or unavailable
-  }
-
-  // 3. Fall back to an existing private-toolkit-* cache if present.
-  if ('caches' in window) {
-    const keys = await caches.keys();
-    const existing = keys.find((key) => key.startsWith('private-toolkit-'));
-    if (existing) return existing;
-  }
-
-  return 'private-toolkit-dev-v1';
-}
-
 export async function areOcrAssetsCached(): Promise<boolean> {
   if (typeof window === 'undefined' || !('caches' in window)) {
     return false;
   }
   try {
-    const cacheName = await resolveSwCacheName();
-    const hasCache = await caches.has(cacheName);
+    const hasCache = await caches.has(OCR_CACHE_NAME);
     if (!hasCache) return false;
-    const cache = await caches.open(cacheName);
+    const cache = await caches.open(OCR_CACHE_NAME);
     for (const url of OCR_OFFLINE_ASSETS) {
       const match = await cache.match(url);
       if (!match) return false;
@@ -436,8 +394,7 @@ export async function cacheOcrAssetsOffline(
     );
   }
 
-  const cacheName = await resolveSwCacheName();
-  const cache = await caches.open(cacheName);
+  const cache = await caches.open(OCR_CACHE_NAME);
   const total = OCR_OFFLINE_ASSETS.length;
 
   for (let i = 0; i < total; i++) {

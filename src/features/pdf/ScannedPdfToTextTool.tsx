@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, AlertTriangle, Check, Copy, FileText, Loader2 } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
+import { OcrOfflineCard } from '../../components/OcrOfflineCard';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
@@ -224,6 +225,8 @@ export function ScannedPdfToTextTool({ onBack }: ScannedPdfToTextToolProps) {
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
+          <OcrOfflineCard />
+
           <FileDropzone
             files={files}
             onFilesChange={handleFilesChange}

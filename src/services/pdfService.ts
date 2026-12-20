@@ -1814,4 +1814,198 @@ export async function compressPdf(
   }
 }
 
+export type StandardPdfPageSize = 'a4' | 'letter';
+export type BlankPageSizeOption = 'match' | StandardPdfPageSize;
+export type BlankPagePlacement = 'start' | 'before' | 'after' | 'end';
+
+export interface InsertBlankPagesOptions {
+  enabled: boolean;
+  placement: BlankPagePlacement;
+  /** 1-based page reference for 'before' and 'after' placements */
+  pageNumber: number;
+  count: number;
+  pageSize?: BlankPageSizeOption;
+}
+
+export interface ResizePdfPagesOptions {
+  enabled: boolean;
+  targetSize: StandardPdfPageSize;
+  keepOrientation?: boolean;
+}
+
+export interface PdfPageToolsOptions {
+  insertBlank?: InsertBlankPagesOptions;
+  resizePages?: ResizePdfPagesOptions;
+  password?: string;
+}
+
+export async function applyPdfPageTools(
+  file: File,
+  options: PdfPageToolsOptions,
+  onProgress?: (progress: number, message: string) => void
+): Promise<PdfOutputFile> {
+  if (!file || file.size === 0) {
+    throw new ToolkitError('INVALID_FILE', 'This PDF file appears to be empty.');
+  }
+
+  const insertOpt = options.insertBlank?.enabled ? options.insertBlank : null;
+  const resizeOpt = options.resizePages?.enabled ? options.resizePages : null;
+
+  if (!insertOpt && !resizeOpt) {
+    throw new ToolkitError(
+      'INVALID_FILE',
+      'Enable inserting blank pages or resizing pages before building the PDF.'
+    );
+  }
+
+  try {
+    onProgress?.(5, 'Loading PDF engine…');
+    const { PDFDocument, degrees } = await loadPdfLib();
+    const sourcePdf = await loadPdfLibDocument(file, options.password, onProgress);
+    const totalSourcePages = sourcePdf.getPageCount();
+    const outDoc = await PDFDocument.create();
+
+    const insertCount = insertOpt
+      ? Math.max(1, Math.min(100, Math.round(insertOpt.count)))
+      : 0;
+
+    let insertIndex = totalSourcePages;
+    if (insertOpt) {
+      const refPage = Math.max(1, Math.min(totalSourcePages, Math.round(insertOpt.pageNumber || 1)));
+      switch (insertOpt.placement) {
+        case 'start':
+          insertIndex = 0;
+          break;
+        case 'before':
+          insertIndex = refPage - 1;
+          break;
+        case 'after':
+          insertIndex = refPage;
+          break;
+        case 'end':
+        default:
+          insertIndex = totalSourcePages;
+          break;
+      }
+    }
+
+    const resolveTargetDims = (srcWidth: number, srcHeight: number): [number, number] => {
+      if (!resizeOpt) return [srcWidth, srcHeight];
+      const [shortSide, longSide] = STANDARD_PAGE_SIZES[resizeOpt.targetSize];
+      const keepOrientation = resizeOpt.keepOrientation ?? true;
+      const isLandscape = keepOrientation && srcWidth > srcHeight;
+      return isLandscape ? [longSide, shortSide] : [shortSide, longSide];
+    };
+
+    const resolveBlankDims = (): [number, number] => {
+      if (resizeOpt) {
+        return STANDARD_PAGE_SIZES[resizeOpt.targetSize];
+      }
+      const sizeOpt = insertOpt?.pageSize ?? 'match';
+      if (sizeOpt === 'a4' || sizeOpt === 'letter') {
+        return STANDARD_PAGE_SIZES[sizeOpt];
+      }
+      // Match adjacent page (or page 1 when inserting at index 0)
+      const refIdx = Math.max(0, Math.min(totalSourcePages - 1, insertIndex > 0 ? insertIndex - 1 : 0));
+      const refPage = sourcePdf.getPage(refIdx);
+      const { width, height } = refPage.getSize();
+      const rot = ((refPage.getRotation().angle % 360) + 360) % 360;
+      return rot === 90 || rot === 270 ? [height, width] : [width, height];
+    };
+
+    const appendBlankPages = () => {
+      if (!insertOpt || insertCount <= 0) return;
+      const [blankW, blankH] = resolveBlankDims();
+      for (let b = 0; b < insertCount; b++) {
+        outDoc.addPage([blankW, blankH]);
+      }
+    };
+
+    const totalOutputEstimate = totalSourcePages + insertCount;
+
+    for (let i = 0; i < totalSourcePages; i++) {
+      if (insertOpt && i === insertIndex) {
+        appendBlankPages();
+      }
+
+      const pct = 42 + Math.round(((i + 1) / Math.max(1, totalOutputEstimate)) * 46);
+      onProgress?.(pct, `Processing page ${i + 1} of ${totalSourcePages}…`);
+
+      const srcPage = sourcePdf.getPage(i);
+
+      if (!resizeOpt) {
+        const [copiedPage] = await outDoc.copyPages(sourcePdf, [i]);
+        outDoc.addPage(copiedPage);
+        continue;
+      }
+
+      const { width: rawW, height: rawH } = srcPage.getSize();
+      const rotAngle = ((srcPage.getRotation().angle % 360) + 360) % 360;
+      const visualW = rotAngle === 90 || rotAngle === 270 ? rawH : rawW;
+      const visualH = rotAngle === 90 || rotAngle === 270 ? rawW : rawH;
+      const [targetVisualW, targetVisualH] = resolveTargetDims(visualW, visualH);
+
+      const pageW = rotAngle === 90 || rotAngle === 270 ? targetVisualH : targetVisualW;
+      const pageH = rotAngle === 90 || rotAngle === 270 ? targetVisualW : targetVisualH;
+
+      const hasContents = Boolean(srcPage.node.Contents());
+      if (!hasContents) {
+        const blankPage = outDoc.addPage([pageW, pageH]);
+        if (rotAngle !== 0) {
+          blankPage.setRotation(degrees(rotAngle));
+        }
+        continue;
+      }
+
+      try {
+        const embedded = await outDoc.embedPage(srcPage);
+        const scale = Math.min(pageW / Math.max(1, embedded.width), pageH / Math.max(1, embedded.height));
+        const drawW = embedded.width * scale;
+        const drawH = embedded.height * scale;
+
+        const outPage = outDoc.addPage([pageW, pageH]);
+        outPage.drawPage(embedded, {
+          x: (pageW - drawW) / 2,
+          y: (pageH - drawH) / 2,
+          width: drawW,
+          height: drawH,
+        });
+        if (rotAngle !== 0) {
+          outPage.setRotation(degrees(rotAngle));
+        }
+      } catch (embedErr) {
+        // Blank/contentless pages throw MissingPageContentsEmbeddingError in pdf-lib
+        const msg = embedErr instanceof Error ? embedErr.message : '';
+        if (msg.includes('MissingPageContentsEmbeddingError') || msg.includes('missing Contents')) {
+          const blankPage = outDoc.addPage([pageW, pageH]);
+          if (rotAngle !== 0) {
+            blankPage.setRotation(degrees(rotAngle));
+          }
+        } else {
+          throw embedErr;
+        }
+      }
+    }
+
+    if (insertOpt && insertIndex >= totalSourcePages) {
+      appendBlankPages();
+    }
+
+    onProgress?.(92, 'Saving PDF…');
+    const saved = await outDoc.save();
+    const baseName = getBaseFilename(file.name);
+    const outCount = outDoc.getPageCount();
+
+    onProgress?.(100, `Saved PDF with ${outCount} page${outCount === 1 ? '' : 's'}`);
+    return {
+      name: `${baseName}-pages.pdf`,
+      blob: uint8ToPdfBlob(saved),
+      pageCount: outCount,
+    };
+  } catch (err) {
+    throw normalizeError(err);
+  }
+}
+
+
 
