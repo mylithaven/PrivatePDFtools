@@ -671,6 +671,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
           >
             About
           </a>
+          <a
+            href="mailto:pvtpdftools@gmail.com"
+            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ outlineColor: 'var(--color-accent)' }}
+          >
+            pvtpdftools@gmail.com
+          </a>
         </nav>
       </footer>
     </div>

@@ -111,7 +111,14 @@ export function AboutPage() {
             className="mt-[var(--space-2)] leading-relaxed"
             style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
           >
-            Feedback, bug reports, or questions: contact email placeholder (replace this line with your preferred email address or support link).
+            Contact email:{' '}
+            <a
+              href="mailto:pvtpdftools@gmail.com"
+              className="underline underline-offset-2 transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+            >
+              pvtpdftools@gmail.com
+            </a>
           </p>
         </section>
       </div>
