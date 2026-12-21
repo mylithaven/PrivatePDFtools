@@ -216,7 +216,11 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
                             className="shrink-0 text-[var(--text-xs)]"
                             style={{ color: 'var(--color-text-muted)' }}
                           >
-                            {tool.category === 'pdf' ? 'PDF' : 'Image'}
+                            {tool.category === 'pdf'
+                              ? 'PDF'
+                              : tool.category === 'utilities'
+                                ? 'Utilities'
+                                : 'Image'}
                           </span>
                         </div>
                         <p

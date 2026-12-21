@@ -3,7 +3,7 @@ import { Menu, Search, X } from 'lucide-react';
 import { getPathForNavItem } from '../routes';
 import { PWAInstallButton } from './PWAInstallButton';
 
-export type NavItemId = 'home' | 'pdf' | 'image' | 'privacy';
+export type NavItemId = 'home' | 'pdf' | 'convert' | 'image' | 'utilities' | 'privacy' | 'about';
 
 export interface NavItem {
   id: NavItemId;
@@ -13,8 +13,11 @@ export interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home' },
   { id: 'pdf', label: 'PDF Tools' },
+  { id: 'convert', label: 'Convert' },
   { id: 'image', label: 'Image Tools' },
+  { id: 'utilities', label: 'Utilities' },
   { id: 'privacy', label: 'Privacy' },
+  { id: 'about', label: 'About' },
 ];
 
 interface NavbarProps {
@@ -77,7 +80,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
         {/* Desktop navigation */}
         <nav
           aria-label="Primary"
-          className="hidden md:flex items-center gap-[var(--space-6)]"
+          className="hidden md:flex items-center gap-[var(--space-3)] lg:gap-[var(--space-5)]"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeItem === item.id;

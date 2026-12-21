@@ -30,16 +30,20 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/pdf/to-images': lazy(() => import('./features/pdf/PdfToImagesTool')),
   '/pdf/metadata': lazy(() => import('./features/pdf/PdfMetadataTool')),
   '/pdf/watermark': lazy(() => import('./features/pdf/WatermarkPageNumbersTool')),
+  '/pdf/sign': lazy(() => import('./features/pdf/SignPdfTool')),
   '/pdf/text-to-pdf': lazy(() => import('./features/pdf/TextToPdfTool')),
   '/pdf/to-text': lazy(() => import('./features/pdf/PdfToTextTool')),
   '/pdf/compress': lazy(() => import('./features/pdf/CompressPdfTool')),
   '/pdf/ocr': lazy(() => import('./features/pdf/ScannedPdfToTextTool')),
+  '/convert/word-to-pdf': lazy(() => import('./features/convert/WordToPdfTool')),
+  '/convert/pdf-to-word': lazy(() => import('./features/convert/PdfToWordTool')),
   '/image/compress': lazy(() => import('./features/image/ImageCompressTool')),
   '/image/resize': lazy(() => import('./features/image/ImageResizeTool')),
   '/image/convert': lazy(() => import('./features/image/ImageConvertTool')),
   '/image/editor': lazy(() => import('./features/image/ImageEditorTool')),
   '/image/metadata': lazy(() => import('./features/image/ImageMetadataTool')),
   '/image/ocr': lazy(() => import('./features/image/ImageOcrTool')),
+  '/utilities/qr-code': lazy(() => import('./features/utilities/QrCodeTool')),
 };
 
 // Register lazy-loaded tool pages in src/routeMeta.ts and TOOL_COMPONENTS above.
@@ -49,7 +53,9 @@ export const TOOL_ROUTES: ToolRoute[] = TOOL_ROUTE_META.map((meta) => ({
 }));
 
 export const PdfToolsPageLazy = lazy(() => import('./features/pdf/PdfToolsPage'));
+export const ConvertToolsPageLazy = lazy(() => import('./components/ConvertToolsPage'));
 export const ImageToolsPageLazy = lazy(() => import('./features/image/ImageToolsPage'));
+export const UtilitiesPageLazy = lazy(() => import('./components/UtilitiesPage'));
 
 export function normalizePath(rawPath: string): string {
   const trimmed = rawPath.replace(/^#/, '').split('?')[0].trim();
@@ -65,7 +71,14 @@ function getTargetPathFromHash(hash: string): string | null {
     return normalizePath(trimmed);
   }
   if (trimmed === '#home') return '/';
-  if (trimmed === '#pdf' || trimmed === '#image' || trimmed === '#privacy') {
+  if (
+    trimmed === '#pdf' ||
+    trimmed === '#convert' ||
+    trimmed === '#image' ||
+    trimmed === '#utilities' ||
+    trimmed === '#privacy' ||
+    trimmed === '#about'
+  ) {
     return `/${trimmed.slice(1)}`;
   }
   return null;
@@ -79,20 +92,31 @@ function getCurrentPath(): string {
 export function getNavItemForPath(path: string): NavItemId | null {
   if (path === '/') return 'home';
   if (path === '/pdf') return 'pdf';
+  if (path === '/convert') return 'convert';
   if (path === '/image') return 'image';
+  if (path === '/utilities') return 'utilities';
   if (path === '/privacy') return 'privacy';
+  if (path === '/about') return 'about';
   const matched = findToolRoute(path);
-  return matched ? matched.category : null;
+  if (!matched) return null;
+  if (matched.path.startsWith('/convert/')) return 'convert';
+  return matched.category;
 }
 
 export function getPathForNavItem(item: NavItemId): string {
   switch (item) {
     case 'pdf':
       return '/pdf';
+    case 'convert':
+      return '/convert';
     case 'image':
       return '/image';
+    case 'utilities':
+      return '/utilities';
     case 'privacy':
       return '/privacy';
+    case 'about':
+      return '/about';
     case 'home':
     default:
       return '/';

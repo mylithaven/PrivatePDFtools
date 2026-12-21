@@ -259,6 +259,9 @@ self.addEventListener('activate', (event) => {
         'pdfjs-dist',
         'jszip',
         'tesseract.js',
+        'mammoth',
+        'docx',
+        'qrcode',
       ],
     },
     resolve: {

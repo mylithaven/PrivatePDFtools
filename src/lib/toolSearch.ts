@@ -76,9 +76,13 @@ const EVERYDAY_SYNONYMS: Record<string, string[]> = {
   confidential: ['watermark'],
   number: ['watermark', 'page numbers'],
   numbers: ['watermark', 'page numbers'],
-  scan: ['ocr', 'scanned'],
+  scan: ['ocr', 'scanned', 'qr'],
   scanned: ['ocr', 'scan'],
-  read: ['ocr', 'text'],
+  read: ['ocr', 'text', 'qr'],
+  qr: ['qrcode', 'barcode', 'scanner'],
+  barcode: ['qr', 'scanner'],
+  url: ['qr', 'link'],
+  link: ['qr', 'url'],
 };
 
 export const POPULAR_SEARCH_EXAMPLES = [
@@ -103,9 +107,10 @@ function getTokens(query: string): string[] {
 function scoreTool(tool: ToolRouteMeta, normalizedQuery: string, tokens: string[]): number {
   const title = normalizeText(tool.title);
   const desc = normalizeText(tool.description);
+  const group = normalizeText(tool.group);
   const keywords = tool.keywords.map(normalizeText);
   const category = tool.category;
-  const fullBlob = `${title} ${desc} ${keywords.join(' ')} ${category}`;
+  const fullBlob = `${title} ${desc} ${group} ${keywords.join(' ')} ${category}`;
 
   let score = 0;
 
@@ -176,7 +181,7 @@ function scoreTool(tool: ToolRouteMeta, normalizedQuery: string, tokens: string[
   return score;
 }
 
-export function searchTools(query: string, category?: 'pdf' | 'image'): ToolRouteMeta[] {
+export function searchTools(query: string, category?: 'pdf' | 'image' | 'utilities'): ToolRouteMeta[] {
   const pool = category
     ? TOOL_ROUTE_META.filter((tool) => tool.category === category)
     : TOOL_ROUTE_META;

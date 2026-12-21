@@ -1,7 +1,9 @@
 import { useState, type MouseEvent } from 'react';
 import { ChevronRight, Lock } from 'lucide-react';
 import { POPULAR_SEARCH_EXAMPLES, searchTools } from '../lib';
+import { CONVERT_GROUPS, IMAGE_GROUPS, PDF_GROUPS, UTILITIES_GROUPS } from '../routeMeta';
 import { TOOL_ROUTES, isModifiedLinkClick } from '../routes';
+import { ToolGroupList } from './ToolGroupList';
 import { ToolSearchBar } from './ToolSearchBar';
 
 export interface HomePageProps {
@@ -52,6 +54,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
   const pdfTools = TOOL_ROUTES.filter((route) => route.category === 'pdf');
   const imageTools = TOOL_ROUTES.filter((route) => route.category === 'image');
+  const utilityTools = TOOL_ROUTES.filter((route) => route.category === 'utilities');
   const matchingTools = isSearching ? searchTools(trimmedQuery) : [];
 
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
@@ -313,7 +316,11 @@ export function HomePage({ onNavigate }: HomePageProps) {
                         className="shrink-0 text-[var(--text-xs)]"
                         style={{ color: 'var(--color-text-muted)' }}
                       >
-                        {tool.category === 'pdf' ? 'PDF' : 'Image'}
+                        {tool.category === 'pdf'
+                          ? 'PDF'
+                          : tool.category === 'utilities'
+                            ? 'Utilities'
+                            : 'Image'}
                       </span>
                     </div>
                     <p
@@ -343,7 +350,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             className="border-t py-[var(--space-8)]"
             style={{ borderColor: 'var(--color-border)' }}
           >
-            <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
+            <div className="mb-[var(--space-5)] flex items-baseline justify-between gap-[var(--space-4)]">
               <h2
                 id="home-pdf-heading"
                 className="font-semibold tracking-tight"
@@ -361,43 +368,42 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </a>
             </div>
 
-            <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
-              {pdfTools.map((tool) => (
-                <a
-                  key={tool.path}
-                  href={tool.path}
-                  onClick={(e) => handleLinkClick(e, tool.path)}
-                  className="flex min-h-[84px] w-full items-center justify-between gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-                  style={{
-                    backgroundColor: 'var(--color-surface)',
-                    borderColor: 'var(--color-border)',
-                    outlineColor: 'var(--color-accent)',
-                  }}
-                >
-                  <div className="min-w-0">
-                    <p
-                      className="font-semibold"
-                      style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
-                    >
-                      {tool.title}
-                    </p>
-                    <p
-                      className="mt-1 leading-snug"
-                      style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                    >
-                      {tool.description}
-                    </p>
-                  </div>
-                  <ChevronRight
-                    size={18}
-                    strokeWidth={1.75}
-                    className="shrink-0"
-                    style={{ color: 'var(--color-text-muted)' }}
-                    aria-hidden="true"
-                  />
-                </a>
-              ))}
+            <ToolGroupList
+              groups={PDF_GROUPS}
+              tools={pdfTools}
+              onNavigate={onNavigate}
+            />
+          </section>
+
+          {/* Convert */}
+          <section
+            aria-labelledby="home-convert-heading"
+            className="border-t py-[var(--space-8)]"
+            style={{ borderColor: 'var(--color-border)' }}
+          >
+            <div className="mb-[var(--space-5)] flex items-baseline justify-between gap-[var(--space-4)]">
+              <h2
+                id="home-convert-heading"
+                className="font-semibold tracking-tight"
+                style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
+              >
+                Convert
+              </h2>
+              <a
+                href="/convert"
+                onClick={(e) => handleLinkClick(e, '/convert')}
+                className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+              >
+                View all
+              </a>
             </div>
+
+            <ToolGroupList
+              groups={CONVERT_GROUPS}
+              tools={pdfTools}
+              onNavigate={onNavigate}
+            />
           </section>
 
           {/* Image Tools */}
@@ -406,7 +412,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             className="border-t py-[var(--space-8)]"
             style={{ borderColor: 'var(--color-border)' }}
           >
-            <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
+            <div className="mb-[var(--space-5)] flex items-baseline justify-between gap-[var(--space-4)]">
               <h2
                 id="home-image-heading"
                 className="font-semibold tracking-tight"
@@ -424,43 +430,42 @@ export function HomePage({ onNavigate }: HomePageProps) {
               </a>
             </div>
 
-            <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
-              {imageTools.map((tool) => (
-                <a
-                  key={tool.path}
-                  href={tool.path}
-                  onClick={(e) => handleLinkClick(e, tool.path)}
-                  className="flex min-h-[84px] w-full items-center justify-between gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-                  style={{
-                    backgroundColor: 'var(--color-surface)',
-                    borderColor: 'var(--color-border)',
-                    outlineColor: 'var(--color-accent)',
-                  }}
-                >
-                  <div className="min-w-0">
-                    <p
-                      className="font-semibold"
-                      style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
-                    >
-                      {tool.title}
-                    </p>
-                    <p
-                      className="mt-1 leading-snug"
-                      style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                    >
-                      {tool.description}
-                    </p>
-                  </div>
-                  <ChevronRight
-                    size={18}
-                    strokeWidth={1.75}
-                    className="shrink-0"
-                    style={{ color: 'var(--color-text-muted)' }}
-                    aria-hidden="true"
-                  />
-                </a>
-              ))}
+            <ToolGroupList
+              groups={IMAGE_GROUPS}
+              tools={imageTools}
+              onNavigate={onNavigate}
+            />
+          </section>
+
+          {/* Utilities */}
+          <section
+            aria-labelledby="home-utilities-heading"
+            className="border-t py-[var(--space-8)]"
+            style={{ borderColor: 'var(--color-border)' }}
+          >
+            <div className="mb-[var(--space-5)] flex items-baseline justify-between gap-[var(--space-4)]">
+              <h2
+                id="home-utilities-heading"
+                className="font-semibold tracking-tight"
+                style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
+              >
+                Utilities
+              </h2>
+              <a
+                href="/utilities"
+                onClick={(e) => handleLinkClick(e, '/utilities')}
+                className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+              >
+                View all
+              </a>
             </div>
+
+            <ToolGroupList
+              groups={UTILITIES_GROUPS}
+              tools={utilityTools}
+              onNavigate={onNavigate}
+            />
           </section>
         </>
       )}
@@ -583,6 +588,14 @@ export function HomePage({ onNavigate }: HomePageProps) {
             PDF Tools
           </a>
           <a
+            href="/convert"
+            onClick={(e) => handleLinkClick(e, '/convert')}
+            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ outlineColor: 'var(--color-accent)' }}
+          >
+            Convert
+          </a>
+          <a
             href="/image"
             onClick={(e) => handleLinkClick(e, '/image')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -591,12 +604,28 @@ export function HomePage({ onNavigate }: HomePageProps) {
             Image Tools
           </a>
           <a
+            href="/utilities"
+            onClick={(e) => handleLinkClick(e, '/utilities')}
+            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ outlineColor: 'var(--color-accent)' }}
+          >
+            Utilities
+          </a>
+          <a
             href="/privacy"
             onClick={(e) => handleLinkClick(e, '/privacy')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             Privacy
+          </a>
+          <a
+            href="/about"
+            onClick={(e) => handleLinkClick(e, '/about')}
+            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ outlineColor: 'var(--color-accent)' }}
+          >
+            About
           </a>
         </nav>
       </footer>

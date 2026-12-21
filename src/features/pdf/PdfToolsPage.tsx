@@ -1,12 +1,15 @@
 import { useState, type MouseEvent } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { ToolGroupList } from '../../components/ToolGroupList';
 import { ToolSearchBar } from '../../components/ToolSearchBar';
 import { searchTools } from '../../lib';
+import { CONVERT_GROUPS, PDF_GROUPS } from '../../routeMeta';
 import { isModifiedLinkClick } from '../../routes';
 
 export interface ToolSectionPageProps {
   onOpenTool: (routePath: string) => void;
 }
+
+const PDF_PAGE_GROUPS = [...PDF_GROUPS, ...CONVERT_GROUPS];
 
 export function PdfToolsPage({ onOpenTool }: ToolSectionPageProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -33,7 +36,16 @@ export function PdfToolsPage({ onOpenTool }: ToolSectionPageProps) {
         className="mt-[var(--space-2)]"
         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
       >
-        Simple PDF tools that run locally in your browser with no file uploads.
+        Simple PDF tools that run locally in your browser with no file uploads. All conversion tools are also collected on{' '}
+        <a
+          href="/convert"
+          onClick={(e) => handleLinkClick(e, '/convert')}
+          className="font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+        >
+          Convert
+        </a>
+        .
       </p>
 
       <div className="mt-[var(--space-5)] max-w-lg">
@@ -41,7 +53,7 @@ export function PdfToolsPage({ onOpenTool }: ToolSectionPageProps) {
           id="pdf-tool-search"
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder='Find a PDF tool (e.g. "rotate", "delete page", "make smaller")…'
+          placeholder='Find a PDF tool (e.g. "rotate", "word to pdf", "make smaller")…'
           ariaLabel="Search PDF tools"
         />
       </div>
@@ -64,7 +76,7 @@ export function PdfToolsPage({ onOpenTool }: ToolSectionPageProps) {
             className="mt-1.5 leading-relaxed"
             style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
           >
-            Try everyday words like “combine”, “rotate”, “remove pages”, “smaller”, or “jpg to pdf”.
+            Try everyday words like “combine”, “rotate”, “remove pages”, “word to pdf”, or “smaller”.
           </p>
           <button
             type="button"
@@ -81,42 +93,13 @@ export function PdfToolsPage({ onOpenTool }: ToolSectionPageProps) {
           </button>
         </div>
       ) : (
-        <div className="mt-[var(--space-6)] grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
-          {pdfTools.map((tool) => (
-            <a
-              key={tool.path}
-              href={tool.path}
-              onClick={(e) => handleLinkClick(e, tool.path)}
-              className="flex min-h-[72px] w-full items-center justify-between gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: 'var(--color-border)',
-                outlineColor: 'var(--color-accent)',
-              }}
-            >
-              <div className="min-w-0">
-                <p
-                  className="font-semibold"
-                  style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
-                >
-                  {tool.title}
-                </p>
-                <p
-                  className="mt-1 leading-snug"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                >
-                  {tool.description}
-                </p>
-              </div>
-              <ChevronRight
-                size={18}
-                strokeWidth={1.75}
-                className="shrink-0"
-                style={{ color: 'var(--color-text-muted)' }}
-                aria-hidden="true"
-              />
-            </a>
-          ))}
+        <div className="mt-[var(--space-8)]">
+          <ToolGroupList
+            groups={PDF_PAGE_GROUPS}
+            tools={pdfTools}
+            onNavigate={onOpenTool}
+            headingLevel="h2"
+          />
         </div>
       )}
     </section>

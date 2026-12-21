@@ -1,16 +1,34 @@
 export const SITE_URL = 'https://privatepdfs.ai.studio';
 
 export interface StaticPageSeoMeta {
-  path: '/' | '/pdf' | '/image' | '/privacy';
+  path: '/' | '/pdf' | '/convert' | '/image' | '/utilities' | '/privacy' | '/about';
   heading: string;
   seoTitle: string;
   seoDescription: string;
   staticDescription: string;
 }
 
+export type ToolGroup =
+  | 'Organize'
+  | 'Edit'
+  | 'Secure'
+  | 'Optimize'
+  | 'To PDF'
+  | 'From PDF'
+  | 'Compress & Resize'
+  | 'Convert'
+  | 'Privacy'
+  | 'Utilities';
+
+export const PDF_GROUPS: readonly ToolGroup[] = ['Organize', 'Edit', 'Secure', 'Optimize'];
+export const CONVERT_GROUPS: readonly ToolGroup[] = ['To PDF', 'From PDF'];
+export const IMAGE_GROUPS: readonly ToolGroup[] = ['Compress & Resize', 'Convert', 'Edit', 'Privacy'];
+export const UTILITIES_GROUPS: readonly ToolGroup[] = ['Utilities'];
+
 export interface ToolRouteMeta {
   path: string;
-  category: 'pdf' | 'image';
+  category: 'pdf' | 'image' | 'utilities';
+  group: ToolGroup;
   title: string;
   description: string;
   keywords: string[];
@@ -39,6 +57,15 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
       'Work with PDF files directly on your device to combine files, remove or rotate pages, shrink large PDFs, convert to photos, and extract text without uploading anything.',
   },
   {
+    path: '/convert',
+    heading: 'Convert Files',
+    seoTitle: 'Convert PDF, Image & Text Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Convert images to PDF, text to PDF, PDF to images, PDF to text, and image formats locally in your browser with no uploads.',
+    staticDescription:
+      'Convert JPG, PNG, WebP, or plain text into PDFs, turn PDF pages into images or selectable text, run local OCR, and switch between image formats right in your browser without uploading files.',
+  },
+  {
     path: '/image',
     heading: 'Image Tools',
     seoTitle: 'Image Tools Online - Free, No Upload | Private Toolkit',
@@ -46,6 +73,15 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
       'Shrink, resize, convert, crop, remove GPS location, and copy text from images locally in your browser with no uploads.',
     staticDescription:
       'Make photos smaller, resize dimensions, convert between JPG/PNG/WebP/BMP, crop, remove hidden GPS location info, and copy text from screenshots right in your browser.',
+  },
+  {
+    path: '/utilities',
+    heading: 'Utilities',
+    seoTitle: 'Browser Utilities - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Everyday browser-local utilities like QR code generator and reader. Fast, free, private, and no uploads or accounts.',
+    staticDescription:
+      'Handy everyday utilities that run entirely in your browser with zero uploads or accounts, including a local QR code generator and reader.',
   },
   {
     path: '/privacy',
@@ -56,12 +92,22 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
     staticDescription:
       'Private Toolkit processes your PDFs and images inside browser memory using client-side libraries with no uploads, accounts, or analytics. Review what happens to your files and known limits.',
   },
+  {
+    path: '/about',
+    heading: 'About Private Toolkit',
+    seoTitle: 'About | Private Toolkit',
+    seoDescription:
+      'What Private Toolkit is, how local in-browser processing works in 3 steps, what is not supported, and how to get in touch.',
+    staticDescription:
+      'Private Toolkit is a free set of PDF and image tools that run locally inside your browser with no file uploads, accounts, or tracking. Learn how local processing works and what is not supported.',
+  },
 ];
 
 export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/merge',
     category: 'pdf',
+    group: 'Organize',
     title: 'Merge PDF',
     description: 'Combine two or more PDF files into one document.',
     keywords: ['combine', 'join', 'put together', 'bind', 'append', 'multiple pdfs', 'merge'],
@@ -74,6 +120,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/split',
     category: 'pdf',
+    group: 'Organize',
     title: 'Split PDF',
     description: 'Break one PDF into smaller files or save every page separately.',
     keywords: ['separate', 'divide', 'break apart', 'cut pdf', 'split pages', 'zip'],
@@ -86,6 +133,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/extract',
     category: 'pdf',
+    group: 'Organize',
     title: 'Extract PDF Pages',
     description: 'Pick only the pages you want and save them as a new PDF.',
     keywords: ['pull out pages', 'keep pages', 'select pages', 'save specific pages', 'copy pages out'],
@@ -98,6 +146,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/rotate',
     category: 'pdf',
+    group: 'Edit',
     title: 'Rotate PDF',
     description: 'Turn sideways or upside-down PDF pages upright.',
     keywords: ['turn', 'rotate pages', 'sideways', 'upside down', '90 degrees', '180', 'portrait', 'landscape', 'orientation'],
@@ -110,6 +159,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/delete-pages',
     category: 'pdf',
+    group: 'Organize',
     title: 'Delete PDF Pages',
     description: 'Remove unwanted pages from any PDF file.',
     keywords: ['remove pages', 'erase pages', 'cut out pages', 'drop pages', 'delete page', 'take out'],
@@ -122,6 +172,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/reorder',
     category: 'pdf',
+    group: 'Organize',
     title: 'Reorder PDF Pages',
     description: 'Move pages into the exact order you want.',
     keywords: ['rearrange', 'sort pages', 'swap pages', 'move pages', 'change page order', 'organize'],
@@ -134,6 +185,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/duplicate-pages',
     category: 'pdf',
+    group: 'Organize',
     title: 'Duplicate PDF Pages',
     description: 'Make extra copies of any page inside your PDF.',
     keywords: ['copy page', 'repeat page', 'clone page', 'add copy', 'duplicate'],
@@ -146,6 +198,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/reverse',
     category: 'pdf',
+    group: 'Organize',
     title: 'Reverse PDF Pages',
     description: 'Flip a PDF so the last page comes first.',
     keywords: ['backwards', 'invert order', 'flip page order', 'last to first', 'reverse order'],
@@ -158,6 +211,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/editor',
     category: 'pdf',
+    group: 'Edit',
     title: 'Edit PDF Pages (All-in-One)',
     description: 'Delete, rotate, reorder, copy, or flip pages in one place.',
     keywords: ['page editor', 'organize pdf', 'manage pages', 'fix pages', 'all in one'],
@@ -170,6 +224,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/page-tools',
     category: 'pdf',
+    group: 'Edit',
     title: 'Add Blank Pages & Resize',
     description: 'Add empty pages anywhere or resize pages to A4 or Letter.',
     keywords: ['blank page', 'empty page', 'insert page', 'resize pdf', 'a4', 'letter', 'paper size', 'page size'],
@@ -182,6 +237,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/images-to-pdf',
     category: 'pdf',
+    group: 'To PDF',
     title: 'Photos & Images to PDF',
     description: 'Turn JPG, PNG, or WebP pictures into one PDF file.',
     keywords: ['jpg to pdf', 'jpeg to pdf', 'png to pdf', 'photo to pdf', 'picture to pdf', 'screenshots to pdf'],
@@ -194,6 +250,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/to-images',
     category: 'pdf',
+    group: 'From PDF',
     title: 'PDF to Images',
     description: 'Save PDF pages as JPG, PNG, or WebP pictures.',
     keywords: ['pdf to jpg', 'pdf to png', 'pdf to photo', 'pdf to picture', 'export image', 'dpi'],
@@ -206,6 +263,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/compress',
     category: 'pdf',
+    group: 'Optimize',
     title: 'Compress PDF',
     description: 'Make a PDF smaller so it is easier to email or upload.',
     keywords: ['shrink pdf', 'reduce pdf size', 'smaller pdf', 'file too big', 'mb', 'kb', 'email', 'optimize'],
@@ -218,6 +276,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/watermark',
     category: 'pdf',
+    group: 'Secure',
     title: 'Watermark & Page Numbers',
     description: 'Stamp text like "Draft" or add page numbers to a PDF.',
     keywords: ['stamp', 'confidential', 'draft', 'number pages', 'add page numbers', 'header', 'footer', 'watermark'],
@@ -228,8 +287,22 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Stamp custom text watermarks and page numbers onto all or selected pages of a PDF document. Everything is processed locally in your browser with no file uploads.',
   },
   {
+    path: '/pdf/sign',
+    category: 'pdf',
+    group: 'Secure',
+    title: 'Sign PDF',
+    description: 'Draw a signature, add text or today’s date, place it on any page, and save.',
+    keywords: ['sign pdf', 'signature', 'draw signature', 'e-sign', 'fill and sign', 'add date', 'initials'],
+    seoTitle: 'Sign PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Draw a signature with mouse or touch, place and resize it on any PDF page, add typed text or date, and save locally with pdf-lib. No uploads.',
+    staticDescription:
+      'Draw your signature on a touch-friendly pad, place and resize it on any PDF page, add typed text or today’s date, and save a new PDF directly in your browser with zero uploads.',
+  },
+  {
     path: '/pdf/to-text',
     category: 'pdf',
+    group: 'From PDF',
     title: 'PDF to Text',
     description: 'Copy text out of a PDF or save it as a .txt file.',
     keywords: ['extract text', 'copy text', 'pdf to txt', 'get text', 'selectable text'],
@@ -240,8 +313,22 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Pull embedded selectable text from a PDF page by page to copy to your clipboard or save as a .txt file. Runs completely in your browser with no server processing.',
   },
   {
+    path: '/convert/pdf-to-word',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'PDF to Word',
+    description: 'Save text from a PDF as a .docx file. Text only; layout and images are not preserved.',
+    keywords: ['pdf to docx', 'pdf to word', 'export word', 'convert pdf to doc', 'editable text'],
+    seoTitle: 'PDF to Word (.docx) Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Extract selectable text from a PDF and save it as a .docx Word document locally in your browser using pdf.js and docx. Text only; no uploads.',
+    staticDescription:
+      'Extract selectable text from a PDF directly in your browser and download it as a .docx Word file. Text only; layout and images are not preserved. Scanned PDFs have no text layer.',
+  },
+  {
     path: '/pdf/ocr',
     category: 'pdf',
+    group: 'From PDF',
     title: 'Scanned PDF to Text (OCR)',
     description: 'Read and copy text from scanned or photo-based PDFs.',
     keywords: ['ocr', 'scanned pdf', 'read scan', 'photo pdf to text', 'recognize text'],
@@ -254,6 +341,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/pdf/text-to-pdf',
     category: 'pdf',
+    group: 'To PDF',
     title: 'Text to PDF',
     description: 'Turn typed text or a .txt note into a clean PDF document.',
     keywords: ['txt to pdf', 'notes to pdf', 'paste text', 'write pdf', 'plain text'],
@@ -264,8 +352,22 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Turn pasted plain text or a .txt file into a cleanly formatted A4 or Letter PDF with customizable font size and margins. Generated directly inside your browser.',
   },
   {
+    path: '/convert/word-to-pdf',
+    category: 'pdf',
+    group: 'To PDF',
+    title: 'Word to PDF',
+    description: 'Turn a .docx Word document into a PDF. Basic conversion; complex layouts may differ.',
+    keywords: ['docx to pdf', 'word to pdf', 'doc to pdf', 'microsoft word', 'convert docx', 'document to pdf'],
+    seoTitle: 'Word to PDF (.docx) Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Convert .docx Word files to PDF locally in your browser using mammoth.js and pdf-lib. Supports headings, paragraphs, lists, tables, and images with no uploads.',
+    staticDescription:
+      'Convert .docx Word documents into PDF files directly in your browser with support for headings, paragraphs, lists, tables, and embedded images. Basic conversion; complex layouts may differ.',
+  },
+  {
     path: '/pdf/metadata',
     category: 'pdf',
+    group: 'Secure',
     title: 'View or Remove PDF Info',
     description: 'See or clear hidden details like author, title, and date.',
     keywords: ['metadata', 'author', 'title', 'creator', 'properties', 'hidden info', 'remove author', 'clean pdf'],
@@ -278,6 +380,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/image/compress',
     category: 'image',
+    group: 'Compress & Resize',
     title: 'Compress Image',
     description: 'Make photos smaller to fit email, forms, or a file size limit.',
     keywords: ['shrink photo', 'reduce image size', 'smaller kb', 'mb', 'target size', 'compress jpg', 'webp'],
@@ -290,6 +393,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/image/resize',
     category: 'image',
+    group: 'Compress & Resize',
     title: 'Resize Image',
     description: 'Change a picture’s width, height, or size for forms or social.',
     keywords: ['dimensions', 'pixels', 'scale', 'passport size', 'profile picture', 'make photo smaller', 'width height'],
@@ -302,6 +406,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/image/convert',
     category: 'image',
+    group: 'Convert',
     title: 'Convert Image Format',
     description: 'Change pictures between JPG, PNG, WebP, and BMP.',
     keywords: ['png to jpg', 'jpg to png', 'webp to jpg', 'webp to png', 'bmp', 'change image format'],
@@ -314,6 +419,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/image/editor',
     category: 'image',
+    group: 'Edit',
     title: 'Crop & Edit Image',
     description: 'Crop, rotate, flip, black & white, or brighten a picture.',
     keywords: ['crop photo', 'cut image', 'rotate image', 'flip photo', 'black and white', 'grayscale', 'brightness', 'contrast'],
@@ -326,6 +432,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/image/metadata',
     category: 'image',
+    group: 'Privacy',
     title: 'Remove Photo Location & Info',
     description: 'Check or remove hidden GPS location and camera details.',
     keywords: ['exif', 'gps', 'location', 'remove location from photo', 'strip exif', 'camera info', 'privacy'],
@@ -338,6 +445,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   {
     path: '/image/ocr',
     category: 'image',
+    group: 'Convert',
     title: 'Image to Text (OCR)',
     description: 'Copy text out of a screenshot, photo, or document picture.',
     keywords: ['picture to text', 'screenshot to text', 'photo to text', 'read text in image', 'ocr', 'grab text'],
@@ -346,5 +454,18 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Copy English text out of screenshots and photos locally in your browser using bundled Tesseract.js with no uploads.',
     staticDescription:
       'Copy English text out of images, photos, and screenshots locally in your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+  },
+  {
+    path: '/utilities/qr-code',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'QR Code Generator & Reader',
+    description: 'Create downloadable PNG QR codes or scan QR codes from an image or camera.',
+    keywords: ['qr code', 'qr generator', 'qr reader', 'qr scanner', 'barcode', 'url to qr', 'text to qr', 'make qr code'],
+    seoTitle: 'QR Code Generator & Reader - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Generate downloadable PNG QR codes from text or URLs locally, and scan QR codes via image upload or camera where BarcodeDetector is supported.',
+    staticDescription:
+      'Create PNG QR codes from any URL or text locally in your browser using the qrcode library, and scan QR codes from uploaded images or your camera using BarcodeDetector where supported.',
   },
 ];

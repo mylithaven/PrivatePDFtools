@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useState } from 'react';
+import { AboutPage } from './components/AboutPage';
 import { BrandSplash } from './components/BrandSplash';
 import { HomePage } from './components/HomePage';
 import { Navbar, type NavItemId } from './components/Navbar';
@@ -12,8 +13,10 @@ import { IMAGE_TOOL_CONTENT } from './features/image/imageToolContent';
 import { PDF_TOOL_CONTENT } from './features/pdf/pdfToolContent';
 import { useSeo } from './lib';
 import {
+  ConvertToolsPageLazy,
   ImageToolsPageLazy,
   PdfToolsPageLazy,
+  UtilitiesPageLazy,
   findToolRoute,
   getNavItemForPath,
   getPathForNavItem,
@@ -63,7 +66,13 @@ export default function App() {
     const matchedTool = findToolRoute(path);
     if (matchedTool) {
       const ToolComponent = matchedTool.component;
-      const backPath = matchedTool.category === 'pdf' ? '/pdf' : '/image';
+      const backPath = matchedTool.path.startsWith('/convert/')
+        ? '/convert'
+        : matchedTool.category === 'pdf'
+          ? '/pdf'
+          : matchedTool.category === 'utilities'
+            ? '/utilities'
+            : '/image';
       const guide = PDF_TOOL_CONTENT[matchedTool.path] ?? IMAGE_TOOL_CONTENT[matchedTool.path];
       return (
         <>
@@ -81,12 +90,24 @@ export default function App() {
       return <PdfToolsPageLazy onOpenTool={navigate} />;
     }
 
+    if (path === '/convert') {
+      return <ConvertToolsPageLazy onOpenTool={navigate} />;
+    }
+
     if (path === '/image') {
       return <ImageToolsPageLazy onOpenTool={navigate} />;
     }
 
+    if (path === '/utilities') {
+      return <UtilitiesPageLazy onOpenTool={navigate} />;
+    }
+
     if (path === '/privacy') {
       return <PrivacyPage />;
+    }
+
+    if (path === '/about') {
+      return <AboutPage />;
     }
 
     return <NotFoundPage path={path} onNavigate={navigate} />;

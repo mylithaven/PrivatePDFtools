@@ -460,4 +460,104 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  '/convert/word-to-pdf': {
+    steps: [
+      'Select a .docx Word document from your device.',
+      'Adjust page size (A4 or Letter), margins, body text size, and output filename if needed.',
+      'Click Convert to PDF and download your finished PDF file.',
+    ],
+    privacyLines: [
+      'The .docx file is parsed with mammoth.js and rendered into a PDF with pdf-lib directly inside your browser.',
+      'No document text, tables, or images leave your device.',
+    ],
+    faqs: [
+      {
+        question: 'What Word formatting is supported?',
+        answer: 'Headings, paragraphs (bold, italic, underline, links, code), bulleted and numbered lists, tables, and embedded PNG/JPG/WebP/GIF images are converted. Basic conversion; complex layouts such as floating text boxes, columns, headers, footers, or custom fonts may differ.',
+      },
+      {
+        question: 'Are older .doc files supported?',
+        answer: 'No. Only modern .docx files are supported locally in the browser. Re-save older .doc files as .docx in Word or LibreOffice first.',
+      },
+      {
+        question: 'Does this upload my Word document to a server?',
+        answer: 'No. Both mammoth.js and pdf-lib run inside your browser memory after loading dynamically when you convert.',
+      },
+    ],
+  },
+  '/convert/pdf-to-word': {
+    steps: [
+      'Choose a PDF file from your device.',
+      'Wait for selectable text to be extracted locally and adjust page break or filename options if needed.',
+      'Click Download .docx to save the Word document.',
+    ],
+    privacyLines: [
+      'Text is read using pdf.js and packaged into a .docx file with the docx library inside your browser memory.',
+      'No PDF pages, text, or Word files are uploaded anywhere.',
+    ],
+    faqs: [
+      {
+        question: 'Does PDF to Word keep images, columns, or original layout?',
+        answer: 'No. Text only; layout and images are not preserved. Paragraphs are saved cleanly so you can edit or reformat them in Word.',
+      },
+      {
+        question: 'Why did my scanned PDF produce no text?',
+        answer: 'Scanned PDFs have no embedded text layer—they store page pictures. Use Scanned PDF to Text (OCR) to read English text from scans.',
+      },
+      {
+        question: 'Does it work with password-protected PDFs?',
+        answer: 'Yes. If a PDF is locked, you will be prompted for the password so it can be unlocked locally in memory.',
+      },
+    ],
+  },
+  '/pdf/sign': {
+    steps: [
+      'Choose a PDF file and navigate to the page you want to sign.',
+      'Draw your signature on the touch-friendly pad (and add typed text or today’s date if needed), then place them on the page.',
+      'Drag to position, resize using the corner handle or slider, and click Save signed PDF.',
+    ],
+    privacyLines: [
+      'Page previews render with pdf.js and signatures, text, and dates are embedded with pdf-lib inside your browser memory.',
+      'Your signature and PDF never leave your device or touch any server.',
+    ],
+    faqs: [
+      {
+        question: 'Does Sign PDF work on phones and tablets?',
+        answer: 'Yes. The signature pad and placement overlay use touch-friendly pointer events that prevent accidental scrolling while you draw or drag.',
+      },
+      {
+        question: 'Is this a cryptographic digital certificate signature?',
+        answer: 'No. It places a visual image of your signature along with optional typed text or date directly onto the PDF page—ideal for everyday forms and approvals.',
+      },
+      {
+        question: 'Can I sign multiple pages in the same PDF?',
+        answer: 'Yes. Use the Next and Previous page buttons to move between pages and place signatures, text, or dates on as many pages as you need before saving.',
+      },
+    ],
+  },
+  '/utilities/qr-code': {
+    steps: [
+      'Choose Generate to type text or paste a URL and customize size, colors, margin, or error correction.',
+      'Click Download PNG to save the QR code image straight to your device.',
+      'Switch to Read / Scan to decode a QR code from an image upload or camera where BarcodeDetector is supported.',
+    ],
+    privacyLines: [
+      'QR codes are created locally with the qrcode library inside your browser memory.',
+      'Image uploads and camera frames are scanned on-device via BarcodeDetector with zero server uploads.',
+    ],
+    faqs: [
+      {
+        question: 'Why is the QR scanner unavailable in my browser?',
+        answer: 'The reader uses the built-in browser BarcodeDetector API, which is not supported in every browser (such as desktop Firefox). Generating QR codes works in all modern browsers.',
+      },
+      {
+        question: 'What size and error correction level should I choose?',
+        answer: '512 px and level M (15%) work well for most screens and printouts. Choose 1024 px or level H (30%) for larger prints or codes that might get partially smudged.',
+      },
+      {
+        question: 'Do generated QR codes expire?',
+        answer: 'No. They encode your exact text or URL directly with no tracking redirects or external services.',
+      },
+    ],
+  },
 };
