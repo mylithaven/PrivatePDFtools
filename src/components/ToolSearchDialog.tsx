@@ -1,7 +1,8 @@
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { ChevronRight, Search, X } from 'lucide-react';
-import { POPULAR_SEARCH_EXAMPLES, searchTools } from '../lib';
+import { POPULAR_SEARCH_EXAMPLES, getPopularTools, searchTools } from '../lib';
 import { isModifiedLinkClick } from '../routes';
+import { HighlightedText } from './HighlightedText';
 
 export interface ToolSearchDialogProps {
   open: boolean;
@@ -14,6 +15,7 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
   const [activeIndex, setActiveIndex] = useState(0);
 
   const results = searchTools(query);
+  const popularTools = getPopularTools();
 
   useEffect(() => {
     if (!open) {
@@ -174,33 +176,30 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
 
         <div className="overflow-y-auto p-[var(--space-2)]">
           {results.length === 0 ? (
-            <div className="px-[var(--space-4)] py-[var(--space-8)] text-center">
-              <p
-                className="font-medium"
-                style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
-              >
-                No matching tool found
-              </p>
-              <p
-                className="mt-1"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-              >
-                Try simpler words like “rotate”, “delete”, “smaller”, “jpg to pdf”, or “remove location”.
-              </p>
-            </div>
-          ) : (
-            <ul className="space-y-1">
-              {results.map((tool, index) => {
-                const isHighlighted = index === activeIndex;
-                return (
+            <div className="p-[var(--space-2)]">
+              <div className="px-[var(--space-2)] pb-[var(--space-3)] pt-[var(--space-2)]">
+                <p
+                  className="font-medium"
+                  style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+                >
+                  No exact match for “{query.trim()}”
+                </p>
+                <p
+                  className="mt-0.5"
+                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                >
+                  Here are 6 popular tools you can open instead:
+                </p>
+              </div>
+              <ul className="space-y-1">
+                {popularTools.map((tool) => (
                   <li key={tool.path}>
                     <a
                       href={tool.path}
                       onClick={(e) => handleLinkClick(e, tool.path)}
-                      onMouseEnter={() => setActiveIndex(index)}
-                      className="flex min-h-[56px] items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                      className="flex min-h-[52px] items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] transition-colors duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
                       style={{
-                        backgroundColor: isHighlighted ? 'var(--color-accent-soft)' : 'transparent',
+                        backgroundColor: 'var(--color-bg)',
                         outlineColor: 'var(--color-accent)',
                       }}
                     >
@@ -228,6 +227,62 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
                           style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                         >
                           {tool.description}
+                        </p>
+                      </div>
+                      <ChevronRight
+                        size={16}
+                        strokeWidth={1.75}
+                        className="shrink-0"
+                        style={{ color: 'var(--color-text-muted)' }}
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <ul className="space-y-1">
+              {results.map((tool, index) => {
+                const isHighlighted = index === activeIndex;
+                return (
+                  <li key={tool.path}>
+                    <a
+                      href={tool.path}
+                      onClick={(e) => handleLinkClick(e, tool.path)}
+                      onMouseEnter={() => setActiveIndex(index)}
+                      className="flex min-h-[56px] items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                      style={{
+                        backgroundColor: isHighlighted ? 'var(--color-accent-soft)' : 'transparent',
+                        outlineColor: 'var(--color-accent)',
+                      }}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-baseline gap-2">
+                          <span
+                            className="font-medium"
+                            style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+                          >
+                            <HighlightedText text={tool.title} query={query} />
+                          </span>
+                          <span
+                            className="shrink-0 text-[var(--text-xs)]"
+                            style={{ color: 'var(--color-text-muted)' }}
+                          >
+                            {tool.path.startsWith('/convert/')
+                              ? 'Convert'
+                              : tool.category === 'pdf'
+                                ? 'PDF'
+                                : tool.category === 'utilities'
+                                  ? 'Utilities'
+                                  : 'Image'}
+                          </span>
+                        </div>
+                        <p
+                          className="truncate"
+                          style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                        >
+                          <HighlightedText text={tool.description} query={query} />
                         </p>
                       </div>
                       <ChevronRight

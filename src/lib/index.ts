@@ -24,6 +24,8 @@ export {
 } from './seo';
 export {
   POPULAR_SEARCH_EXAMPLES,
+  POPULAR_TOOL_PATHS,
+  getPopularTools,
   searchTools,
 } from './toolSearch';
 

@@ -528,9 +528,9 @@ export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
               role="alert"
               className="flex items-start gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-4)] py-[var(--space-3)] text-[var(--text-sm)]"
               style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: '#ef4444',
-                color: '#dc2626',
+                backgroundColor: 'var(--color-error-soft)',
+                borderColor: 'var(--color-error)',
+                color: 'var(--color-error)',
               }}
             >
               <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
@@ -646,8 +646,8 @@ export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
                       className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] font-medium transition-opacity disabled:opacity-40"
                       style={{
                         backgroundColor: 'var(--color-bg)',
-                        borderColor: '#ef4444',
-                        color: '#dc2626',
+                        borderColor: 'var(--color-error)',
+                        color: 'var(--color-error)',
                       }}
                     >
                       <Trash2 size={15} aria-hidden="true" />

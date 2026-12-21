@@ -1,4 +1,6 @@
 :root {
+  color-scheme: light;
+
   /* Colors */
   --color-bg: #f5f5f7;
   --color-surface: #ffffff;
@@ -48,4 +50,26 @@
   /* Layout */
   --nav-height: 56px;
   --container-max: 1120px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --color-bg: #0e0e10;
+    --color-surface: #1c1c1e;
+    --color-surface-elevated: rgba(28, 28, 30, 0.84);
+    --color-text: #f5f5f7;
+    --color-text-muted: #a1a1a6;
+    --color-border: rgba(255, 255, 255, 0.12);
+    --color-accent: #0071e3;
+    --color-accent-hover: #0a84ff;
+    --color-accent-soft: rgba(41, 151, 255, 0.16);
+    --color-success: #4ade80;
+    --color-success-soft: rgba(74, 222, 128, 0.14);
+    --color-error: #f87171;
+    --color-error-soft: rgba(248, 113, 113, 0.14);
+    --color-warning: #fb923c;
+    --color-warning-soft: rgba(251, 146, 60, 0.14);
+  }
 }

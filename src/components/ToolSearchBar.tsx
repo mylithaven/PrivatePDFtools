@@ -1,11 +1,16 @@
+import type { KeyboardEvent } from 'react';
 import { Search, X } from 'lucide-react';
 
 export interface ToolSearchBarProps {
   id?: string;
   value: string;
   onChange: (value: string) => void;
+  onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
   placeholder?: string;
   ariaLabel?: string;
+  ariaControls?: string;
+  ariaExpanded?: boolean;
+  ariaActiveDescendant?: string;
   autoFocus?: boolean;
   className?: string;
 }
@@ -14,8 +19,12 @@ export function ToolSearchBar({
   id = 'tool-search-input',
   value,
   onChange,
+  onKeyDown,
   placeholder = 'Search tools in plain words (e.g. "rotate pdf", "make smaller", "jpg to pdf")…',
   ariaLabel = 'Search tools',
+  ariaControls,
+  ariaExpanded,
+  ariaActiveDescendant,
   autoFocus = false,
   className = '',
 }: ToolSearchBarProps) {
@@ -36,8 +45,13 @@ export function ToolSearchBar({
         type="search"
         value={value}
         autoFocus={autoFocus}
+        aria-controls={ariaControls}
+        aria-expanded={ariaExpanded}
+        aria-activedescendant={ariaActiveDescendant}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
+          onKeyDown?.(e);
+          if (e.defaultPrevented) return;
           if (e.key === 'Escape' && value) {
             e.preventDefault();
             onChange('');
