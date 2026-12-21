@@ -15,6 +15,13 @@ import {
   getRelatedTools,
   type ToolRouteMeta,
 } from './src/routeMeta';
+import {
+  GUIDE_ENTRIES,
+  GUIDES_INDEX_PATH,
+  buildGuideBreadcrumbJsonLd,
+  buildGuidesIndexBreadcrumbJsonLd,
+  type GuideEntry,
+} from './src/guides/guideContent';
 
 function escapeHtml(value: string): string {
   return value
@@ -34,6 +41,38 @@ interface PrerenderRoute {
   guide?: ToolGuideContent;
   relatedTools?: ToolRouteMeta[];
   jsonLd?: Array<Record<string, unknown>>;
+  bodyHtml?: string;
+}
+
+function renderGuidesIndexHtml(): string {
+  const items = GUIDE_ENTRIES.map(
+    (entry) =>
+      `<li><a href="${escapeHtml(entry.path)}">${escapeHtml(entry.title)}</a> — ${escapeHtml(entry.summary)}</li>`
+  ).join('');
+  return `<nav aria-label="Guides"><ul>${items}</ul></nav>`;
+}
+
+function renderGuideArticleHtml(entry: GuideEntry): string {
+  const sectionsHtml = entry.sections
+    .map((section) => {
+      const heading = section.heading ? `<h2>${escapeHtml(section.heading)}</h2>` : '';
+      const paragraphs = section.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+      const bullets =
+        section.bullets && section.bullets.length > 0
+          ? `<ul>${section.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`
+          : '';
+      return `<section>${heading}${paragraphs}${bullets}</section>`;
+    })
+    .join('');
+
+  const secondaryHtml =
+    entry.secondaryLinks && entry.secondaryLinks.length > 0
+      ? `<ul>${entry.secondaryLinks
+          .map((link) => `<li><a href="${escapeHtml(link.path)}">${escapeHtml(link.label)}</a></li>`)
+          .join('')}</ul>`
+      : '';
+
+  return `${sectionsHtml}<p><a href="${escapeHtml(entry.toolPath)}">${escapeHtml(entry.toolLabel)}</a></p>${secondaryHtml}<p><a href="${GUIDES_INDEX_PATH}">All guides</a></p>`;
 }
 
 function renderToolGuideHtml(guide?: ToolGuideContent): string {
@@ -85,7 +124,8 @@ function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
   const guideHtml = renderToolGuideHtml(route.guide);
   const relatedHtml = renderRelatedToolsHtml(route.relatedTools);
   const jsonLdScripts = renderJsonLdScripts(route.jsonLd);
-  const rootMarkup = `<div id="root"><main><h1>${escapeHtml(route.heading)}</h1><p>${escapeHtml(route.staticDescription)}</p></main>${guideHtml}${relatedHtml}</div>`;
+  const extraBodyHtml = route.bodyHtml ?? '';
+  const rootMarkup = `<div id="root"><main><h1>${escapeHtml(route.heading)}</h1><p>${escapeHtml(route.staticDescription)}</p>${extraBodyHtml}</main>${guideHtml}${relatedHtml}</div>`;
 
   let html = templateHtml
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${titleEscaped}</title>`)
@@ -200,7 +240,24 @@ export default defineConfig(() => {
           const templateHtml = fs.readFileSync(indexHtmlPath, 'utf8');
 
           const routes: PrerenderRoute[] = [
-            ...STATIC_PAGE_SEO,
+            ...STATIC_PAGE_SEO.map((page) =>
+              page.path === GUIDES_INDEX_PATH
+                ? {
+                    ...page,
+                    bodyHtml: renderGuidesIndexHtml(),
+                    jsonLd: [buildGuidesIndexBreadcrumbJsonLd(SITE_URL)],
+                  }
+                : page
+            ),
+            ...GUIDE_ENTRIES.map((entry) => ({
+              path: entry.path,
+              heading: entry.title,
+              seoTitle: entry.seoTitle,
+              seoDescription: entry.seoDescription,
+              staticDescription: entry.summary,
+              bodyHtml: renderGuideArticleHtml(entry),
+              jsonLd: [buildGuideBreadcrumbJsonLd(SITE_URL, entry)],
+            })),
             ...TOOL_ROUTE_META.map((tool) => ({
               path: tool.path,
               heading: tool.title,

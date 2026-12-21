@@ -1,11 +1,8 @@
-import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { ChevronRight, Lock } from 'lucide-react';
-import { POPULAR_SEARCH_EXAMPLES, getPopularTools, searchTools } from '../lib';
 import { CONVERT_GROUPS, IMAGE_GROUPS, PDF_GROUPS, UTILITIES_GROUPS } from '../routeMeta';
 import { TOOL_ROUTES, isModifiedLinkClick } from '../routes';
-import { HighlightedText } from './HighlightedText';
 import { ToolGroupList } from './ToolGroupList';
-import { ToolSearchBar } from './ToolSearchBar';
 
 export interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -49,21 +46,9 @@ const POPULAR_HERO_TOOLS = [
 ] as const;
 
 export function HomePage({ onNavigate }: HomePageProps) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeResultIndex, setActiveResultIndex] = useState(0);
-  const trimmedQuery = searchQuery.trim();
-  const isSearching = trimmedQuery.length > 0;
-
   const pdfTools = TOOL_ROUTES.filter((route) => route.category === 'pdf');
   const imageTools = TOOL_ROUTES.filter((route) => route.category === 'image');
   const utilityTools = TOOL_ROUTES.filter((route) => route.category === 'utilities');
-  const matchingTools = isSearching ? searchTools(trimmedQuery) : [];
-  const popularFallbackTools = getPopularTools();
-  const displayedSearchTools = matchingTools.length > 0 ? matchingTools : popularFallbackTools;
-
-  useEffect(() => {
-    setActiveResultIndex(0);
-  }, [trimmedQuery]);
 
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
     if (isModifiedLinkClick(e)) return;
@@ -71,38 +56,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
     onNavigate(path);
   };
 
-  const handleSearchKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (!isSearching || displayedSearchTools.length === 0) return;
-    if (e.key === 'ArrowDown') {
-      e.preventDefault();
-      setActiveResultIndex((prev) => (prev + 1) % displayedSearchTools.length);
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      setActiveResultIndex(
-        (prev) => (prev - 1 + displayedSearchTools.length) % displayedSearchTools.length
-      );
-    } else if (e.key === 'Enter') {
-      const target = displayedSearchTools[activeResultIndex] ?? displayedSearchTools[0];
-      if (target) {
-        e.preventDefault();
-        onNavigate(target.path);
-      }
-    }
-  };
-
-  const getCategoryLabel = (tool: { path: string; category: 'pdf' | 'image' | 'utilities' }) => {
-    if (tool.path.startsWith('/convert/')) return 'Convert';
-    if (tool.category === 'pdf') return 'PDF';
-    if (tool.category === 'utilities') return 'Utilities';
-    return 'Image';
-  };
-
   return (
     <div
       className="mx-auto w-full px-[var(--space-4)] md:px-[var(--space-6)]"
       style={{ maxWidth: 'var(--container-max)' }}
     >
-      {/* Hero + Search */}
+      {/* Hero */}
       <section className="py-[var(--space-8)] md:py-[var(--space-12)]">
         <div className="grid grid-cols-1 gap-[var(--space-8)] lg:grid-cols-12 lg:items-stretch">
           <div className="flex min-w-0 flex-col justify-center lg:col-span-7">
@@ -127,189 +86,33 @@ export function HomePage({ onNavigate }: HomePageProps) {
               Simple PDF and image tools that work right in your browser—with no uploads, no sign-ups, and no waiting.
             </p>
 
-            <div className="mt-[var(--space-6)] max-w-xl space-y-[var(--space-3)]">
-              <ToolSearchBar
-                id="home-tool-search"
-                value={searchQuery}
-                onChange={setSearchQuery}
-                onKeyDown={handleSearchKeyDown}
-                ariaControls={isSearching ? 'home-live-search-results' : undefined}
-                ariaExpanded={isSearching}
-                ariaActiveDescendant={
-                  isSearching && displayedSearchTools[activeResultIndex]
-                    ? `home-search-opt-${activeResultIndex}`
-                    : undefined
-                }
-                placeholder='What do you want to do? (e.g. "rotate pdf", "word to pdf", "sign")'
-                ariaLabel="Search PDF, convert, image, and utility tools"
-              />
-
-              {isSearching ? (
-                <div
-                  id="home-live-search-results"
-                  aria-live="polite"
-                  className="overflow-hidden rounded-[var(--radius-lg)] border shadow-sm"
-                  style={{
-                    backgroundColor: 'var(--color-surface)',
-                    borderColor: 'var(--color-border)',
-                  }}
-                >
-                  <div
-                    className="flex items-center justify-between gap-2 border-b px-[var(--space-3)] py-2 text-[var(--text-xs)]"
-                    style={{
-                      backgroundColor: 'var(--color-bg)',
-                      borderColor: 'var(--color-border)',
-                      color: 'var(--color-text-muted)',
-                    }}
-                  >
-                    <span>
-                      {matchingTools.length > 0 ? (
-                        <>
-                          {matchingTools.length}{' '}
-                          {matchingTools.length === 1 ? 'result' : 'results'} · Press Enter to open
-                          top match
-                        </>
-                      ) : (
-                        <>No exact match for “{trimmedQuery}” — showing 6 popular tools</>
-                      )}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSearchQuery('')}
-                      className="shrink-0 font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-                      style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-                    >
-                      Clear
-                    </button>
-                  </div>
-
-                  <ul
-                    role="listbox"
-                    aria-label="Matching tools"
-                    className="max-h-[380px] divide-y overflow-y-auto"
-                    style={{ borderColor: 'var(--color-border)' }}
-                  >
-                    {displayedSearchTools.map((tool, index) => {
-                      const isActive = index === activeResultIndex;
-                      return (
-                        <li
-                          key={tool.path}
-                          id={`home-search-opt-${index}`}
-                          role="option"
-                          aria-selected={isActive}
-                          style={{ borderColor: 'var(--color-border)' }}
-                        >
-                          <a
-                            href={tool.path}
-                            onClick={(e) => handleLinkClick(e, tool.path)}
-                            onMouseEnter={() => setActiveResultIndex(index)}
-                            className="flex min-h-[60px] items-center justify-between gap-[var(--space-3)] px-[var(--space-4)] py-[var(--space-3)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px]"
-                            style={{
-                              backgroundColor: isActive ? 'var(--color-accent-soft)' : 'transparent',
-                              outlineColor: 'var(--color-accent)',
-                            }}
-                          >
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-baseline gap-2">
-                                <span
-                                  className="font-semibold"
-                                  style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
-                                >
-                                  <HighlightedText text={tool.title} query={trimmedQuery} />
-                                </span>
-                                <span
-                                  className="shrink-0 rounded-[var(--radius-sm)] border px-1.5 py-0.5 text-[11px] font-medium leading-none"
-                                  style={{
-                                    borderColor: 'var(--color-border)',
-                                    backgroundColor: 'var(--color-bg)',
-                                    color: 'var(--color-text-muted)',
-                                  }}
-                                >
-                                  {getCategoryLabel(tool)}
-                                </span>
-                              </div>
-                              <p
-                                className="mt-1 leading-snug"
-                                style={{
-                                  color: 'var(--color-text-muted)',
-                                  fontSize: 'var(--text-xs)',
-                                }}
-                              >
-                                <HighlightedText text={tool.description} query={trimmedQuery} />
-                              </p>
-                            </div>
-                            <ChevronRight
-                              size={16}
-                              strokeWidth={1.75}
-                              className="shrink-0"
-                              style={{
-                                color: isActive ? 'var(--color-accent)' : 'var(--color-text-muted)',
-                              }}
-                              aria-hidden="true"
-                            />
-                          </a>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ) : (
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span
-                    className="mr-1 text-[var(--text-xs)]"
-                    style={{ color: 'var(--color-text-muted)' }}
-                  >
-                    Common searches:
-                  </span>
-                  {POPULAR_SEARCH_EXAMPLES.map((example) => (
-                    <button
-                      key={example}
-                      type="button"
-                      onClick={() => setSearchQuery(example)}
-                      className="min-h-[34px] rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-                      style={{
-                        backgroundColor: 'var(--color-surface)',
-                        borderColor: 'var(--color-border)',
-                        color: 'var(--color-text-muted)',
-                        outlineColor: 'var(--color-accent)',
-                      }}
-                    >
-                      {example}
-                    </button>
-                  ))}
-                </div>
-              )}
+            <div className="mt-[var(--space-6)] flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
+              <a
+                href="/pdf"
+                onClick={(e) => handleLinkClick(e, '/pdf')}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90"
+                style={{
+                  backgroundColor: 'var(--color-accent)',
+                  color: '#ffffff',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              >
+                Browse PDF Tools
+              </a>
+              <a
+                href="/image"
+                onClick={(e) => handleLinkClick(e, '/image')}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              >
+                Browse Image Tools
+              </a>
             </div>
-
-            {!isSearching && (
-              <div className="mt-[var(--space-6)] flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
-                <a
-                  href="/pdf"
-                  onClick={(e) => handleLinkClick(e, '/pdf')}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90"
-                  style={{
-                    backgroundColor: 'var(--color-accent)',
-                    color: '#ffffff',
-                    outlineColor: 'var(--color-accent)',
-                  }}
-                >
-                  Browse PDF Tools
-                </a>
-                <a
-                  href="/image"
-                  onClick={(e) => handleLinkClick(e, '/image')}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-                  style={{
-                    backgroundColor: 'var(--color-surface)',
-                    borderColor: 'var(--color-border)',
-                    color: 'var(--color-text)',
-                    outlineColor: 'var(--color-accent)',
-                  }}
-                >
-                  Browse Image Tools
-                </a>
-              </div>
-            )}
           </div>
 
           <aside
@@ -386,9 +189,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       </section>
 
       {/* Category sections */}
-      {!isSearching && (
-        <>
-          {/* PDF Tools */}
+      {/* PDF Tools */}
           <section
             aria-labelledby="home-pdf-heading"
             className="border-t py-[var(--space-8)]"
@@ -511,8 +312,6 @@ export function HomePage({ onNavigate }: HomePageProps) {
               onNavigate={onNavigate}
             />
           </section>
-        </>
-      )}
 
       {/* Privacy Explainer */}
       <section
@@ -654,6 +453,14 @@ export function HomePage({ onNavigate }: HomePageProps) {
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             Utilities
+          </a>
+          <a
+            href="/guides"
+            onClick={(e) => handleLinkClick(e, '/guides')}
+            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ outlineColor: 'var(--color-accent)' }}
+          >
+            Guides
           </a>
           <a
             href="/privacy"

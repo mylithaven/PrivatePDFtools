@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useState } from 'react';
 import { AboutPage } from './components/AboutPage';
 import { BrandSplash } from './components/BrandSplash';
+import { GuideArticlePage } from './components/GuideArticlePage';
+import { GuidesPage } from './components/GuidesPage';
 import { HomePage } from './components/HomePage';
 import { Navbar, type NavItemId } from './components/Navbar';
 import { NotFoundPage } from './components/NotFoundPage';
@@ -12,6 +14,7 @@ import { ToolInfoSection } from './components/ToolInfoSection';
 import { ToolSearchDialog } from './components/ToolSearchDialog';
 import { IMAGE_TOOL_CONTENT } from './features/image/imageToolContent';
 import { PDF_TOOL_CONTENT } from './features/pdf/pdfToolContent';
+import { GUIDES_INDEX_PATH, findGuideByPath } from './guides/guideContent';
 import { useSeo } from './lib';
 import { getRelatedTools, getToolSection } from './routeMeta';
 import {
@@ -105,6 +108,15 @@ export default function App() {
       if (QrRedirect) {
         return <QrRedirect onBack={() => navigate('/utilities')} />;
       }
+    }
+
+    if (path === GUIDES_INDEX_PATH) {
+      return <GuidesPage onNavigate={navigate} />;
+    }
+
+    const matchedGuide = findGuideByPath(path);
+    if (matchedGuide) {
+      return <GuideArticlePage guide={matchedGuide} onNavigate={navigate} />;
     }
 
     if (path === '/privacy') {

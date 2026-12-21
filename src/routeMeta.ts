@@ -1,7 +1,7 @@
 export const SITE_URL = 'https://privatepdfs.ai.studio';
 
 export interface StaticPageSeoMeta {
-  path: '/' | '/pdf' | '/convert' | '/image' | '/utilities' | '/privacy' | '/about';
+  path: '/' | '/pdf' | '/convert' | '/image' | '/utilities' | '/guides' | '/privacy' | '/about';
   heading: string;
   seoTitle: string;
   seoDescription: string;
@@ -82,6 +82,15 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
       'Everyday browser-local utilities like QR code generator and reader. Fast, free, private, and no uploads or accounts.',
     staticDescription:
       'Handy everyday utilities that run entirely in your browser with zero uploads or accounts, including a local QR code generator and reader.',
+  },
+  {
+    path: '/guides',
+    heading: 'Guides',
+    seoTitle: 'Privacy Guides for PDF & Image Tasks | Private Toolkit',
+    seoDescription:
+      'Short, honest guides on merging and compressing PDFs privately, removing photo GPS data, converting Word to PDF, and checking tool safety.',
+    staticDescription:
+      'Plain, honest walkthroughs for handling everyday PDF and image tasks locally inside your browser—with step-by-step instructions, privacy checks, and real limits.',
   },
   {
     path: '/privacy',

@@ -2,12 +2,19 @@ import { lazy, useCallback, useEffect, useState, type ComponentType, type LazyEx
 import type { NavItemId } from './components/Navbar';
 import { type UseSeoOptions } from './lib/seo';
 import {
+  SITE_URL,
   STATIC_PAGE_SEO,
   TOOL_ROUTE_META,
   buildToolBreadcrumbJsonLd,
   buildToolWebAppJsonLd,
   type ToolRouteMeta,
 } from './routeMeta';
+import {
+  GUIDES_INDEX_PATH,
+  buildGuideBreadcrumbJsonLd,
+  buildGuidesIndexBreadcrumbJsonLd,
+  findGuideByPath,
+} from './guides/guideContent';
 
 export function isModifiedLinkClick(e: MouseEvent<HTMLAnchorElement>): boolean {
   return e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
@@ -153,12 +160,26 @@ export function getSeoForPath(path: string): UseSeoOptions {
     };
   }
 
+  const matchedGuide = findGuideByPath(path);
+  if (matchedGuide) {
+    return {
+      title: matchedGuide.seoTitle,
+      description: matchedGuide.seoDescription,
+      path: matchedGuide.path,
+      jsonLd: buildGuideBreadcrumbJsonLd(SITE_URL, matchedGuide),
+    };
+  }
+
   const staticPage = STATIC_PAGE_SEO.find((page) => page.path === path);
   if (staticPage) {
     return {
       title: staticPage.seoTitle,
       description: staticPage.seoDescription,
       path: staticPage.path,
+      jsonLd:
+        staticPage.path === GUIDES_INDEX_PATH
+          ? buildGuidesIndexBreadcrumbJsonLd(SITE_URL)
+          : undefined,
     };
   }
 

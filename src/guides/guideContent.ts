@@ -1,0 +1,372 @@
+export interface GuideSection {
+  heading?: string;
+  paragraphs: string[];
+  bullets?: string[];
+}
+
+export interface GuideLink {
+  path: string;
+  label: string;
+}
+
+export interface GuideEntry {
+  slug: string;
+  path: `/guides/${string}`;
+  title: string;
+  seoTitle: string;
+  seoDescription: string;
+  summary: string;
+  toolPath: string;
+  toolLabel: string;
+  secondaryLinks?: GuideLink[];
+  sections: GuideSection[];
+}
+
+export const GUIDES_INDEX_PATH = '/guides';
+
+export const GUIDE_ENTRIES: GuideEntry[] = [
+  {
+    slug: 'merge-pdfs-without-uploading',
+    path: '/guides/merge-pdfs-without-uploading',
+    title: 'How to merge PDFs without uploading them',
+    seoTitle: 'How to Merge PDFs Without Uploading | Private Toolkit',
+    seoDescription:
+      'Combine multiple PDF files directly in your browser without sending them to a server. Clear steps, privacy checks, and practical limits.',
+    summary:
+      'Combine contracts, receipts, or study notes inside your browser memory so the files never leave your device.',
+    toolPath: '/pdf/merge',
+    toolLabel: 'Open Merge PDF',
+    secondaryLinks: [
+      { path: '/pdf/reorder', label: 'Reorder PDF Pages' },
+      { path: '/pdf/split', label: 'Split PDF' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'Most free PDF websites work the same way: you pick two files, the site uploads them to a remote server, merges them in the cloud, and sends a download link back. For a public flyer that is rarely a problem. For tax returns, ID scans, leases, or client contracts, sending copies to an unknown server creates unnecessary risk.',
+          'Modern browsers can merge PDFs locally instead. Using JavaScript libraries such as pdf-lib, your browser reads the PDF bytes directly from disk into memory, copies pages into a new document, and hands you a downloadable file. No server ever receives the document.',
+        ],
+      },
+      {
+        heading: 'Steps to merge PDFs locally',
+        paragraphs: [
+          'You do not need to install desktop software or create an account to combine files privately.',
+        ],
+        bullets: [
+          'Open the Merge PDF tool in your browser and select two or more PDF files from your device.',
+          'Wait a moment while thumbnails load. All preview rendering happens on your device.',
+          'Drag files or use the move controls to put them in the order you want.',
+          'Click merge to build a single combined PDF in browser memory.',
+          'Save the finished file to your computer or phone, then close the tab to clear memory.',
+        ],
+      },
+      {
+        heading: 'How to verify nothing was uploaded',
+        paragraphs: [
+          'You do not have to take any website at its word. On a desktop browser, open Developer Tools and switch to the Network tab before selecting your files. When you add PDFs and merge them, you should not see any POST requests or large outgoing uploads. Once the page has loaded, you can even disconnect from Wi-Fi or turn on airplane mode and the merge will still finish normally.',
+        ],
+      },
+      {
+        heading: 'Practical limits to keep in mind',
+        paragraphs: [
+          'Because your own device does all the work, very large PDFs—hundreds of pages or high-resolution scans—use more RAM and take longer on older phones than on a laptop. Password-protected PDFs must be unlocked before they can be merged. Also keep in mind that standard PDF merging keeps page contents intact, so check the final document if you combined files with unusual forms, digital signatures, or interactive layers. For everyday documents, local browser merging is fast, free, and keeps sensitive copies strictly on your own device.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'compress-pdf-privately',
+    path: '/guides/compress-pdf-privately',
+    title: 'How to compress a PDF privately',
+    seoTitle: 'How to Compress a PDF Privately | Private Toolkit',
+    seoDescription:
+      'Shrink large PDF files right inside your browser with no uploads. Understand how compression works, what changes, and when to use it.',
+    summary:
+      'Reduce PDF file size for email or upload portals locally, and understand the trade-off between size and sharpness.',
+    toolPath: '/pdf/compress',
+    toolLabel: 'Open Compress PDF',
+    secondaryLinks: [
+      { path: '/pdf/split', label: 'Split PDF' },
+      { path: '/pdf/to-images', label: 'PDF to Images' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'Many email services and application portals reject PDFs larger than 5 MB or 10 MB. Most of the time, the culprit is embedded photos or scanned pages saved at higher resolution than needed for reading on a screen. Using a cloud compressor solves the size limit, but it also requires uploading your full file to someone else’s server.',
+          'Compressing a PDF locally in your browser avoids that upload altogether. Your device opens the PDF in memory, re-encodes pages at a lower quality or resolution, and saves a smaller copy straight back to your downloads folder.',
+        ],
+      },
+      {
+        heading: 'Steps to shrink a PDF without uploading it',
+        paragraphs: ['The process takes a few seconds for typical documents:'],
+        bullets: [
+          'Open Compress PDF and pick the file from your device.',
+          'Choose a compression level or image quality setting depending on whether you need crisp print detail or a smaller email attachment.',
+          'Run the compression locally and compare the before-and-after file size shown on screen.',
+          'Download the new PDF and open it once to double-check text readability and image clarity before sending it.',
+        ],
+      },
+      {
+        heading: 'Honest trade-offs to know first',
+        paragraphs: [
+          'Browser-based PDF compression works by re-rendering pages into compressed images and rebuilding the PDF. That reliably shrinks scan-heavy and photo-heavy documents, often cutting file size dramatically. However, it comes with two important side effects you should know about before overwriting your original file.',
+          'First, pages that are converted to images lose selectable text and clickable links. If you need searchable text for archiving or form filling, keep your original copy and only share the compressed version where a small file size matters. Second, PDFs that are already mostly plain text with tiny vector fonts may not shrink much—and rasterizing them could even make them slightly larger.',
+        ],
+      },
+      {
+        heading: 'Tips for better results',
+        paragraphs: [
+          'Always save the compressed file under a new name so your original remains untouched. On phones, compressing very long documents uses noticeable memory, so closing other heavy browser tabs helps avoid slowdowns. If a multi-document packet is still too big after compression, splitting it into two smaller PDFs is often cleaner than pushing image quality so low that text becomes blurry.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'remove-photo-location-gps',
+    path: '/guides/remove-photo-location-gps',
+    title: "How to remove a photo's location (GPS) data",
+    seoTitle: 'How to Remove Photo GPS Location Data | Private Toolkit',
+    seoDescription:
+      'Inspect and strip hidden GPS coordinates and camera EXIF metadata from photos locally in your browser before sharing online.',
+    summary:
+      'Check for hidden GPS coordinates and camera details inside your photos, then remove them locally before sharing.',
+    toolPath: '/image/metadata',
+    toolLabel: 'Open Remove Photo Location & Info',
+    secondaryLinks: [
+      { path: '/image/blur', label: 'Blur & Redact Image' },
+      { path: '/image/compress', label: 'Compress Image' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'When you take a photo on a phone or modern camera, the image file usually stores more than just pixels. Hidden inside the file is a block of metadata called EXIF data. Depending on your camera settings, that metadata can include the exact GPS latitude and longitude where the photo was taken, the date and time, the phone model, and camera lens settings.',
+          'Many major social networks strip metadata when you post publicly, though not every platform does—and email attachments, messaging apps that send “original quality” files, forums, and cloud links often preserve the full original file. Stripping location data before sharing a photo of your home, workplace, school, or an item for sale is a simple habit that protects your privacy.',
+        ],
+      },
+      {
+        heading: 'Steps to inspect and clean a photo locally',
+        paragraphs: [
+          'You can view and remove hidden tags right in your browser without uploading your personal photos:',
+        ],
+        bullets: [
+          'Open the Remove Photo Location & Info tool and select your photo from disk.',
+          'Review the detected EXIF tags to see whether GPS coordinates, date, or device model are stored in the file.',
+          'Use the remove option to re-encode a clean copy without those metadata tags.',
+          'Download the cleaned image and share that copy instead of the original.',
+        ],
+      },
+      {
+        heading: 'What stripping metadata removes—and what it does not',
+        paragraphs: [
+          'Removing EXIF tags clears hidden technical fields such as GPS coordinates, timestamps, and camera info. It does not hide anything that is actually visible inside the picture itself. Street signs, house numbers, license plates, reflected badges, or recognizable landmarks in the background can still reveal where a photo was taken. If those appear in your shot, blur or cover them before sending.',
+          'Also note that re-saving a JPEG file applies a fresh compression pass, which can slightly alter file size or quality. PNG and WebP files generated from scratch by your browser drop standard camera EXIF blocks too.',
+        ],
+      },
+      {
+        heading: 'Preventing GPS tags on future photos',
+        paragraphs: [
+          'If you rarely use photo maps on your phone, turning off Location access for the Camera app stops new photos from recording GPS coordinates in the first place. For pictures you already took, cleaning a copy locally takes only a few seconds and leaves your original safely stored in your library.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'convert-word-to-pdf-offline',
+    path: '/guides/convert-word-to-pdf-offline',
+    title: 'How to convert Word to PDF offline',
+    seoTitle: 'How to Convert Word to PDF Offline | Private Toolkit',
+    seoDescription:
+      'Turn .docx Word documents into PDFs locally in your browser with no uploads. Know what formatting works well and what can differ.',
+    summary:
+      'Convert .docx files into PDFs right inside your browser without sending documents to an online converter, with honest layout notes.',
+    toolPath: '/convert/word-to-pdf',
+    toolLabel: 'Open Word to PDF',
+    secondaryLinks: [
+      { path: '/convert/pdf-to-word', label: 'PDF to Word' },
+      { path: '/convert/markdown-to-pdf', label: 'Markdown to PDF' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'Word documents often contain resumes, HR letters, drafts, or school assignments that you would rather not upload to a third-party website. Converting a `.docx` file to PDF directly inside your browser lets you keep the document on your own device while producing a shareable file.',
+          'If you already have Microsoft Word, LibreOffice, or Apple Pages installed, using their built-in “Save as PDF” or “Export to PDF” option will always match the exact original layout most faithfully. When you are on a device without office software—such as a borrowed laptop, Chromebook, or phone—a local browser converter fills the gap.',
+        ],
+      },
+      {
+        heading: 'Steps to convert a .docx file in your browser',
+        paragraphs: [
+          'Once the site is loaded, conversion runs locally inside browser memory:',
+        ],
+        bullets: [
+          'Open the Word to PDF tool and select a `.docx` file (older binary `.doc` files are not supported).',
+          'Check the generated output for headings, paragraphs, lists, basic tables, and embedded images.',
+          'Download the resulting PDF directly to your device and review page breaks before sending it.',
+        ],
+      },
+      {
+        heading: 'Honest limitations of browser-only conversion',
+        paragraphs: [
+          'Faithfully rendering every corner of Microsoft Word’s layout engine normally requires heavy server software like LibreOffice running on a backend machine. Because this tool runs 100% locally in JavaScript, it performs a basic conversion rather than an exact pixel-for-pixel print match.',
+          'Simple documents—text, bold and italic formatting, headings, bullet lists, straightforward tables, and embedded images—generally convert cleanly. Complex resumes with multi-column text boxes, custom fonts, floating graphics, tracked changes, headers, footers, or intricate margins may shift or simplify in the PDF.',
+        ],
+      },
+      {
+        heading: 'When to use another option',
+        paragraphs: [
+          'If you need a quick, private PDF of a letter, report, or plain draft without uploading it, local conversion is fast and convenient. If you are submitting a tightly designed brochure, legal form, or multi-column resume where exact spacing is critical, open it in Word, Google Docs, or LibreOffice and export to PDF directly so every font and margin stays locked in place.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'remove-background-from-photo',
+    path: '/guides/remove-background-from-photo',
+    title: 'How to remove a background from a photo',
+    seoTitle: 'How to Remove Photo Background Locally | Private Toolkit',
+    seoDescription:
+      'Cut out portrait backgrounds directly in your browser using a locally cached AI model. No uploads, clear size notice, and honest limits.',
+    summary:
+      'Create transparent PNG cutouts from portraits right on your device using a self-hosted model—no cloud uploads required.',
+    toolPath: '/image/remove-background',
+    toolLabel: 'Open Remove Background',
+    secondaryLinks: [
+      { path: '/image/editor', label: 'Crop & Edit Image' },
+      { path: '/image/blur', label: 'Blur & Redact Image' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'Most background removal websites send your photo to a remote GPU server to run an AI model, then return the cutout. That is convenient for public product shots, but less comfortable for personal headshots, passport photos, or pictures of family members. Browser-based local AI now lets your own device do that cutout without uploading the photo anywhere.',
+          'This tool uses the MODNet portrait model running locally inside a Web Worker. All model and runtime files are hosted directly on this site—nothing is fetched from Hugging Face or external CDNs, and your image never leaves your browser memory.',
+        ],
+      },
+      {
+        heading: 'What to expect on first use',
+        paragraphs: [
+          'Because the AI runs on your device instead of a server, your browser has to download the model once before the first cutout. You will see the exact download size and a Download model button before anything starts. Once downloaded, the files are stored in your browser cache so future visits do not download them again, and you can delete the cached model anytime from the same page.',
+          'Typical browsers download around 14 MB to 17 MB of runtime files alongside the roughly 6.6 MB model, depending on whether your browser uses WebGPU or WASM.',
+        ],
+      },
+      {
+        heading: 'Steps to cut out a portrait',
+        paragraphs: ['For clean edges, start with a clear, well-lit photo:'],
+        bullets: [
+          'Open Remove Background and click Download model on your first visit.',
+          'Select a portrait photo. Larger images are resized to at most 1024 px before processing to keep memory usage reasonable.',
+          'Wait for the local progress bar to finish. Supported desktop browsers use WebGPU when available, and others fall back to WASM.',
+          'Check the cutout against the checkerboard preview and download the transparent PNG.',
+        ],
+      },
+      {
+        heading: 'Honest limits',
+        paragraphs: [
+          'This model is built for people and portraits. It handles headshots and standing portraits reasonably well, especially when the background contrasts with the subject. It is not meant for product cutouts, vehicles, logos, or busy group scenes, where edges may look rough or parts may disappear. Processing is also noticeably slower on phones and older laptops than on modern desktops, and very low-memory tabs can run out of memory if too many apps are open.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'is-it-safe-to-use-online-pdf-tools',
+    path: '/guides/is-it-safe-to-use-online-pdf-tools',
+    title: 'Is it safe to use online PDF tools?',
+    seoTitle: 'Is It Safe to Use Online PDF Tools? | Private Toolkit',
+    seoDescription:
+      'An honest guide to the privacy difference between upload-based PDF sites and browser-local tools, plus quick ways to check any site yourself.',
+    summary:
+      'Learn how to tell whether a PDF website uploads your files or processes them on your device, and what risks still apply.',
+    toolPath: '/privacy',
+    toolLabel: 'Read Privacy & Limits',
+    secondaryLinks: [
+      { path: '/pdf/merge', label: 'Merge PDF' },
+      { path: '/pdf/compress', label: 'Compress PDF' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'The short answer is: it depends on where the file is actually processed. “Online PDF tool” describes two very different kinds of websites that look almost identical on the surface.',
+          'Traditional PDF websites upload your document to their servers, process it with backend software, and let you download the result. Many reputable companies delete files automatically after an hour or two, and use encrypted HTTPS connections. Even so, while your file sits on someone else’s server, you are trusting their security, retention policy, backups, and staff access controls.',
+          'Browser-local PDF tools work differently. The website sends HTML and JavaScript to your browser once, and then the actual file editing runs inside your own device’s memory using open-source libraries. Your PDF is never transmitted over the internet.',
+        ],
+      },
+      {
+        heading: 'When upload-based tools are usually fine vs. risky',
+        paragraphs: [
+          'For non-sensitive files—like a restaurant menu, a public brochure, or blank templates—an established cloud tool is generally convenient and low risk. For files containing personal identifiers, bank details, medical records, legal contracts, passwords, or private company data, keeping processing on your own device eliminates the risk of an accidental server leak or third-party retention.',
+        ],
+      },
+      {
+        heading: 'How to check any PDF site yourself',
+        paragraphs: [
+          'Privacy claims on a landing page are easy to write. Checking what a site actually does takes less than a minute on a computer:',
+        ],
+        bullets: [
+          'Open your browser’s Developer Tools and select the Network tab before picking a file.',
+          'Watch what happens when you drop a PDF and click convert or merge. Upload-based sites send large outgoing requests; local tools keep file data in memory with no document uploads.',
+          'For an even simpler test, let the page finish loading, turn off Wi-Fi or unplug Ethernet, and run the tool. A truly local tool will still finish the job.',
+          'Check whether the site asks for an account, email address, or cloud storage connection you do not need.',
+        ],
+      },
+      {
+        heading: 'Limits of local tools too',
+        paragraphs: [
+          'Running locally protects your file in transit and keeps it off remote servers, though it does not replace basic device security. Malware on your computer, malicious browser extensions, or leaving downloaded copies on a shared PC can still expose files. And remember that some tasks—like pixel-exact Office document rendering or heavy server OCR—are simply stronger on desktop software or trusted backends. Choosing the right tool means matching the sensitivity of your document to how the tool actually works.',
+        ],
+      },
+    ],
+  },
+];
+
+export function findGuideByPath(path: string): GuideEntry | undefined {
+  return GUIDE_ENTRIES.find((guide) => guide.path === path);
+}
+
+export function buildGuidesIndexBreadcrumbJsonLd(siteUrl: string): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${siteUrl}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Guides',
+        item: `${siteUrl}${GUIDES_INDEX_PATH}`,
+      },
+    ],
+  };
+}
+
+export function buildGuideBreadcrumbJsonLd(
+  siteUrl: string,
+  guide: GuideEntry
+): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${siteUrl}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Guides',
+        item: `${siteUrl}${GUIDES_INDEX_PATH}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: guide.title,
+        item: `${siteUrl}${guide.path}`,
+      },
+    ],
+  };
+}
