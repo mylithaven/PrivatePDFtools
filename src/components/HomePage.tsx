@@ -36,6 +36,15 @@ const HOME_FAQS = [
   },
 ] as const;
 
+const POPULAR_HERO_TOOLS = [
+  { path: '/pdf/merge', label: 'Merge PDF', hint: 'Combine multiple PDFs' },
+  { path: '/pdf/compress', label: 'Compress PDF', hint: 'Make a PDF smaller' },
+  { path: '/pdf/rotate', label: 'Rotate PDF', hint: 'Turn sideways pages' },
+  { path: '/pdf/delete-pages', label: 'Delete PDF Pages', hint: 'Remove unwanted pages' },
+  { path: '/pdf/images-to-pdf', label: 'Photos & Images to PDF', hint: 'JPG or PNG to PDF' },
+  { path: '/image/compress', label: 'Compress Image', hint: 'Shrink photos for email' },
+] as const;
+
 export function HomePage({ onNavigate }: HomePageProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const trimmedQuery = searchQuery.trim();
@@ -57,92 +66,167 @@ export function HomePage({ onNavigate }: HomePageProps) {
       style={{ maxWidth: 'var(--container-max)' }}
     >
       {/* Hero + Search */}
-      <section className="py-[var(--space-10)] md:py-[var(--space-12)]">
-        <h1
-          className="max-w-2xl font-semibold tracking-tight"
-          style={{
-            color: 'var(--color-text)',
-            fontSize: 'clamp(2rem, 5vw, 3.25rem)',
-            lineHeight: 1.08,
-            textWrap: 'balance',
-          }}
-        >
-          Your files. Your device. Your privacy.
-        </h1>
-        <p
-          className="mt-[var(--space-4)] max-w-xl leading-relaxed"
-          style={{
-            color: 'var(--color-text-muted)',
-            fontSize: 'var(--text-base)',
-          }}
-        >
-          Simple PDF and image tools that work right in your browser—with no uploads, no sign-ups, and no waiting.
-        </p>
-
-        <div className="mt-[var(--space-6)] max-w-xl space-y-[var(--space-3)]">
-          <ToolSearchBar
-            id="home-tool-search"
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder='What do you want to do? (e.g. "rotate pdf", "delete pages", "make smaller")'
-            ariaLabel="Search PDF and image tools"
-          />
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className="mr-1 text-[var(--text-xs)]"
-              style={{ color: 'var(--color-text-muted)' }}
-            >
-              Common searches:
-            </span>
-            {POPULAR_SEARCH_EXAMPLES.map((example) => (
-              <button
-                key={example}
-                type="button"
-                onClick={() => setSearchQuery(example)}
-                className="min-h-[30px] rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{
-                  backgroundColor: 'var(--color-surface)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text-muted)',
-                  outlineColor: 'var(--color-accent)',
-                }}
-              >
-                {example}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {!isSearching && (
-          <div className="mt-[var(--space-6)] flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
-            <a
-              href="/pdf"
-              onClick={(e) => handleLinkClick(e, '/pdf')}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90"
+      <section className="py-[var(--space-8)] md:py-[var(--space-12)]">
+        <div className="grid grid-cols-1 gap-[var(--space-8)] lg:grid-cols-12 lg:items-stretch">
+          <div className="flex flex-col justify-center lg:col-span-7">
+            <h1
+              className="max-w-2xl font-semibold tracking-tight"
               style={{
-                backgroundColor: 'var(--color-accent)',
-                color: '#ffffff',
-                outlineColor: 'var(--color-accent)',
-              }}
-            >
-              Browse PDF Tools
-            </a>
-            <a
-              href="/image"
-              onClick={(e) => handleLinkClick(e, '/image')}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: 'var(--color-border)',
                 color: 'var(--color-text)',
-                outlineColor: 'var(--color-accent)',
+                fontSize: 'clamp(2rem, 5vw, 3.25rem)',
+                lineHeight: 1.08,
+                textWrap: 'balance',
               }}
             >
-              Browse Image Tools
-            </a>
+              Your files. Your device. Your privacy.
+            </h1>
+            <p
+              className="mt-[var(--space-4)] max-w-xl leading-relaxed"
+              style={{
+                color: 'var(--color-text-muted)',
+                fontSize: 'var(--text-base)',
+              }}
+            >
+              Simple PDF and image tools that work right in your browser—with no uploads, no sign-ups, and no waiting.
+            </p>
+
+            <div className="mt-[var(--space-6)] max-w-xl space-y-[var(--space-3)]">
+              <ToolSearchBar
+                id="home-tool-search"
+                value={searchQuery}
+                onChange={setSearchQuery}
+                placeholder='What do you want to do? (e.g. "rotate pdf", "delete pages", "make smaller")'
+                ariaLabel="Search PDF and image tools"
+              />
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span
+                  className="mr-1 text-[var(--text-xs)]"
+                  style={{ color: 'var(--color-text-muted)' }}
+                >
+                  Common searches:
+                </span>
+                {POPULAR_SEARCH_EXAMPLES.map((example) => (
+                  <button
+                    key={example}
+                    type="button"
+                    onClick={() => setSearchQuery(example)}
+                    className="min-h-[30px] rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                    style={{
+                      backgroundColor: 'var(--color-surface)',
+                      borderColor: 'var(--color-border)',
+                      color: 'var(--color-text-muted)',
+                      outlineColor: 'var(--color-accent)',
+                    }}
+                  >
+                    {example}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {!isSearching && (
+              <div className="mt-[var(--space-6)] flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
+                <a
+                  href="/pdf"
+                  onClick={(e) => handleLinkClick(e, '/pdf')}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90"
+                  style={{
+                    backgroundColor: 'var(--color-accent)',
+                    color: '#ffffff',
+                    outlineColor: 'var(--color-accent)',
+                  }}
+                >
+                  Browse PDF Tools
+                </a>
+                <a
+                  href="/image"
+                  onClick={(e) => handleLinkClick(e, '/image')}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{
+                    backgroundColor: 'var(--color-surface)',
+                    borderColor: 'var(--color-border)',
+                    color: 'var(--color-text)',
+                    outlineColor: 'var(--color-accent)',
+                  }}
+                >
+                  Browse Image Tools
+                </a>
+              </div>
+            )}
           </div>
-        )}
+
+          <aside
+            aria-label="Quick start tools and privacy summary"
+            className="flex flex-col justify-between rounded-[var(--radius-lg)] border p-[var(--space-5)] lg:col-span-5"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
+            <div>
+              <h2
+                className="font-semibold tracking-tight"
+                style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
+              >
+                Quick start
+              </h2>
+              <ul
+                className="mt-[var(--space-3)] divide-y"
+                style={{ borderColor: 'var(--color-border)' }}
+              >
+                {POPULAR_HERO_TOOLS.map((item) => (
+                  <li key={item.path} style={{ borderColor: 'var(--color-border)' }}>
+                    <a
+                      href={item.path}
+                      onClick={(e) => handleLinkClick(e, item.path)}
+                      className="flex min-h-[44px] items-center justify-between gap-[var(--space-3)] py-2 transition-opacity duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+                      style={{ outlineColor: 'var(--color-accent)' }}
+                    >
+                      <span
+                        className="font-medium"
+                        style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+                      >
+                        {item.label}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <span
+                          className="hidden sm:inline text-[var(--text-xs)]"
+                          style={{ color: 'var(--color-text-muted)' }}
+                        >
+                          {item.hint}
+                        </span>
+                        <ChevronRight
+                          size={15}
+                          strokeWidth={1.75}
+                          style={{ color: 'var(--color-text-muted)' }}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div
+              className="mt-[var(--space-4)] flex items-center gap-2 border-t pt-[var(--space-3)] text-[var(--text-xs)]"
+              style={{
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text-muted)',
+              }}
+            >
+              <Lock
+                size={13}
+                strokeWidth={1.75}
+                className="shrink-0"
+                style={{ color: 'var(--color-accent)' }}
+                aria-hidden="true"
+              />
+              <span>No uploads · Runs in browser memory · Free</span>
+            </div>
+          </aside>
+        </div>
       </section>
 
       {isSearching ? (
@@ -479,7 +563,16 @@ export function HomePage({ onNavigate }: HomePageProps) {
           fontSize: 'var(--text-xs)',
         }}
       >
-        <span>Private Toolkit</span>
+        <span className="inline-flex items-center gap-2 font-medium" style={{ color: 'var(--color-text)' }}>
+          <img
+            src="/favicon.ico"
+            alt=""
+            width={20}
+            height={20}
+            className="h-5 w-5 shrink-0"
+          />
+          <span>Private Toolkit</span>
+        </span>
         <nav aria-label="Footer" className="flex items-center gap-[var(--space-5)]">
           <a
             href="/pdf"

@@ -17,3 +17,58 @@
     color: var(--color-text);
   }
 }
+
+.brand-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  background-color: var(--color-bg);
+  opacity: 1;
+  transition: opacity 300ms ease;
+}
+
+.brand-splash--hiding {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.brand-splash__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+}
+
+.brand-splash__logo {
+  width: 56px;
+  height: 56px;
+  display: block;
+}
+
+.brand-splash__title {
+  margin: 0;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: var(--color-text);
+}
+
+.brand-splash__tagline {
+  margin: 0;
+  font-size: var(--text-base);
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-splash {
+    display: none;
+  }
+}
+

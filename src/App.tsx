@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useState } from 'react';
+import { BrandSplash } from './components/BrandSplash';
 import { HomePage } from './components/HomePage';
 import { Navbar, type NavItemId } from './components/Navbar';
 import { NotFoundPage } from './components/NotFoundPage';
@@ -107,6 +108,7 @@ export default function App() {
         onNavigate={navigate}
       />
       <OfflineIndicator />
+      <BrandSplash />
     </div>
   );
 }

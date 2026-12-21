@@ -57,14 +57,21 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, 'home')}
-          className="shrink-0 whitespace-nowrap font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4"
           style={{
             color: 'var(--color-text)',
             fontSize: 'var(--text-base)',
             outlineColor: 'var(--color-accent)',
           }}
         >
-          Private Toolkit
+          <img
+            src="/favicon.ico"
+            alt=""
+            width={24}
+            height={24}
+            className="h-6 w-6 shrink-0"
+          />
+          <span>Private Toolkit</span>
         </a>
 
         {/* Desktop navigation */}
