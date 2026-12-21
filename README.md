@@ -1,31 +1,142 @@
 # Private Toolkit
 
-A 100% client-side PDF and image utility web app built with React, TypeScript, Tailwind CSS, and Vite. All file processing runs locally in your browser using JavaScript, WebAssembly, Web Workers, and the Canvas API—with no backend, no file uploads, no accounts, and no analytics on your files.
+**Your files. Your device. Your privacy.**
 
-## Prerequisites
+Private Toolkit is a free set of PDF and image tools that run **entirely in your web browser**. Your files are never uploaded to any server. There is no login, no account and no tracking of your files.
 
-- Node.js 20+ and npm
+🌐 **Live site:** https://privatepdfs.ai.studio
 
-## Run locally
+---
+
+## Why this exists
+
+Most online PDF and photo tools ask you to upload your file to their server. Once uploaded, you cannot see what happens to your file. It may be stored, leaked, or used for other purposes. Documents like Aadhaar, PAN, bank statements, marksheets and resumes contain very personal details.
+
+Private Toolkit works differently. Your file is opened and changed inside your own browser, using your own phone or computer. The file does not leave your device.
+
+## What it can do
+
+**PDF tools**
+- Merge, split, extract pages
+- Delete, duplicate, rotate, reorder and reverse pages
+- Add blank pages, resize pages, crop pages
+- Add watermarks and page numbers
+- Sign a PDF (draw your signature)
+- Redact (permanently hide) content
+- View and clear metadata
+- Compress PDF
+- Unlock a PDF when you know its password
+- Text to PDF, PDF to text, PDF to images, images to PDF
+- OCR for scanned PDFs (English)
+
+**Convert tools**
+- Word to PDF (basic layout)
+- PDF to Word (text only)
+- Markdown to PDF (basic layout)
+
+**Image tools**
+- Compress, resize, convert, edit (crop, rotate, flip, brightness, contrast)
+- Blur or hide parts of an image
+- Add a watermark, make favicons
+- View and remove metadata (such as GPS location)
+- OCR (English)
+- Remove background (best for people and portraits)
+
+**Utilities**
+- QR code generator and reader
+
+See [FEATURES.md](FEATURES.md) for details and known limits.
+
+## Known limits (please read)
+
+- **Word to PDF and Markdown to PDF are basic.** Complex layouts, fonts, headers and footers may look different.
+- **PDF to Word keeps text only.** Layout and images are not kept.
+- **PowerPoint to PDF is not supported.** Doing it properly would need uploading your file to a server, which this project does not do.
+- **Adding a password to a PDF is not supported** in the browser version.
+- **OCR works for English only** for now.
+- **Background removal works best on portraits** and may be slow on phones.
+- **Redacted pages become images**, so the hidden text is truly removed but the text cannot be selected.
+- **Very large files** may fail on older phones with little memory.
+- Some tools may keep metadata that cannot be fully cleaned from the file.
+
+## How the privacy works
+
+- All processing happens in your browser using JavaScript, WebAssembly, Web Workers and the Canvas API.
+- There is no backend, no database, no login and no file upload.
+- No analytics, ads or tracking scripts.
+- OCR and background-removal files are hosted on this site itself and are not loaded from any third-party server.
+- Files are held only in browser memory while you work and are not saved.
+- A browser setting called a service worker may keep the app's own code (and, if you choose, OCR or model files) on your device so the app loads faster and can work offline. Your documents are never stored there.
+
+Read more in [PRIVACY.md](PRIVACY.md).
+
+### Check it yourself
+
+You do not have to trust this promise. You can test it:
+
+1. Open the site in Chrome or Edge and press `F12`.
+2. Go to the **Network** tab and click the clear button.
+3. Use any tool with a file.
+4. You should see requests only to this site's own address, and none that carry your file.
+
+If you find anything different, please open an issue.
+
+## Built with
+
+- React, TypeScript, Vite, Tailwind CSS
+- [pdf-lib](https://pdf-lib.js.org/) and [PDF.js](https://mozilla.github.io/pdf.js/) for PDF work
+- [qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) for unlocking PDFs
+- [Tesseract.js](https://tesseract.projectnaptha.com/) for OCR
+- [Transformers.js](https://github.com/huggingface/transformers.js) with the MODNet model for background removal
+- [mammoth](https://github.com/mwilliamson/mammoth.js) and [docx](https://docx.js.org/) for Word files
+- [JSZip](https://stuk.github.io/jszip/) and [qrcode](https://github.com/soldair/node-qrcode)
+
+Each library has its own licence. Please check them if you reuse this project, especially the MODNet model files.
+
+## Run it on your computer
+
+You need Node.js 20 or newer.
 
 ```bash
 npm install
 npm run dev
 ```
 
-The dev server starts on port `3000` (`http://localhost:3000`).
+The app opens at `http://localhost:3000`.
 
-## Build & preview
+To build and preview the production version:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-Type-check only:
+To check the code for TypeScript errors:
 
 ```bash
 npm run lint
 ```
 
-Static output is written to `dist/`. A `public/_headers` file in Cloudflare Pages / Netlify format is included and copied to `dist/_headers` during the build.
+## Project structure
+
+```text
+src/
+  components/   shared screens and layout (Home, About, search, splash)
+  features/     one folder per tool group (pdf, image, convert, utilities)
+  services/     the processing code for each tool
+  workers/      Web Workers for heavy tasks (images, OCR, background removal)
+  lib/          shared helpers (errors, search, SEO, file utilities)
+public/         static files, OCR data, model files, service worker
+```
+
+New tools are added by creating a tool component and registering it in `src/routeMeta.ts` and `src/routes.tsx`.
+
+## Deploying
+
+The build output is a static site in the `dist/` folder. It can be hosted on any static host. No server code is needed.
+
+## Contributing
+
+Bug reports and suggestions are welcome. Please open an issue and describe the tool, your browser and device. **Never attach real personal documents** to an issue.
+
+One rule for all contributions: **no feature may upload user files or contact any server with file data.**

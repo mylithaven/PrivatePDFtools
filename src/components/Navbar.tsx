@@ -2,22 +2,23 @@ import { useState, type MouseEvent } from 'react';
 import { Menu, Search, X } from 'lucide-react';
 import { getPathForNavItem } from '../routes';
 import { PWAInstallButton } from './PWAInstallButton';
+import { t, type TranslationKey } from '../i18n/en';
 
 export type NavItemId = 'home' | 'pdf' | 'convert' | 'image' | 'utilities' | 'privacy' | 'about';
 
 export interface NavItem {
   id: NavItemId;
-  label: string;
+  labelKey: TranslationKey;
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Home' },
-  { id: 'pdf', label: 'PDF Tools' },
-  { id: 'convert', label: 'Convert' },
-  { id: 'image', label: 'Image Tools' },
-  { id: 'utilities', label: 'Utilities' },
-  { id: 'privacy', label: 'Privacy' },
-  { id: 'about', label: 'About' },
+  { id: 'home', labelKey: 'nav.home' },
+  { id: 'pdf', labelKey: 'nav.pdf' },
+  { id: 'convert', labelKey: 'nav.convert' },
+  { id: 'image', labelKey: 'nav.image' },
+  { id: 'utilities', labelKey: 'nav.utilities' },
+  { id: 'privacy', labelKey: 'nav.privacy' },
+  { id: 'about', labelKey: 'nav.about' },
 ];
 
 interface NavbarProps {
@@ -74,12 +75,12 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
             height={24}
             className="h-6 w-6 shrink-0"
           />
-          <span>Private Toolkit</span>
+          <span>{t('brand.name')}</span>
         </a>
 
         {/* Desktop navigation */}
         <nav
-          aria-label="Primary"
+          aria-label={t('nav.ariaLabel')}
           className="hidden lg:flex items-center gap-[var(--space-4)] xl:gap-[var(--space-5)]"
         >
           {NAV_ITEMS.map((item) => {
@@ -97,7 +98,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
                   outlineColor: 'var(--color-accent)',
                 }}
               >
-                {item.label}
+                {t(item.labelKey)}
                 {isActive && (
                   <span
                     aria-hidden="true"
@@ -118,7 +119,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
               setMenuOpen(false);
               onOpenSearch();
             }}
-            aria-label="Search tools"
+            aria-label={t('nav.search')}
             className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3"
             style={{
               backgroundColor: 'var(--color-surface)',
@@ -128,7 +129,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
             }}
           >
             <Search size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span className="hidden whitespace-nowrap sm:inline">Search tools</span>
+            <span className="hidden whitespace-nowrap sm:inline">{t('nav.search')}</span>
           </button>
 
           <div className="hidden lg:flex items-center">
@@ -140,7 +141,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
             onClick={() => setMenuOpen((open) => !open)}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
-            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
             className="lg:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               color: 'var(--color-text)',
@@ -156,7 +157,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
       {menuOpen && (
         <nav
           id="mobile-nav"
-          aria-label="Primary mobile"
+          aria-label={t('nav.mobileAriaLabel')}
           className="lg:hidden border-t px-[var(--space-4)] py-[var(--space-2)]"
           style={{
             backgroundColor: 'var(--color-surface)',
@@ -180,7 +181,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
                       outlineColor: 'var(--color-accent)',
                     }}
                   >
-                    {item.label}
+                    {t(item.labelKey)}
                   </a>
                 </li>
               );

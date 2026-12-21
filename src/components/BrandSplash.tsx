@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { t } from '../i18n/en';
 
 const SPLASH_SESSION_KEY = 'private-toolkit-splash-shown';
 const SHOW_DURATION_MS = 700;
@@ -75,8 +76,8 @@ export function BrandSplash() {
           height={56}
           className="brand-splash__logo"
         />
-        <p className="brand-splash__title">Private Toolkit</p>
-        <p className="brand-splash__tagline">Your files. Your device. Your privacy.</p>
+        <p className="brand-splash__title">{t('brand.name')}</p>
+        <p className="brand-splash__tagline">{t('splash.tagline')}</p>
       </div>
     </div>
   );

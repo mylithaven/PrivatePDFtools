@@ -35,6 +35,56 @@ export function AboutPage() {
             className="font-semibold tracking-tight"
             style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
           >
+            Why use private tools?
+          </h2>
+          <p
+            className="mt-[var(--space-2)] leading-relaxed"
+            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+          >
+            Most online PDF and photo tools ask you to upload your file to their server. Your file then leaves your phone or computer and goes to a machine owned by someone else. You cannot see what happens next.
+          </p>
+
+          <h3
+            className="mt-[var(--space-4)] font-semibold"
+            style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+          >
+            What can go wrong
+          </h3>
+          <ul
+            className="mt-[var(--space-2)] list-disc space-y-2 pl-5 leading-relaxed"
+            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+          >
+            <li>A copy of your file may stay on their server longer than they say.</li>
+            <li>Their server can be hacked, and your files can leak.</li>
+            <li>Your files may be seen by staff, or used for ads, tracking or other purposes.</li>
+            <li>Documents like Aadhaar, PAN, bank statements, marksheets and resumes hold very personal details.</li>
+          </ul>
+          <p
+            className="mt-[var(--space-3)] leading-relaxed"
+            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+          >
+            Not every site is unsafe. But when you upload, you have to trust a promise, and you cannot check it yourself.
+          </p>
+
+          <h3
+            className="mt-[var(--space-4)] font-semibold"
+            style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+          >
+            How Private Toolkit is different
+          </h3>
+          <p
+            className="mt-[var(--space-2)] leading-relaxed"
+            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+          >
+            Your file is opened and changed inside your own browser. It is not sent to us. There is no login, and we do not store your files. You can check this yourself with your browser&apos;s Network tab. Some tools have limits, such as basic Word conversion, and very large files may fail on older phones.
+          </p>
+        </section>
+
+        <section className="py-[var(--space-6)]" style={{ borderColor: 'var(--color-border)' }}>
+          <h2
+            className="font-semibold tracking-tight"
+            style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
+          >
             How local processing works
           </h2>
           <ol

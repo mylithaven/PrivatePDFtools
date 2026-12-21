@@ -3,47 +3,35 @@ import { ChevronRight, Lock } from 'lucide-react';
 import { CONVERT_GROUPS, IMAGE_GROUPS, PDF_GROUPS, UTILITIES_GROUPS } from '../routeMeta';
 import { TOOL_ROUTES, isModifiedLinkClick } from '../routes';
 import { ToolGroupList } from './ToolGroupList';
+import { t, type TranslationKey } from '../i18n/en';
 
 export interface HomePageProps {
   onNavigate: (path: string) => void;
 }
 
-const HOME_FAQS = [
-  {
-    question: 'Are my PDFs or photos ever uploaded to a server?',
-    answer:
-      'No. Files are read into your browser memory and processed right on your device. Closing the tab or clicking Reset clears the working copy.',
-  },
-  {
-    question: 'Do I need an account or subscription to use these tools?',
-    answer:
-      'No. Every tool is free to use in your browser with no sign-up, login, or tracking.',
-  },
-  {
-    question: 'Can I work with password-protected PDFs?',
-    answer:
-      'Yes, you can type the password to unlock a PDF in memory so you can split, merge, rotate, or export it. Adding a new password to lock a PDF is not supported here.',
-  },
-  {
-    question: 'Which languages are supported for reading text from scans or images?',
-    answer:
-      'Image to Text and Scanned PDF to Text currently support English only, using locally bundled Tesseract.js data without calling any external servers.',
-  },
-  {
-    question: 'Why can very large files feel slow on a phone?',
-    answer:
-      'Because everything runs inside your device memory rather than on a remote server, huge PDFs, long documents, or high-resolution images depend on your device memory and speed.',
-  },
-] as const;
+const HOME_FAQS: ReadonlyArray<{
+  questionKey: TranslationKey;
+  answerKey: TranslationKey;
+}> = [
+  { questionKey: 'home.faq.q1.question', answerKey: 'home.faq.q1.answer' },
+  { questionKey: 'home.faq.q2.question', answerKey: 'home.faq.q2.answer' },
+  { questionKey: 'home.faq.q3.question', answerKey: 'home.faq.q3.answer' },
+  { questionKey: 'home.faq.q4.question', answerKey: 'home.faq.q4.answer' },
+  { questionKey: 'home.faq.q5.question', answerKey: 'home.faq.q5.answer' },
+];
 
-const POPULAR_HERO_TOOLS = [
-  { path: '/pdf/merge', label: 'Merge PDF', hint: 'Combine multiple PDFs' },
-  { path: '/pdf/compress', label: 'Compress PDF', hint: 'Make a PDF smaller' },
-  { path: '/convert/word-to-pdf', label: 'Word to PDF', hint: 'Convert .docx to PDF' },
-  { path: '/pdf/sign', label: 'Sign PDF', hint: 'Draw & place signature' },
-  { path: '/image/compress', label: 'Compress Image', hint: 'Shrink photos for email' },
-  { path: '/utilities/qr-generator', label: 'QR Code Generator', hint: 'Make a PNG QR code' },
-] as const;
+const POPULAR_HERO_TOOLS: ReadonlyArray<{
+  path: string;
+  labelKey: TranslationKey;
+  hintKey: TranslationKey;
+}> = [
+  { path: '/pdf/merge', labelKey: 'home.quickStart.mergePdf.label', hintKey: 'home.quickStart.mergePdf.hint' },
+  { path: '/pdf/compress', labelKey: 'home.quickStart.compressPdf.label', hintKey: 'home.quickStart.compressPdf.hint' },
+  { path: '/convert/word-to-pdf', labelKey: 'home.quickStart.wordToPdf.label', hintKey: 'home.quickStart.wordToPdf.hint' },
+  { path: '/pdf/sign', labelKey: 'home.quickStart.signPdf.label', hintKey: 'home.quickStart.signPdf.hint' },
+  { path: '/image/compress', labelKey: 'home.quickStart.compressImage.label', hintKey: 'home.quickStart.compressImage.hint' },
+  { path: '/utilities/qr-generator', labelKey: 'home.quickStart.qrGenerator.label', hintKey: 'home.quickStart.qrGenerator.hint' },
+];
 
 export function HomePage({ onNavigate }: HomePageProps) {
   const pdfTools = TOOL_ROUTES.filter((route) => route.category === 'pdf');
@@ -74,7 +62,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 textWrap: 'balance',
               }}
             >
-              Your files. Your device. Your privacy.
+              {t('home.hero.title')}
             </h1>
             <p
               className="mt-[var(--space-4)] max-w-xl leading-relaxed"
@@ -83,7 +71,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 fontSize: 'var(--text-base)',
               }}
             >
-              Simple PDF and image tools that work right in your browser—with no uploads, no sign-ups, and no waiting.
+              {t('home.hero.subtitle')}
             </p>
 
             <div className="mt-[var(--space-6)] flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
@@ -97,7 +85,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   outlineColor: 'var(--color-accent)',
                 }}
               >
-                Browse PDF Tools
+                {t('home.hero.browsePdf')}
               </a>
               <a
                 href="/image"
@@ -110,13 +98,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
                   outlineColor: 'var(--color-accent)',
                 }}
               >
-                Browse Image Tools
+                {t('home.hero.browseImage')}
               </a>
             </div>
           </div>
 
           <aside
-            aria-label="Quick start tools and privacy summary"
+            aria-label={t('home.quickStart.ariaLabel')}
             className="flex flex-col justify-between rounded-[var(--radius-lg)] border p-[var(--space-5)] lg:col-span-5"
             style={{
               backgroundColor: 'var(--color-surface)',
@@ -128,7 +116,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="font-semibold tracking-tight"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
               >
-                Quick start
+                {t('home.quickStart.title')}
               </h2>
               <ul
                 className="mt-[var(--space-3)] divide-y"
@@ -146,14 +134,14 @@ export function HomePage({ onNavigate }: HomePageProps) {
                         className="font-medium"
                         style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                       >
-                        {item.label}
+                        {t(item.labelKey)}
                       </span>
                       <span className="flex shrink-0 items-center gap-1.5">
                         <span
                           className="hidden sm:inline text-[var(--text-xs)]"
                           style={{ color: 'var(--color-text-muted)' }}
                         >
-                          {item.hint}
+                          {t(item.hintKey)}
                         </span>
                         <ChevronRight
                           size={15}
@@ -182,7 +170,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 style={{ color: 'var(--color-accent)' }}
                 aria-hidden="true"
               />
-              <span>No uploads · Runs in browser memory · Free</span>
+              <span>{t('home.quickStart.footer')}</span>
             </div>
           </aside>
         </div>
@@ -201,7 +189,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="font-semibold tracking-tight"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
               >
-                PDF Tools
+                {t('home.sections.pdf')}
               </h2>
               <a
                 href="/pdf"
@@ -209,7 +197,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
               >
-                View all
+                {t('home.sections.viewAll')}
               </a>
             </div>
 
@@ -232,7 +220,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="font-semibold tracking-tight"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
               >
-                Convert
+                {t('home.sections.convert')}
               </h2>
               <a
                 href="/convert"
@@ -240,7 +228,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
               >
-                View all
+                {t('home.sections.viewAll')}
               </a>
             </div>
 
@@ -263,7 +251,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="font-semibold tracking-tight"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
               >
-                Image Tools
+                {t('home.sections.image')}
               </h2>
               <a
                 href="/image"
@@ -271,7 +259,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
               >
-                View all
+                {t('home.sections.viewAll')}
               </a>
             </div>
 
@@ -294,7 +282,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="font-semibold tracking-tight"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
               >
-                Utilities
+                {t('home.sections.utilities')}
               </h2>
               <a
                 href="/utilities"
@@ -302,7 +290,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
               >
-                View all
+                {t('home.sections.viewAll')}
               </a>
             </div>
 
@@ -312,6 +300,63 @@ export function HomePage({ onNavigate }: HomePageProps) {
               onNavigate={onNavigate}
             />
           </section>
+
+      {/* Why use private tools? */}
+      <section
+        aria-labelledby="home-why-private-heading"
+        className="border-t py-[var(--space-8)]"
+        style={{ borderColor: 'var(--color-border)' }}
+      >
+        <div
+          className="rounded-[var(--radius-lg)] border p-[var(--space-5)]"
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            borderColor: 'var(--color-border)',
+          }}
+        >
+          <div className="flex flex-col gap-[var(--space-4)] md:flex-row md:items-end md:justify-between">
+            <div className="max-w-3xl space-y-[var(--space-3)]">
+              <h2
+                id="home-why-private-heading"
+                className="font-semibold tracking-tight"
+                style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
+              >
+                {t('home.whyPrivate.title')}
+              </h2>
+              <p
+                className="leading-relaxed"
+                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+              >
+                {t('home.whyPrivate.intro')}
+              </p>
+              <ul
+                className="list-disc space-y-1.5 pl-5 leading-relaxed"
+                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+              >
+                <li>{t('home.whyPrivate.risk1')}</li>
+                <li>{t('home.whyPrivate.risk2')}</li>
+                <li>{t('home.whyPrivate.risk3')}</li>
+                <li>{t('home.whyPrivate.risk4')}</li>
+              </ul>
+              <p
+                className="leading-relaxed"
+                style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+              >
+                {t('home.whyPrivate.summary')}
+              </p>
+            </div>
+
+            <a
+              href="/about"
+              onClick={(e) => handleLinkClick(e, '/about')}
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] px-[var(--space-3)] text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+            >
+              {t('home.whyPrivate.readMore')}
+            </a>
+          </div>
+        </div>
+      </section>
 
       {/* Privacy Explainer */}
       <section
@@ -340,13 +385,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="font-semibold"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
               >
-                Private by design
+                {t('home.privacy.title')}
               </h2>
               <p
                 className="max-w-2xl leading-relaxed"
                 style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
               >
-                Every PDF and image tool runs directly in your browser memory. Nothing is uploaded to a server, stored in a database, or tracked.
+                {t('home.privacy.body')}
               </p>
             </div>
           </div>
@@ -357,7 +402,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] px-[var(--space-3)] text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 md:self-center"
             style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
           >
-            Read more
+            {t('home.privacy.readMore')}
           </a>
         </div>
       </section>
@@ -373,12 +418,12 @@ export function HomePage({ onNavigate }: HomePageProps) {
           className="mb-[var(--space-5)] font-semibold tracking-tight"
           style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
         >
-          Frequently asked questions
+          {t('home.faq.title')}
         </h2>
         <dl className="grid grid-cols-1 gap-[var(--space-5)] md:grid-cols-2">
           {HOME_FAQS.map((faq) => (
             <div
-              key={faq.question}
+              key={faq.questionKey}
               className="rounded-[var(--radius-lg)] border p-[var(--space-4)]"
               style={{
                 backgroundColor: 'var(--color-surface)',
@@ -389,13 +434,13 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 className="font-semibold"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                {faq.question}
+                {t(faq.questionKey)}
               </dt>
               <dd
                 className="mt-1.5 leading-relaxed"
                 style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
               >
-                {faq.answer}
+                {t(faq.answerKey)}
               </dd>
             </div>
           ))}
@@ -419,16 +464,16 @@ export function HomePage({ onNavigate }: HomePageProps) {
             height={20}
             className="h-5 w-5 shrink-0"
           />
-          <span>Private Toolkit</span>
+          <span>{t('brand.name')}</span>
         </span>
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-[var(--space-5)] gap-y-[var(--space-2)]">
+        <nav aria-label={t('footer.ariaLabel')} className="flex flex-wrap items-center gap-x-[var(--space-5)] gap-y-[var(--space-2)]">
           <a
             href="/pdf"
             onClick={(e) => handleLinkClick(e, '/pdf')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
-            PDF Tools
+            {t('footer.pdf')}
           </a>
           <a
             href="/convert"
@@ -436,7 +481,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
-            Convert
+            {t('footer.convert')}
           </a>
           <a
             href="/image"
@@ -444,7 +489,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
-            Image Tools
+            {t('footer.image')}
           </a>
           <a
             href="/utilities"
@@ -452,7 +497,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
-            Utilities
+            {t('footer.utilities')}
           </a>
           <a
             href="/guides"
@@ -460,7 +505,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
-            Guides
+            {t('footer.guides')}
           </a>
           <a
             href="/privacy"
@@ -468,7 +513,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
-            Privacy
+            {t('footer.privacy')}
           </a>
           <a
             href="/about"
@@ -476,7 +521,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
-            About
+            {t('footer.about')}
           </a>
           <a
             href="mailto:pvtpdftools@gmail.com"
