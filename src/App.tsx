@@ -102,6 +102,13 @@ export default function App() {
       return <UtilitiesPageLazy onOpenTool={navigate} />;
     }
 
+    if (path === '/utilities/qr-code') {
+      const QrRedirect = findToolRoute('/utilities/qr-generator')?.component;
+      if (QrRedirect) {
+        return <QrRedirect onBack={() => navigate('/utilities')} />;
+      }
+    }
+
     if (path === '/privacy') {
       return <PrivacyPage />;
     }

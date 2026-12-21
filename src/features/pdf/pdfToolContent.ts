@@ -535,28 +535,128 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
-  '/utilities/qr-code': {
+  '/utilities/qr-generator': {
     steps: [
-      'Choose Generate to type text or paste a URL and customize size, colors, margin, or error correction.',
-      'Click Download PNG to save the QR code image straight to your device.',
-      'Switch to Read / Scan to decode a QR code from an image upload or camera where BarcodeDetector is supported.',
+      'Type text or paste a URL into the content field to render a live QR preview.',
+      'Customize output size, foreground/background colors, quiet-zone margin, and error correction level.',
+      'Click Download PNG to save the QR code image directly to your device.',
     ],
     privacyLines: [
-      'QR codes are created locally with the qrcode library inside your browser memory.',
-      'Image uploads and camera frames are scanned on-device via BarcodeDetector with zero server uploads.',
+      'QR codes are generated locally with the qrcode library inside your browser memory.',
+      'Nothing you type or encode is sent to any server or wrapped in tracking redirects.',
     ],
     faqs: [
       {
-        question: 'Why is the QR scanner unavailable in my browser?',
-        answer: 'The reader uses the built-in browser BarcodeDetector API, which is not supported in every browser (such as desktop Firefox). Generating QR codes works in all modern browsers.',
+        question: 'Do generated QR codes expire?',
+        answer: 'No. They encode your exact text or URL directly with no tracking redirects or external services.',
       },
       {
         question: 'What size and error correction level should I choose?',
         answer: '512 px and level M (15%) work well for most screens and printouts. Choose 1024 px or level H (30%) for larger prints or codes that might get partially smudged.',
       },
       {
-        question: 'Do generated QR codes expire?',
-        answer: 'No. They encode your exact text or URL directly with no tracking redirects or external services.',
+        question: 'Can I scan a QR code I already have?',
+        answer: 'Yes. Open the QR Code Reader tool to decode codes from an image upload or your device camera.',
+      },
+    ],
+  },
+  '/utilities/qr-reader': {
+    steps: [
+      'Upload an image containing a QR code, or switch to Camera scan to use your device camera.',
+      'Wait for the browser BarcodeDetector API to decode the QR code locally on your device.',
+      'Copy the decoded text or open the URL directly.',
+    ],
+    privacyLines: [
+      'Image uploads and live camera frames are processed entirely on-device via BarcodeDetector.',
+      'No photos or camera video ever leave your browser or touch a server.',
+    ],
+    faqs: [
+      {
+        question: 'Why is the QR scanner unavailable in my browser?',
+        answer: 'The reader uses the built-in browser BarcodeDetector API, which is not supported in every browser (such as desktop Firefox). Try Chrome, Edge, or Safari on a supported device.',
+      },
+      {
+        question: 'Are camera frames recorded or uploaded?',
+        answer: 'No. Frames are scanned directly in browser memory and discarded immediately when you stop the camera or leave the page.',
+      },
+      {
+        question: 'Need to create a QR code instead?',
+        answer: 'Use the separate QR Code Generator tool to turn text or links into downloadable PNG QR codes.',
+      },
+    ],
+  },
+  '/pdf/crop': {
+    steps: [
+      'Choose a PDF file to display a page thumbnail (use Previous/Next to preview any page).',
+      'Drag the crop box or its corner/edge handles—or click a trim preset—and check the live before-and-after preview.',
+      'Choose All pages or enter a page range (like 1-3, 5), then click Crop PDF to save.',
+    ],
+    privacyLines: [
+      'Thumbnails render with pdf.js and page cropping applies pdf-lib setCropBox directly inside your browser.',
+      'Your PDF never leaves your device or touches any server.',
+    ],
+    faqs: [
+      {
+        question: 'Does cropping lower the text or image quality?',
+        answer: 'No. Setting the PDF CropBox keeps all original vector text and images at full sharpness without re-rendering.',
+      },
+      {
+        question: 'Does cropping permanently erase hidden content outside the box?',
+        answer: 'No. Standard PDF CropBox hides margins visually, so content outside the box can still exist inside the file. Do not rely on cropping alone to redact sensitive information.',
+      },
+      {
+        question: 'Can I crop only specific pages?',
+        answer: 'Yes. Switch "Apply crop to" from All pages to Page range and enter pages like "1-3, 5".',
+      },
+    ],
+  },
+  '/pdf/redact': {
+    steps: [
+      'Choose a PDF file and navigate to the page containing sensitive information.',
+      'Drag directly on the page to draw solid black redaction boxes (tap Undo or Remove selected to adjust).',
+      'Click Export redacted PDF—each redacted page is re-rendered one at a time with boxes burned in, while untouched pages stay unchanged.',
+    ],
+    privacyLines: [
+      'Pages are re-rendered locally using pdf.js and reassembled with pdf-lib in browser memory—zero uploads.',
+      'Text underneath black boxes on redacted pages is destroyed from the rendered image, not merely covered by an overlay.',
+    ],
+    faqs: [
+      {
+        question: 'Can someone copy or recover the text behind the black boxes?',
+        answer: 'No. On redacted pages, the tool re-renders the entire page as an image with the black boxes burned into the pixels, so the original text layer is completely removed.',
+      },
+      {
+        question: 'Why is text no longer selectable on redacted pages?',
+        answer: 'Flattening redacted pages to images is required to guarantee the hidden text is permanently gone. Pages without redaction boxes remain untouched with selectable text.',
+      },
+      {
+        question: 'Are PDFs processed safely on phones?',
+        answer: 'Yes. Redacted pages are rendered and released strictly one page at a time to keep browser memory usage low.',
+      },
+    ],
+  },
+  '/pdf/unlock': {
+    steps: [
+      'Select a password-protected PDF file you own from your device.',
+      'Enter the PDF password (user or owner password).',
+      'Click Unlock PDF to decrypt it locally and download the unlocked copy.',
+    ],
+    privacyLines: [
+      'Decryption runs inside your browser using a locally bundled qpdf-wasm binary with zero CDN or server calls.',
+      'Your password is only used in memory during decryption, cleared automatically afterward, and never stored or logged.',
+    ],
+    faqs: [
+      {
+        question: 'Does unlocking keep text selectable and original quality?',
+        answer: 'Yes. Unlike image-based fallbacks, qpdf-wasm performs lossless PDF decryption so fonts, links, vectors, and selectable text are preserved.',
+      },
+      {
+        question: 'Can Unlock PDF crack a PDF if I forgot the password?',
+        answer: 'No. This tool only removes encryption from PDFs you already own and have the correct password for.',
+      },
+      {
+        question: 'Is my password stored, logged, or sent over the network?',
+        answer: 'No. Console output from qpdf is suppressed during decryption, nothing is written to storage, and the input is cleared right after unlocking succeeds.',
       },
     ],
   },

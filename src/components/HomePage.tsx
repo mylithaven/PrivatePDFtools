@@ -41,10 +41,10 @@ const HOME_FAQS = [
 const POPULAR_HERO_TOOLS = [
   { path: '/pdf/merge', label: 'Merge PDF', hint: 'Combine multiple PDFs' },
   { path: '/pdf/compress', label: 'Compress PDF', hint: 'Make a PDF smaller' },
-  { path: '/pdf/rotate', label: 'Rotate PDF', hint: 'Turn sideways pages' },
-  { path: '/pdf/delete-pages', label: 'Delete PDF Pages', hint: 'Remove unwanted pages' },
-  { path: '/pdf/images-to-pdf', label: 'Photos & Images to PDF', hint: 'JPG or PNG to PDF' },
+  { path: '/convert/word-to-pdf', label: 'Word to PDF', hint: 'Convert .docx to PDF' },
+  { path: '/pdf/sign', label: 'Sign PDF', hint: 'Draw & place signature' },
   { path: '/image/compress', label: 'Compress Image', hint: 'Shrink photos for email' },
+  { path: '/utilities/qr-generator', label: 'QR Code Generator', hint: 'Make a PNG QR code' },
 ] as const;
 
 export function HomePage({ onNavigate }: HomePageProps) {

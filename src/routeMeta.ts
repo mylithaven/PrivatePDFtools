@@ -235,6 +235,19 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Insert blank pages at the start, end, or around a specific page, and resize existing PDF pages to A4 or Letter dimensions. Runs locally in your browser with no uploads.',
   },
   {
+    path: '/pdf/crop',
+    category: 'pdf',
+    group: 'Edit',
+    title: 'Crop PDF',
+    description: 'Trim page margins visually by dragging a crop box on all pages or a chosen range.',
+    keywords: ['crop pdf', 'trim margins', 'cut borders', 'remove white space', 'crop pages', 'setCropBox'],
+    seoTitle: 'Crop PDF Pages Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Crop PDF margins visually by dragging a touch-friendly box over a page thumbnail. Apply to all pages or a chosen range locally with pdf-lib setCropBox.',
+    staticDescription:
+      'Trim white borders and page margins by dragging a touch-friendly crop box over a page thumbnail with live before-and-after previews. Applied to all pages or a chosen range locally using pdf-lib setCropBox.',
+  },
+  {
     path: '/pdf/images-to-pdf',
     category: 'pdf',
     group: 'To PDF',
@@ -298,6 +311,32 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Draw a signature with mouse or touch, place and resize it on any PDF page, add typed text or date, and save locally with pdf-lib. No uploads.',
     staticDescription:
       'Draw your signature on a touch-friendly pad, place and resize it on any PDF page, add typed text or today’s date, and save a new PDF directly in your browser with zero uploads.',
+  },
+  {
+    path: '/pdf/redact',
+    category: 'pdf',
+    group: 'Secure',
+    title: 'Redact PDF',
+    description: 'Black out sensitive details permanently. Redacted pages become images; untouched pages stay as they are.',
+    keywords: ['redact pdf', 'black out', 'hide text', 'remove sensitive info', 'censor pdf', 'permanent redaction', 'mask'],
+    seoTitle: 'Redact PDF Permanently Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Draw black redaction boxes on PDF pages locally. Redacted pages are flattened to images with boxes burned in so hidden text is permanently removed. No uploads.',
+    staticDescription:
+      'Draw solid black boxes on PDF pages directly in your browser. On export, redacted pages are re-rendered one at a time as images with boxes burned in so hidden text is gone, while untouched pages stay unchanged.',
+  },
+  {
+    path: '/pdf/unlock',
+    category: 'pdf',
+    group: 'Secure',
+    title: 'Unlock PDF',
+    description: 'Remove password protection from a PDF you know the password for—text stays selectable.',
+    keywords: ['unlock pdf', 'remove password', 'decrypt pdf', 'password protected pdf', 'unprotect pdf'],
+    seoTitle: 'Unlock PDF Online - Remove Password, No Upload | Private Toolkit',
+    seoDescription:
+      'Remove password protection from PDFs you own locally using qpdf-wasm. Lossless decryption keeps text selectable with zero uploads and no password logging.',
+    staticDescription:
+      'Remove password protection from a PDF you own and know the password for right in your browser using qpdf-wasm. Decryption is lossless so text remains selectable, and passwords are never uploaded, stored, or logged.',
   },
   {
     path: '/pdf/to-text',
@@ -456,16 +495,29 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Copy English text out of images, photos, and screenshots locally in your browser. Copy the text or save a .txt file with zero server or CDN calls.',
   },
   {
-    path: '/utilities/qr-code',
+    path: '/utilities/qr-generator',
     category: 'utilities',
     group: 'Utilities',
-    title: 'QR Code Generator & Reader',
-    description: 'Create downloadable PNG QR codes or scan QR codes from an image or camera.',
-    keywords: ['qr code', 'qr generator', 'qr reader', 'qr scanner', 'barcode', 'url to qr', 'text to qr', 'make qr code'],
-    seoTitle: 'QR Code Generator & Reader - Free, No Upload | Private Toolkit',
+    title: 'QR Code Generator',
+    description: 'Create downloadable PNG QR codes from any text or URL right in your browser.',
+    keywords: ['qr code', 'qr generator', 'make qr code', 'create qr', 'url to qr', 'text to qr', 'barcode'],
+    seoTitle: 'QR Code Generator Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Generate downloadable PNG QR codes from text or URLs locally, and scan QR codes via image upload or camera where BarcodeDetector is supported.',
+      'Generate downloadable PNG QR codes from text or URLs locally in your browser using the qrcode library. Customize size, colors, margin, and error correction.',
     staticDescription:
-      'Create PNG QR codes from any URL or text locally in your browser using the qrcode library, and scan QR codes from uploaded images or your camera using BarcodeDetector where supported.',
+      'Create PNG QR codes from any URL or text locally in your browser with customizable size, colors, quiet margin, and error correction. No uploads or tracking redirects.',
+  },
+  {
+    path: '/utilities/qr-reader',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'QR Code Reader',
+    description: 'Scan and decode QR codes from an uploaded image or your camera.',
+    keywords: ['qr reader', 'qr scanner', 'scan qr code', 'decode qr', 'read qr', 'barcode scanner'],
+    seoTitle: 'QR Code Reader & Scanner Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Read and decode QR codes locally from an image upload or your camera using the built-in browser BarcodeDetector API. Zero uploads.',
+    staticDescription:
+      'Scan QR codes from uploaded images or your camera right inside your browser using BarcodeDetector where supported. Images and camera frames never leave your device.',
   },
 ];

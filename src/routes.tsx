@@ -26,11 +26,14 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/pdf/reverse': lazy(() => import('./features/pdf/ReversePdfPagesTool')),
   '/pdf/editor': lazy(() => import('./features/pdf/PageEditorTool')),
   '/pdf/page-tools': lazy(() => import('./features/pdf/PageToolsTool')),
+  '/pdf/crop': lazy(() => import('./features/pdf/CropPdfTool')),
   '/pdf/images-to-pdf': lazy(() => import('./features/pdf/ImagesToPdfTool')),
   '/pdf/to-images': lazy(() => import('./features/pdf/PdfToImagesTool')),
   '/pdf/metadata': lazy(() => import('./features/pdf/PdfMetadataTool')),
   '/pdf/watermark': lazy(() => import('./features/pdf/WatermarkPageNumbersTool')),
   '/pdf/sign': lazy(() => import('./features/pdf/SignPdfTool')),
+  '/pdf/redact': lazy(() => import('./features/pdf/RedactPdfTool')),
+  '/pdf/unlock': lazy(() => import('./features/pdf/UnlockPdfTool')),
   '/pdf/text-to-pdf': lazy(() => import('./features/pdf/TextToPdfTool')),
   '/pdf/to-text': lazy(() => import('./features/pdf/PdfToTextTool')),
   '/pdf/compress': lazy(() => import('./features/pdf/CompressPdfTool')),
@@ -43,7 +46,8 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/image/editor': lazy(() => import('./features/image/ImageEditorTool')),
   '/image/metadata': lazy(() => import('./features/image/ImageMetadataTool')),
   '/image/ocr': lazy(() => import('./features/image/ImageOcrTool')),
-  '/utilities/qr-code': lazy(() => import('./features/utilities/QrCodeTool')),
+  '/utilities/qr-generator': lazy(() => import('./features/utilities/QrGeneratorTool')),
+  '/utilities/qr-reader': lazy(() => import('./features/utilities/QrReaderTool')),
 };
 
 // Register lazy-loaded tool pages in src/routeMeta.ts and TOOL_COMPONENTS above.
