@@ -101,6 +101,56 @@ export const IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  '/image/watermark': {
+    steps: [
+      'Choose one or more JPG, PNG, WebP, or BMP images to watermark.',
+      'Pick Text or Logo image, customize position (9-point grid or tiled), size, opacity, rotation, and edge margin.',
+      'Click Apply watermark to export at full resolution and download files individually or together in a ZIP.',
+    ],
+    privacyLines: [
+      'Watermarking and ZIP packaging run strictly inside your browser using Canvas and JSZip.',
+      'Your photos and logo file never leave your device or touch a server.',
+    ],
+    faqs: [
+      {
+        question: 'Can I watermark a batch of photos at once?',
+        answer: 'Yes. Select multiple images to apply the same watermark proportionally across every file and download the entire batch as a single ZIP archive.',
+      },
+      {
+        question: 'What kind of logo file works best?',
+        answer: 'A transparent PNG or WebP logo blends cleanly onto photos, and the opacity slider lets you make it subtle or prominent.',
+      },
+      {
+        question: 'Does the watermark size match across differently sized photos?',
+        answer: 'Yes. Size and margin scale as percentages of each image’s smaller dimension so previews and batch exports stay balanced.',
+      },
+    ],
+  },
+  '/image/favicon': {
+    steps: [
+      'Upload a logo or square image (512×512 PNG or SVG works best).',
+      'Adjust fit mode (contain or cover), background color or transparency, padding, and corner radius while checking the live previews.',
+      'Click Generate favicon ZIP to download all five PNG icons (16, 32, 180, 192, 512 px) and copy the HTML snippet for your site head.',
+    ],
+    privacyLines: [
+      'All five PNG icons and the ZIP file are generated locally in your browser using Canvas and JSZip.',
+      'Your brand artwork is never uploaded to any external server.',
+    ],
+    faqs: [
+      {
+        question: 'Which icon sizes are included in the ZIP?',
+        answer: 'You get favicon-16x16.png, favicon-32x32.png, apple-touch-icon.png (180×180), icon-192.png, and icon-512.png.',
+      },
+      {
+        question: 'How do I keep tiny 16×16 and 32×32 icons looking sharp?',
+        answer: 'Use a simple, high-contrast symbol with minimal text and leave little or no padding. The generator also uses multi-step downsampling for crisper edges.',
+      },
+      {
+        question: 'Where do I paste the HTML snippet?',
+        answer: 'Upload the extracted PNG files to your website root folder and paste the copied <link> tags inside the <head> section of your HTML.',
+      },
+    ],
+  },
   '/image/metadata': {
     steps: [
       'Drop a JPG, PNG, or WebP photo to inspect readable EXIF, camera, and GPS tags.',

@@ -469,6 +469,32 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Crop, rotate, flip, and adjust brightness, contrast, or black-and-white on pictures with a live preview. All edits stay local on your device.',
   },
   {
+    path: '/image/watermark',
+    category: 'image',
+    group: 'Edit',
+    title: 'Watermark Image',
+    description: 'Add a text or logo watermark with position, size, opacity, and batch ZIP export.',
+    keywords: ['watermark image', 'add logo', 'stamp photo', 'copyright', 'batch watermark', 'tiled watermark', 'zip'],
+    seoTitle: 'Watermark Image Online (Text or Logo) - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Add text or logo watermarks to single or batch images with custom position, size, opacity, and rotation. Download individually or as a ZIP locally with no uploads.',
+    staticDescription:
+      'Stamp a text or logo watermark across one or multiple photos with 9-point placement, tiling, size, opacity, and rotation controls. Batch exports bundle into a ZIP right inside your browser.',
+  },
+  {
+    path: '/image/favicon',
+    category: 'image',
+    group: 'Edit',
+    title: 'Favicon Generator',
+    description: 'Create 16, 32, 180, 192, and 512 px PNG favicons in a ZIP with HTML snippet.',
+    keywords: ['favicon', 'favicon generator', 'app icon', 'apple touch icon', 'pwa icon', 'png icons', 'site icon', 'zip'],
+    seoTitle: 'Favicon Generator Online (PNG ZIP + HTML) - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Generate crisp 16, 32, 180, 192, and 512 px PNG favicons from a single image packaged in a ZIP archive with a copyable HTML link snippet. Zero uploads.',
+    staticDescription:
+      'Turn one logo or image into standard 16×16, 32×32, 180×180, 192×192, and 512×512 PNG icons bundled in a ZIP alongside a short HTML snippet to paste into your site head.',
+  },
+  {
     path: '/image/metadata',
     category: 'image',
     group: 'Privacy',

@@ -44,6 +44,8 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/image/resize': lazy(() => import('./features/image/ImageResizeTool')),
   '/image/convert': lazy(() => import('./features/image/ImageConvertTool')),
   '/image/editor': lazy(() => import('./features/image/ImageEditorTool')),
+  '/image/watermark': lazy(() => import('./features/image/ImageWatermarkTool')),
+  '/image/favicon': lazy(() => import('./features/image/ImageFaviconTool')),
   '/image/metadata': lazy(() => import('./features/image/ImageMetadataTool')),
   '/image/blur': lazy(() => import('./features/image/ImageBlurTool')),
   '/image/ocr': lazy(() => import('./features/image/ImageOcrTool')),
