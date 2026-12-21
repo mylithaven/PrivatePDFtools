@@ -45,6 +45,7 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/image/convert': lazy(() => import('./features/image/ImageConvertTool')),
   '/image/editor': lazy(() => import('./features/image/ImageEditorTool')),
   '/image/metadata': lazy(() => import('./features/image/ImageMetadataTool')),
+  '/image/blur': lazy(() => import('./features/image/ImageBlurTool')),
   '/image/ocr': lazy(() => import('./features/image/ImageOcrTool')),
   '/utilities/qr-generator': lazy(() => import('./features/utilities/QrGeneratorTool')),
   '/utilities/qr-reader': lazy(() => import('./features/utilities/QrReaderTool')),

@@ -126,6 +126,31 @@ export const IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  '/image/blur': {
+    steps: [
+      'Choose a JPG, PNG, WebP, or BMP image from your device.',
+      'Select Blur, Pixelate, or Solid black, then drag rectangles over the areas you want to hide.',
+      'Drag boxes to reposition, use Undo or Remove box as needed, pick an output format, and click Apply & download.',
+    ],
+    privacyLines: [
+      'All drawing, blurring, pixelation, black-out rendering, and image exports run locally on browser Canvas.',
+      'Re-encoding through Canvas also strips original EXIF metadata, and your image never leaves your device.',
+    ],
+    faqs: [
+      {
+        question: 'Is blur safe for hiding passwords, IDs, or private numbers?',
+        answer: 'No. Blur and pixelation are weaker than a solid black block because blurred text or faces can sometimes be guessed or partially recovered. Always use Solid black for sensitive information.',
+      },
+      {
+        question: 'Does the download keep my image’s original resolution?',
+        answer: 'Yes. The live preview scales large images to fit smoothly on screen, while the exported file renders every box at full original pixel dimensions.',
+      },
+      {
+        question: 'Does this work with touch screens on phones and tablets?',
+        answer: 'Yes. Pointer events with touch-action disabled on the canvas let you draw and move rectangles smoothly with a finger without scrolling the page.',
+      },
+    ],
+  },
   '/image/ocr': {
     steps: [
       'Choose a photo or screenshot containing English text.',

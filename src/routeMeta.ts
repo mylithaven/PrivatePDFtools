@@ -482,6 +482,19 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Inspect hidden camera EXIF and GPS location details stored inside photos and remove them locally before sharing. Runs completely inside your browser.',
   },
   {
+    path: '/image/blur',
+    category: 'image',
+    group: 'Privacy',
+    title: 'Blur & Redact Image',
+    description: 'Draw rectangles to blur, pixelate, or black out faces, text, or private info.',
+    keywords: ['blur image', 'pixelate', 'mosaic', 'redact image', 'censor photo', 'black out', 'hide face', 'hide text', 'privacy', 'sensitive info'],
+    seoTitle: 'Blur, Pixelate & Black Out Image Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Draw rectangles on photos or screenshots to apply blur, pixelation, or solid black blocks locally in your browser with undo and full-resolution download. No uploads.',
+    staticDescription:
+      'Draw rectangles on any image using mouse or touch to blur, pixelate, or cover areas with a solid black block directly in your browser. Includes undo, full-resolution export, and zero uploads.',
+  },
+  {
     path: '/image/ocr',
     category: 'image',
     group: 'Convert',
