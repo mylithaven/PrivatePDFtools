@@ -1,16 +1,23 @@
 // Service worker template. During `vite build`, vite.config.ts replaces
-// CACHE_NAME and PRECACHE_URLS with the build hash and all built shell/lazy chunks.
+// CACHE_NAME with a SHA-256 content hash of built files and PRECACHE_URLS
+// with only the main app shell URLs. Tool chunks are cached on first use.
 const CACHE_NAME = 'private-toolkit-dev-v1';
 const PRECACHE_URLS = [
   '/',
   '/index.html',
   '/manifest.json',
+  '/favicon.ico',
   '/icon.svg',
   '/pwa-192x192.png',
   '/pwa-512x512.png',
   '/pwa-maskable-512x512.png',
   '/apple-touch-icon.png',
 ];
+
+function normalizeNavigationKey(pathname) {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.replace(/\/+$/, '') || '/';
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -57,45 +64,69 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/sw.js') return;
 
   // Large local ML model & ONNX Runtime assets live in a dedicated cache
-  // ("toolkit-models-v1") so app deploys never wipe or precache them.
+  // ("toolkit-models-v1") and are cached on first use.
   if (url.pathname.startsWith('/models/') || url.pathname.startsWith('/ort/')) {
     event.respondWith(
       caches.open('toolkit-models-v1').then((cache) =>
-        cache.match(request).then((cached) => cached || fetch(request))
+        cache.match(request).then((cached) => {
+          if (cached) return cached;
+          return fetch(request).then((response) => {
+            if (response.ok && response.type === 'basic') {
+              cache.put(request, response.clone());
+            }
+            return response;
+          });
+        })
       )
     );
     return;
   }
 
-  // Navigation requests: network-first, falling back to cached app shell.
+  // Navigation requests: network-first, caching each page under its own URL.
   if (request.mode === 'navigate') {
+    const navKey = normalizeNavigationKey(url.pathname);
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          if (response.ok && response.type === 'basic') {
             const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', copy));
+            caches.open(CACHE_NAME).then((cache) => cache.put(navKey, copy));
           }
           return response;
         })
         .catch(() =>
-          caches.match('/index.html').then((cached) => cached || caches.match('/'))
+          caches.open(CACHE_NAME).then((cache) =>
+            cache.match(navKey).then((exact) => {
+              if (exact) return exact;
+              if (navKey !== '/') {
+                return cache.match(`${navKey}/index.html`).then(
+                  (nested) => nested || cache.match('/index.html') || cache.match('/')
+                );
+              }
+              return cache.match('/index.html') || cache.match('/');
+            })
+          )
         )
     );
     return;
   }
 
-  // Static assets & lazy chunks: cache-first, populating cache on first fetch.
+  // Static assets, lazy tool chunks, workers, and WASM: cache-first in CACHE_NAME,
+  // falling back to other caches (e.g. toolkit-ocr-v1) and caching on first use.
   event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (response.ok && response.type === 'basic') {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
+    caches.open(CACHE_NAME).then((cache) =>
+      cache.match(request).then((cached) => {
+        if (cached) return cached;
+        return caches.match(request).then((otherCached) => {
+          if (otherCached) return otherCached;
+          return fetch(request).then((response) => {
+            if (response.ok && response.type === 'basic') {
+              cache.put(request, response.clone());
+            }
+            return response;
+          });
+        });
+      })
+    )
   );
 });

@@ -8,7 +8,9 @@ import { ProcessingStatus, type ProcessingState } from '../../components/Process
 import { ToolLayout } from '../../components/ToolLayout';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import {
+  OCR_LANGUAGES,
   runScannedPdfOcr,
+  type OcrLanguage,
   type ScannedPdfOcrResult,
 } from '../../services/ocrService';
 import { renderPdfFirstPageThumbnail } from '../../services/pdfService';
@@ -19,11 +21,35 @@ const DPI_OPTIONS = [
   { value: 300, label: '300 DPI', hint: 'Crisper' },
 ] as const;
 
+const PDF_OCR_TOOL_COPY: Record<
+  OcrLanguage,
+  { title: string; description: string; downloadSuffix: string }
+> = {
+  eng: {
+    title: 'Scanned PDF to Text',
+    description: 'Render each PDF page one at a time and recognize English text locally with Tesseract.js.',
+    downloadSuffix: '-ocr.txt',
+  },
+  hin: {
+    title: 'Hindi PDF OCR (हिन्दी)',
+    description: 'Render each scanned PDF page one at a time and recognize Hindi (Devanagari) text locally with Tesseract.js.',
+    downloadSuffix: '-hindi-ocr.txt',
+  },
+  mar: {
+    title: 'Marathi PDF OCR (मराठी)',
+    description: 'Render each scanned PDF page one at a time and recognize Marathi (Devanagari) text locally with Tesseract.js.',
+    downloadSuffix: '-marathi-ocr.txt',
+  },
+};
+
 export interface ScannedPdfToTextToolProps {
   onBack: () => void;
+  language?: OcrLanguage;
 }
 
-export function ScannedPdfToTextTool({ onBack }: ScannedPdfToTextToolProps) {
+export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToTextToolProps) {
+  const langConfig = OCR_LANGUAGES[language];
+  const copy = PDF_OCR_TOOL_COPY[language];
   const [files, setFiles] = useState<File[]>([]);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
@@ -123,6 +149,7 @@ export function ScannedPdfToTextTool({ onBack }: ScannedPdfToTextToolProps) {
 
     try {
       const output = await runScannedPdfOcr(file, {
+        language,
         dpi,
         password: pdfPassword,
         signal: controller.signal,
@@ -170,10 +197,10 @@ export function ScannedPdfToTextTool({ onBack }: ScannedPdfToTextToolProps) {
   }, [result, combinedText]);
 
   const downloadName = useMemo(() => {
-    if (!file) return 'ocr-pdf-text.txt';
+    if (!file) return `ocr-pdf-text${copy.downloadSuffix}`;
     const base = file.name.replace(/\.pdf$/i, '').trim() || 'document';
-    return `${base}-ocr.txt`;
-  }, [file]);
+    return `${base}${copy.downloadSuffix}`;
+  }, [file, copy.downloadSuffix]);
 
   const handleCopy = async () => {
     if (!combinedText) return;
@@ -218,14 +245,14 @@ export function ScannedPdfToTextTool({ onBack }: ScannedPdfToTextToolProps) {
 
   return (
     <ToolLayout
-      title="Scanned PDF to Text"
-      description="Render each PDF page one at a time and recognize English text locally with Tesseract.js."
+      title={copy.title}
+      description={copy.description}
       onBack={onBack}
       backLabel="PDF Tools"
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
-          <OcrOfflineCard />
+          <OcrOfflineCard language={language} />
 
           <FileDropzone
             files={files}
@@ -374,7 +401,7 @@ export function ScannedPdfToTextTool({ onBack }: ScannedPdfToTextToolProps) {
                 })}
               </div>
               <p className="text-[var(--text-xs)] leading-snug" style={{ color: 'var(--color-text-muted)' }}>
-                Pages are rendered and recognized one at a time in English using the local OCR worker (no uploads).
+                Pages are rendered and recognized one at a time in {langConfig.label} using the local OCR worker (no uploads).
               </p>
             </div>
 
@@ -468,7 +495,7 @@ export function ScannedPdfToTextTool({ onBack }: ScannedPdfToTextToolProps) {
               >
                 <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <p className="leading-snug">
-                  No readable English text was detected across {result.pageCount} page
+                  No readable {langConfig.label} text was detected across {result.pageCount} page
                   {result.pageCount === 1 ? '' : 's'}. Try a higher DPI (300 DPI) if the scan is faint or small.
                 </p>
               </div>
@@ -526,7 +553,7 @@ export function ScannedPdfToTextTool({ onBack }: ScannedPdfToTextToolProps) {
                     borderColor: 'var(--color-border)',
                     color: 'var(--color-text)',
                     fontSize: 'var(--text-sm)',
-                    fontFamily: 'var(--font-mono)',
+                    fontFamily: language === 'eng' ? 'var(--font-mono)' : 'var(--font-sans)',
                     outlineColor: 'var(--color-accent)',
                   }}
                 />

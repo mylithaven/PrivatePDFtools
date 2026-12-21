@@ -100,12 +100,12 @@ export function PrivacyPage() {
             <li>
               Processing happens inside your device memory, so very large files, long documents, or high-DPI exports can be slow or fail depending on available memory (especially on mobile devices).
             </li>
-            <li>OCR accuracy varies and is English only.</li>
+            <li>OCR accuracy varies and currently supports English, Hindi, and Marathi via dedicated OCR tools.</li>
             <li>
               Background removal runs locally from files hosted on this site with no uploads or external AI services. The first time you use it, your browser downloads the model once and caches it locally (you can remove the cached model anytime). It works best on portraits and may be slow on phones.
             </li>
             <li>
-              When you open a tool for the first time, your browser must download that tool&apos;s code chunk from the host before it can run locally.
+              <strong>Offline availability:</strong> Your first visit only caches the main app shell. All individual PDF, Convert, Image, and QR tools save their own code the first time you open them while online. In addition, the <strong>PDF and Image OCR tools</strong> (English, Hindi, and Marathi) need one online use (or clicking &ldquo;Make OCR available offline&rdquo;) to cache the Tesseract engine and that tool&rsquo;s language data, <strong>Remove Background</strong> needs one online use to download and cache the local AI model and ONNX Runtime, and <strong>Unlock PDF</strong> needs one online use to cache <code>qpdf-wasm</code>.
             </li>
             <li>
               Standard hosting infrastructure may log basic HTTP request details (such as IP address, timestamp, browser user agent, and requested code assets) for delivery and security, though it never receives your file contents.
@@ -117,6 +117,30 @@ export function PrivacyPage() {
               Because you are running code delivered by the web host, you can inspect the browser network tab at any time to see what is loaded while using the tools.
             </li>
           </ul>
+        </section>
+
+        <section className="py-[var(--space-6)]" style={{ borderColor: 'var(--color-border)' }}>
+          <h2
+            className="font-semibold tracking-tight"
+            style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
+          >
+            Source code
+          </h2>
+          <p
+            className="mt-[var(--space-2)] leading-relaxed"
+            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+          >
+            You can inspect the full client-side source code on GitHub:{' '}
+            <a
+              href="https://github.com/mylithaven/PrivatePDFtools"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+            >
+              github.com/mylithaven/PrivatePDFtools
+            </a>
+          </p>
         </section>
       </div>
     </article>

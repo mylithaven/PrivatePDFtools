@@ -30,6 +30,8 @@ export interface RedactPdfOptions {
 export interface RedactPdfResult extends PdfOutputFile {
   redactedPageCount: number;
   untouchedPageCount: number;
+  flattenedFormPageCount: number;
+  strippedAnnotsPageCount: number;
   totalBoxes: number;
 }
 
@@ -40,6 +42,113 @@ function getBaseFilename(filename: string): string {
   const withoutExt = filename.replace(/\.pdf$/i, '').trim();
   const safe = withoutExt.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
   return safe || 'document';
+}
+
+type PdfLibModule = typeof import('pdf-lib');
+type PdfLibDict = import('pdf-lib').PDFDict;
+type PdfLibDocument = import('pdf-lib').PDFDocument;
+type PdfLibPage = import('pdf-lib').PDFPage;
+
+function lookupInheritedDictEntry(
+  dict: PdfLibDict,
+  key: import('pdf-lib').PDFName,
+  pdfLib: PdfLibModule
+): unknown {
+  const { PDFDict, PDFName } = pdfLib;
+  const visited = new Set<PdfLibDict>();
+  let current: PdfLibDict | undefined = dict;
+
+  for (let depth = 0; depth < 16 && current; depth++) {
+    if (visited.has(current)) break;
+    visited.add(current);
+
+    const direct = current.lookup(key);
+    if (direct !== undefined) {
+      return direct;
+    }
+
+    const parent: unknown = current.lookup(PDFName.of('Parent'));
+    current = parent instanceof PDFDict ? parent : undefined;
+  }
+
+  return undefined;
+}
+
+function widgetHasFilledValue(
+  widget: PdfLibDict,
+  pdfLib: PdfLibModule
+): boolean {
+  const { PDFArray, PDFDict, PDFHexString, PDFName, PDFNumber, PDFStream, PDFString } = pdfLib;
+
+  const ft = lookupInheritedDictEntry(widget, PDFName.of('FT'), pdfLib);
+  if (ft === PDFName.of('Btn')) {
+    const ff = lookupInheritedDictEntry(widget, PDFName.of('Ff'), pdfLib);
+    if (ff instanceof PDFNumber && (ff.asNumber() & (1 << 16)) !== 0) {
+      // Pushbuttons do not hold persistent user values
+      return false;
+    }
+  }
+
+  const as = widget.lookup(PDFName.of('AS'));
+  if (as instanceof PDFName && as !== PDFName.of('Off')) {
+    return true;
+  }
+
+  const value = lookupInheritedDictEntry(widget, PDFName.of('V'), pdfLib);
+  if (value === undefined) {
+    return false;
+  }
+
+  if (value instanceof PDFString || value instanceof PDFHexString) {
+    return value.decodeText().length > 0;
+  }
+
+  if (value instanceof PDFArray) {
+    return value.size() > 0;
+  }
+
+  if (value instanceof PDFName) {
+    if (value === PDFName.of('Off')) {
+      return false;
+    }
+    // For radio groups shared across pages, only treat this widget as filled if
+    // it is not explicitly Off with an appearance subdictionary lacking `value`.
+    if (as === PDFName.of('Off')) {
+      const ap = widget.lookup(PDFName.of('AP'));
+      if (ap instanceof PDFDict) {
+        const normalAp = ap.lookup(PDFName.of('N'));
+        if (normalAp instanceof PDFDict && !normalAp.has(value)) {
+          return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  return value instanceof PDFNumber || value instanceof PDFDict || value instanceof PDFStream;
+}
+
+function pageHasFilledFormFields(
+  sourceDoc: PdfLibDocument,
+  sourcePage: PdfLibPage,
+  pdfLib: PdfLibModule
+): boolean {
+  const { PDFDict, PDFName } = pdfLib;
+  const annots = sourcePage.node.Annots();
+  if (!annots || annots.size() === 0) {
+    return false;
+  }
+
+  for (let i = 0; i < annots.size(); i++) {
+    const entry = sourceDoc.context.lookup(annots.get(i));
+    if (!(entry instanceof PDFDict)) continue;
+    if (entry.lookup(PDFName.of('Subtype')) !== PDFName.of('Widget')) continue;
+    if (widgetHasFilledValue(entry, pdfLib)) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 export async function renderPdfPageForRedaction(
@@ -221,7 +330,8 @@ export async function exportRedactedPdf(
 
   try {
     onProgress?.(6, 'Loading PDF engines…');
-    const [{ PDFDocument }, loadedPdfJs] = await Promise.all([loadPdfLib(), loadPdfJs()]);
+    const [pdfLib, loadedPdfJs] = await Promise.all([loadPdfLib(), loadPdfJs()]);
+    const { PDFDocument, PDFName } = pdfLib;
     pdfjs = loadedPdfJs;
 
     const rawBuffer = await file.arrayBuffer();
@@ -255,6 +365,8 @@ export async function exportRedactedPdf(
     const outputDoc = await PDFDocument.create();
     let redactedPageCount = 0;
     let untouchedPageCount = 0;
+    let flattenedFormPageCount = 0;
+    let strippedAnnotsPageCount = 0;
 
     // Strictly process ONE page at a time to keep browser memory flat
     for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
@@ -277,10 +389,38 @@ export async function exportRedactedPdf(
         });
         redactedPageCount += 1;
       } else if (sourceDoc && pageNumber <= sourceDoc.getPageCount()) {
-        onProgress?.(pct, `Keeping page ${pageNumber} of ${totalPages} unchanged…`);
-        const [copied] = await outputDoc.copyPages(sourceDoc, [pageNumber - 1]);
-        outputDoc.addPage(copied);
-        untouchedPageCount += 1;
+        const sourcePage = sourceDoc.getPage(pageNumber - 1);
+
+        if (pageHasFilledFormFields(sourceDoc, sourcePage, pdfLib)) {
+          // Removing /Annots would erase filled form widgets; render as an image so
+          // filled values are preserved while links/interactive annotations are gone.
+          onProgress?.(pct, `Flattening form values on page ${pageNumber} of ${totalPages}…`);
+          const rendered = await renderBurnedPageToBytes(pdfJsDoc, pageNumber, [], dpi);
+          const embedded =
+            rendered.format === 'png'
+              ? await outputDoc.embedPng(rendered.bytes)
+              : await outputDoc.embedJpg(rendered.bytes);
+          const newPage = outputDoc.addPage([rendered.widthPt, rendered.heightPt]);
+          newPage.drawImage(embedded, {
+            x: 0,
+            y: 0,
+            width: rendered.widthPt,
+            height: rendered.heightPt,
+          });
+          flattenedFormPageCount += 1;
+        } else {
+          onProgress?.(pct, `Keeping page ${pageNumber} of ${totalPages}…`);
+          const hadAnnots = sourcePage.node.has(PDFName.of('Annots'));
+          // Delete /Annots BEFORE copyPages so links/popups on this page cannot
+          // pull hidden redacted pages into outputDoc via /Dest or /A references.
+          sourcePage.node.delete(PDFName.of('Annots'));
+          const [copied] = await outputDoc.copyPages(sourceDoc, [pageNumber - 1]);
+          outputDoc.addPage(copied);
+          untouchedPageCount += 1;
+          if (hadAnnots) {
+            strippedAnnotsPageCount += 1;
+          }
+        }
       } else {
         // Encrypted source PDF: render untouched page cleanly via pdf.js (no boxes)
         onProgress?.(pct, `Copying unlocked page ${pageNumber} of ${totalPages}…`);
@@ -322,6 +462,8 @@ export async function exportRedactedPdf(
       pageCount: totalPages,
       redactedPageCount,
       untouchedPageCount,
+      flattenedFormPageCount,
+      strippedAnnotsPageCount,
       totalBoxes: boxes.length,
     };
   } catch (err) {

@@ -1,12 +1,12 @@
 import { ToolGroupList } from './ToolGroupList';
-import { TOOL_ROUTE_META, UTILITIES_GROUPS } from '../routeMeta';
+import { TOOL_ROUTE_META, QR_GROUPS } from '../routeMeta';
 
 export interface UtilitiesPageProps {
   onOpenTool: (routePath: string) => void;
 }
 
 export function UtilitiesPage({ onOpenTool }: UtilitiesPageProps) {
-  const tools = TOOL_ROUTE_META.filter((tool) => tool.category === 'utilities');
+  const tools = TOOL_ROUTE_META.filter((tool) => tool.category === 'qr');
 
   return (
     <section
@@ -17,18 +17,18 @@ export function UtilitiesPage({ onOpenTool }: UtilitiesPageProps) {
         className="font-semibold tracking-tight"
         style={{ color: 'var(--color-text)', fontSize: 'var(--text-2xl)' }}
       >
-        Utilities
+        QR Tools
       </h1>
       <p
         className="mt-[var(--space-2)]"
         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
       >
-        Everyday offline-ready tools that run directly in your browser with no uploads or accounts.
+        Create and scan QR codes right in your browser—works offline after one online visit, with no uploads or accounts.
       </p>
 
       <div className="mt-[var(--space-8)]">
         <ToolGroupList
-          groups={UTILITIES_GROUPS}
+          groups={QR_GROUPS}
           tools={tools}
           onNavigate={onOpenTool}
           headingLevel="h2"

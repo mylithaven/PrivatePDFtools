@@ -447,8 +447,8 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
     ],
     faqs: [
       {
-        question: 'Which languages does Scanned PDF to Text support?',
-        answer: 'OCR currently supports English only, using the bundled local English language data.',
+        question: 'Which languages does OCR support on this site?',
+        answer: 'This tool runs English OCR. Dedicated Hindi PDF OCR and Marathi PDF OCR tools are available separately under PDF Tools.',
       },
       {
         question: 'Can I stop a long OCR job partway through?',
@@ -457,6 +457,56 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       {
         question: 'Can I cache the OCR files for offline use?',
         answer: 'Yes. Click "Make OCR available offline" on the page to store the local worker, WASM cores, and language data in browser cache.',
+      },
+    ],
+  },
+  '/pdf/hindi-ocr': {
+    steps: [
+      'Select a scanned PDF containing Hindi (Devanagari) text and choose a render DPI (150, 200, or 300).',
+      'Click Run OCR to render and recognize each page one at a time locally.',
+      'Copy the extracted Hindi text or download it as a .txt file.',
+    ],
+    privacyLines: [
+      'Pages render with pdf.js and run through local bundled Tesseract.js worker, WASM cores, and Hindi trained data (~1.4 MB).',
+      'No PDF pages, language files, or extracted Hindi text leave your browser or contact external CDNs.',
+    ],
+    faqs: [
+      {
+        question: 'Does Hindi PDF OCR upload my PDF or recognized text?',
+        answer: 'No. Connect to the internet the first time you use this tool so your browser can load the local Hindi OCR data from this host—your files are never uploaded.',
+      },
+      {
+        question: 'What DPI should I pick for Hindi Devanagari text?',
+        answer: '200 DPI works well for most clear scans. Switch to 300 DPI for small print, faint ink, or dense Devanagari matras.',
+      },
+      {
+        question: 'Looking for English or Marathi PDF OCR instead?',
+        answer: 'Dedicated Scanned PDF to Text (English) and Marathi PDF OCR tools are available separately under PDF Tools.',
+      },
+    ],
+  },
+  '/pdf/marathi-ocr': {
+    steps: [
+      'Select a scanned PDF containing Marathi (Devanagari) text and choose a render DPI (150, 200, or 300).',
+      'Click Run OCR to render and recognize each page one at a time locally.',
+      'Copy the extracted Marathi text or download it as a .txt file.',
+    ],
+    privacyLines: [
+      'Pages render with pdf.js and run through local bundled Tesseract.js worker, WASM cores, and Marathi trained data (~1.9 MB).',
+      'No PDF pages, language files, or extracted Marathi text leave your browser or contact external CDNs.',
+    ],
+    faqs: [
+      {
+        question: 'Does Marathi PDF OCR upload my PDF or recognized text?',
+        answer: 'No. Connect to the internet the first time you use this tool so your browser can load the local Marathi OCR data from this host—your files are never uploaded.',
+      },
+      {
+        question: 'What DPI should I pick for Marathi Devanagari documents?',
+        answer: '200 DPI works well for clean scans. Use 300 DPI if the scan has small letters, dense Devanagari conjuncts, or low contrast.',
+      },
+      {
+        question: 'Looking for English or Hindi PDF OCR instead?',
+        answer: 'Dedicated Scanned PDF to Text (English) and Hindi PDF OCR tools are available separately under PDF Tools.',
       },
     ],
   },
@@ -527,7 +577,7 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
       {
         question: 'Why did my scanned PDF produce no text?',
-        answer: 'Scanned PDFs have no embedded text layer—they store page pictures. Use Scanned PDF to Text (OCR) to read English text from scans.',
+        answer: 'Scanned PDFs have no embedded text layer—they store page pictures. Use Scanned PDF to Text (English), Hindi PDF OCR, or Marathi PDF OCR to read text from scans.',
       },
       {
         question: 'Does it work with password-protected PDFs?',
@@ -560,7 +610,7 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
-  '/utilities/qr-generator': {
+  '/qr/qr-generator': {
     steps: [
       'Type text or paste a URL into the content field to render a live QR preview.',
       'Customize output size, foreground/background colors, quiet-zone margin, and error correction level.',
@@ -585,7 +635,7 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
-  '/utilities/qr-reader': {
+  '/qr/qr-reader': {
     steps: [
       'Upload an image containing a QR code, or switch to Camera scan to use your device camera.',
       'Wait for the browser BarcodeDetector API to decode the QR code locally on your device.',
@@ -639,11 +689,11 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
     steps: [
       'Choose a PDF file and navigate to the page containing sensitive information.',
       'Drag directly on the page to draw solid black redaction boxes (tap Undo or Remove selected to adjust).',
-      'Click Export redacted PDF—each redacted page is re-rendered one at a time with boxes burned in, while untouched pages stay unchanged.',
+      'Click Export redacted PDF—redacted pages are re-rendered with boxes burned in, while links, comments, and unflattened form fields are stripped from copied pages (pages with filled form values are rendered as images so those values stay visible).',
     ],
     privacyLines: [
       'Pages are re-rendered locally using pdf.js and reassembled with pdf-lib in browser memory—zero uploads.',
-      'Text underneath black boxes on redacted pages is destroyed from the rendered image, not merely covered by an overlay.',
+      'Text underneath black boxes on redacted pages is destroyed from the rendered image, and page annotations/links are stripped from copied pages so hidden pages cannot be referenced.',
     ],
     faqs: [
       {
@@ -652,7 +702,7 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
       {
         question: 'Why is text no longer selectable on redacted pages?',
-        answer: 'Flattening redacted pages to images is required to guarantee the hidden text is permanently gone. Pages without redaction boxes remain untouched with selectable text.',
+        answer: 'Flattening redacted pages to images is required to guarantee the hidden text is permanently gone. Pages without redaction boxes keep selectable text unless they have filled form values (which are flattened to images so values do not disappear), and links, comments, and unflattened form fields are removed for privacy.',
       },
       {
         question: 'Are PDFs processed safely on phones?',

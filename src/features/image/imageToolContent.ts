@@ -239,7 +239,7 @@ export const IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
     faqs: [
       {
         question: 'Which languages does Image OCR support?',
-        answer: 'Image OCR currently supports English only using the locally bundled English trained data.',
+        answer: 'This tool recognizes English text. Separate Hindi Image to Text (OCR) and Marathi Image to Text (OCR) tools are available under Image Tools.',
       },
       {
         question: 'Can I use Image OCR offline?',
@@ -248,6 +248,56 @@ export const IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       {
         question: 'Why does OCR accuracy vary between images?',
         answer: 'Sharp, high-contrast, upright text works best; blurry, skewed, or stylized text can produce errors.',
+      },
+    ],
+  },
+  '/image/hindi-ocr': {
+    steps: [
+      'Choose a clear photo, scan, or screenshot containing Hindi (Devanagari) text.',
+      'Click Extract text to run local Tesseract.js Hindi OCR inside a Web Worker.',
+      'Copy the recognized Hindi text or save it as a .txt file.',
+    ],
+    privacyLines: [
+      'OCR runs inside a local Web Worker using bundled Tesseract.js core and Hindi trained data (~1.4 MB) hosted on this site with no CDN requests.',
+      'Your image and extracted Hindi text never leave your browser.',
+    ],
+    faqs: [
+      {
+        question: 'Does Hindi Image OCR upload my photos or screenshots?',
+        answer: 'No. Connect to the internet the first time you use this tool to load the local Hindi OCR files from this host—your images are never uploaded.',
+      },
+      {
+        question: 'Can I use Hindi Image OCR offline?',
+        answer: 'Yes. Click "Make OCR available offline" on the page to cache the local worker, WASM cores, and Hindi language data in browser storage.',
+      },
+      {
+        question: 'Need English or Marathi image OCR instead?',
+        answer: 'Dedicated Image to Text (English) and Marathi Image to Text (OCR) tools are available separately under Image Tools.',
+      },
+    ],
+  },
+  '/image/marathi-ocr': {
+    steps: [
+      'Choose a clear photo, scan, or screenshot containing Marathi (Devanagari) text.',
+      'Click Extract text to run local Tesseract.js Marathi OCR inside a Web Worker.',
+      'Copy the recognized Marathi text or save it as a .txt file.',
+    ],
+    privacyLines: [
+      'OCR runs inside a local Web Worker using bundled Tesseract.js core and Marathi trained data (~1.9 MB) hosted on this site with no CDN requests.',
+      'Your image and extracted Marathi text never leave your browser.',
+    ],
+    faqs: [
+      {
+        question: 'Does Marathi Image OCR upload my photos or screenshots?',
+        answer: 'No. Connect to the internet the first time you use this tool to load the local Marathi OCR files from this host—your images are never uploaded.',
+      },
+      {
+        question: 'Can I use Marathi Image OCR offline?',
+        answer: 'Yes. Click "Make OCR available offline" on the page to cache the local worker, WASM cores, and Marathi language data in browser storage.',
+      },
+      {
+        question: 'Need English or Hindi image OCR instead?',
+        answer: 'Dedicated Image to Text (English) and Hindi Image to Text (OCR) tools are available separately under Image Tools.',
       },
     ],
   },

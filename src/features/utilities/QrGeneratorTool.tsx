@@ -116,7 +116,7 @@ export function QrGeneratorTool({ onBack }: QrGeneratorToolProps) {
       title="QR Code Generator"
       description="Create downloadable PNG QR codes from any text or URL locally in your browser—no uploads, no tracking redirects."
       onBack={onBack}
-      backLabel="Utilities"
+      backLabel="QR Tools"
       onReset={inputText || qrBlob ? handleReset : undefined}
       dropzone={
         <div className="grid grid-cols-1 gap-[var(--space-6)] md:grid-cols-12">
@@ -147,7 +147,7 @@ export function QrGeneratorTool({ onBack }: QrGeneratorToolProps) {
               <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
                 Generated locally in your browser using the <code>qrcode</code> library. Need to decode one? Open{' '}
                 <a
-                  href="/utilities/qr-reader"
+                  href="/qr/qr-reader"
                   className="font-medium underline underline-offset-2"
                   style={{ color: 'var(--color-accent)' }}
                 >

@@ -9,7 +9,7 @@ export const en = {
   'nav.pdf': 'PDF Tools',
   'nav.convert': 'Convert',
   'nav.image': 'Image Tools',
-  'nav.utilities': 'Utilities',
+  'nav.qr': 'QR Tools',
   'nav.privacy': 'Privacy',
   'nav.about': 'About',
   'nav.search': 'Search tools',
@@ -48,7 +48,7 @@ export const en = {
   'home.sections.pdf': 'PDF Tools',
   'home.sections.convert': 'Convert',
   'home.sections.image': 'Image Tools',
-  'home.sections.utilities': 'Utilities',
+  'home.sections.qr': 'QR Tools',
   'home.sections.viewAll': 'View all',
 
   // Home page — Why use private tools?
@@ -86,17 +86,20 @@ export const en = {
   'home.faq.q4.question':
     'Which languages are supported for reading text from scans or images?',
   'home.faq.q4.answer':
-    'Image to Text and Scanned PDF to Text currently support English only, using locally bundled Tesseract.js data without calling any external servers.',
+    'Dedicated OCR tools support English, Hindi (हिन्दी), and Marathi (मराठी) for both images and scanned PDFs, using locally bundled Tesseract.js data without calling any external servers.',
   'home.faq.q5.question': 'Why can very large files feel slow on a phone?',
   'home.faq.q5.answer':
     'Because everything runs inside your device memory rather than on a remote server, huge PDFs, long documents, or high-resolution images depend on your device memory and speed.',
+  'home.faq.q6.question': 'Which tools need one online use before working offline?',
+  'home.faq.q6.answer':
+    'On your first visit, only the main app is saved offline. Every individual PDF, Convert, Image, and QR tool saves its own files the first time you open it while online—including OCR (Tesseract engine & English, Hindi, or Marathi language data), Remove Background (AI model & ONNX Runtime), and Unlock PDF (qpdf-wasm). Open any tool once while online and it will work offline afterward.',
 
   // Footer
   'footer.ariaLabel': 'Footer',
   'footer.pdf': 'PDF Tools',
   'footer.convert': 'Convert',
   'footer.image': 'Image Tools',
-  'footer.utilities': 'Utilities',
+  'footer.qr': 'QR Tools',
   'footer.guides': 'Guides',
   'footer.privacy': 'Privacy',
   'footer.about': 'About',

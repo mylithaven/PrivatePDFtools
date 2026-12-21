@@ -24,6 +24,12 @@ export async function loadPdfJs(): Promise<typeof import('pdfjs-dist')> {
   return pdfJsPromise;
 }
 
+export function setPdfJsLoaderForTests(
+  loader: (() => Promise<typeof import('pdfjs-dist')>) | null
+): void {
+  pdfJsPromise = loader ? loader() : null;
+}
+
 export function mapPdfJsError(
   err: unknown,
   pdfjs: typeof import('pdfjs-dist'),

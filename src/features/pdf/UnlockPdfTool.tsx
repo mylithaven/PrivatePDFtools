@@ -152,7 +152,7 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              For PDFs you own and have the password for. Decryption runs locally via <code>qpdf-wasm</code>—your file and password are never uploaded, stored, or logged, and text stays selectable.
+              For PDFs you own and have the password for. Decryption runs locally via <code>qpdf-wasm</code> (~1.3 MB)—passwords are never stored or logged, and text stays selectable. Connect to the internet the first time you use this tool. Your files are not uploaded.
             </p>
           </div>
 

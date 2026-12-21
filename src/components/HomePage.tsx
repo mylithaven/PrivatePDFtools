@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 import { ChevronRight, Lock } from 'lucide-react';
-import { CONVERT_GROUPS, IMAGE_GROUPS, PDF_GROUPS, UTILITIES_GROUPS } from '../routeMeta';
+import { CONVERT_GROUPS, IMAGE_GROUPS, PDF_GROUPS, QR_GROUPS } from '../routeMeta';
 import { TOOL_ROUTES, isModifiedLinkClick } from '../routes';
 import { ToolGroupList } from './ToolGroupList';
 import { LanguageSwitcher } from './LanguageSwitcher';
@@ -20,6 +20,7 @@ const HOME_FAQS: ReadonlyArray<{
   { questionKey: 'home.faq.q3.question', answerKey: 'home.faq.q3.answer' },
   { questionKey: 'home.faq.q4.question', answerKey: 'home.faq.q4.answer' },
   { questionKey: 'home.faq.q5.question', answerKey: 'home.faq.q5.answer' },
+  { questionKey: 'home.faq.q6.question', answerKey: 'home.faq.q6.answer' },
 ];
 
 const POPULAR_HERO_TOOLS: ReadonlyArray<{
@@ -32,14 +33,14 @@ const POPULAR_HERO_TOOLS: ReadonlyArray<{
   { path: '/convert/word-to-pdf', labelKey: 'home.quickStart.wordToPdf.label', hintKey: 'home.quickStart.wordToPdf.hint' },
   { path: '/pdf/sign', labelKey: 'home.quickStart.signPdf.label', hintKey: 'home.quickStart.signPdf.hint' },
   { path: '/image/compress', labelKey: 'home.quickStart.compressImage.label', hintKey: 'home.quickStart.compressImage.hint' },
-  { path: '/utilities/qr-generator', labelKey: 'home.quickStart.qrGenerator.label', hintKey: 'home.quickStart.qrGenerator.hint' },
+  { path: '/qr/qr-generator', labelKey: 'home.quickStart.qrGenerator.label', hintKey: 'home.quickStart.qrGenerator.hint' },
 ];
 
 export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
   const { locale, t } = useI18n();
   const pdfTools = TOOL_ROUTES.filter((route) => route.category === 'pdf');
   const imageTools = TOOL_ROUTES.filter((route) => route.category === 'image');
-  const utilityTools = TOOL_ROUTES.filter((route) => route.category === 'utilities');
+  const qrTools = TOOL_ROUTES.filter((route) => route.category === 'qr');
   const localHref = (path: string) => localizePath(path, locale);
 
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
@@ -138,22 +139,15 @@ export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
                         className="font-medium"
                         style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                       >
-                        {t(item.labelKey)}
+                        {t(item.hintKey)}
                       </span>
-                      <span className="flex shrink-0 items-center gap-1.5">
-                        <span
-                          className="hidden sm:inline text-[var(--text-xs)]"
-                          style={{ color: 'var(--color-text-muted)' }}
-                        >
-                          {t(item.hintKey)}
-                        </span>
-                        <ChevronRight
-                          size={15}
-                          strokeWidth={1.75}
-                          style={{ color: 'var(--color-text-muted)' }}
-                          aria-hidden="true"
-                        />
-                      </span>
+                      <ChevronRight
+                        size={15}
+                        strokeWidth={1.75}
+                        className="shrink-0"
+                        style={{ color: 'var(--color-text-muted)' }}
+                        aria-hidden="true"
+                      />
                     </a>
                   </li>
                 ))}
@@ -274,23 +268,23 @@ export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
             />
           </section>
 
-          {/* Utilities */}
+          {/* QR Tools */}
           <section
-            aria-labelledby="home-utilities-heading"
+            aria-labelledby="home-qr-heading"
             className="border-t py-[var(--space-8)]"
             style={{ borderColor: 'var(--color-border)' }}
           >
             <div className="mb-[var(--space-5)] flex items-baseline justify-between gap-[var(--space-4)]">
               <h2
-                id="home-utilities-heading"
+                id="home-qr-heading"
                 className="font-semibold tracking-tight"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
               >
-                {t('home.sections.utilities')}
+                {t('home.sections.qr')}
               </h2>
               <a
-                href={localHref('/utilities')}
-                onClick={(e) => handleLinkClick(e, '/utilities')}
+                href={localHref('/qr')}
+                onClick={(e) => handleLinkClick(e, '/qr')}
                 className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
               >
@@ -299,8 +293,8 @@ export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
             </div>
 
             <ToolGroupList
-              groups={UTILITIES_GROUPS}
-              tools={utilityTools}
+              groups={QR_GROUPS}
+              tools={qrTools}
               onNavigate={onNavigate}
             />
           </section>
@@ -496,12 +490,12 @@ export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
             {t('footer.image')}
           </a>
           <a
-            href={localHref('/utilities')}
-            onClick={(e) => handleLinkClick(e, '/utilities')}
+            href={localHref('/qr')}
+            onClick={(e) => handleLinkClick(e, '/qr')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
-            {t('footer.utilities')}
+            {t('footer.qr')}
           </a>
           <a
             href={localHref('/guides')}
@@ -526,13 +520,6 @@ export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             {t('footer.about')}
-          </a>
-          <a
-            href="mailto:pvtpdftools@gmail.com"
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ outlineColor: 'var(--color-accent)' }}
-          >
-            pvtpdftools@gmail.com
           </a>
           <LanguageSwitcher variant="footer" onSelectLocale={onSelectLocale} />
         </nav>

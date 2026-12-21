@@ -250,7 +250,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
       title="QR Code Reader"
       description="Scan and decode QR codes from an uploaded image or your camera using your browser’s built-in BarcodeDetector—no uploads."
       onBack={onBack}
-      backLabel="Utilities"
+      backLabel="QR Tools"
       onReset={hasResettableState ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -268,7 +268,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
               <p className="leading-snug">
                 This browser does not support the built-in <strong>BarcodeDetector</strong> API for local QR scanning. Try Chrome, Edge, or a supported mobile browser. To create QR codes instead, open{' '}
                 <a
-                  href="/utilities/qr-generator"
+                  href="/qr/qr-generator"
                   className="font-medium underline underline-offset-2"
                 >
                   QR Code Generator
@@ -297,7 +297,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
                 <p className="leading-snug">
                   Scans QR codes locally using your browser’s built-in BarcodeDetector. Camera frames and uploaded images never leave your device. Need to make one? Open{' '}
                   <a
-                    href="/utilities/qr-generator"
+                    href="/qr/qr-generator"
                     className="font-medium underline underline-offset-2"
                     style={{ color: 'var(--color-accent)' }}
                   >

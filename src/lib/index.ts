@@ -23,9 +23,12 @@ export {
   type UseSeoOptions,
 } from './seo';
 export {
+  ALL_SITE_SEARCH_ITEMS,
   POPULAR_SEARCH_EXAMPLES,
   POPULAR_TOOL_PATHS,
   getPopularTools,
+  searchSite,
   searchTools,
+  type SiteSearchKind,
+  type SiteSearchResult,
 } from './toolSearch';
-

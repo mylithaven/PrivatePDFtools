@@ -290,6 +290,8 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                       {preferredDevice === 'webgpu'
                         ? 'WebGPU ready (WASM fallback)'
                         : 'WASM mode'}
+                      . Connect to the internet the first time you use this tool. Your files are not
+                      uploaded.
                     </p>
                   </div>
                 </div>
@@ -321,11 +323,12 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                     className="text-[var(--text-xs)] leading-relaxed"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
-                    Downloads Xenova/modnet (quantized, 6.3 MB) and the local ONNX Runtime (
+                    Connect to the internet the first time you use this tool. Your files are not
+                    uploaded. Downloads Xenova/modnet (quantized, 6.3 MB) and the local ONNX
+                    Runtime (
                     {preferredDevice === 'webgpu' ? 'WebGPU + WASM, 16.1 MB' : 'WASM, 13.6 MB'})
                     directly from this site and caches them under{' '}
-                    <code className="font-mono">{MODEL_CACHE_NAME}</code>. Zero third-party CDNs or
-                    uploads.
+                    <code className="font-mono">{MODEL_CACHE_NAME}</code>. Zero third-party CDNs.
                   </p>
                 </div>
 

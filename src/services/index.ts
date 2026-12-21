@@ -85,11 +85,15 @@ export {
   type StripMetadataResult,
 } from './exifService';
 export {
+  OCR_LANGUAGES,
   OCR_OFFLINE_ASSETS,
   areOcrAssetsCached,
   cacheOcrAssetsOffline,
+  getOcrOfflineAssets,
   runImageOcr,
   runScannedPdfOcr,
+  type OcrLanguage,
+  type OcrLanguageConfig,
   type OcrResult,
   type RunOcrOptions,
   type ScannedPdfOcrOptions,

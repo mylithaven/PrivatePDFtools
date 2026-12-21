@@ -1,6 +1,5 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { AboutPage } from './components/AboutPage';
-import { BrandSplash } from './components/BrandSplash';
 import { GuideArticlePage } from './components/GuideArticlePage';
 import { GuidesPage } from './components/GuidesPage';
 import { HomePage } from './components/HomePage';
@@ -126,15 +125,8 @@ export default function App() {
       return <ImageToolsPageLazy onOpenTool={navigateInLocale} />;
     }
 
-    if (routePath === '/utilities') {
+    if (routePath === '/qr') {
       return <UtilitiesPageLazy onOpenTool={navigateInLocale} />;
-    }
-
-    if (routePath === '/utilities/qr-code') {
-      const QrRedirect = findToolRoute('/utilities/qr-generator')?.component;
-      if (QrRedirect) {
-        return <QrRedirect onBack={() => navigateInLocale('/utilities')} />;
-      }
     }
 
     if (routePath === GUIDES_INDEX_PATH) {
@@ -175,7 +167,6 @@ export default function App() {
           onNavigate={navigateInLocale}
         />
         <OfflineIndicator />
-        <BrandSplash />
       </div>
     </I18nProvider>
   );

@@ -104,6 +104,12 @@ export function AboutPage() {
               Save the finished file straight to your device. Closing the tab or clicking Reset clears the working copy from memory.
             </li>
           </ol>
+          <p
+            className="mt-[var(--space-3)] leading-relaxed"
+            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+          >
+            <strong style={{ color: 'var(--color-text)' }}>Offline use:</strong> Your first visit saves only the main app shell. Every PDF, Convert, Image, and QR tool—including heavy tools like OCR (Tesseract data), Remove Background (local AI model &amp; ONNX Runtime), and Unlock PDF (<code>qpdf-wasm</code>)—needs one online visit or run so your browser can save its files for offline use.
+          </p>
         </section>
 
         <section className="py-[var(--space-6)]" style={{ borderColor: 'var(--color-border)' }}>
@@ -132,8 +138,8 @@ export function AboutPage() {
               The client-side PDF library used here supports unlocking and rebuilding password-protected PDFs in memory, not encrypting new ones.
             </li>
             <li>
-              <strong style={{ color: 'var(--color-text)' }}>Non-English OCR:</strong>{' '}
-              Bundling language models for many languages would make the download very large, so local OCR currently supports English only.
+              <strong style={{ color: 'var(--color-text)' }}>Other OCR languages:</strong>{' '}
+              Bundling models for dozens of languages would make hosting and downloads very large, so local OCR supports English, Hindi, and Marathi via dedicated PDF and Image OCR tools.
             </li>
             <li>
               <strong style={{ color: 'var(--color-text)' }}>Accounts, cloud storage, or file history:</strong>{' '}
@@ -155,8 +161,23 @@ export function AboutPage() {
             className="font-semibold tracking-tight"
             style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
           >
-            Contact
+            Source code &amp; Contact
           </h2>
+          <p
+            className="mt-[var(--space-2)] leading-relaxed"
+            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+          >
+            GitHub repository:{' '}
+            <a
+              href="https://github.com/mylithaven/PrivatePDFtools"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-2 transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+            >
+              github.com/mylithaven/PrivatePDFtools
+            </a>
+          </p>
           <p
             className="mt-[var(--space-2)] leading-relaxed"
             style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}

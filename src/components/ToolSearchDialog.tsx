@@ -1,6 +1,7 @@
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { ChevronRight, Search, X } from 'lucide-react';
-import { POPULAR_SEARCH_EXAMPLES, getPopularTools, searchTools } from '../lib';
+import { localizePath, useI18n } from '../i18n';
+import { POPULAR_SEARCH_EXAMPLES, getPopularTools, searchSite } from '../lib';
 import { isModifiedLinkClick } from '../routes';
 import { HighlightedText } from './HighlightedText';
 
@@ -11,10 +12,11 @@ export interface ToolSearchDialogProps {
 }
 
 export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialogProps) {
+  const { locale } = useI18n();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const results = searchTools(query);
+  const results = searchSite(query);
   const popularTools = getPopularTools();
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Search tools"
+      aria-label="Search site"
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-[var(--space-4)] pt-14 md:pt-20"
       onClick={onClose}
     >
@@ -101,7 +103,7 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
             aria-hidden="true"
           />
           <label htmlFor="global-tool-search" className="sr-only">
-            Search all PDF and image tools
+            Search all tools, guides, and pages
           </label>
           <input
             id="global-tool-search"
@@ -110,7 +112,7 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="What do you want to do? (e.g. rotate, shrink, jpg to pdf)…"
+            placeholder="Search tools, guides, or tasks (e.g. 50 KB, rotate, privacy)…"
             className="min-h-[42px] w-full bg-transparent text-[var(--text-sm)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             style={{ color: 'var(--color-text)' }}
           />
@@ -195,7 +197,7 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
                 {popularTools.map((tool) => (
                   <li key={tool.path}>
                     <a
-                      href={tool.path}
+                      href={localizePath(tool.path, locale)}
                       onClick={(e) => handleLinkClick(e, tool.path)}
                       className="flex min-h-[52px] items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] transition-colors duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
                       style={{
@@ -215,11 +217,13 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
                             className="shrink-0 text-[var(--text-xs)]"
                             style={{ color: 'var(--color-text-muted)' }}
                           >
-                            {tool.category === 'pdf'
-                              ? 'PDF'
-                              : tool.category === 'utilities'
-                                ? 'Utilities'
-                                : 'Image'}
+                            {tool.path.startsWith('/convert/')
+                              ? 'Convert'
+                              : tool.category === 'pdf'
+                                ? 'PDF'
+                                : tool.category === 'qr'
+                                  ? 'QR Tools'
+                                  : 'Image'}
                           </span>
                         </div>
                         <p
@@ -243,13 +247,13 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
             </div>
           ) : (
             <ul className="space-y-1">
-              {results.map((tool, index) => {
+              {results.map((item, index) => {
                 const isHighlighted = index === activeIndex;
                 return (
-                  <li key={tool.path}>
+                  <li key={item.path}>
                     <a
-                      href={tool.path}
-                      onClick={(e) => handleLinkClick(e, tool.path)}
+                      href={localizePath(item.path, locale)}
+                      onClick={(e) => handleLinkClick(e, item.path)}
                       onMouseEnter={() => setActiveIndex(index)}
                       className="flex min-h-[56px] items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
                       style={{
@@ -263,26 +267,20 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
                             className="font-medium"
                             style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                           >
-                            <HighlightedText text={tool.title} query={query} />
+                            <HighlightedText text={item.title} query={query} />
                           </span>
                           <span
                             className="shrink-0 text-[var(--text-xs)]"
                             style={{ color: 'var(--color-text-muted)' }}
                           >
-                            {tool.path.startsWith('/convert/')
-                              ? 'Convert'
-                              : tool.category === 'pdf'
-                                ? 'PDF'
-                                : tool.category === 'utilities'
-                                  ? 'Utilities'
-                                  : 'Image'}
+                            {item.badge}
                           </span>
                         </div>
                         <p
                           className="truncate"
                           style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                         >
-                          <HighlightedText text={tool.description} query={query} />
+                          <HighlightedText text={item.description} query={query} />
                         </p>
                       </div>
                       <ChevronRight

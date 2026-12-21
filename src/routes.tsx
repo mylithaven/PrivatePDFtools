@@ -59,6 +59,8 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/pdf/to-text': lazy(() => import('./features/pdf/PdfToTextTool')),
   '/pdf/compress': lazy(() => import('./features/pdf/CompressPdfTool')),
   '/pdf/ocr': lazy(() => import('./features/pdf/ScannedPdfToTextTool')),
+  '/pdf/hindi-ocr': lazy(() => import('./features/pdf/HindiPdfOcrTool')),
+  '/pdf/marathi-ocr': lazy(() => import('./features/pdf/MarathiPdfOcrTool')),
   '/convert/word-to-pdf': lazy(() => import('./features/convert/WordToPdfTool')),
   '/convert/pdf-to-word': lazy(() => import('./features/convert/PdfToWordTool')),
   '/convert/markdown-to-pdf': lazy(() => import('./features/convert/MarkdownToPdfTool')),
@@ -72,8 +74,10 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/image/metadata': lazy(() => import('./features/image/ImageMetadataTool')),
   '/image/blur': lazy(() => import('./features/image/ImageBlurTool')),
   '/image/ocr': lazy(() => import('./features/image/ImageOcrTool')),
-  '/utilities/qr-generator': lazy(() => import('./features/utilities/QrGeneratorTool')),
-  '/utilities/qr-reader': lazy(() => import('./features/utilities/QrReaderTool')),
+  '/image/hindi-ocr': lazy(() => import('./features/image/ImageHindiOcrTool')),
+  '/image/marathi-ocr': lazy(() => import('./features/image/ImageMarathiOcrTool')),
+  '/qr/qr-generator': lazy(() => import('./features/utilities/QrGeneratorTool')),
+  '/qr/qr-reader': lazy(() => import('./features/utilities/QrReaderTool')),
 };
 
 // Register lazy-loaded tool pages in src/routeMeta.ts and TOOL_COMPONENTS above.
@@ -87,11 +91,28 @@ export const ConvertToolsPageLazy = lazy(() => import('./components/ConvertTools
 export const ImageToolsPageLazy = lazy(() => import('./features/image/ImageToolsPage'));
 export const UtilitiesPageLazy = lazy(() => import('./components/UtilitiesPage'));
 
+const LEGACY_ROUTE_ALIASES: Record<string, string> = {
+  '/utilities': '/qr',
+  '/utilities/qr-generator': '/qr/qr-generator',
+  '/utilities/qr-code': '/qr/qr-generator',
+  '/utilities/qr-reader': '/qr/qr-reader',
+};
+
+function resolveLegacyAlias(normalized: string): string {
+  const bare = stripLocalePrefix(normalized);
+  const replacement = LEGACY_ROUTE_ALIASES[bare];
+  if (!replacement) return normalized;
+  if (normalized === bare) return replacement;
+  const prefix = normalized.slice(0, normalized.length - bare.length);
+  return `${prefix}${replacement}`;
+}
+
 export function normalizePath(rawPath: string): string {
   const trimmed = rawPath.replace(/^#/, '').split('?')[0].trim();
   if (!trimmed || trimmed === '/') return '/';
   const withLeadingSlash = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-  return withLeadingSlash.replace(/\/+$/, '') || '/';
+  const cleaned = withLeadingSlash.replace(/\/+$/, '') || '/';
+  return resolveLegacyAlias(cleaned);
 }
 
 function getTargetPathFromHash(hash: string): string | null {
@@ -105,12 +126,13 @@ function getTargetPathFromHash(hash: string): string | null {
     trimmed === '#pdf' ||
     trimmed === '#convert' ||
     trimmed === '#image' ||
-    trimmed === '#utilities' ||
+    trimmed === '#qr' ||
     trimmed === '#privacy' ||
     trimmed === '#about'
   ) {
     return `/${trimmed.slice(1)}`;
   }
+  if (trimmed === '#utilities') return '/qr';
   return null;
 }
 
@@ -124,7 +146,7 @@ export function getNavItemForPath(path: string): NavItemId | null {
   if (path === '/pdf') return 'pdf';
   if (path === '/convert') return 'convert';
   if (path === '/image') return 'image';
-  if (path === '/utilities') return 'utilities';
+  if (path === '/qr') return 'qr';
   if (path === '/privacy') return 'privacy';
   if (path === '/about') return 'about';
   const matched = findToolRoute(path);
@@ -141,8 +163,8 @@ export function getPathForNavItem(item: NavItemId): string {
       return '/convert';
     case 'image':
       return '/image';
-    case 'utilities':
-      return '/utilities';
+    case 'qr':
+      return '/qr';
     case 'privacy':
       return '/privacy';
     case 'about':
@@ -251,7 +273,13 @@ export function useHashRoute() {
       return false;
     };
 
-    redirectIfHash();
+    if (!redirectIfHash()) {
+      const normalized = normalizePath(window.location.pathname);
+      if (window.location.pathname !== normalized) {
+        window.history.replaceState(null, '', `${normalized}${window.location.search}`);
+        setPath(normalized);
+      }
+    }
 
     const handlePopState = () => {
       if (!redirectIfHash()) {

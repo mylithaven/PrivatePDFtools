@@ -12,7 +12,9 @@ function isConvertTool(tool: ToolRouteMeta): boolean {
     tool.group === 'To PDF' ||
     tool.group === 'From PDF' ||
     tool.path === '/image/convert' ||
-    tool.path === '/image/ocr'
+    tool.path === '/image/ocr' ||
+    tool.path === '/image/hindi-ocr' ||
+    tool.path === '/image/marathi-ocr'
   );
 }
 

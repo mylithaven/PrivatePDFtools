@@ -57,19 +57,38 @@ interface PrerenderRoute {
   bodyHtml?: string;
 }
 
+function renderPrerenderNavbar(locale: Locale): string {
+  const navItems: Array<{ label: string; path: string }> = [
+    { label: 'Home', path: '/' },
+    { label: 'PDF Tools', path: '/pdf' },
+    { label: 'Convert', path: '/convert' },
+    { label: 'Image Tools', path: '/image' },
+    { label: 'QR Tools', path: '/qr' },
+    { label: 'Privacy', path: '/privacy' },
+    { label: 'About', path: '/about' },
+  ];
+  const linksHtml = navItems
+    .map(
+      (item) =>
+        `<a href="${escapeHtml(localizePath(item.path, locale))}" class="prerender-nav-link">${escapeHtml(item.label)}</a>`
+    )
+    .join('');
+  return `<header class="prerender-header"><div class="prerender-header-inner"><a href="${escapeHtml(localizePath('/', locale))}" class="prerender-brand"><img src="/favicon.ico" alt="" width="24" height="24" class="prerender-brand-icon" /><span>Private Toolkit</span></a><nav aria-label="Primary" class="prerender-nav">${linksHtml}</nav></div></header>`;
+}
+
 function renderGuidesIndexHtml(): string {
   const items = GUIDE_ENTRIES.map(
     (entry) =>
-      `<li><a href="${escapeHtml(entry.path)}">${escapeHtml(entry.title)}</a> — ${escapeHtml(entry.summary)}</li>`
+      `<li><a href="${escapeHtml(entry.path)}" class="prerender-guide-card"><span class="prerender-guide-card-title">${escapeHtml(entry.title)}</span><span class="prerender-guide-card-summary">${escapeHtml(entry.summary)}</span></a></li>`
   ).join('');
-  return `<nav aria-label="Guides"><ul>${items}</ul></nav>`;
+  return `<nav aria-label="Guides"><ul class="prerender-guides-grid">${items}</ul></nav>`;
 }
 
 function renderLinkedGuideText(text: string): string {
   return splitGuideTextWithToolLinks(text)
     .map((segment) =>
       segment.href
-        ? `<a href="${escapeHtml(segment.href)}">${escapeHtml(segment.text)}</a>`
+        ? `<a href="${escapeHtml(segment.href)}" class="prerender-article-link">${escapeHtml(segment.text)}</a>`
         : escapeHtml(segment.text)
     )
     .join('');
@@ -78,24 +97,28 @@ function renderLinkedGuideText(text: string): string {
 function renderGuideArticleHtml(entry: GuideEntry): string {
   const sectionsHtml = entry.sections
     .map((section) => {
-      const heading = section.heading ? `<h2>${escapeHtml(section.heading)}</h2>` : '';
-      const paragraphs = section.paragraphs.map((p) => `<p>${renderLinkedGuideText(p)}</p>`).join('');
+      const heading = section.heading
+        ? `<h2 class="prerender-article-h2">${escapeHtml(section.heading)}</h2>`
+        : '';
+      const paragraphs = section.paragraphs
+        .map((p) => `<p class="prerender-article-p">${renderLinkedGuideText(p)}</p>`)
+        .join('');
       const bullets =
         section.bullets && section.bullets.length > 0
-          ? `<ul>${section.bullets.map((b) => `<li>${renderLinkedGuideText(b)}</li>`).join('')}</ul>`
+          ? `<ul class="prerender-article-ul">${section.bullets.map((b) => `<li>${renderLinkedGuideText(b)}</li>`).join('')}</ul>`
           : '';
-      return `<section>${heading}${paragraphs}${bullets}</section>`;
+      return `<section class="prerender-article-section">${heading}${paragraphs}${bullets}</section>`;
     })
     .join('');
 
   const secondaryHtml =
     entry.secondaryLinks && entry.secondaryLinks.length > 0
-      ? `<ul>${entry.secondaryLinks
-          .map((link) => `<li><a href="${escapeHtml(link.path)}">${escapeHtml(link.label)}</a></li>`)
+      ? `<ul class="prerender-article-ul">${entry.secondaryLinks
+          .map((link) => `<li><a href="${escapeHtml(link.path)}" class="prerender-article-link">${escapeHtml(link.label)}</a></li>`)
           .join('')}</ul>`
       : '';
 
-  return `${sectionsHtml}<p><a href="${escapeHtml(entry.toolPath)}">${escapeHtml(entry.toolLabel)}</a></p>${secondaryHtml}<p><a href="${GUIDES_INDEX_PATH}">All guides</a></p>`;
+  return `<div class="prerender-article-body">${sectionsHtml}<p class="prerender-article-p"><a href="${escapeHtml(entry.toolPath)}" class="prerender-article-link">${escapeHtml(entry.toolLabel)}</a></p>${secondaryHtml}<p class="prerender-article-p"><a href="${GUIDES_INDEX_PATH}" class="prerender-article-link">All guides</a></p></div>`;
 }
 
 function renderToolGuideHtml(guide?: ToolGuideContent): string {
@@ -105,10 +128,13 @@ function renderToolGuideHtml(guide?: ToolGuideContent): string {
   const stepsHtml = guide.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('');
   const privacyHtml = guide.privacyLines.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
   const faqsHtml = guide.faqs
-    .map((faq) => `<dt>${escapeHtml(faq.question)}</dt><dd>${escapeHtml(faq.answer)}</dd>`)
+    .map(
+      (faq) =>
+        `<div><dt class="prerender-faq-q">${escapeHtml(faq.question)}</dt><dd class="prerender-faq-a">${escapeHtml(faq.answer)}</dd></div>`
+    )
     .join('');
 
-  return `<aside aria-label="Tool guide and privacy details"><section><h2>How it works</h2><ol>${stepsHtml}</ol></section><section><h2>Why it's private</h2>${privacyHtml}</section><section><h2>Frequently asked questions</h2><dl>${faqsHtml}</dl></section></aside>`;
+  return `<aside aria-label="Tool guide and privacy details" class="prerender-tool-aside"><div class="prerender-card prerender-card-divided"><section class="prerender-card-section"><h2 class="prerender-section-heading">How it works</h2><ol class="prerender-steps">${stepsHtml}</ol></section><section class="prerender-card-section"><h2 class="prerender-section-heading">Why it's private</h2><div class="prerender-copy-stack">${privacyHtml}</div></section><section class="prerender-card-section"><h2 class="prerender-section-heading">Frequently asked questions</h2><dl class="prerender-faq-list">${faqsHtml}</dl></section></div></aside>`;
 }
 
 function renderRelatedToolsHtml(tools?: ToolRouteMeta[]): string {
@@ -118,10 +144,10 @@ function renderRelatedToolsHtml(tools?: ToolRouteMeta[]): string {
   const itemsHtml = tools
     .map(
       (tool) =>
-        `<li><a href="${escapeHtml(tool.path)}">${escapeHtml(tool.title)}</a> — ${escapeHtml(tool.description)}</li>`
+        `<li><a href="${escapeHtml(tool.path)}" class="prerender-related-card"><span class="prerender-related-title">${escapeHtml(tool.title)}</span><span class="prerender-related-desc">${escapeHtml(tool.description)}</span></a></li>`
     )
     .join('');
-  return `<nav aria-label="Related tools"><h2>Related tools</h2><ul>${itemsHtml}</ul></nav>`;
+  return `<nav aria-label="Related tools" class="prerender-tool-aside"><div class="prerender-card prerender-card-padded"><h2 class="prerender-section-heading">Related tools</h2><ul class="prerender-related-grid">${itemsHtml}</ul></div></nav>`;
 }
 
 function renderJsonLdScripts(items?: Array<Record<string, unknown>>): string {
@@ -145,6 +171,32 @@ function renderHreflangLinks(alternates: AlternateLink[]): string {
     .join('\n');
 }
 
+function renderMainContent(route: PrerenderRoute): string {
+  const extraBodyHtml = route.bodyHtml ?? '';
+  const heading = escapeHtml(route.heading);
+  const desc = escapeHtml(route.staticDescription);
+
+  if (route.basePath === '/') {
+    return `<main class="prerender-container"><section class="prerender-hero"><h1 class="prerender-hero-title">${heading}</h1><p class="prerender-hero-subtitle">${desc}</p></section>${extraBodyHtml}</main>`;
+  }
+
+  if (route.guide || (route.relatedTools && route.relatedTools.length > 0)) {
+    const guideHtml = renderToolGuideHtml(route.guide);
+    const relatedHtml = renderRelatedToolsHtml(route.relatedTools);
+    return `<main><section class="prerender-tool-main"><header><h1 class="prerender-page-title">${heading}</h1><p class="prerender-page-desc">${desc}</p></header>${extraBodyHtml}</section>${guideHtml}${relatedHtml}</main>`;
+  }
+
+  if (route.basePath === GUIDES_INDEX_PATH) {
+    return `<main><article class="prerender-article prerender-article--wide"><header class="prerender-article-header"><h1 class="prerender-article-title">${heading}</h1><p class="prerender-article-summary">${desc}</p></header>${extraBodyHtml}</article></main>`;
+  }
+
+  if (route.basePath.startsWith(`${GUIDES_INDEX_PATH}/`)) {
+    return `<main><article class="prerender-article"><header class="prerender-article-header"><h1 class="prerender-article-title">${heading}</h1><p class="prerender-article-summary">${desc}</p></header>${extraBodyHtml}</article></main>`;
+  }
+
+  return `<main class="prerender-container"><header><h1 class="prerender-page-title">${heading}</h1><p class="prerender-page-desc">${desc}</p></header>${extraBodyHtml}</main>`;
+}
+
 function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
   const cleanPath = route.path === '/' ? '/' : route.path;
   const canonicalUrl = `${SITE_URL}${cleanPath}`;
@@ -154,12 +206,11 @@ function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
   const urlEscaped = escapeHtml(canonicalUrl);
   const ogImageEscaped = escapeHtml(ogImageUrl);
   const ogLocaleEscaped = escapeHtml(OG_LOCALES[route.locale]);
-  const guideHtml = renderToolGuideHtml(route.guide);
-  const relatedHtml = renderRelatedToolsHtml(route.relatedTools);
   const jsonLdScripts = renderJsonLdScripts(route.jsonLd);
   const hreflangTags = renderHreflangLinks(route.alternates);
-  const extraBodyHtml = route.bodyHtml ?? '';
-  const rootMarkup = `<div id="root"><main><h1>${escapeHtml(route.heading)}</h1><p>${escapeHtml(route.staticDescription)}</p>${extraBodyHtml}</main>${guideHtml}${relatedHtml}</div>`;
+  const navbarHtml = renderPrerenderNavbar(route.locale);
+  const mainHtml = renderMainContent(route);
+  const rootMarkup = `<div id="root"><div class="prerender-shell">${navbarHtml}${mainHtml}</div></div>`;
 
   let html = templateHtml
     .replace(/<html\s+lang="[^"]*"/, `<html lang="${escapeHtml(route.locale)}"`)
@@ -217,12 +268,12 @@ function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
   return html;
 }
 
-function collectDistAssets(dir: string, root: string): string[] {
+function collectHashableDistFiles(dir: string, root: string): string[] {
   const results: string[] = [];
   for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      results.push(...collectDistAssets(full, root));
+      results.push(...collectHashableDistFiles(full, root));
       continue;
     }
     const rel = path.relative(root, full).split(path.sep).join('/');
@@ -231,19 +282,63 @@ function collectDistAssets(dir: string, root: string): string[] {
       rel === '_headers' ||
       rel === 'google13220ef8171582fa.html' ||
       rel.endsWith('.map') ||
-      rel.startsWith('tesseract/') ||
       rel.startsWith('models/') ||
       rel.startsWith('ort/') ||
-      rel.startsWith('assets/aistudio/') ||
-      rel.startsWith('hi/') ||
-      rel.startsWith('mr/')
-    )
+      rel.startsWith('assets/aistudio/')
+    ) {
       continue;
-    if (/\.(html|js|mjs|css|json|svg|png|ico|woff2?)$/i.test(rel)) {
-      results.push(`/${rel}`);
     }
+    results.push(rel);
   }
   return results;
+}
+
+function collectMainShellUrls(distDir: string): string[] {
+  const urls = new Set<string>(['/', '/index.html']);
+  const indexHtmlPath = path.join(distDir, 'index.html');
+
+  if (fs.existsSync(indexHtmlPath)) {
+    const html = fs.readFileSync(indexHtmlPath, 'utf8');
+    // Collect entry scripts, stylesheets, modulepreloads, manifest, and icons referenced by index.html
+    const attrRegex = /\b(?:src|href)="(\/[^"]+)"/g;
+    let match: RegExpExecArray | null;
+    while ((match = attrRegex.exec(html)) !== null) {
+      const candidate = match[1];
+      const diskPath = path.join(distDir, candidate.replace(/^\/+/, ''));
+      if (fs.existsSync(diskPath) && fs.statSync(diskPath).isFile()) {
+        urls.add(candidate);
+      }
+    }
+  }
+
+  for (const iconPath of [
+    '/manifest.json',
+    '/favicon.ico',
+    '/icon.svg',
+    '/apple-touch-icon.png',
+    '/pwa-192x192.png',
+    '/pwa-512x512.png',
+    '/pwa-maskable-512x512.png',
+  ]) {
+    const diskPath = path.join(distDir, iconPath.replace(/^\/+/, ''));
+    if (fs.existsSync(diskPath) && fs.statSync(diskPath).isFile()) {
+      urls.add(iconPath);
+    }
+  }
+
+  return Array.from(urls).sort();
+}
+
+function computeDistContentHash(distDir: string): string {
+  const hasher = crypto.createHash('sha256');
+  const files = collectHashableDistFiles(distDir, distDir).sort();
+  for (const rel of files) {
+    hasher.update(rel);
+    hasher.update('\0');
+    hasher.update(fs.readFileSync(path.join(distDir, rel)));
+    hasher.update('\0');
+  }
+  return hasher.digest('hex').slice(0, 10);
 }
 
 export default defineConfig(() => {
@@ -365,7 +460,7 @@ export default defineConfig(() => {
           fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf8');
         },
       },
-      // Injects exact built app shell, lazy chunks, prerendered HTML, and worker URLs into dist/sw.js.
+      // Injects main app shell URLs and a content-based cache version hash into dist/sw.js.
       {
         name: 'generate-sw-precache',
         apply: 'build',
@@ -378,12 +473,8 @@ export default defineConfig(() => {
           if (!fs.existsSync(distDir) || !fs.existsSync(swPath)) {
             return;
           }
-          const urls = Array.from(new Set(['/', ...collectDistAssets(distDir, distDir)])).sort();
-          const hash = crypto
-            .createHash('sha256')
-            .update(urls.join('\n'))
-            .digest('hex')
-            .slice(0, 10);
+          const urls = collectMainShellUrls(distDir);
+          const hash = computeDistContentHash(distDir);
           let swContent = fs.readFileSync(swPath, 'utf8');
           swContent = swContent.replace(
             /const CACHE_NAME = '[^']*';/,

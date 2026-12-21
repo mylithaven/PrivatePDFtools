@@ -14,15 +14,44 @@ import { ToolLayout } from '../../components/ToolLayout';
 import { checkMegapixelLimit, formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import { getImageDimensions } from '../../services/imageService';
 import {
+  OCR_LANGUAGES,
   runImageOcr,
+  type OcrLanguage,
   type OcrResult,
 } from '../../services/ocrService';
 
+const IMAGE_OCR_TOOL_COPY: Record<
+  OcrLanguage,
+  { title: string; description: string; downloadSuffix: string }
+> = {
+  eng: {
+    title: 'Image OCR',
+    description:
+      'Extract text from images locally using Tesseract.js (English). The OCR engine and language data are bundled locally and loaded only on this page.',
+    downloadSuffix: '.txt',
+  },
+  hin: {
+    title: 'Hindi Image OCR (हिन्दी)',
+    description:
+      'Extract Hindi (Devanagari) text from photos and screenshots locally using Tesseract.js. The OCR engine and Hindi language data are bundled locally and loaded only on this page.',
+    downloadSuffix: '-hindi.txt',
+  },
+  mar: {
+    title: 'Marathi Image OCR (मराठी)',
+    description:
+      'Extract Marathi (Devanagari) text from photos and screenshots locally using Tesseract.js. The OCR engine and Marathi language data are bundled locally and loaded only on this page.',
+    downloadSuffix: '-marathi.txt',
+  },
+};
+
 export interface ImageOcrToolProps {
   onBack: () => void;
+  language?: OcrLanguage;
 }
 
-export function ImageOcrTool({ onBack }: ImageOcrToolProps) {
+export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
+  const langConfig = OCR_LANGUAGES[language];
+  const copy = IMAGE_OCR_TOOL_COPY[language];
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
@@ -97,6 +126,7 @@ export function ImageOcrTool({ onBack }: ImageOcrToolProps) {
 
     try {
       const output = await runImageOcr(file, {
+        language,
         signal: controller.signal,
         onProgress: (pct, msg) => {
           setProgress(pct);
@@ -132,11 +162,11 @@ export function ImageOcrTool({ onBack }: ImageOcrToolProps) {
   }, [result]);
 
   const downloadName = useMemo(() => {
-    if (!file) return 'ocr-text.txt';
+    if (!file) return `ocr-text${copy.downloadSuffix}`;
     const dot = file.name.lastIndexOf('.');
     const base = (dot > 0 ? file.name.slice(0, dot) : file.name).trim() || 'image';
-    return `${base}.txt`;
-  }, [file]);
+    return `${base}${copy.downloadSuffix}`;
+  }, [file, copy.downloadSuffix]);
 
   const handleCopy = async () => {
     if (!result?.text) return;
@@ -179,14 +209,14 @@ export function ImageOcrTool({ onBack }: ImageOcrToolProps) {
 
   return (
     <ToolLayout
-      title="Image OCR"
-      description="Extract text from images locally using Tesseract.js (English). The OCR engine and language data are bundled locally and loaded only on this page."
+      title={copy.title}
+      description={copy.description}
       onBack={onBack}
       backLabel="Image Tools"
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
-          <OcrOfflineCard />
+          <OcrOfflineCard language={language} />
 
           <FileDropzone
             files={files}
@@ -278,10 +308,10 @@ export function ImageOcrTool({ onBack }: ImageOcrToolProps) {
               className="font-medium"
               style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
             >
-              Language: English (bundled locally)
+              Language: {langConfig.label}{langConfig.nativeLabel !== langConfig.label ? ` (${langConfig.nativeLabel})` : ''} (bundled locally)
             </p>
             <p className="text-[var(--text-xs)] leading-snug" style={{ color: 'var(--color-text-muted)' }}>
-              Runs in a Web Worker using local worker, WASM core (~3.8 MB), and English trained data (~2.9 MB) served from this host with no CDN calls. The first run takes a few seconds to initialize.
+              Runs in a Web Worker using local worker, WASM core (~3.8 MB), and {langConfig.label} trained data ({langConfig.traineddataSizeLabel}) served from this host with no CDN calls. The first run takes a few seconds to initialize.
             </p>
           </div>
         ) : undefined
@@ -338,7 +368,7 @@ export function ImageOcrTool({ onBack }: ImageOcrToolProps) {
               >
                 <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <p className="leading-snug">
-                  No readable text was detected in this image. Try a sharper, higher-contrast image or crop closer to the text.
+                  No readable {langConfig.label} text was detected in this image. Try a sharper, higher-contrast image or crop closer to the text.
                 </p>
               </div>
             )}
@@ -395,7 +425,7 @@ export function ImageOcrTool({ onBack }: ImageOcrToolProps) {
                     borderColor: 'var(--color-border)',
                     color: 'var(--color-text)',
                     fontSize: 'var(--text-sm)',
-                    fontFamily: 'var(--font-mono)',
+                    fontFamily: language === 'eng' ? 'var(--font-mono)' : 'var(--font-sans)',
                     outlineColor: 'var(--color-accent)',
                   }}
                 />

@@ -1,18 +1,29 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Download } from 'lucide-react';
 import { getFriendlyErrorMessage } from '../lib';
-import { areOcrAssetsCached, cacheOcrAssetsOffline } from '../services/ocrService';
+import {
+  OCR_LANGUAGES,
+  areOcrAssetsCached,
+  cacheOcrAssetsOffline,
+  type OcrLanguage,
+} from '../services/ocrService';
 import { ProcessingStatus, type ProcessingState } from './ProcessingStatus';
 
-export function OcrOfflineCard() {
+export interface OcrOfflineCardProps {
+  language?: OcrLanguage;
+}
+
+export function OcrOfflineCard({ language = 'eng' }: OcrOfflineCardProps) {
   const [offlineReady, setOfflineReady] = useState(false);
   const [offlineStatus, setOfflineStatus] = useState<ProcessingState>('idle');
   const [offlineProgress, setOfflineProgress] = useState(0);
   const [offlineMessage, setOfflineMessage] = useState('');
+  const langConfig = OCR_LANGUAGES[language];
 
   useEffect(() => {
     let active = true;
-    void areOcrAssetsCached().then((cached) => {
+    setOfflineReady(false);
+    void areOcrAssetsCached(language).then((cached) => {
       if (active && cached) {
         setOfflineReady(true);
       }
@@ -20,7 +31,7 @@ export function OcrOfflineCard() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [language]);
 
   const handleMakeOffline = async () => {
     if (offlineStatus === 'processing' || offlineReady) return;
@@ -28,7 +39,7 @@ export function OcrOfflineCard() {
     setOfflineProgress(0);
     setOfflineMessage('Preparing OCR files…');
     try {
-      await cacheOcrAssetsOffline((pct, msg) => {
+      await cacheOcrAssetsOffline(language, (pct, msg) => {
         setOfflineProgress(pct);
         setOfflineMessage(msg);
       });
@@ -52,8 +63,8 @@ export function OcrOfflineCard() {
       <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[var(--text-xs)] leading-snug" style={{ color: 'var(--color-text-muted)' }}>
           {offlineReady
-            ? 'OCR worker, WASM cores, and English language data are cached on this device.'
-            : 'Cache the local OCR files (~14 MB) in browser storage for use without a connection.'}
+            ? `OCR worker, WASM cores, and ${langConfig.label} language data (${langConfig.totalOfflineSizeLabel}) are cached on this device. Connect to the internet the first time you use this tool. Your files are not uploaded.`
+            : `Connect to the internet the first time you use this tool. Your files are not uploaded. Cache the local ${langConfig.label} OCR files (${langConfig.totalOfflineSizeLabel}) in browser storage for use without a connection.`}
         </p>
 
         {offlineReady ? (

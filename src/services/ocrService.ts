@@ -1,6 +1,48 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
 import { loadPdfJs, mapPdfJsError } from './pdfService';
 
+export type OcrLanguage = 'eng' | 'hin' | 'mar';
+
+export interface OcrLanguageConfig {
+  code: OcrLanguage;
+  label: string;
+  nativeLabel: string;
+  scriptLabel: string;
+  traineddataUrl: string;
+  traineddataSizeLabel: string;
+  totalOfflineSizeLabel: string;
+}
+
+export const OCR_LANGUAGES: Record<OcrLanguage, OcrLanguageConfig> = {
+  eng: {
+    code: 'eng',
+    label: 'English',
+    nativeLabel: 'English',
+    scriptLabel: 'Latin',
+    traineddataUrl: '/tesseract/lang/eng.traineddata.gz',
+    traineddataSizeLabel: '~2.9 MB',
+    totalOfflineSizeLabel: '~14 MB',
+  },
+  hin: {
+    code: 'hin',
+    label: 'Hindi',
+    nativeLabel: 'हिन्दी',
+    scriptLabel: 'Devanagari',
+    traineddataUrl: '/tesseract/lang/hin.traineddata.gz',
+    traineddataSizeLabel: '~1.4 MB',
+    totalOfflineSizeLabel: '~13 MB',
+  },
+  mar: {
+    code: 'mar',
+    label: 'Marathi',
+    nativeLabel: 'मराठी',
+    scriptLabel: 'Devanagari',
+    traineddataUrl: '/tesseract/lang/mar.traineddata.gz',
+    traineddataSizeLabel: '~1.9 MB',
+    totalOfflineSizeLabel: '~13 MB',
+  },
+};
+
 export interface OcrResult {
   text: string;
   confidence: number;
@@ -9,6 +51,7 @@ export interface OcrResult {
 }
 
 export interface RunOcrOptions {
+  language?: OcrLanguage;
   signal?: AbortSignal;
   onProgress?: (progress: number, message: string) => void;
 }
@@ -20,6 +63,7 @@ export interface ScannedPdfOcrPage {
 }
 
 export interface ScannedPdfOcrOptions {
+  language?: OcrLanguage;
   dpi?: number;
   password?: string;
   signal?: AbortSignal;
@@ -35,17 +79,23 @@ export interface ScannedPdfOcrResult {
   hasText: boolean;
 }
 
-const STAGE_LABELS: Record<string, string> = {
-  'loading tesseract core': 'Loading OCR engine…',
-  'initializing tesseract': 'Initializing OCR engine…',
-  'loading language traineddata': 'Loading local English language data…',
-  'initializing api': 'Preparing text recognition…',
-  'recognizing text': 'Recognizing text…',
-};
-
-function formatStatusLabel(rawStatus: string): string {
+function formatStatusLabel(rawStatus: string, language: OcrLanguage): string {
   const key = rawStatus.trim().toLowerCase();
-  return STAGE_LABELS[key] ?? 'Processing image…';
+  const langLabel = OCR_LANGUAGES[language].label;
+  switch (key) {
+    case 'loading tesseract core':
+      return 'Loading OCR engine…';
+    case 'initializing tesseract':
+      return 'Initializing OCR engine…';
+    case 'loading language traineddata':
+      return `Loading local ${langLabel} language data…`;
+    case 'initializing api':
+      return 'Preparing text recognition…';
+    case 'recognizing text':
+      return 'Recognizing text…';
+    default:
+      return 'Processing image…';
+  }
 }
 
 function cleanRecognizedText(raw: string | undefined): string {
@@ -56,12 +106,13 @@ function cleanRecognizedText(raw: string | undefined): string {
 }
 
 async function createLocalOcrWorker(
+  language: OcrLanguage,
   onLog: (status: string, progress: number) => void
 ) {
   const { createWorker, OEM } = await import('tesseract.js');
   const origin = window.location.origin;
 
-  return createWorker('eng', OEM.LSTM_ONLY, {
+  return createWorker(language, OEM.LSTM_ONLY, {
     workerPath: `${origin}/tesseract/worker.min.js`,
     workerBlobURL: false,
     corePath: `${origin}/tesseract/core`,
@@ -79,6 +130,7 @@ export async function runImageOcr(
   file: File,
   options: RunOcrOptions = {}
 ): Promise<OcrResult> {
+  const language: OcrLanguage = options.language ?? 'eng';
   if (!file || file.size === 0) {
     throw new ToolkitError('INVALID_FILE', 'This image file appears to be empty.');
   }
@@ -100,9 +152,9 @@ export async function runImageOcr(
   options.signal?.addEventListener('abort', handleAbort, { once: true });
 
   try {
-    worker = await createLocalOcrWorker((rawStatus, pctRaw) => {
+    worker = await createLocalOcrWorker(language, (rawStatus, pctRaw) => {
       if (aborted) return;
-      const label = formatStatusLabel(rawStatus);
+      const label = formatStatusLabel(rawStatus, language);
       let pct = 5;
       if (rawStatus === 'recognizing text') {
         pct = 35 + Math.round(pctRaw * 63);
@@ -161,6 +213,7 @@ export async function runScannedPdfOcr(
   file: File,
   options: ScannedPdfOcrOptions = {}
 ): Promise<ScannedPdfOcrResult> {
+  const language: OcrLanguage = options.language ?? 'eng';
   if (!file || file.size === 0) {
     throw new ToolkitError('INVALID_FILE', 'This PDF file appears to be empty.');
   }
@@ -207,10 +260,10 @@ export async function runScannedPdfOcr(
     progressState.totalPages = totalPages;
 
     options.onProgress?.(5, 'Loading local OCR engine…');
-    worker = await createLocalOcrWorker((rawStatus, pctRaw) => {
+    worker = await createLocalOcrWorker(language, (rawStatus, pctRaw) => {
       if (aborted) return;
       if (progressState.phase === 'init') {
-        const label = formatStatusLabel(rawStatus);
+        const label = formatStatusLabel(rawStatus, language);
         let pct = 6;
         if (rawStatus === 'loading tesseract core') {
           pct = 6 + Math.round(pctRaw * 3);
@@ -358,15 +411,23 @@ export async function runScannedPdfOcr(
 
 export const OCR_CACHE_NAME = 'toolkit-ocr-v1';
 
-export const OCR_OFFLINE_ASSETS = [
+const OCR_BASE_ASSETS = [
   '/tesseract/worker.min.js',
   '/tesseract/core/tesseract-core-lstm.wasm.js',
   '/tesseract/core/tesseract-core-simd-lstm.wasm.js',
   '/tesseract/core/tesseract-core-relaxedsimd-lstm.wasm.js',
-  '/tesseract/lang/eng.traineddata.gz',
 ] as const;
 
-export async function areOcrAssetsCached(): Promise<boolean> {
+export const OCR_OFFLINE_ASSETS = [
+  ...OCR_BASE_ASSETS,
+  OCR_LANGUAGES.eng.traineddataUrl,
+] as const;
+
+export function getOcrOfflineAssets(language: OcrLanguage = 'eng'): string[] {
+  return [...OCR_BASE_ASSETS, OCR_LANGUAGES[language].traineddataUrl];
+}
+
+export async function areOcrAssetsCached(language: OcrLanguage = 'eng'): Promise<boolean> {
   if (typeof window === 'undefined' || !('caches' in window)) {
     return false;
   }
@@ -374,7 +435,7 @@ export async function areOcrAssetsCached(): Promise<boolean> {
     const hasCache = await caches.has(OCR_CACHE_NAME);
     if (!hasCache) return false;
     const cache = await caches.open(OCR_CACHE_NAME);
-    for (const url of OCR_OFFLINE_ASSETS) {
+    for (const url of getOcrOfflineAssets(language)) {
       const match = await cache.match(url);
       if (!match) return false;
     }
@@ -385,8 +446,14 @@ export async function areOcrAssetsCached(): Promise<boolean> {
 }
 
 export async function cacheOcrAssetsOffline(
-  onProgress?: (progress: number, message: string) => void
+  languageOrProgress?: OcrLanguage | ((progress: number, message: string) => void),
+  maybeProgress?: (progress: number, message: string) => void
 ): Promise<void> {
+  const language: OcrLanguage =
+    typeof languageOrProgress === 'string' ? languageOrProgress : 'eng';
+  const onProgress =
+    typeof languageOrProgress === 'function' ? languageOrProgress : maybeProgress;
+
   if (typeof window === 'undefined' || !('caches' in window)) {
     throw new ToolkitError(
       'UNKNOWN',
@@ -395,10 +462,11 @@ export async function cacheOcrAssetsOffline(
   }
 
   const cache = await caches.open(OCR_CACHE_NAME);
-  const total = OCR_OFFLINE_ASSETS.length;
+  const assets = getOcrOfflineAssets(language);
+  const total = assets.length;
 
   for (let i = 0; i < total; i++) {
-    const url = OCR_OFFLINE_ASSETS[i];
+    const url = assets[i];
     const filename = url.split('/').pop() ?? url;
     const basePct = Math.round((i / total) * 100);
     onProgress?.(basePct, `Caching ${filename} (${i + 1}/${total})…`);

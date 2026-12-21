@@ -1,11 +1,10 @@
 import { useState, type MouseEvent } from 'react';
 import { Menu, Search, X } from 'lucide-react';
 import { getPathForNavItem } from '../routes';
-import { PWAInstallButton } from './PWAInstallButton';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { localizePath, useI18n, type Locale, type TranslationKey } from '../i18n';
 
-export type NavItemId = 'home' | 'pdf' | 'convert' | 'image' | 'utilities' | 'privacy' | 'about';
+export type NavItemId = 'home' | 'pdf' | 'convert' | 'image' | 'qr' | 'privacy' | 'about';
 
 export interface NavItem {
   id: NavItemId;
@@ -17,7 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'pdf', labelKey: 'nav.pdf' },
   { id: 'convert', labelKey: 'nav.convert' },
   { id: 'image', labelKey: 'nav.image' },
-  { id: 'utilities', labelKey: 'nav.utilities' },
+  { id: 'qr', labelKey: 'nav.qr' },
   { id: 'privacy', labelKey: 'nav.privacy' },
   { id: 'about', labelKey: 'nav.about' },
 ];
@@ -137,7 +136,6 @@ export function Navbar({ activeItem, onSelect, onOpenSearch, onSelectLocale }: N
 
           <div className="hidden lg:flex items-center gap-2">
             <LanguageSwitcher variant="navbar" onSelectLocale={onSelectLocale} />
-            <PWAInstallButton />
           </div>
 
           <button
@@ -191,7 +189,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch, onSelectLocale }: N
               );
             })}
           </ul>
-          <div className="mt-[var(--space-2)] space-y-2 px-[var(--space-3)] pb-[var(--space-1)]">
+          <div className="mt-[var(--space-2)] px-[var(--space-3)] pb-[var(--space-1)]">
             <LanguageSwitcher
               variant="drawer"
               onSelectLocale={(loc) => {
@@ -199,7 +197,6 @@ export function Navbar({ activeItem, onSelect, onOpenSearch, onSelectLocale }: N
                 onSelectLocale(loc);
               }}
             />
-            <PWAInstallButton className="w-full min-h-[44px]" />
           </div>
         </nav>
       )}

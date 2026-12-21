@@ -1,7 +1,7 @@
 export const SITE_URL = 'https://privatepdfs.ai.studio';
 
 export interface StaticPageSeoMeta {
-  path: '/' | '/pdf' | '/convert' | '/image' | '/utilities' | '/guides' | '/privacy' | '/about';
+  path: '/' | '/pdf' | '/convert' | '/image' | '/qr' | '/guides' | '/privacy' | '/about';
   heading: string;
   seoTitle: string;
   seoDescription: string;
@@ -18,16 +18,16 @@ export type ToolGroup =
   | 'Compress & Resize'
   | 'Convert'
   | 'Privacy'
-  | 'Utilities';
+  | 'QR Tools';
 
 export const PDF_GROUPS: readonly ToolGroup[] = ['Organize', 'Edit', 'Secure', 'Optimize'];
 export const CONVERT_GROUPS: readonly ToolGroup[] = ['To PDF', 'From PDF'];
 export const IMAGE_GROUPS: readonly ToolGroup[] = ['Compress & Resize', 'Convert', 'Edit', 'Privacy'];
-export const UTILITIES_GROUPS: readonly ToolGroup[] = ['Utilities'];
+export const QR_GROUPS: readonly ToolGroup[] = ['QR Tools'];
 
 export interface ToolRouteMeta {
   path: string;
-  category: 'pdf' | 'image' | 'utilities';
+  category: 'pdf' | 'image' | 'qr';
   group: ToolGroup;
   title: string;
   description: string;
@@ -52,36 +52,36 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
     heading: 'PDF Tools',
     seoTitle: 'PDF Tools Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Merge, split, rotate, delete pages, reorder, shrink, and convert PDFs directly in your browser. Free PDF tools with zero uploads.',
+      'Merge, split, rotate, delete pages, reorder, shrink, run English, Hindi, or Marathi OCR, and convert PDFs directly in your browser with zero uploads.',
     staticDescription:
-      'Work with PDF files directly on your device to combine files, remove or rotate pages, shrink large PDFs, convert to photos, and extract text without uploading anything.',
+      'Work with PDF files directly on your device to combine files, remove or rotate pages, shrink large PDFs, convert to photos, and extract English, Hindi, or Marathi text without uploading anything.',
   },
   {
     path: '/convert',
     heading: 'Convert Files',
     seoTitle: 'Convert PDF, Image & Text Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Convert images to PDF, text to PDF, PDF to images, PDF to text, and image formats locally in your browser with no uploads.',
+      'Convert images to PDF, text to PDF, PDF to images, PDF to text, run English, Hindi, or Marathi OCR, and convert image formats locally with no uploads.',
     staticDescription:
-      'Convert JPG, PNG, WebP, or plain text into PDFs, turn PDF pages into images or selectable text, run local OCR, and switch between image formats right in your browser without uploading files.',
+      'Convert JPG, PNG, WebP, or plain text into PDFs, turn PDF pages into images or selectable text, run local English, Hindi, and Marathi OCR, and switch between image formats right in your browser without uploading files.',
   },
   {
     path: '/image',
     heading: 'Image Tools',
     seoTitle: 'Image Tools Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Shrink, resize, convert, crop, remove GPS location, and copy text from images locally in your browser with no uploads.',
+      'Shrink, resize, convert, crop, remove GPS location, and extract English, Hindi, or Marathi text from images locally in your browser with no uploads.',
     staticDescription:
-      'Make photos smaller, resize dimensions, convert between JPG/PNG/WebP/BMP, crop, remove hidden GPS location info, and copy text from screenshots right in your browser.',
+      'Make photos smaller, resize dimensions, convert between JPG/PNG/WebP/BMP, crop, remove hidden GPS location info, and extract English, Hindi, or Marathi text from screenshots right in your browser.',
   },
   {
-    path: '/utilities',
-    heading: 'Utilities',
-    seoTitle: 'Browser Utilities - Free, No Upload | Private Toolkit',
+    path: '/qr',
+    heading: 'QR Tools',
+    seoTitle: 'QR Tools – Free Generator & Scanner, No Upload | Private Toolkit',
     seoDescription:
-      'Everyday browser-local utilities like QR code generator and reader. Fast, free, private, and no uploads or accounts.',
+      'Create downloadable PNG QR codes and scan QR codes locally in your browser. Free, fast, private, and no uploads or accounts.',
     staticDescription:
-      'Handy everyday utilities that run entirely in your browser with zero uploads or accounts, including a local QR code generator and reader.',
+      'Create PNG QR codes from text or links and scan QR codes from images or your camera right in your browser with zero uploads or accounts.',
   },
   {
     path: '/guides',
@@ -378,13 +378,55 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'From PDF',
     title: 'Scanned PDF to Text (OCR)',
-    description: 'Read and copy text from scanned or photo-based PDFs.',
-    keywords: ['ocr', 'scanned pdf', 'read scan', 'photo pdf to text', 'recognize text'],
-    seoTitle: 'Scanned PDF to Text (OCR) Online - Free, No Upload | Private Toolkit',
+    description: 'Read and copy English text from scanned or photo-based PDFs.',
+    keywords: ['ocr', 'scanned pdf', 'read scan', 'photo pdf to text', 'recognize text', 'english ocr'],
+    seoTitle: 'Scanned PDF to Text (English OCR) Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Read and copy English text from scanned PDFs page by page locally using bundled Tesseract.js OCR with zero uploads.',
     staticDescription:
       'Read scanned PDF pages one at a time and recognize English text locally in your browser. Copy the combined text or download it as a .txt file with zero uploads.',
+  },
+  {
+    path: '/pdf/hindi-ocr',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'Hindi PDF OCR (हिन्दी)',
+    description: 'Read and extract Hindi (Devanagari) text from scanned PDFs locally.',
+    keywords: [
+      'hindi ocr',
+      'hindi pdf to text',
+      'scanned hindi pdf',
+      'devanagari ocr',
+      'हिन्दी ocr',
+      'हिंदी पीडीएफ',
+      'ocr',
+    ],
+    seoTitle: 'Hindi PDF OCR Online (हिन्दी PDF to Text) - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Extract Hindi (हिन्दी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
+    staticDescription:
+      'Render scanned Hindi PDF pages one at a time and recognize Devanagari (हिन्दी) text locally inside your browser. Copy the extracted Hindi text or download it as a .txt file without uploading your document.',
+  },
+  {
+    path: '/pdf/marathi-ocr',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'Marathi PDF OCR (मराठी)',
+    description: 'Read and extract Marathi (Devanagari) text from scanned PDFs locally.',
+    keywords: [
+      'marathi ocr',
+      'marathi pdf to text',
+      'scanned marathi pdf',
+      'devanagari ocr',
+      'मराठी ocr',
+      'मराठी पीडीएफ',
+      'ocr',
+    ],
+    seoTitle: 'Marathi PDF OCR Online (मराठी PDF to Text) - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Extract Marathi (मराठी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
+    staticDescription:
+      'Render scanned Marathi PDF pages one at a time and recognize Devanagari (मराठी) text locally inside your browser. Copy the extracted Marathi text or download it as a .txt file without uploading your document.',
   },
   {
     path: '/pdf/text-to-pdf',
@@ -560,18 +602,62 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
     category: 'image',
     group: 'Convert',
     title: 'Image to Text (OCR)',
-    description: 'Copy text out of a screenshot, photo, or document picture.',
-    keywords: ['picture to text', 'screenshot to text', 'photo to text', 'read text in image', 'ocr', 'grab text'],
-    seoTitle: 'Image to Text (OCR) Online - Free, No Upload | Private Toolkit',
+    description: 'Copy English text out of a screenshot, photo, or document picture.',
+    keywords: ['picture to text', 'screenshot to text', 'photo to text', 'read text in image', 'ocr', 'grab text', 'english ocr'],
+    seoTitle: 'Image to Text (English OCR) Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Copy English text out of screenshots and photos locally in your browser using bundled Tesseract.js with no uploads.',
     staticDescription:
       'Copy English text out of images, photos, and screenshots locally in your browser. Copy the text or save a .txt file with zero server or CDN calls.',
   },
   {
-    path: '/utilities/qr-generator',
-    category: 'utilities',
-    group: 'Utilities',
+    path: '/image/hindi-ocr',
+    category: 'image',
+    group: 'Convert',
+    title: 'Hindi Image to Text (OCR)',
+    description: 'Copy Hindi (हिन्दी) text out of a photo, scan, or screenshot.',
+    keywords: [
+      'hindi ocr',
+      'hindi image to text',
+      'hindi photo to text',
+      'screenshot to hindi text',
+      'devanagari ocr',
+      'हिन्दी ocr',
+      'हिंदी इमेज से टेक्स्ट',
+      'ocr',
+    ],
+    seoTitle: 'Hindi Image to Text (हिन्दी OCR) Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Extract Hindi (हिन्दी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
+    staticDescription:
+      'Extract Hindi (हिन्दी / Devanagari) text from photos, scanned pages, and screenshots right inside your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+  },
+  {
+    path: '/image/marathi-ocr',
+    category: 'image',
+    group: 'Convert',
+    title: 'Marathi Image to Text (OCR)',
+    description: 'Copy Marathi (मराठी) text out of a photo, scan, or screenshot.',
+    keywords: [
+      'marathi ocr',
+      'marathi image to text',
+      'marathi photo to text',
+      'screenshot to marathi text',
+      'devanagari ocr',
+      'मराठी ocr',
+      'मराठी इमेज टू टेक्स्ट',
+      'ocr',
+    ],
+    seoTitle: 'Marathi Image to Text (मराठी OCR) Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Extract Marathi (मराठी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
+    staticDescription:
+      'Extract Marathi (मराठी / Devanagari) text from photos, scanned pages, and screenshots right inside your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+  },
+  {
+    path: '/qr/qr-generator',
+    category: 'qr',
+    group: 'QR Tools',
     title: 'QR Code Generator',
     description: 'Create downloadable PNG QR codes from any text or URL right in your browser.',
     keywords: ['qr code', 'qr generator', 'make qr code', 'create qr', 'url to qr', 'text to qr', 'barcode'],
@@ -582,9 +668,9 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Create PNG QR codes from any URL or text locally in your browser with customizable size, colors, quiet margin, and error correction. No uploads or tracking redirects.',
   },
   {
-    path: '/utilities/qr-reader',
-    category: 'utilities',
-    group: 'Utilities',
+    path: '/qr/qr-reader',
+    category: 'qr',
+    group: 'QR Tools',
     title: 'QR Code Reader',
     description: 'Scan and decode QR codes from an uploaded image or your camera.',
     keywords: ['qr reader', 'qr scanner', 'scan qr code', 'decode qr', 'read qr', 'barcode scanner'],
@@ -598,7 +684,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
 
 export interface ToolSectionInfo {
   label: string;
-  path: '/pdf' | '/convert' | '/image' | '/utilities';
+  path: '/pdf' | '/convert' | '/image' | '/qr';
 }
 
 export function getToolSection(tool: ToolRouteMeta): ToolSectionInfo {
@@ -610,8 +696,8 @@ export function getToolSection(tool: ToolRouteMeta): ToolSectionInfo {
       return { label: 'PDF Tools', path: '/pdf' };
     case 'image':
       return { label: 'Image Tools', path: '/image' };
-    case 'utilities':
-      return { label: 'Utilities', path: '/utilities' };
+    case 'qr':
+      return { label: 'QR Tools', path: '/qr' };
   }
 }
 
