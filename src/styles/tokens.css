@@ -52,6 +52,11 @@
   --container-max: 1120px;
 }
 
+html[lang="hi"],
+html[lang="mr"] {
+  --font-sans: "Noto Sans Devanagari", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+}
+
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
