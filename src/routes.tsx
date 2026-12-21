@@ -1,7 +1,13 @@
 import { lazy, useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent, type MouseEvent } from 'react';
 import type { NavItemId } from './components/Navbar';
-import { buildCanonicalUrl, type UseSeoOptions } from './lib/seo';
-import { STATIC_PAGE_SEO, TOOL_ROUTE_META, type ToolRouteMeta } from './routeMeta';
+import { type UseSeoOptions } from './lib/seo';
+import {
+  STATIC_PAGE_SEO,
+  TOOL_ROUTE_META,
+  buildToolBreadcrumbJsonLd,
+  buildToolWebAppJsonLd,
+  type ToolRouteMeta,
+} from './routeMeta';
 
 export function isModifiedLinkClick(e: MouseEvent<HTMLAnchorElement>): boolean {
   return e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
@@ -143,22 +149,7 @@ export function getSeoForPath(path: string): UseSeoOptions {
       title: matchedTool.seoTitle,
       description: matchedTool.seoDescription,
       path: matchedTool.path,
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'WebApplication',
-        name: `${matchedTool.title} – Private Toolkit`,
-        url: buildCanonicalUrl(matchedTool.path),
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'All',
-        browserRequirements: 'Requires JavaScript. Runs locally in a modern web browser.',
-        isAccessibleForFree: true,
-        description: matchedTool.seoDescription,
-        offers: {
-          '@type': 'Offer',
-          price: '0',
-          priceCurrency: 'USD',
-        },
-      },
+      jsonLd: [buildToolWebAppJsonLd(matchedTool), buildToolBreadcrumbJsonLd(matchedTool)],
     };
   }
 

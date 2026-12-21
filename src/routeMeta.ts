@@ -586,3 +586,94 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Scan QR codes from uploaded images or your camera right inside your browser using BarcodeDetector where supported. Images and camera frames never leave your device.',
   },
 ];
+
+export interface ToolSectionInfo {
+  label: string;
+  path: '/pdf' | '/convert' | '/image' | '/utilities';
+}
+
+export function getToolSection(tool: ToolRouteMeta): ToolSectionInfo {
+  if (tool.path.startsWith('/convert/')) {
+    return { label: 'Convert', path: '/convert' };
+  }
+  switch (tool.category) {
+    case 'pdf':
+      return { label: 'PDF Tools', path: '/pdf' };
+    case 'image':
+      return { label: 'Image Tools', path: '/image' };
+    case 'utilities':
+      return { label: 'Utilities', path: '/utilities' };
+  }
+}
+
+export function getRelatedTools(tool: ToolRouteMeta, limit = 4): ToolRouteMeta[] {
+  const candidates = TOOL_ROUTE_META.filter((item) => item.path !== tool.path);
+  const sameGroupAndCategory = candidates.filter(
+    (item) => item.group === tool.group && item.category === tool.category
+  );
+  const sameCategory = candidates.filter(
+    (item) => item.category === tool.category && item.group !== tool.group
+  );
+  const sameGroupOtherCategory = candidates.filter(
+    (item) => item.group === tool.group && item.category !== tool.category
+  );
+  const remaining = candidates.filter(
+    (item) => item.category !== tool.category && item.group !== tool.group
+  );
+
+  const ordered = [
+    ...sameGroupAndCategory,
+    ...sameGroupOtherCategory,
+    ...sameCategory,
+    ...remaining,
+  ];
+  return ordered.slice(0, Math.max(0, limit));
+}
+
+export function buildToolWebAppJsonLd(tool: ToolRouteMeta): Record<string, unknown> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `${tool.title} – Private Toolkit`,
+    url: `${SITE_URL}${tool.path}`,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'All',
+    browserRequirements: 'Requires JavaScript. Runs locally in a modern web browser.',
+    isAccessibleForFree: true,
+    description: tool.seoDescription,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  };
+}
+
+export function buildToolBreadcrumbJsonLd(tool: ToolRouteMeta): Record<string, unknown> {
+  const section = getToolSection(tool);
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: section.label,
+        item: `${SITE_URL}${section.path}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: tool.title,
+        item: `${SITE_URL}${tool.path}`,
+      },
+    ],
+  };
+}
+

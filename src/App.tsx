@@ -6,12 +6,14 @@ import { Navbar, type NavItemId } from './components/Navbar';
 import { NotFoundPage } from './components/NotFoundPage';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { PrivacyPage } from './components/PrivacyPage';
+import { RelatedTools } from './components/RelatedTools';
 import { RouteFallback } from './components/RouteFallback';
 import { ToolInfoSection } from './components/ToolInfoSection';
 import { ToolSearchDialog } from './components/ToolSearchDialog';
 import { IMAGE_TOOL_CONTENT } from './features/image/imageToolContent';
 import { PDF_TOOL_CONTENT } from './features/pdf/pdfToolContent';
 import { useSeo } from './lib';
+import { getRelatedTools, getToolSection } from './routeMeta';
 import {
   ConvertToolsPageLazy,
   ImageToolsPageLazy,
@@ -66,18 +68,14 @@ export default function App() {
     const matchedTool = findToolRoute(path);
     if (matchedTool) {
       const ToolComponent = matchedTool.component;
-      const backPath = matchedTool.path.startsWith('/convert/')
-        ? '/convert'
-        : matchedTool.category === 'pdf'
-          ? '/pdf'
-          : matchedTool.category === 'utilities'
-            ? '/utilities'
-            : '/image';
+      const backPath = getToolSection(matchedTool).path;
       const guide = PDF_TOOL_CONTENT[matchedTool.path] ?? IMAGE_TOOL_CONTENT[matchedTool.path];
+      const relatedTools = getRelatedTools(matchedTool, 4);
       return (
         <>
           <ToolComponent onBack={() => navigate(backPath)} />
           {guide && <ToolInfoSection content={guide} />}
+          <RelatedTools tools={relatedTools} onNavigate={navigate} />
         </>
       );
     }

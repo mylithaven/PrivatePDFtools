@@ -8,7 +8,7 @@ export interface UseSeoOptions {
   description: string;
   path: string;
   noindex?: boolean;
-  jsonLd?: Record<string, unknown>;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
@@ -38,25 +38,22 @@ function upsertCanonical(href: string): void {
   el.setAttribute('href', href);
 }
 
-function upsertJsonLd(data: Record<string, unknown>): void {
-  let el = document.head.querySelector<HTMLScriptElement>(
+function removeJsonLd(): void {
+  const existing = document.head.querySelectorAll<HTMLScriptElement>(
     'script[type="application/ld+json"][data-seo-jsonld="true"]'
   );
-  if (!el) {
-    el = document.createElement('script');
-    el.type = 'application/ld+json';
-    el.setAttribute('data-seo-jsonld', 'true');
-    document.head.appendChild(el);
-  }
-  el.textContent = JSON.stringify(data);
+  existing.forEach((el) => el.remove());
 }
 
-function removeJsonLd(): void {
-  const el = document.head.querySelector<HTMLScriptElement>(
-    'script[type="application/ld+json"][data-seo-jsonld="true"]'
-  );
-  if (el) {
-    el.remove();
+function upsertJsonLd(data: Record<string, unknown> | Array<Record<string, unknown>>): void {
+  const items = Array.isArray(data) ? data : [data];
+  removeJsonLd();
+  for (const item of items) {
+    const el = document.createElement('script');
+    el.type = 'application/ld+json';
+    el.setAttribute('data-seo-jsonld', 'true');
+    el.textContent = JSON.stringify(item);
+    document.head.appendChild(el);
   }
 }
 

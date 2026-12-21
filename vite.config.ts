@@ -6,7 +6,15 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {IMAGE_TOOL_CONTENT} from './src/features/image/imageToolContent';
 import {PDF_TOOL_CONTENT, type ToolGuideContent} from './src/features/pdf/pdfToolContent';
-import {SITE_URL, STATIC_PAGE_SEO, TOOL_ROUTE_META} from './src/routeMeta';
+import {
+  SITE_URL,
+  STATIC_PAGE_SEO,
+  TOOL_ROUTE_META,
+  buildToolBreadcrumbJsonLd,
+  buildToolWebAppJsonLd,
+  getRelatedTools,
+  type ToolRouteMeta,
+} from './src/routeMeta';
 
 function escapeHtml(value: string): string {
   return value
@@ -24,6 +32,8 @@ interface PrerenderRoute {
   seoDescription: string;
   staticDescription: string;
   guide?: ToolGuideContent;
+  relatedTools?: ToolRouteMeta[];
+  jsonLd?: Array<Record<string, unknown>>;
 }
 
 function renderToolGuideHtml(guide?: ToolGuideContent): string {
@@ -39,6 +49,31 @@ function renderToolGuideHtml(guide?: ToolGuideContent): string {
   return `<aside aria-label="Tool guide and privacy details"><section><h2>How it works</h2><ol>${stepsHtml}</ol></section><section><h2>Why it's private</h2>${privacyHtml}</section><section><h2>Frequently asked questions</h2><dl>${faqsHtml}</dl></section></aside>`;
 }
 
+function renderRelatedToolsHtml(tools?: ToolRouteMeta[]): string {
+  if (!tools || tools.length === 0) {
+    return '';
+  }
+  const itemsHtml = tools
+    .map(
+      (tool) =>
+        `<li><a href="${escapeHtml(tool.path)}">${escapeHtml(tool.title)}</a> — ${escapeHtml(tool.description)}</li>`
+    )
+    .join('');
+  return `<nav aria-label="Related tools"><h2>Related tools</h2><ul>${itemsHtml}</ul></nav>`;
+}
+
+function renderJsonLdScripts(items?: Array<Record<string, unknown>>): string {
+  if (!items || items.length === 0) {
+    return '';
+  }
+  return items
+    .map(
+      (item) =>
+        `<script type="application/ld+json" data-seo-jsonld="true">${JSON.stringify(item).replace(/</g, '\\u003c')}</script>`
+    )
+    .join('\n');
+}
+
 function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
   const cleanPath = route.path === '/' ? '/' : route.path;
   const canonicalUrl = `${SITE_URL}${cleanPath}`;
@@ -48,9 +83,11 @@ function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
   const urlEscaped = escapeHtml(canonicalUrl);
   const ogImageEscaped = escapeHtml(ogImageUrl);
   const guideHtml = renderToolGuideHtml(route.guide);
-  const rootMarkup = `<div id="root"><main><h1>${escapeHtml(route.heading)}</h1><p>${escapeHtml(route.staticDescription)}</p></main>${guideHtml}</div>`;
+  const relatedHtml = renderRelatedToolsHtml(route.relatedTools);
+  const jsonLdScripts = renderJsonLdScripts(route.jsonLd);
+  const rootMarkup = `<div id="root"><main><h1>${escapeHtml(route.heading)}</h1><p>${escapeHtml(route.staticDescription)}</p></main>${guideHtml}${relatedHtml}</div>`;
 
-  return templateHtml
+  let html = templateHtml
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${titleEscaped}</title>`)
     .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/s,
@@ -89,6 +126,12 @@ function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
       `<meta name="twitter:image" content="${ogImageEscaped}" />`
     )
     .replace(/<div id="root"><\/div>/, rootMarkup);
+
+  if (jsonLdScripts) {
+    html = html.replace('</head>', `${jsonLdScripts}\n</head>`);
+  }
+
+  return html;
 }
 
 function collectDistAssets(dir: string, root: string): string[] {
@@ -165,6 +208,8 @@ export default defineConfig(() => {
               seoDescription: tool.seoDescription,
               staticDescription: tool.staticDescription,
               guide: PDF_TOOL_CONTENT[tool.path] ?? IMAGE_TOOL_CONTENT[tool.path],
+              relatedTools: getRelatedTools(tool, 4),
+              jsonLd: [buildToolWebAppJsonLd(tool), buildToolBreadcrumbJsonLd(tool)],
             })),
           ];
 
