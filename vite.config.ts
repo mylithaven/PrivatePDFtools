@@ -20,8 +20,18 @@ import {
   GUIDES_INDEX_PATH,
   buildGuideBreadcrumbJsonLd,
   buildGuidesIndexBreadcrumbJsonLd,
+  splitGuideTextWithToolLinks,
   type GuideEntry,
 } from './src/guides/guideContent';
+import {
+  LOCALES,
+  OG_LOCALES,
+  buildHreflangAlternates,
+  localizePath,
+  resolveLocalizedSeo,
+  type AlternateLink,
+  type Locale,
+} from './src/i18n/seo';
 
 function escapeHtml(value: string): string {
   return value
@@ -34,10 +44,13 @@ function escapeHtml(value: string): string {
 
 interface PrerenderRoute {
   path: string;
+  basePath: string;
+  locale: Locale;
   heading: string;
   seoTitle: string;
   seoDescription: string;
   staticDescription: string;
+  alternates: AlternateLink[];
   guide?: ToolGuideContent;
   relatedTools?: ToolRouteMeta[];
   jsonLd?: Array<Record<string, unknown>>;
@@ -52,14 +65,24 @@ function renderGuidesIndexHtml(): string {
   return `<nav aria-label="Guides"><ul>${items}</ul></nav>`;
 }
 
+function renderLinkedGuideText(text: string): string {
+  return splitGuideTextWithToolLinks(text)
+    .map((segment) =>
+      segment.href
+        ? `<a href="${escapeHtml(segment.href)}">${escapeHtml(segment.text)}</a>`
+        : escapeHtml(segment.text)
+    )
+    .join('');
+}
+
 function renderGuideArticleHtml(entry: GuideEntry): string {
   const sectionsHtml = entry.sections
     .map((section) => {
       const heading = section.heading ? `<h2>${escapeHtml(section.heading)}</h2>` : '';
-      const paragraphs = section.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('');
+      const paragraphs = section.paragraphs.map((p) => `<p>${renderLinkedGuideText(p)}</p>`).join('');
       const bullets =
         section.bullets && section.bullets.length > 0
-          ? `<ul>${section.bullets.map((b) => `<li>${escapeHtml(b)}</li>`).join('')}</ul>`
+          ? `<ul>${section.bullets.map((b) => `<li>${renderLinkedGuideText(b)}</li>`).join('')}</ul>`
           : '';
       return `<section>${heading}${paragraphs}${bullets}</section>`;
     })
@@ -113,6 +136,15 @@ function renderJsonLdScripts(items?: Array<Record<string, unknown>>): string {
     .join('\n');
 }
 
+function renderHreflangLinks(alternates: AlternateLink[]): string {
+  return alternates
+    .map(
+      (alt) =>
+        `<link rel="alternate" hreflang="${escapeHtml(alt.hreflang)}" href="${escapeHtml(alt.href)}" data-seo-hreflang="true" />`
+    )
+    .join('\n');
+}
+
 function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
   const cleanPath = route.path === '/' ? '/' : route.path;
   const canonicalUrl = `${SITE_URL}${cleanPath}`;
@@ -121,13 +153,16 @@ function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
   const descEscaped = escapeHtml(route.seoDescription);
   const urlEscaped = escapeHtml(canonicalUrl);
   const ogImageEscaped = escapeHtml(ogImageUrl);
+  const ogLocaleEscaped = escapeHtml(OG_LOCALES[route.locale]);
   const guideHtml = renderToolGuideHtml(route.guide);
   const relatedHtml = renderRelatedToolsHtml(route.relatedTools);
   const jsonLdScripts = renderJsonLdScripts(route.jsonLd);
+  const hreflangTags = renderHreflangLinks(route.alternates);
   const extraBodyHtml = route.bodyHtml ?? '';
   const rootMarkup = `<div id="root"><main><h1>${escapeHtml(route.heading)}</h1><p>${escapeHtml(route.staticDescription)}</p>${extraBodyHtml}</main>${guideHtml}${relatedHtml}</div>`;
 
   let html = templateHtml
+    .replace(/<html\s+lang="[^"]*"/, `<html lang="${escapeHtml(route.locale)}"`)
     .replace(/<title>[\s\S]*?<\/title>/, `<title>${titleEscaped}</title>`)
     .replace(
       /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/s,
@@ -167,8 +202,16 @@ function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
     )
     .replace(/<div id="root"><\/div>/, rootMarkup);
 
-  if (jsonLdScripts) {
-    html = html.replace('</head>', `${jsonLdScripts}\n</head>`);
+  const headAdditions = [
+    `<meta property="og:locale" content="${ogLocaleEscaped}" />`,
+    hreflangTags,
+    jsonLdScripts,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  if (headAdditions) {
+    html = html.replace('</head>', `${headAdditions}\n</head>`);
   }
 
   return html;
@@ -191,7 +234,9 @@ function collectDistAssets(dir: string, root: string): string[] {
       rel.startsWith('tesseract/') ||
       rel.startsWith('models/') ||
       rel.startsWith('ort/') ||
-      rel.startsWith('assets/aistudio/')
+      rel.startsWith('assets/aistudio/') ||
+      rel.startsWith('hi/') ||
+      rel.startsWith('mr/')
     )
       continue;
     if (/\.(html|js|mjs|css|json|svg|png|ico|woff2?)$/i.test(rel)) {
@@ -239,7 +284,7 @@ export default defineConfig(() => {
           }
           const templateHtml = fs.readFileSync(indexHtmlPath, 'utf8');
 
-          const routes: PrerenderRoute[] = [
+          const baseRoutes = [
             ...STATIC_PAGE_SEO.map((page) =>
               page.path === GUIDES_INDEX_PATH
                 ? {
@@ -270,6 +315,27 @@ export default defineConfig(() => {
             })),
           ];
 
+          const routes: PrerenderRoute[] = baseRoutes.flatMap((base) => {
+            const alternates = buildHreflangAlternates(SITE_URL, base.path);
+            return LOCALES.map((locale) => {
+              const { title, description } = resolveLocalizedSeo(
+                base.path,
+                locale,
+                base.seoTitle,
+                base.seoDescription
+              );
+              return {
+                ...base,
+                basePath: base.path,
+                path: localizePath(base.path, locale),
+                locale,
+                seoTitle: title,
+                seoDescription: description,
+                alternates,
+              };
+            });
+          });
+
           for (const route of routes) {
             const html = renderRouteHtml(templateHtml, route);
             const targetPath =
@@ -283,10 +349,16 @@ export default defineConfig(() => {
           const urlEntries = routes
             .map((route) => {
               const loc = `${SITE_URL}${route.path === '/' ? '/' : route.path}`;
-              return `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n  </url>`;
+              const xhtmlLinks = route.alternates
+                .map(
+                  (alt) =>
+                    `    <xhtml:link rel="alternate" hreflang="${escapeHtml(alt.hreflang)}" href="${escapeHtml(alt.href)}" />`
+                )
+                .join('\n');
+              return `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n${xhtmlLinks}\n  </url>`;
             })
             .join('\n');
-          const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urlEntries}\n</urlset>\n`;
+          const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urlEntries}\n</urlset>\n`;
           fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf8');
 
           const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`;

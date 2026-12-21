@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { t } from '../i18n/en';
+import { useI18n } from '../i18n';
 
 const SPLASH_SESSION_KEY = 'private-toolkit-splash-shown';
 const SHOW_DURATION_MS = 700;
@@ -28,6 +28,7 @@ function shouldShowSplash(): boolean {
 }
 
 export function BrandSplash() {
+  const { t } = useI18n();
   const [visible, setVisible] = useState<boolean>(() => shouldShowSplash());
   const [hiding, setHiding] = useState(false);
 

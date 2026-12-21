@@ -15,6 +15,7 @@ export const en = {
   'nav.search': 'Search tools',
   'nav.openMenu': 'Open navigation menu',
   'nav.closeMenu': 'Close navigation menu',
+  'nav.language': 'Language',
 
   // Brand splash screen
   'splash.tagline': 'Your files. Your device. Your privacy.',
@@ -102,7 +103,3 @@ export const en = {
 } as const;
 
 export type TranslationKey = keyof typeof en;
-
-export function t(key: TranslationKey): string {
-  return en[key];
-}

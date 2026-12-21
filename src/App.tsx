@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { AboutPage } from './components/AboutPage';
 import { BrandSplash } from './components/BrandSplash';
 import { GuideArticlePage } from './components/GuideArticlePage';
@@ -15,6 +15,13 @@ import { ToolSearchDialog } from './components/ToolSearchDialog';
 import { IMAGE_TOOL_CONTENT } from './features/image/imageToolContent';
 import { PDF_TOOL_CONTENT } from './features/pdf/pdfToolContent';
 import { GUIDES_INDEX_PATH, findGuideByPath } from './guides/guideContent';
+import {
+  I18nProvider,
+  getLocaleFromPath,
+  localizePath,
+  stripLocalePrefix,
+  type Locale,
+} from './i18n';
 import { useSeo } from './lib';
 import { getRelatedTools, getToolSection } from './routeMeta';
 import {
@@ -32,8 +39,28 @@ import {
 export default function App() {
   const { path, navigate } = useHashRoute();
   const [searchOpen, setSearchOpen] = useState(false);
-  const activeNav = getNavItemForPath(path);
-  useSeo(getSeoForPath(path));
+  const locale = getLocaleFromPath(path);
+  const routePath = stripLocalePrefix(path);
+  const activeNav = getNavItemForPath(routePath);
+  useSeo(getSeoForPath(routePath, locale));
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  const navigateInLocale = useCallback(
+    (nextPath: string) => {
+      navigate(localizePath(nextPath, locale));
+    },
+    [locale, navigate]
+  );
+
+  const handleSelectLocale = useCallback(
+    (nextLocale: Locale) => {
+      navigate(localizePath(routePath, nextLocale));
+    },
+    [routePath, navigate]
+  );
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -64,11 +91,11 @@ export default function App() {
   }, []);
 
   const handleNavSelect = (id: NavItemId) => {
-    navigate(getPathForNavItem(id));
+    navigateInLocale(getPathForNavItem(id));
   };
 
   const renderContent = () => {
-    const matchedTool = findToolRoute(path);
+    const matchedTool = findToolRoute(routePath);
     if (matchedTool) {
       const ToolComponent = matchedTool.component;
       const backPath = getToolSection(matchedTool).path;
@@ -76,77 +103,80 @@ export default function App() {
       const relatedTools = getRelatedTools(matchedTool, 4);
       return (
         <>
-          <ToolComponent onBack={() => navigate(backPath)} />
+          <ToolComponent onBack={() => navigateInLocale(backPath)} />
           {guide && <ToolInfoSection content={guide} />}
-          <RelatedTools tools={relatedTools} onNavigate={navigate} />
+          <RelatedTools tools={relatedTools} onNavigate={navigateInLocale} />
         </>
       );
     }
 
-    if (path === '/') {
-      return <HomePage onNavigate={navigate} />;
+    if (routePath === '/') {
+      return <HomePage onNavigate={navigateInLocale} onSelectLocale={handleSelectLocale} />;
     }
 
-    if (path === '/pdf') {
-      return <PdfToolsPageLazy onOpenTool={navigate} />;
+    if (routePath === '/pdf') {
+      return <PdfToolsPageLazy onOpenTool={navigateInLocale} />;
     }
 
-    if (path === '/convert') {
-      return <ConvertToolsPageLazy onOpenTool={navigate} />;
+    if (routePath === '/convert') {
+      return <ConvertToolsPageLazy onOpenTool={navigateInLocale} />;
     }
 
-    if (path === '/image') {
-      return <ImageToolsPageLazy onOpenTool={navigate} />;
+    if (routePath === '/image') {
+      return <ImageToolsPageLazy onOpenTool={navigateInLocale} />;
     }
 
-    if (path === '/utilities') {
-      return <UtilitiesPageLazy onOpenTool={navigate} />;
+    if (routePath === '/utilities') {
+      return <UtilitiesPageLazy onOpenTool={navigateInLocale} />;
     }
 
-    if (path === '/utilities/qr-code') {
+    if (routePath === '/utilities/qr-code') {
       const QrRedirect = findToolRoute('/utilities/qr-generator')?.component;
       if (QrRedirect) {
-        return <QrRedirect onBack={() => navigate('/utilities')} />;
+        return <QrRedirect onBack={() => navigateInLocale('/utilities')} />;
       }
     }
 
-    if (path === GUIDES_INDEX_PATH) {
-      return <GuidesPage onNavigate={navigate} />;
+    if (routePath === GUIDES_INDEX_PATH) {
+      return <GuidesPage onNavigate={navigateInLocale} />;
     }
 
-    const matchedGuide = findGuideByPath(path);
+    const matchedGuide = findGuideByPath(routePath);
     if (matchedGuide) {
-      return <GuideArticlePage guide={matchedGuide} onNavigate={navigate} />;
+      return <GuideArticlePage guide={matchedGuide} onNavigate={navigateInLocale} />;
     }
 
-    if (path === '/privacy') {
+    if (routePath === '/privacy') {
       return <PrivacyPage />;
     }
 
-    if (path === '/about') {
+    if (routePath === '/about') {
       return <AboutPage />;
     }
 
-    return <NotFoundPage path={path} onNavigate={navigate} />;
+    return <NotFoundPage path={path} onNavigate={navigateInLocale} />;
   };
 
   return (
-    <div className="min-h-dvh">
-      <Navbar
-        activeItem={activeNav}
-        onSelect={handleNavSelect}
-        onOpenSearch={() => setSearchOpen(true)}
-      />
-      <main>
-        <Suspense fallback={<RouteFallback />}>{renderContent()}</Suspense>
-      </main>
-      <ToolSearchDialog
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onNavigate={navigate}
-      />
-      <OfflineIndicator />
-      <BrandSplash />
-    </div>
+    <I18nProvider locale={locale}>
+      <div className="min-h-dvh">
+        <Navbar
+          activeItem={activeNav}
+          onSelect={handleNavSelect}
+          onOpenSearch={() => setSearchOpen(true)}
+          onSelectLocale={handleSelectLocale}
+        />
+        <main>
+          <Suspense fallback={<RouteFallback />}>{renderContent()}</Suspense>
+        </main>
+        <ToolSearchDialog
+          open={searchOpen}
+          onClose={() => setSearchOpen(false)}
+          onNavigate={navigateInLocale}
+        />
+        <OfflineIndicator />
+        <BrandSplash />
+      </div>
+    </I18nProvider>
   );
 }

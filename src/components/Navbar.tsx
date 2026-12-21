@@ -2,7 +2,8 @@ import { useState, type MouseEvent } from 'react';
 import { Menu, Search, X } from 'lucide-react';
 import { getPathForNavItem } from '../routes';
 import { PWAInstallButton } from './PWAInstallButton';
-import { t, type TranslationKey } from '../i18n/en';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { localizePath, useI18n, type Locale, type TranslationKey } from '../i18n';
 
 export type NavItemId = 'home' | 'pdf' | 'convert' | 'image' | 'utilities' | 'privacy' | 'about';
 
@@ -25,9 +26,11 @@ interface NavbarProps {
   activeItem: NavItemId | null;
   onSelect: (id: NavItemId) => void;
   onOpenSearch: () => void;
+  onSelectLocale: (locale: Locale) => void;
 }
 
-export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
+export function Navbar({ activeItem, onSelect, onOpenSearch, onSelectLocale }: NavbarProps) {
+  const { locale, t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const handleSelect = (id: NavItemId) => {
@@ -59,7 +62,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
         }}
       >
         <a
-          href="/"
+          href={localizePath('/', locale)}
           onClick={(e) => handleLinkClick(e, 'home')}
           className="inline-flex min-w-0 shrink-0 items-center gap-2 whitespace-nowrap font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4"
           style={{
@@ -88,7 +91,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
             return (
               <a
                 key={item.id}
-                href={getPathForNavItem(item.id)}
+                href={localizePath(getPathForNavItem(item.id), locale)}
                 onClick={(e) => handleLinkClick(e, item.id)}
                 aria-current={isActive ? 'page' : undefined}
                 className="relative shrink-0 whitespace-nowrap py-1 text-[var(--text-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4"
@@ -132,7 +135,8 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
             <span className="hidden whitespace-nowrap sm:inline">{t('nav.search')}</span>
           </button>
 
-          <div className="hidden lg:flex items-center">
+          <div className="hidden lg:flex items-center gap-2">
+            <LanguageSwitcher variant="navbar" onSelectLocale={onSelectLocale} />
             <PWAInstallButton />
           </div>
 
@@ -170,7 +174,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
               return (
                 <li key={item.id}>
                   <a
-                    href={getPathForNavItem(item.id)}
+                    href={localizePath(getPathForNavItem(item.id), locale)}
                     onClick={(e) => handleLinkClick(e, item.id)}
                     aria-current={isActive ? 'page' : undefined}
                     className="flex min-h-[44px] items-center rounded-[var(--radius-sm)] px-[var(--space-3)] text-[var(--text-base)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -187,7 +191,14 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
               );
             })}
           </ul>
-          <div className="mt-[var(--space-2)] px-[var(--space-3)] pb-[var(--space-1)]">
+          <div className="mt-[var(--space-2)] space-y-2 px-[var(--space-3)] pb-[var(--space-1)]">
+            <LanguageSwitcher
+              variant="drawer"
+              onSelectLocale={(loc) => {
+                setMenuOpen(false);
+                onSelectLocale(loc);
+              }}
+            />
             <PWAInstallButton className="w-full min-h-[44px]" />
           </div>
         </nav>

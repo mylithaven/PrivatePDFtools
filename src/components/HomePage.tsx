@@ -3,10 +3,12 @@ import { ChevronRight, Lock } from 'lucide-react';
 import { CONVERT_GROUPS, IMAGE_GROUPS, PDF_GROUPS, UTILITIES_GROUPS } from '../routeMeta';
 import { TOOL_ROUTES, isModifiedLinkClick } from '../routes';
 import { ToolGroupList } from './ToolGroupList';
-import { t, type TranslationKey } from '../i18n/en';
+import { LanguageSwitcher } from './LanguageSwitcher';
+import { localizePath, useI18n, type Locale, type TranslationKey } from '../i18n';
 
 export interface HomePageProps {
   onNavigate: (path: string) => void;
+  onSelectLocale: (locale: Locale) => void;
 }
 
 const HOME_FAQS: ReadonlyArray<{
@@ -33,10 +35,12 @@ const POPULAR_HERO_TOOLS: ReadonlyArray<{
   { path: '/utilities/qr-generator', labelKey: 'home.quickStart.qrGenerator.label', hintKey: 'home.quickStart.qrGenerator.hint' },
 ];
 
-export function HomePage({ onNavigate }: HomePageProps) {
+export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
+  const { locale, t } = useI18n();
   const pdfTools = TOOL_ROUTES.filter((route) => route.category === 'pdf');
   const imageTools = TOOL_ROUTES.filter((route) => route.category === 'image');
   const utilityTools = TOOL_ROUTES.filter((route) => route.category === 'utilities');
+  const localHref = (path: string) => localizePath(path, locale);
 
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
     if (isModifiedLinkClick(e)) return;
@@ -76,7 +80,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
 
             <div className="mt-[var(--space-6)] flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center">
               <a
-                href="/pdf"
+                href={localHref('/pdf')}
                 onClick={(e) => handleLinkClick(e, '/pdf')}
                 className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90"
                 style={{
@@ -88,7 +92,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 {t('home.hero.browsePdf')}
               </a>
               <a
-                href="/image"
+                href={localHref('/image')}
                 onClick={(e) => handleLinkClick(e, '/image')}
                 className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
@@ -125,7 +129,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 {POPULAR_HERO_TOOLS.map((item) => (
                   <li key={item.path} style={{ borderColor: 'var(--color-border)' }}>
                     <a
-                      href={item.path}
+                      href={localHref(item.path)}
                       onClick={(e) => handleLinkClick(e, item.path)}
                       className="flex min-h-[44px] items-center justify-between gap-[var(--space-3)] py-2 transition-opacity duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
                       style={{ outlineColor: 'var(--color-accent)' }}
@@ -192,7 +196,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 {t('home.sections.pdf')}
               </h2>
               <a
-                href="/pdf"
+                href={localHref('/pdf')}
                 onClick={(e) => handleLinkClick(e, '/pdf')}
                 className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
@@ -223,7 +227,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 {t('home.sections.convert')}
               </h2>
               <a
-                href="/convert"
+                href={localHref('/convert')}
                 onClick={(e) => handleLinkClick(e, '/convert')}
                 className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
@@ -254,7 +258,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 {t('home.sections.image')}
               </h2>
               <a
-                href="/image"
+                href={localHref('/image')}
                 onClick={(e) => handleLinkClick(e, '/image')}
                 className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
@@ -285,7 +289,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 {t('home.sections.utilities')}
               </h2>
               <a
-                href="/utilities"
+                href={localHref('/utilities')}
                 onClick={(e) => handleLinkClick(e, '/utilities')}
                 className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
@@ -347,7 +351,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
 
             <a
-              href="/about"
+              href={localHref('/about')}
               onClick={(e) => handleLinkClick(e, '/about')}
               className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] px-[var(--space-3)] text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
@@ -397,7 +401,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           </div>
 
           <a
-            href="/privacy"
+            href={localHref('/privacy')}
             onClick={(e) => handleLinkClick(e, '/privacy')}
             className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] px-[var(--space-3)] text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 md:self-center"
             style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
@@ -468,7 +472,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </span>
         <nav aria-label={t('footer.ariaLabel')} className="flex flex-wrap items-center gap-x-[var(--space-5)] gap-y-[var(--space-2)]">
           <a
-            href="/pdf"
+            href={localHref('/pdf')}
             onClick={(e) => handleLinkClick(e, '/pdf')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
@@ -476,7 +480,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             {t('footer.pdf')}
           </a>
           <a
-            href="/convert"
+            href={localHref('/convert')}
             onClick={(e) => handleLinkClick(e, '/convert')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
@@ -484,7 +488,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             {t('footer.convert')}
           </a>
           <a
-            href="/image"
+            href={localHref('/image')}
             onClick={(e) => handleLinkClick(e, '/image')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
@@ -492,7 +496,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             {t('footer.image')}
           </a>
           <a
-            href="/utilities"
+            href={localHref('/utilities')}
             onClick={(e) => handleLinkClick(e, '/utilities')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
@@ -500,7 +504,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             {t('footer.utilities')}
           </a>
           <a
-            href="/guides"
+            href={localHref('/guides')}
             onClick={(e) => handleLinkClick(e, '/guides')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
@@ -508,7 +512,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             {t('footer.guides')}
           </a>
           <a
-            href="/privacy"
+            href={localHref('/privacy')}
             onClick={(e) => handleLinkClick(e, '/privacy')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
@@ -516,7 +520,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             {t('footer.privacy')}
           </a>
           <a
-            href="/about"
+            href={localHref('/about')}
             onClick={(e) => handleLinkClick(e, '/about')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ outlineColor: 'var(--color-accent)' }}
@@ -530,6 +534,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           >
             pvtpdftools@gmail.com
           </a>
+          <LanguageSwitcher variant="footer" onSelectLocale={onSelectLocale} />
         </nav>
       </footer>
     </div>

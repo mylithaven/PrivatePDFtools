@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { SITE_URL } from '../routeMeta';
+import type { AlternateLink } from '../i18n/seo';
 
 export { SITE_URL };
 
@@ -8,6 +9,8 @@ export interface UseSeoOptions {
   description: string;
   path: string;
   noindex?: boolean;
+  ogLocale?: string;
+  alternates?: AlternateLink[];
   jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
@@ -57,12 +60,39 @@ function upsertJsonLd(data: Record<string, unknown> | Array<Record<string, unkno
   }
 }
 
+function removeHreflangLinks(): void {
+  const existing = document.head.querySelectorAll<HTMLLinkElement>(
+    'link[rel="alternate"][data-seo-hreflang="true"]'
+  );
+  existing.forEach((el) => el.remove());
+}
+
+function upsertHreflangLinks(alternates: AlternateLink[]): void {
+  removeHreflangLinks();
+  for (const alt of alternates) {
+    const el = document.createElement('link');
+    el.setAttribute('rel', 'alternate');
+    el.setAttribute('hreflang', alt.hreflang);
+    el.setAttribute('href', alt.href);
+    el.setAttribute('data-seo-hreflang', 'true');
+    document.head.appendChild(el);
+  }
+}
+
 export function buildCanonicalUrl(path: string): string {
   const cleanPath = path === '/' ? '/' : path.startsWith('/') ? path : `/${path}`;
   return `${SITE_URL}${cleanPath}`;
 }
 
-export function useSeo({ title, description, path, noindex = false, jsonLd }: UseSeoOptions): void {
+export function useSeo({
+  title,
+  description,
+  path,
+  noindex = false,
+  ogLocale,
+  alternates,
+  jsonLd,
+}: UseSeoOptions): void {
   useEffect(() => {
     const canonicalUrl = buildCanonicalUrl(path);
 
@@ -75,6 +105,18 @@ export function useSeo({ title, description, path, noindex = false, jsonLd }: Us
     upsertMeta('name', 'twitter:description', description);
     upsertCanonical(canonicalUrl);
 
+    if (ogLocale) {
+      upsertMeta('property', 'og:locale', ogLocale);
+    } else {
+      removeMeta('property', 'og:locale');
+    }
+
+    if (alternates && alternates.length > 0) {
+      upsertHreflangLinks(alternates);
+    } else {
+      removeHreflangLinks();
+    }
+
     if (noindex) {
       upsertMeta('name', 'robots', 'noindex');
     } else {
@@ -86,5 +128,5 @@ export function useSeo({ title, description, path, noindex = false, jsonLd }: Us
     } else {
       removeJsonLd();
     }
-  }, [title, description, path, noindex, jsonLd]);
+  }, [title, description, path, noindex, ogLocale, alternates, jsonLd]);
 }

@@ -1,6 +1,12 @@
 import type { MouseEvent } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { GUIDE_ENTRIES, GUIDES_INDEX_PATH, type GuideEntry } from '../guides/guideContent';
+import {
+  GUIDE_ENTRIES,
+  GUIDES_INDEX_PATH,
+  splitGuideTextWithToolLinks,
+  type GuideEntry,
+} from '../guides/guideContent';
+import { localizePath, useI18n } from '../i18n';
 import { isModifiedLinkClick } from '../routes';
 
 export interface GuideArticlePageProps {
@@ -9,6 +15,7 @@ export interface GuideArticlePageProps {
 }
 
 export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
+  const { locale } = useI18n();
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
     if (isModifiedLinkClick(e)) {
       return;
@@ -17,12 +24,32 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
     onNavigate(path);
   };
 
+  const renderLinkedText = (text: string) =>
+    splitGuideTextWithToolLinks(text).map((segment, sIdx) =>
+      segment.href ? (
+        <a
+          key={`${segment.href}-${sIdx}`}
+          href={localizePath(segment.href, locale)}
+          onClick={(e) => handleLinkClick(e, segment.href!)}
+          className="font-medium underline underline-offset-2 transition-opacity duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{
+            color: 'var(--color-accent)',
+            outlineColor: 'var(--color-accent)',
+          }}
+        >
+          {segment.text}
+        </a>
+      ) : (
+        <span key={sIdx}>{segment.text}</span>
+      )
+    );
+
   const otherGuides = GUIDE_ENTRIES.filter((item) => item.path !== guide.path).slice(0, 3);
 
   return (
     <article className="mx-auto w-full max-w-3xl px-[var(--space-4)] py-[var(--space-8)] md:px-[var(--space-6)] md:py-[var(--space-12)]">
       <a
-        href={GUIDES_INDEX_PATH}
+        href={localizePath(GUIDES_INDEX_PATH, locale)}
         onClick={(e) => handleLinkClick(e, GUIDES_INDEX_PATH)}
         className="mb-[var(--space-6)] inline-flex min-h-[40px] items-center gap-1.5 font-medium transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
         style={{
@@ -75,7 +102,7 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
                 className="leading-relaxed"
                 style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-base)' }}
               >
-                {paragraph}
+                {renderLinkedText(paragraph)}
               </p>
             ))}
             {section.bullets && section.bullets.length > 0 && (
@@ -84,7 +111,7 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
                 style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-base)' }}
               >
                 {section.bullets.map((bullet, bIdx) => (
-                  <li key={bIdx}>{bullet}</li>
+                  <li key={bIdx}>{renderLinkedText(bullet)}</li>
                 ))}
               </ul>
             )}
@@ -116,7 +143,7 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
               {guide.secondaryLinks.map((link) => (
                 <a
                   key={link.path}
-                  href={link.path}
+                  href={localizePath(link.path, locale)}
                   onClick={(e) => handleLinkClick(e, link.path)}
                   className="underline underline-offset-2 transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
@@ -128,7 +155,7 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
           )}
         </div>
         <a
-          href={guide.toolPath}
+          href={localizePath(guide.toolPath, locale)}
           onClick={(e) => handleLinkClick(e, guide.toolPath)}
           className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-[var(--radius-md)] px-[var(--space-5)] font-medium transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
@@ -159,7 +186,7 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
           {otherGuides.map((item) => (
             <li key={item.path} className="min-w-0">
               <a
-                href={item.path}
+                href={localizePath(item.path, locale)}
                 onClick={(e) => handleLinkClick(e, item.path)}
                 className="flex h-full min-h-[56px] flex-col justify-center rounded-[var(--radius-md)] border p-[var(--space-3)] transition-colors duration-150 hover:border-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{

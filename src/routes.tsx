@@ -15,6 +15,14 @@ import {
   buildGuidesIndexBreadcrumbJsonLd,
   findGuideByPath,
 } from './guides/guideContent';
+import {
+  OG_LOCALES,
+  buildHreflangAlternates,
+  localizePath,
+  resolveLocalizedSeo,
+  stripLocalePrefix,
+  type Locale,
+} from './i18n/seo';
 
 export function isModifiedLinkClick(e: MouseEvent<HTMLAnchorElement>): boolean {
   return e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0;
@@ -149,33 +157,62 @@ export function findToolRoute(path: string): ToolRoute | undefined {
   return TOOL_ROUTES.find((route) => route.path === path);
 }
 
-export function getSeoForPath(path: string): UseSeoOptions {
-  const matchedTool = findToolRoute(path);
+export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOptions {
+  const basePath = stripLocalePrefix(path);
+  const localizedPath = localizePath(basePath, locale);
+  const alternates = buildHreflangAlternates(SITE_URL, basePath);
+  const ogLocale = OG_LOCALES[locale];
+
+  const matchedTool = findToolRoute(basePath);
   if (matchedTool) {
+    const { title, description } = resolveLocalizedSeo(
+      basePath,
+      locale,
+      matchedTool.seoTitle,
+      matchedTool.seoDescription
+    );
     return {
-      title: matchedTool.seoTitle,
-      description: matchedTool.seoDescription,
-      path: matchedTool.path,
+      title,
+      description,
+      path: localizedPath,
+      ogLocale,
+      alternates,
       jsonLd: [buildToolWebAppJsonLd(matchedTool), buildToolBreadcrumbJsonLd(matchedTool)],
     };
   }
 
-  const matchedGuide = findGuideByPath(path);
+  const matchedGuide = findGuideByPath(basePath);
   if (matchedGuide) {
+    const { title, description } = resolveLocalizedSeo(
+      basePath,
+      locale,
+      matchedGuide.seoTitle,
+      matchedGuide.seoDescription
+    );
     return {
-      title: matchedGuide.seoTitle,
-      description: matchedGuide.seoDescription,
-      path: matchedGuide.path,
+      title,
+      description,
+      path: localizedPath,
+      ogLocale,
+      alternates,
       jsonLd: buildGuideBreadcrumbJsonLd(SITE_URL, matchedGuide),
     };
   }
 
-  const staticPage = STATIC_PAGE_SEO.find((page) => page.path === path);
+  const staticPage = STATIC_PAGE_SEO.find((page) => page.path === basePath);
   if (staticPage) {
+    const { title, description } = resolveLocalizedSeo(
+      basePath,
+      locale,
+      staticPage.seoTitle,
+      staticPage.seoDescription
+    );
     return {
-      title: staticPage.seoTitle,
-      description: staticPage.seoDescription,
-      path: staticPage.path,
+      title,
+      description,
+      path: localizedPath,
+      ogLocale,
+      alternates,
       jsonLd:
         staticPage.path === GUIDES_INDEX_PATH
           ? buildGuidesIndexBreadcrumbJsonLd(SITE_URL)
@@ -183,11 +220,18 @@ export function getSeoForPath(path: string): UseSeoOptions {
     };
   }
 
+  const { title, description } = resolveLocalizedSeo(
+    basePath,
+    locale,
+    'Page Not Found | Private Toolkit',
+    'The requested page was not found in Private Toolkit. Return home to browse local PDF and image tools.'
+  );
+
   return {
-    title: 'Page Not Found | Private Toolkit',
-    description:
-      'The requested page was not found in Private Toolkit. Return home to browse local PDF and image tools.',
-    path,
+    title,
+    description,
+    path: localizedPath,
+    ogLocale,
     noindex: true,
   };
 }

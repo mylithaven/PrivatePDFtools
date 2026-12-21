@@ -24,6 +24,80 @@ export interface GuideEntry {
 
 export const GUIDES_INDEX_PATH = '/guides';
 
+export interface GuideTextSegment {
+  text: string;
+  href?: string;
+}
+
+const GUIDE_TOOL_LINKS: ReadonlyArray<{ label: string; path: string }> = [
+  { label: 'Remove Photo Location & Info', path: '/image/metadata' },
+  { label: 'View or Remove PDF Info', path: '/pdf/metadata' },
+  { label: 'Scanned PDF to Text', path: '/pdf/ocr' },
+  { label: 'Image to Text', path: '/image/ocr' },
+  { label: 'Reorder PDF Pages', path: '/pdf/reorder' },
+  { label: 'Delete PDF Pages', path: '/pdf/delete-pages' },
+  { label: 'Duplicate PDF Pages', path: '/pdf/duplicate-pages' },
+  { label: 'Reverse PDF Pages', path: '/pdf/reverse' },
+  { label: 'Extract PDF Pages', path: '/pdf/extract' },
+  { label: 'Crop & Edit Image', path: '/image/editor' },
+  { label: 'Blur & Redact Image', path: '/image/blur' },
+  { label: 'Remove Background', path: '/image/remove-background' },
+  { label: 'QR Code Generator', path: '/utilities/qr-generator' },
+  { label: 'QR Code Reader', path: '/utilities/qr-reader' },
+  { label: 'Favicon Generator', path: '/image/favicon' },
+  { label: 'Images to PDF', path: '/pdf/images-to-pdf' },
+  { label: 'PDF to Images', path: '/pdf/to-images' },
+  { label: 'Markdown to PDF', path: '/convert/markdown-to-pdf' },
+  { label: 'Word to PDF', path: '/convert/word-to-pdf' },
+  { label: 'PDF to Word', path: '/convert/pdf-to-word' },
+  { label: 'Text to PDF', path: '/pdf/text-to-pdf' },
+  { label: 'PDF to Text', path: '/pdf/to-text' },
+  { label: 'Compress Image', path: '/image/compress' },
+  { label: 'Image Compress', path: '/image/compress' },
+  { label: 'Resize Image', path: '/image/resize' },
+  { label: 'Image Resize', path: '/image/resize' },
+  { label: 'Compress PDF', path: '/pdf/compress' },
+  { label: 'Merge PDF', path: '/pdf/merge' },
+  { label: 'Split PDF', path: '/pdf/split' },
+  { label: 'Rotate PDF', path: '/pdf/rotate' },
+  { label: 'Crop PDF', path: '/pdf/crop' },
+  { label: 'Sign PDF', path: '/pdf/sign' },
+  { label: 'Redact PDF', path: '/pdf/redact' },
+  { label: 'Unlock PDF', path: '/pdf/unlock' },
+  { label: 'Watermark Image', path: '/image/watermark' },
+];
+
+const TOOL_LINK_MAP = new Map(GUIDE_TOOL_LINKS.map((item) => [item.label, item.path]));
+
+const TOOL_LINK_REGEX = new RegExp(
+  `\\b(${GUIDE_TOOL_LINKS.map((item) => item.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`,
+  'g'
+);
+
+export function splitGuideTextWithToolLinks(text: string): GuideTextSegment[] {
+  const segments: GuideTextSegment[] = [];
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(TOOL_LINK_REGEX)) {
+    const start = match.index ?? 0;
+    const label = match[0];
+    const href = TOOL_LINK_MAP.get(label);
+    if (!href) continue;
+
+    if (start > lastIndex) {
+      segments.push({ text: text.slice(lastIndex, start) });
+    }
+    segments.push({ text: label, href });
+    lastIndex = start + label.length;
+  }
+
+  if (lastIndex < text.length) {
+    segments.push({ text: text.slice(lastIndex) });
+  }
+
+  return segments.length > 0 ? segments : [{ text }];
+}
+
 export const GUIDE_ENTRIES: GuideEntry[] = [
   {
     slug: 'merge-pdfs-without-uploading',
