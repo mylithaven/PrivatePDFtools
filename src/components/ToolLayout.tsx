@@ -90,12 +90,12 @@ export function ToolLayout({
         )}
       </header>
 
-      <div className="space-y-[var(--space-6)]">
-        <div>{dropzone}</div>
+      <div className="min-w-0 space-y-[var(--space-6)]">
+        <div className="min-w-0">{dropzone}</div>
 
         {settings && (
           <div
-            className="rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)]"
+            className="min-w-0 rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)]"
             style={{
               backgroundColor: 'var(--color-surface)',
               borderColor: 'var(--color-border)',
@@ -113,7 +113,7 @@ export function ToolLayout({
 
         {result && (
           <div
-            className="space-y-[var(--space-3)] border-t pt-[var(--space-6)]"
+            className="min-w-0 space-y-[var(--space-3)] border-t pt-[var(--space-6)]"
             style={{ borderColor: 'var(--color-border)' }}
           >
             {result}

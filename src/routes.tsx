@@ -40,6 +40,7 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/pdf/ocr': lazy(() => import('./features/pdf/ScannedPdfToTextTool')),
   '/convert/word-to-pdf': lazy(() => import('./features/convert/WordToPdfTool')),
   '/convert/pdf-to-word': lazy(() => import('./features/convert/PdfToWordTool')),
+  '/convert/markdown-to-pdf': lazy(() => import('./features/convert/MarkdownToPdfTool')),
   '/image/compress': lazy(() => import('./features/image/ImageCompressTool')),
   '/image/resize': lazy(() => import('./features/image/ImageResizeTool')),
   '/image/convert': lazy(() => import('./features/image/ImageConvertTool')),

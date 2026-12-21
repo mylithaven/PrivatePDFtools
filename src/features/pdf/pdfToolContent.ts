@@ -485,6 +485,31 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  '/convert/markdown-to-pdf': {
+    steps: [
+      'Paste Markdown directly into the editor or upload a .md / .markdown file.',
+      'Check the live preview and choose page size (A4 or Letter), margins, body font size, and page numbers.',
+      'Click Export PDF to generate and download your PDF locally with pdf-lib.',
+    ],
+    privacyLines: [
+      'Markdown is parsed safely into structured elements and exported with pdf-lib directly inside your browser.',
+      'Your notes and .md files never leave your device or touch a server.',
+    ],
+    faqs: [
+      {
+        question: 'Which Markdown syntax is supported?',
+        answer: 'Basic layout is supported: headings (H1–H6), paragraphs, bold, italic, bold italic, ordered and unordered lists, inline code, fenced code blocks, blockquotes, horizontal rules, and clickable links (http/https/mailto).',
+      },
+      {
+        question: 'Are tables, images, or raw HTML converted?',
+        answer: 'No. To keep processing fast, safe, and lightweight, raw HTML and complex extensions like tables or math blocks are not rendered in the basic layout.',
+      },
+      {
+        question: 'Are links clickable in the exported PDF?',
+        answer: 'Yes. Valid http, https, and mailto links are exported with clickable PDF link annotations.',
+      },
+    ],
+  },
   '/convert/pdf-to-word': {
     steps: [
       'Choose a PDF file from your device.',

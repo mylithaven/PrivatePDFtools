@@ -51,7 +51,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
       }}
     >
       <div
-        className="mx-auto flex items-center justify-between gap-8 px-[var(--space-4)] md:px-[var(--space-6)]"
+        className="mx-auto flex min-w-0 items-center justify-between gap-2 px-[var(--space-4)] sm:gap-4 md:px-[var(--space-6)] lg:gap-6"
         style={{
           height: 'var(--nav-height)',
           maxWidth: 'var(--container-max)',
@@ -60,7 +60,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
         <a
           href="/"
           onClick={(e) => handleLinkClick(e, 'home')}
-          className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="inline-flex min-w-0 shrink-0 items-center gap-2 whitespace-nowrap font-semibold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4"
           style={{
             color: 'var(--color-text)',
             fontSize: 'var(--text-base)',
@@ -80,7 +80,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
         {/* Desktop navigation */}
         <nav
           aria-label="Primary"
-          className="hidden md:flex items-center gap-[var(--space-3)] lg:gap-[var(--space-5)]"
+          className="hidden lg:flex items-center gap-[var(--space-4)] xl:gap-[var(--space-5)]"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeItem === item.id;
@@ -119,7 +119,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
               onOpenSearch();
             }}
             aria-label="Search tools"
-            className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3"
             style={{
               backgroundColor: 'var(--color-surface)',
               borderColor: 'var(--color-border)',
@@ -127,11 +127,11 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            <Search size={14} strokeWidth={1.75} aria-hidden="true" />
-            <span className="whitespace-nowrap">Search tools</span>
+            <Search size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span className="hidden whitespace-nowrap sm:inline">Search tools</span>
           </button>
 
-          <div className="hidden md:flex items-center">
+          <div className="hidden lg:flex items-center">
             <PWAInstallButton />
           </div>
 
@@ -141,7 +141,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="md:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="lg:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               color: 'var(--color-text)',
               outlineColor: 'var(--color-accent)',
@@ -157,7 +157,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch }: NavbarProps) {
         <nav
           id="mobile-nav"
           aria-label="Primary mobile"
-          className="md:hidden border-t px-[var(--space-4)] py-[var(--space-2)]"
+          className="lg:hidden border-t px-[var(--space-4)] py-[var(--space-2)]"
           style={{
             backgroundColor: 'var(--color-surface)',
             borderColor: 'var(--color-border)',

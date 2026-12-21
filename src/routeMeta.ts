@@ -404,6 +404,19 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Convert .docx Word documents into PDF files directly in your browser with support for headings, paragraphs, lists, tables, and embedded images. Basic conversion; complex layouts may differ.',
   },
   {
+    path: '/convert/markdown-to-pdf',
+    category: 'pdf',
+    group: 'To PDF',
+    title: 'Markdown to PDF',
+    description: 'Paste Markdown or upload a .md file, preview it live, and export a PDF. Basic layout.',
+    keywords: ['markdown to pdf', 'md to pdf', 'convert markdown', 'readme to pdf', 'notes to pdf', 'pdf-lib'],
+    seoTitle: 'Markdown (.md) to PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Paste Markdown or upload a .md file with live preview and export a clean PDF locally using pdf-lib. Basic layout supporting headings, bold/italic, lists, code blocks, and links.',
+    staticDescription:
+      'Paste Markdown or upload a .md file, check the live preview, and export a clean A4 or Letter PDF right in your browser with pdf-lib. Basic layout supporting headings, bold/italic, lists, code blocks, and clickable links.',
+  },
+  {
     path: '/pdf/metadata',
     category: 'pdf',
     group: 'Secure',

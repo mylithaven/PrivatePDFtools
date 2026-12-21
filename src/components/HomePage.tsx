@@ -71,7 +71,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
       {/* Hero + Search */}
       <section className="py-[var(--space-8)] md:py-[var(--space-12)]">
         <div className="grid grid-cols-1 gap-[var(--space-8)] lg:grid-cols-12 lg:items-stretch">
-          <div className="flex flex-col justify-center lg:col-span-7">
+          <div className="flex min-w-0 flex-col justify-center lg:col-span-7">
             <h1
               className="max-w-2xl font-semibold tracking-tight"
               style={{
@@ -578,7 +578,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
           />
           <span>Private Toolkit</span>
         </span>
-        <nav aria-label="Footer" className="flex items-center gap-[var(--space-5)]">
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-[var(--space-5)] gap-y-[var(--space-2)]">
           <a
             href="/pdf"
             onClick={(e) => handleLinkClick(e, '/pdf')}
