@@ -314,6 +314,209 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       },
     ],
   },
+  {
+    slug: 'reduce-photo-size-to-50kb',
+    path: '/guides/reduce-photo-size-to-50kb',
+    title: 'How to reduce photo size to 50 KB for an online form',
+    seoTitle: 'How to Reduce Photo Size to 50 KB for Forms | Private Toolkit',
+    seoDescription:
+      'Reduce a photo to under 50 KB for online forms right on your phone or computer with no uploads. Simple steps and honest limits.',
+    summary:
+      'Shrink a passport photo or ID image to under 50 KB right in your browser, using the built-in target KB setting—with no uploads.',
+    toolPath: '/image/compress',
+    toolLabel: 'Open Image Compress',
+    secondaryLinks: [
+      { path: '/image/resize', label: 'Image Resize' },
+      { path: '/image/editor', label: 'Crop & Edit Image' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'Many exam, job, college, and bank forms ask you to upload a photo under 50 KB. Photos clicked on a modern phone are usually 2 MB to 5 MB, so the form rejects them. Using Image Compress on this site shrinks your photo directly on your phone or computer. Your photo is never uploaded to any server.',
+          'Good news: Image Compress already has a Target file size option in KB and MB, so you do not have to guess a slider value.',
+        ],
+      },
+      {
+        heading: 'Steps to shrink your photo under 50 KB',
+        paragraphs: ['It takes only a few seconds for one photo:'],
+        bullets: [
+          'Open Image Compress and pick your photo from your phone or computer.',
+          'Keep Output format set to JPG, because most online forms ask for JPG. Choose WebP only if the form accepts it.',
+          'Select Target file size instead of Quality slider.',
+          'Type 50 in the box and make sure KB is selected.',
+          'Click Compress image. The tool checks quality levels between 5% and 96% to find the clearest result that stays under 50 KB.',
+          'Check the new file size shown on screen, download the photo, and open it once to make sure your face looks clear.',
+        ],
+      },
+      {
+        heading: 'What this tool can and cannot do',
+        paragraphs: [
+          'Image Compress changes file quality only, not pixel width or height. A very large photo may stay above 50 KB even at 5% quality. If you see that warning, resize the photo smaller in Image Resize first, then compress to 50 KB.',
+          'It saves JPG or WebP only, not PNG. If a form requires a minimum size (such as 20 KB to 50 KB) and the result is too small, switch to the Quality slider and pick a higher setting.',
+        ],
+      },
+      {
+        heading: 'Before you submit',
+        paragraphs: [
+          'Zoom in once on the final photo before uploading. If it looks blurry, reduce the pixel size first for clearer quality under 50 KB.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'reduce-pdf-under-200kb',
+    path: '/guides/reduce-pdf-under-200kb',
+    title: 'How to reduce a PDF to under 200 KB',
+    seoTitle: 'How to Reduce a PDF to Under 200 KB | Private Toolkit',
+    seoDescription:
+      'Lower a PDF file size to under 200 KB in your browser without uploading personal documents. Step-by-step guide and honest limits.',
+    summary:
+      'Make scanned marksheets, certificates, or ID PDFs smaller for strict upload limits directly on your device—and know what changes.',
+    toolPath: '/pdf/compress',
+    toolLabel: 'Open Compress PDF',
+    secondaryLinks: [
+      { path: '/pdf/split', label: 'Split PDF' },
+      { path: '/pdf/delete-pages', label: 'Delete PDF Pages' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'Job portals, college forms, and government websites often ask for a PDF under 200 KB. Scanned marksheets, Aadhaar copies, and certificates are personal files, so it is safer to shrink them inside your own browser instead of uploading them to a random website.',
+          'Please note clearly: Compress PDF does not have a "target file size (KB)" box right now. Instead, you choose resolution (DPI) and JPEG quality, then check the output size.',
+        ],
+      },
+      {
+        heading: 'Steps to bring a PDF under 200 KB',
+        paragraphs: ['You may need one or two quick tries to hit the limit:'],
+        bullets: [
+          'Open Compress PDF and pick your PDF file. If it has a password, type it to unlock the file in browser memory.',
+          'Choose a low resolution such as 100 DPI or 72 DPI for strict limits like 200 KB.',
+          'Move the JPEG quality slider lower (it runs from 20% to 95%). Trying 45% to 55% is a good first attempt.',
+          'Click Compress PDF and look at the Result size shown on screen.',
+          'If the file is still above 200 KB, select 72 DPI and lower the quality slider a little more, then run it again.',
+          'Download the finished PDF and open it once to check that every word and number is easy to read.',
+        ],
+      },
+      {
+        heading: 'Honest limits to know first',
+        paragraphs: [
+          'Because there is no automatic target-KB setting, the tool cannot guarantee an exact size under 200 KB in one click. It works best for scanned or photo-heavy PDFs.',
+          'Compress PDF turns each page into a JPEG image. That means you can no longer select or copy text, and clickable links are removed. Always keep your original PDF safely on your device.',
+          'For plain-text PDFs or files that are already very small, compressing can sometimes make the file bigger instead of smaller. If that happens, the tool warns you and offers a button to download your original file.',
+        ],
+      },
+      {
+        heading: 'When a file will not go below 200 KB',
+        paragraphs: [
+          'If a PDF has many pages, shrinking all of them under 200 KB can make the text blurry and hard to read. Remove unwanted pages with Delete PDF Pages, or break it into separate files using Split PDF before compressing.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'join-pdfs-for-job-application',
+    path: '/guides/join-pdfs-for-job-application',
+    title: 'How to join PDFs for a job application',
+    seoTitle: 'How to Join PDFs for a Job Application | Private Toolkit',
+    seoDescription:
+      'Join your resume, cover letter, and certificates into one PDF on your own phone or computer with no uploads. Simple steps and tips.',
+    summary:
+      'Combine your resume, cover letter, marksheets, and experience letters into one clean PDF inside your browser memory.',
+    toolPath: '/pdf/merge',
+    toolLabel: 'Open Merge PDF',
+    secondaryLinks: [
+      { path: '/pdf/images-to-pdf', label: 'Images to PDF' },
+      { path: '/pdf/compress', label: 'Compress PDF' },
+      { path: '/pdf/reorder', label: 'Reorder PDF Pages' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'Many job portals and HR emails allow only one PDF upload. Instead of sending separate files for your resume, cover letter, marksheets, and experience letters, it is cleaner to join them into a single document.',
+          'These documents contain personal details like your phone number, address, and marks. Joining them with Merge PDF happens directly in your browser on your own phone or computer. No file is uploaded to any server.',
+        ],
+      },
+      {
+        heading: 'Steps to combine your application documents',
+        paragraphs: [
+          'If any certificate is still a photo (JPG or PNG), convert it to PDF first using Images to PDF. Then follow these steps:',
+        ],
+        bullets: [
+          'Open Merge PDF and select two or more PDF files from your device.',
+          'Arrange them in the order an HR manager expects—for example, resume first, then cover letter, then degree and experience letters.',
+          'Use drag-and-drop on a computer or the up and down arrow buttons on a phone to reorder files.',
+          'If any PDF is password-protected, enter its password when asked so it can be unlocked in memory.',
+          'Type a clear name in the Output filename box, such as FirstName-LastName-Application.',
+          'Click Merge PDFs, check the total page count and file size, and download the single file.',
+        ],
+      },
+      {
+        heading: 'Honest limits to keep in mind',
+        paragraphs: [
+          'Merge PDF moves whole files up and down, not individual pages inside one file. If pages inside a single PDF are mixed up, fix that first with Reorder PDF Pages.',
+          'When you unlock a password-protected PDF during merging, its pages are rebuilt from images. That means text on those locked pages may no longer be selectable or searchable.',
+          'Adding many large scanned certificates can create a heavy PDF, and very large files may run slowly on older phones. Merge PDF does not compress files automatically. If the job portal has a size limit, run the final PDF through Compress PDF afterwards.',
+        ],
+      },
+      {
+        heading: 'Quick final check',
+        paragraphs: [
+          'Before you apply, open the joined PDF once from start to finish. Check that every page is right-side up, in the correct order, and clear enough to read on a normal screen.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'resize-signature-image-exam-forms',
+    path: '/guides/resize-signature-image-exam-forms',
+    title: 'How to resize a signature image for exam forms',
+    seoTitle: 'How to Resize a Signature Image for Exam Forms | Private Toolkit',
+    seoDescription:
+      'Resize a scanned or photographed signature to exact pixels for exam forms directly in your browser. Simple steps and honest limits.',
+    summary:
+      'Crop extra white paper, set exact width and height in pixels, and meet KB limits for Indian exam and recruitment forms privately.',
+    toolPath: '/image/resize',
+    toolLabel: 'Open Image Resize',
+    secondaryLinks: [
+      { path: '/image/editor', label: 'Crop & Edit Image' },
+      { path: '/image/compress', label: 'Image Compress' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'Online exam and government job forms are strict about signature uploads. They usually ask for an exact pixel width and height, a JPG file, and a small size limit such as 10 KB to 20 KB or 20 KB to 50 KB.',
+          'A phone photo of your signature is normally huge and shows extra blank paper. You can fix it directly inside your browser without uploading your signature to any website.',
+        ],
+      },
+      {
+        heading: 'Steps to prepare your signature image',
+        paragraphs: [
+          'Always read your exam form instructions first for the exact pixel size, colour, and KB limit. Then follow these steps:',
+        ],
+        bullets: [
+          'First, trim extra white space. Image Resize does not crop photos, so open Crop & Edit Image first if there is empty paper or table background around your signature.',
+          'Open Image Resize and select your cropped signature image.',
+          'Stay on the Pixels tab and type the Width (px) and Height (px) asked by your form.',
+          'Keep aspect ratio is switched on by default so your signature does not look stretched. Switch it off only if the form forces exact pixels that differ from your crop shape.',
+          'Choose JPG as the output format (unless your form asks for PNG or WebP).',
+          'Click Resize image and download the file.',
+        ],
+      },
+      {
+        heading: 'What to do about KB size limits',
+        paragraphs: [
+          'Image Resize saves JPG files at a fixed high quality (90%) and does not have a target file size (KB) box. If your resized signature is still larger than the form allows, open Image Compress, pick Target file size, enter the KB limit, and download the smaller copy.',
+        ],
+      },
+      {
+        heading: 'Honest limits and tips',
+        paragraphs: [
+          'Image Resize cannot remove dark shadows, yellow lighting, or folds from paper. For a clean result, sign clearly on plain white paper with dark blue or black ink and click the photo in bright daylight without flash shadow.',
+          'If a resized signature looks stretched or squashed, crop it again to roughly match the width-to-height shape required by the form, then resize with Keep aspect ratio turned on. Always open the final file once before uploading to confirm your signature is sharp and easy to read.',
+        ],
+      },
+    ],
+  },
 ];
 
 export function findGuideByPath(path: string): GuideEntry | undefined {
