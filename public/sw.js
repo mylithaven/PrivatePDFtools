@@ -56,6 +56,17 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname === '/sw.js') return;
 
+  // Large local ML model & ONNX Runtime assets live in a dedicated cache
+  // ("toolkit-models-v1") so app deploys never wipe or precache them.
+  if (url.pathname.startsWith('/models/') || url.pathname.startsWith('/ort/')) {
+    event.respondWith(
+      caches.open('toolkit-models-v1').then((cache) =>
+        cache.match(request).then((cached) => cached || fetch(request))
+      )
+    );
+    return;
+  }
+
   // Navigation requests: network-first, falling back to cached app shell.
   if (request.mode === 'navigate') {
     event.respondWith(

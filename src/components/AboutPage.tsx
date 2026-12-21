@@ -47,7 +47,7 @@ export function AboutPage() {
             </li>
             <li>
               <strong style={{ color: 'var(--color-text)' }}>Process it inside your browser.</strong>{' '}
-              Open-source browser libraries (pdf-lib, pdf.js, JSZip, Tesseract.js, and Canvas) perform the edit on your own device.
+              Open-source browser libraries (pdf-lib, pdf.js, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, and Canvas) perform the edit on your own device.
             </li>
             <li>
               <strong style={{ color: 'var(--color-text)' }}>Download and close.</strong>{' '}
@@ -88,6 +88,10 @@ export function AboutPage() {
             <li>
               <strong style={{ color: 'var(--color-text)' }}>Accounts, cloud storage, or file history:</strong>{' '}
               There is no backend database, so nothing is synced, stored, or kept after you leave the page.
+            </li>
+            <li>
+              <strong style={{ color: 'var(--color-text)' }}>Background removal for non-portrait photos:</strong>{' '}
+              Background removal runs locally from files hosted on this site and downloads the model once on first use. It works best on people and portraits, and may be slow on phones.
             </li>
             <li>
               <strong style={{ color: 'var(--color-text)' }}>Guaranteed full metadata removal:</strong>{' '}

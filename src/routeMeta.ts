@@ -508,6 +508,19 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Turn one logo or image into standard 16×16, 32×32, 180×180, 192×192, and 512×512 PNG icons bundled in a ZIP alongside a short HTML snippet to paste into your site head.',
   },
   {
+    path: '/image/remove-background',
+    category: 'image',
+    group: 'Edit',
+    title: 'Remove Background',
+    description: 'Cut out backgrounds from portraits locally with AI (transparent PNG). Best for people and portraits.',
+    keywords: ['remove background', 'cutout', 'transparent background', 'portrait cutout', 'bg remover', 'modnet', 'png'],
+    seoTitle: 'Remove Background from Portraits Online - Local AI, No Upload | Private Toolkit',
+    seoDescription:
+      'Remove backgrounds from portrait photos locally in your browser using MODNet (WebGPU/WASM) with zero uploads or CDNs. Preview on checkerboard and download as transparent PNG.',
+    staticDescription:
+      'Remove backgrounds from people and portrait photos directly in your browser using a locally cached MODNet model in a Web Worker. Download a transparent PNG with zero uploads or external CDNs.',
+  },
+  {
     path: '/image/metadata',
     category: 'image',
     group: 'Privacy',

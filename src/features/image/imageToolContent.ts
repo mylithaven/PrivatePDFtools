@@ -151,6 +151,31 @@ export const IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  '/image/remove-background': {
+    steps: [
+      'Click Download model to cache the local Xenova/modnet model and ONNX Runtime in your browser (~20–23 MB, stored under toolkit-models-v1).',
+      'Choose a portrait or photo of a person (images are automatically resized to at most 1024 px for smooth local processing).',
+      'Click Remove background, preview the transparent result on the checkerboard, and download as a PNG.',
+    ],
+    privacyLines: [
+      'The AI model runs strictly inside a browser Web Worker using self-hosted files under /models/ and /ort/ with remote downloads disabled.',
+      'Your photos never leave your device, and no third-party CDNs or Hugging Face servers are contacted.',
+    ],
+    faqs: [
+      {
+        question: 'What types of photos work best?',
+        answer: 'Best for people and portraits. Because the lightweight MODNet model is trained for portrait matting, complex objects or products may have rough edges.',
+      },
+      {
+        question: 'Is the model downloaded every time I visit the site?',
+        answer: 'No. It is only downloaded when you click "Download model" and cached under "toolkit-models-v1" so future visits work immediately (and app updates do not wipe it). It is never precached during normal site visits.',
+      },
+      {
+        question: 'Why are images resized to 1024 px before removing the background?',
+        answer: 'Resizing the longest edge to 1024 px keeps memory use and processing time practical on laptops and mobile phones, while WebGPU acceleration is used when supported with automatic WASM fallback.',
+      },
+    ],
+  },
   '/image/metadata': {
     steps: [
       'Drop a JPG, PNG, or WebP photo to inspect readable EXIF, camera, and GPS tags.',

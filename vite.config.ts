@@ -106,6 +106,8 @@ function collectDistAssets(dir: string, root: string): string[] {
       rel === 'google13220ef8171582fa.html' ||
       rel.endsWith('.map') ||
       rel.startsWith('tesseract/') ||
+      rel.startsWith('models/') ||
+      rel.startsWith('ort/') ||
       rel.startsWith('assets/aistudio/')
     )
       continue;

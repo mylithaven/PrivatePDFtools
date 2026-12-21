@@ -62,7 +62,7 @@ export function PrivacyPage() {
             className="mt-[var(--space-2)] leading-relaxed"
             style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
           >
-            The host only delivers the application code required to run the toolkit in your browser: HTML, stylesheets, JavaScript modules, and the local PDF.js worker script. Heavy processing libraries are loaded on demand when you open a tool that needs them.
+            The host only delivers the application code and self-hosted runtime files required to run the toolkit in your browser: HTML, stylesheets, JavaScript modules, the local PDF.js worker script, and optional local model files (such as OCR data and the background removal model). Heavy processing libraries and models are loaded only when you choose to use a tool that needs them.
           </p>
         </section>
 
@@ -101,6 +101,9 @@ export function PrivacyPage() {
               Processing happens inside your device memory, so very large files, long documents, or high-DPI exports can be slow or fail depending on available memory (especially on mobile devices).
             </li>
             <li>OCR accuracy varies and is English only.</li>
+            <li>
+              Background removal runs locally from files hosted on this site with no uploads or external AI services. The first time you use it, your browser downloads the model once and caches it locally (you can remove the cached model anytime). It works best on portraits and may be slow on phones.
+            </li>
             <li>
               When you open a tool for the first time, your browser must download that tool&apos;s code chunk from the host before it can run locally.
             </li>
