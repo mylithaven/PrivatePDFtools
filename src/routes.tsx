@@ -1,5 +1,6 @@
-import { lazy, useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent, type MouseEvent } from 'react';
+import { useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent, type MouseEvent } from 'react';
 import type { NavItemId } from './components/Navbar';
+import { lazyWithReload } from './lib/chunkReload';
 import { type UseSeoOptions } from './lib/seo';
 import {
   SITE_URL,
@@ -38,60 +39,60 @@ export interface ToolRoute extends ToolRouteMeta {
 }
 
 const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRouteProps>>> = {
-  '/pdf/merge': lazy(() => import('./features/pdf/MergePdfTool')),
-  '/pdf/split': lazy(() => import('./features/pdf/SplitPdfTool')),
-  '/pdf/extract': lazy(() => import('./features/pdf/ExtractPagesTool')),
-  '/pdf/rotate': lazy(() => import('./features/pdf/RotatePdfTool')),
-  '/pdf/delete-pages': lazy(() => import('./features/pdf/DeletePdfPagesTool')),
-  '/pdf/reorder': lazy(() => import('./features/pdf/ReorderPdfPagesTool')),
-  '/pdf/duplicate-pages': lazy(() => import('./features/pdf/DuplicatePdfPagesTool')),
-  '/pdf/reverse': lazy(() => import('./features/pdf/ReversePdfPagesTool')),
-  '/pdf/editor': lazy(() => import('./features/pdf/PageEditorTool')),
-  '/pdf/page-tools': lazy(() => import('./features/pdf/PageToolsTool')),
-  '/pdf/crop': lazy(() => import('./features/pdf/CropPdfTool')),
-  '/pdf/images-to-pdf': lazy(() => import('./features/pdf/ImagesToPdfTool')),
-  '/pdf/to-images': lazy(() => import('./features/pdf/PdfToImagesTool')),
-  '/pdf/metadata': lazy(() => import('./features/pdf/PdfMetadataTool')),
-  '/pdf/watermark': lazy(() => import('./features/pdf/WatermarkPageNumbersTool')),
-  '/pdf/sign': lazy(() => import('./features/pdf/SignPdfTool')),
-  '/pdf/redact': lazy(() => import('./features/pdf/RedactPdfTool')),
-  '/pdf/unlock': lazy(() => import('./features/pdf/UnlockPdfTool')),
-  '/pdf/text-to-pdf': lazy(() => import('./features/pdf/TextToPdfTool')),
-  '/pdf/to-text': lazy(() => import('./features/pdf/PdfToTextTool')),
-  '/pdf/compress': lazy(() => import('./features/pdf/CompressPdfTool')),
-  '/pdf/ocr': lazy(() => import('./features/pdf/ScannedPdfToTextTool')),
-  '/pdf/hindi-ocr': lazy(() => import('./features/pdf/HindiPdfOcrTool')),
-  '/pdf/marathi-ocr': lazy(() => import('./features/pdf/MarathiPdfOcrTool')),
-  '/convert/word-to-pdf': lazy(() => import('./features/convert/WordToPdfTool')),
-  '/convert/pdf-to-word': lazy(() => import('./features/convert/PdfToWordTool')),
-  '/convert/markdown-to-pdf': lazy(() => import('./features/convert/MarkdownToPdfTool')),
-  '/image/compress': lazy(() => import('./features/image/ImageCompressTool')),
-  '/image/resize': lazy(() => import('./features/image/ImageResizeTool')),
-  '/image/convert': lazy(() => import('./features/image/ImageConvertTool')),
-  '/image/editor': lazy(() => import('./features/image/ImageEditorTool')),
-  '/image/watermark': lazy(() => import('./features/image/ImageWatermarkTool')),
-  '/image/favicon': lazy(() => import('./features/image/ImageFaviconTool')),
-  '/image/remove-background': lazy(() => import('./features/image/ImageRemoveBgTool')),
-  '/image/metadata': lazy(() => import('./features/image/ImageMetadataTool')),
-  '/image/blur': lazy(() => import('./features/image/ImageBlurTool')),
-  '/image/ocr': lazy(() => import('./features/image/ImageOcrTool')),
-  '/image/hindi-ocr': lazy(() => import('./features/image/ImageHindiOcrTool')),
-  '/image/marathi-ocr': lazy(() => import('./features/image/ImageMarathiOcrTool')),
-  '/qr/qr-generator': lazy(() => import('./features/utilities/QrGeneratorTool')),
-  '/qr/upi-qr': lazy(() => import('./features/utilities/UpiQrTool')),
-  '/qr/wifi-qr': lazy(() => import('./features/utilities/WifiQrTool')),
-  '/qr/contact-qr': lazy(() => import('./features/utilities/ContactQrTool')),
-  '/qr/qr-reader': lazy(() => import('./features/utilities/QrReaderTool')),
-  '/qr/barcode-generator': lazy(() => import('./features/utilities/BarcodeGeneratorTool')),
-  '/utilities/zip': lazy(() => import('./features/utilities/ZipTool')),
-  '/utilities/word-counter': lazy(() => import('./features/utilities/WordCounterTool')),
-  '/utilities/base64': lazy(() => import('./features/utilities/Base64Tool')),
-  '/utilities/age-calculator': lazy(() => import('./features/utilities/AgeCalculatorTool')),
-  '/utilities/json-formatter': lazy(() => import('./features/utilities/JsonFormatterTool')),
-  '/utilities/diff-checker': lazy(() => import('./features/utilities/DiffCheckerTool')),
-  '/private/password-generator': lazy(() => import('./features/private/PasswordGeneratorTool')),
-  '/private/sha256': lazy(() => import('./features/private/Sha256Tool')),
-  '/private/clean-url': lazy(() => import('./features/private/CleanUrlTool')),
+  '/pdf/merge': lazyWithReload(() => import('./features/pdf/MergePdfTool')),
+  '/pdf/split': lazyWithReload(() => import('./features/pdf/SplitPdfTool')),
+  '/pdf/extract': lazyWithReload(() => import('./features/pdf/ExtractPagesTool')),
+  '/pdf/rotate': lazyWithReload(() => import('./features/pdf/RotatePdfTool')),
+  '/pdf/delete-pages': lazyWithReload(() => import('./features/pdf/DeletePdfPagesTool')),
+  '/pdf/reorder': lazyWithReload(() => import('./features/pdf/ReorderPdfPagesTool')),
+  '/pdf/duplicate-pages': lazyWithReload(() => import('./features/pdf/DuplicatePdfPagesTool')),
+  '/pdf/reverse': lazyWithReload(() => import('./features/pdf/ReversePdfPagesTool')),
+  '/pdf/editor': lazyWithReload(() => import('./features/pdf/PageEditorTool')),
+  '/pdf/page-tools': lazyWithReload(() => import('./features/pdf/PageToolsTool')),
+  '/pdf/crop': lazyWithReload(() => import('./features/pdf/CropPdfTool')),
+  '/pdf/images-to-pdf': lazyWithReload(() => import('./features/pdf/ImagesToPdfTool')),
+  '/pdf/to-images': lazyWithReload(() => import('./features/pdf/PdfToImagesTool')),
+  '/pdf/metadata': lazyWithReload(() => import('./features/pdf/PdfMetadataTool')),
+  '/pdf/watermark': lazyWithReload(() => import('./features/pdf/WatermarkPageNumbersTool')),
+  '/pdf/sign': lazyWithReload(() => import('./features/pdf/SignPdfTool')),
+  '/pdf/redact': lazyWithReload(() => import('./features/pdf/RedactPdfTool')),
+  '/pdf/unlock': lazyWithReload(() => import('./features/pdf/UnlockPdfTool')),
+  '/pdf/text-to-pdf': lazyWithReload(() => import('./features/pdf/TextToPdfTool')),
+  '/pdf/to-text': lazyWithReload(() => import('./features/pdf/PdfToTextTool')),
+  '/pdf/compress': lazyWithReload(() => import('./features/pdf/CompressPdfTool')),
+  '/pdf/ocr': lazyWithReload(() => import('./features/pdf/ScannedPdfToTextTool')),
+  '/pdf/hindi-ocr': lazyWithReload(() => import('./features/pdf/HindiPdfOcrTool')),
+  '/pdf/marathi-ocr': lazyWithReload(() => import('./features/pdf/MarathiPdfOcrTool')),
+  '/convert/word-to-pdf': lazyWithReload(() => import('./features/convert/WordToPdfTool')),
+  '/convert/pdf-to-word': lazyWithReload(() => import('./features/convert/PdfToWordTool')),
+  '/convert/markdown-to-pdf': lazyWithReload(() => import('./features/convert/MarkdownToPdfTool')),
+  '/image/compress': lazyWithReload(() => import('./features/image/ImageCompressTool')),
+  '/image/resize': lazyWithReload(() => import('./features/image/ImageResizeTool')),
+  '/image/convert': lazyWithReload(() => import('./features/image/ImageConvertTool')),
+  '/image/editor': lazyWithReload(() => import('./features/image/ImageEditorTool')),
+  '/image/watermark': lazyWithReload(() => import('./features/image/ImageWatermarkTool')),
+  '/image/favicon': lazyWithReload(() => import('./features/image/ImageFaviconTool')),
+  '/image/remove-background': lazyWithReload(() => import('./features/image/ImageRemoveBgTool')),
+  '/image/metadata': lazyWithReload(() => import('./features/image/ImageMetadataTool')),
+  '/image/blur': lazyWithReload(() => import('./features/image/ImageBlurTool')),
+  '/image/ocr': lazyWithReload(() => import('./features/image/ImageOcrTool')),
+  '/image/hindi-ocr': lazyWithReload(() => import('./features/image/ImageHindiOcrTool')),
+  '/image/marathi-ocr': lazyWithReload(() => import('./features/image/ImageMarathiOcrTool')),
+  '/qr/qr-generator': lazyWithReload(() => import('./features/utilities/QrGeneratorTool')),
+  '/qr/upi-qr': lazyWithReload(() => import('./features/utilities/UpiQrTool')),
+  '/qr/wifi-qr': lazyWithReload(() => import('./features/utilities/WifiQrTool')),
+  '/qr/contact-qr': lazyWithReload(() => import('./features/utilities/ContactQrTool')),
+  '/qr/qr-reader': lazyWithReload(() => import('./features/utilities/QrReaderTool')),
+  '/qr/barcode-generator': lazyWithReload(() => import('./features/utilities/BarcodeGeneratorTool')),
+  '/utilities/zip': lazyWithReload(() => import('./features/utilities/ZipTool')),
+  '/utilities/word-counter': lazyWithReload(() => import('./features/utilities/WordCounterTool')),
+  '/utilities/base64': lazyWithReload(() => import('./features/utilities/Base64Tool')),
+  '/utilities/age-calculator': lazyWithReload(() => import('./features/utilities/AgeCalculatorTool')),
+  '/utilities/json-formatter': lazyWithReload(() => import('./features/utilities/JsonFormatterTool')),
+  '/utilities/diff-checker': lazyWithReload(() => import('./features/utilities/DiffCheckerTool')),
+  '/private/password-generator': lazyWithReload(() => import('./features/private/PasswordGeneratorTool')),
+  '/private/sha256': lazyWithReload(() => import('./features/private/Sha256Tool')),
+  '/private/clean-url': lazyWithReload(() => import('./features/private/CleanUrlTool')),
 };
 
 // Register lazy-loaded tool pages in src/routeMeta.ts and TOOL_COMPONENTS above.
@@ -100,12 +101,12 @@ export const TOOL_ROUTES: ToolRoute[] = TOOL_ROUTE_META.map((meta) => ({
   component: TOOL_COMPONENTS[meta.path],
 }));
 
-export const PdfToolsPageLazy = lazy(() => import('./features/pdf/PdfToolsPage'));
-export const ConvertToolsPageLazy = lazy(() => import('./components/ConvertToolsPage'));
-export const ImageToolsPageLazy = lazy(() => import('./features/image/ImageToolsPage'));
-export const UtilitiesPageLazy = lazy(() => import('./components/UtilitiesPage'));
-export const MoreToolsPageLazy = lazy(() => import('./components/MoreToolsPage'));
-export const PrivacyToolsPageLazy = lazy(() => import('./components/PrivacyToolsPage'));
+export const PdfToolsPageLazy = lazyWithReload(() => import('./features/pdf/PdfToolsPage'));
+export const ConvertToolsPageLazy = lazyWithReload(() => import('./components/ConvertToolsPage'));
+export const ImageToolsPageLazy = lazyWithReload(() => import('./features/image/ImageToolsPage'));
+export const UtilitiesPageLazy = lazyWithReload(() => import('./components/UtilitiesPage'));
+export const MoreToolsPageLazy = lazyWithReload(() => import('./components/MoreToolsPage'));
+export const PrivacyToolsPageLazy = lazyWithReload(() => import('./components/PrivacyToolsPage'));
 
 const LEGACY_ROUTE_ALIASES: Record<string, string> = {
   '/utilities/qr-generator': '/qr/qr-generator',

@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { AboutPage } from './components/AboutPage';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { GuideArticlePage } from './components/GuideArticlePage';
 import { GuidesPage } from './components/GuidesPage';
 import { HomePage } from './components/HomePage';
@@ -219,7 +220,9 @@ export default function App() {
           onSelectLocale={handleSelectLocale}
         />
         <main>
-          <Suspense fallback={<RouteFallback />}>{renderContent()}</Suspense>
+          <ErrorBoundary resetKey={routePath}>
+            <Suspense fallback={<RouteFallback />}>{renderContent()}</Suspense>
+          </ErrorBoundary>
         </main>
         <ToolSearchDialog
           open={searchOpen}

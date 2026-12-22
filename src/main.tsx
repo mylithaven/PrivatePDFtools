@@ -2,7 +2,14 @@ import {createRoot} from 'react-dom/client';
 import '@fontsource/noto-sans-devanagari/devanagari-400.css';
 import '@fontsource/noto-sans-devanagari/devanagari-600.css';
 import App from './App.tsx';
+import {reloadOnceForChunkError} from './lib/chunkReload';
 import './index.css';
+
+window.addEventListener('vite:preloadError', (event) => {
+  if (reloadOnceForChunkError()) {
+    event.preventDefault();
+  }
+});
 
 createRoot(document.getElementById('root')!).render(<App />);
 

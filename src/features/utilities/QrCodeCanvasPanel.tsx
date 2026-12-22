@@ -12,13 +12,26 @@ const EC_LEVELS: Array<{ id: ErrorCorrectionLevel; label: string }> = [
   { id: 'H', label: 'H (30%)' },
 ];
 
-let qrcodePromise: Promise<typeof import('qrcode')> | null = null;
+type QrCodeApi = typeof import('qrcode');
+type QrCodeModule = QrCodeApi & { default?: QrCodeApi };
 
-function loadQrCode(): Promise<typeof import('qrcode')> {
+let qrcodePromise: Promise<QrCodeApi> | null = null;
+
+function loadQrCode(): Promise<QrCodeApi> {
   if (!qrcodePromise) {
-    qrcodePromise = import('qrcode');
+    qrcodePromise = import('qrcode').then((raw) => {
+      const mod = raw as QrCodeModule;
+      return typeof mod.toCanvas === 'function' ? mod : mod.default ?? mod;
+    });
   }
   return qrcodePromise;
+}
+
+function getShortErrorDetail(err: unknown): string {
+  const raw = err instanceof Error ? err.message : String(err);
+  const clean = raw.replace(/\s+/g, ' ').trim();
+  if (!clean) return 'Unknown error';
+  return clean.length > 120 ? `${clean.slice(0, 117)}…` : clean;
 }
 
 export interface QrCodeCanvasPanelProps {
@@ -86,8 +99,9 @@ export function QrCodeCanvasPanel({
       void (async () => {
         try {
           const QRCode = await loadQrCode();
-          if (cancelled || !canvasRef.current) return;
-          await QRCode.toCanvas(canvasRef.current, trimmed, {
+          const canvas = canvasRef.current;
+          if (cancelled || !canvas) return;
+          await QRCode.toCanvas(canvas, trimmed, {
             width: size,
             margin: marginModules,
             errorCorrectionLevel: ecLevel,
@@ -96,21 +110,27 @@ export function QrCodeCanvasPanel({
               light: bgColor,
             },
           });
+          // qrcode sets inline pixel dimensions (e.g. 512px/1024px) that override Tailwind sizing
+          // and clip the preview. Clear them so CSS scales the entire QR code inside the preview box
+          // while preserving the full backing canvas resolution for PNG downloads.
+          canvas.style.width = '';
+          canvas.style.height = '';
           if (cancelled) return;
           const blob = await new Promise<Blob | null>((resolve) => {
-            canvasRef.current?.toBlob((b) => resolve(b), 'image/png');
+            canvas.toBlob((b) => resolve(b), 'image/png');
           });
           if (!cancelled) {
             setQrBlob(blob);
             setQrError(null);
           }
         } catch (err) {
+          console.error('QR code generation failed:', err);
           if (!cancelled) {
             setQrBlob(null);
             setQrError(
               err instanceof Error && /too big/i.test(err.message)
                 ? 'This data is too long for a QR code at the selected error correction level. Shorten the fields or pick L (7%).'
-                : 'Could not generate QR code for this input.'
+                : `Could not generate QR code (detail: ${getShortErrorDetail(err)})`
             );
           }
         }
@@ -315,13 +335,14 @@ export function QrCodeCanvasPanel({
         style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
       >
         <div
-          className="flex aspect-square w-full max-w-[260px] items-center justify-center overflow-hidden rounded-[var(--radius-md)] border p-2"
+          className="flex aspect-square w-full max-w-[320px] items-center justify-center rounded-[var(--radius-md)] border p-3"
           style={{ backgroundColor: bgColor, borderColor: 'var(--color-border)' }}
         >
           <canvas
             ref={canvasRef}
             aria-label="Generated QR code preview"
-            className={hasValidPayload ? 'block h-auto w-full' : 'hidden'}
+            className={hasValidPayload ? 'block h-full w-full max-h-full max-w-full object-contain' : 'hidden'}
+            style={{ imageRendering: 'pixelated' }}
           />
           {!hasValidPayload && (
             <div
@@ -329,7 +350,7 @@ export function QrCodeCanvasPanel({
               style={{ color: activeError ? '#b45309' : 'var(--color-text-muted)' }}
             >
               <QrCode size={40} strokeWidth={1.25} aria-hidden="true" />
-              <span>{activeError ?? emptyMessage}</span>
+              <span className="break-words">{activeError ?? emptyMessage}</span>
             </div>
           )}
         </div>
