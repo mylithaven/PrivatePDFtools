@@ -13,8 +13,8 @@ import {
   GUIDES_INDEX_PATH,
   buildGuideBreadcrumbJsonLd,
   buildGuidesIndexBreadcrumbJsonLd,
-  findGuideByPath,
-} from './guides/guideContent';
+  findGuideMetaByPath,
+} from './guides/meta';
 import {
   OG_LOCALES,
   buildHreflangAlternates,
@@ -226,7 +226,7 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
     };
   }
 
-  const matchedGuide = findGuideByPath(basePath);
+  const matchedGuide = findGuideMetaByPath(basePath);
   if (matchedGuide) {
     const { title, description } = resolveLocalizedSeo(
       basePath,

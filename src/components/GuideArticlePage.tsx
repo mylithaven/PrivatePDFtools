@@ -1,11 +1,11 @@
 import type { MouseEvent } from 'react';
 import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
-  GUIDE_ENTRIES,
+  GUIDE_META_LIST,
   GUIDES_INDEX_PATH,
   splitGuideTextWithToolLinks,
-  type GuideEntry,
-} from '../guides/guideContent';
+} from '../guides/meta';
+import type { GuideEntry } from '../guides/types';
 import { localizePath, useI18n } from '../i18n';
 import { isModifiedLinkClick } from '../routes';
 
@@ -44,7 +44,7 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
       )
     );
 
-  const otherGuides = GUIDE_ENTRIES.filter((item) => item.path !== guide.path).slice(0, 3);
+  const otherGuides = GUIDE_META_LIST.filter((item) => item.path !== guide.path).slice(0, 3);
 
   return (
     <article className="mx-auto w-full max-w-3xl px-[var(--space-4)] py-[var(--space-8)] md:px-[var(--space-6)] md:py-[var(--space-12)]">

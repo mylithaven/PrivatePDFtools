@@ -1,0 +1,52 @@
+import { findGuideMetaByPath } from './meta';
+import type { GuideEntry, GuideSection } from './types';
+
+type SectionLoader = () => Promise<GuideSection[]>;
+
+const ARTICLE_LOADERS_BY_SLUG: Record<string, SectionLoader> = {
+  'merge-pdfs-without-uploading': () =>
+    import('./articles/merge-pdfs-without-uploading').then((m) => m.sections),
+  'compress-pdf-privately': () =>
+    import('./articles/compress-pdf-privately').then((m) => m.sections),
+  'remove-photo-location-gps': () =>
+    import('./articles/remove-photo-location-gps').then((m) => m.sections),
+  'convert-word-to-pdf-offline': () =>
+    import('./articles/convert-word-to-pdf-offline').then((m) => m.sections),
+  'remove-background-from-photo': () =>
+    import('./articles/remove-background-from-photo').then((m) => m.sections),
+  'is-it-safe-to-use-online-pdf-tools': () =>
+    import('./articles/is-it-safe-to-use-online-pdf-tools').then((m) => m.sections),
+  'reduce-photo-size-to-50kb': () =>
+    import('./articles/reduce-photo-size-to-50kb').then((m) => m.sections),
+  'reduce-pdf-under-200kb': () =>
+    import('./articles/reduce-pdf-under-200kb').then((m) => m.sections),
+  'join-pdfs-for-job-application': () =>
+    import('./articles/join-pdfs-for-job-application').then((m) => m.sections),
+  'resize-signature-image-exam-forms': () =>
+    import('./articles/resize-signature-image-exam-forms').then((m) => m.sections),
+  'hindi-ocr-pdf-and-images': () =>
+    import('./articles/hindi-ocr-pdf-and-images').then((m) => m.sections),
+  'marathi-ocr-pdf-and-images': () =>
+    import('./articles/marathi-ocr-pdf-and-images').then((m) => m.sections),
+  'create-and-scan-qr-codes-privately': () =>
+    import('./articles/create-and-scan-qr-codes-privately').then((m) => m.sections),
+};
+
+const articleCache = new Map<string, Promise<GuideEntry | undefined>>();
+
+export function loadGuideByPath(path: string): Promise<GuideEntry | undefined> {
+  const meta = findGuideMetaByPath(path);
+  if (!meta) {
+    return Promise.resolve(undefined);
+  }
+  const loader = ARTICLE_LOADERS_BY_SLUG[meta.slug];
+  if (!loader) {
+    return Promise.resolve(undefined);
+  }
+  let cached = articleCache.get(meta.slug);
+  if (!cached) {
+    cached = loader().then((sections) => ({ ...meta, sections }));
+    articleCache.set(meta.slug, cached);
+  }
+  return cached;
+}

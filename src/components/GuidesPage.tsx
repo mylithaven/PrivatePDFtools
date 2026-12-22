@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
-import { GUIDE_ENTRIES } from '../guides/guideContent';
+import { GUIDE_META_LIST } from '../guides/meta';
 import { isModifiedLinkClick } from '../routes';
 
 export interface GuidesPageProps {
@@ -42,7 +42,7 @@ export function GuidesPage({ onNavigate }: GuidesPageProps) {
       </header>
 
       <ul className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
-        {GUIDE_ENTRIES.map((guide) => (
+        {GUIDE_META_LIST.map((guide) => (
           <li key={guide.path} className="min-w-0">
             <a
               href={guide.path}

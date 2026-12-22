@@ -17,8 +17,8 @@
 - **PDF to Images** (`/pdf/to-images`): Export pages one at a time as JPG, PNG, or WebP at 72, 150, 200, or 300 DPI (ZIP for multi-page documents).
 - **View or Remove PDF Info** (`/pdf/metadata`): View title, author, subject, creator, producer, creation/modification dates, and page count; clear selected Info dictionary fields.
 - **Watermark & Page Numbers** (`/pdf/watermark`): Add text watermarks (opacity, size, rotation, position) and page numbers (position, start number, format) with a page range selector.
-- **Sign PDF** (`/pdf/sign`): Draw a signature, add text or today’s date, place it on any page, and save.
-- **Redact PDF** (`/pdf/redact`): Black out sensitive details permanently. Redacted pages are flattened into images so hidden text is removed; untouched pages stay as they are.
+- **Sign PDF** (`/pdf/sign`): Draw a signature, add text or today’s date, place and resize it on any page, and save.
+- **Redact PDF** (`/pdf/redact`): Black out sensitive details permanently. Redacted pages are flattened into images so hidden text is removed; untouched pages keep selectable text (pages with filled form values are flattened to images so values remain visible) while links, comments, and unflattened form fields are stripped.
 - **Unlock PDF** (`/pdf/unlock`): Remove password protection from a PDF you know the password for using local `qpdf-wasm` (~1.3 MB); text, fonts, and links stay selectable.
 - **Text to PDF** (`/pdf/text-to-pdf`): Paste text or upload a `.txt` file, set font size, margins, and A4/Letter size with automatic line wrapping and page breaks.
 - **PDF to Text** (`/pdf/to-text`): Extract selectable text with `pdf.js`, toggle page headers, and copy or download `.txt`.
@@ -29,9 +29,9 @@
 
 ## Convert Tools
 
-- **Word to PDF** (`/convert/word-to-pdf`): Convert `.docx` Word documents to PDF locally using `mammoth` and `pdf-lib` (basic layout; standard Helvetica font).
 - **PDF to Word** (`/convert/pdf-to-word`): Extract text from a PDF into a `.docx` file locally using `pdf.js` and `docx` (text only; layout and images are not preserved).
-- **Markdown to PDF** (`/convert/markdown-to-pdf`): Paste Markdown or upload a `.md` file, preview it live, and export a PDF with basic layout.
+- **Word to PDF** (`/convert/word-to-pdf`): Convert `.docx` Word documents to PDF locally using `mammoth` and `pdf-lib` (basic layout; standard Helvetica font).
+- **Markdown to PDF** (`/convert/markdown-to-pdf`): Paste Markdown or upload a `.md` file, preview it live, and export a PDF with basic layout and clickable links (`http`/`https`/`mailto`).
 
 ## Image Tools
 
@@ -52,11 +52,32 @@
 
 - **QR Code Generator** (`/qr/qr-generator`): Create downloadable static PNG QR codes locally using `qrcode` (256, 512, 768, or 1024 px; error correction L/M/Q/H; custom colors and quiet margin; no tracking redirects).
 - **QR Code Reader** (`/qr/qr-reader`): Scan and decode QR codes from uploaded images or live camera frames using the browser's built-in `BarcodeDetector` API.
+- **UPI QR Code Generator** (`/qr/upi-qr`): Create a static `upi://pay` PNG QR code from a UPI ID, payee name, optional INR amount, and note.
+- **Wi-Fi QR Code Generator** (`/qr/wifi-qr`): Generate a scannable `WIFI:` PNG QR code for WPA/WPA2/WPA3, WEP, or open networks (with hidden-network toggle).
+- **Contact QR Code Generator (vCard)** (`/qr/contact-qr`): Generate a vCard 3.0 PNG QR code with name, phone, email, and postal address.
+- **Barcode Generator (Code 128 & EAN-13)** (`/qr/barcode-generator`): Generate Code 128 and EAN-13 barcodes via dynamically imported `JsBarcode`, validate the EAN-13 check digit (with one-click fix), and download as PNG or SVG.
+
+## Utilities
+
+- **ZIP Create & Extract** (`/utilities/zip`): Pack multiple files into a downloadable ZIP archive or open an unencrypted `.zip` to list and download individual files using `JSZip`.
+- **Word & Character Counter** (`/utilities/word-counter`): Live counts for words, characters, sentences, paragraphs, lines, and reading time (Unicode/Devanagari aware), plus UPPER/lower/Title case conversion, extra-space cleanup, and common form-limit meters.
+- **Base64 Encoder & Decoder** (`/utilities/base64`): Encode and decode UTF-8 text (including Hindi, Marathi, and emoji) or files/images to Base64/data URIs and back, with URL-safe mode.
+- **Age Calculator** (`/utilities/age-calculator`): Exact age in years, months, and days on any cutoff date with leap-year handling and optional min/max age checks for exam or job forms.
+- **JSON Formatter & Validator** (`/utilities/json-formatter`): Format, minify, validate (using `JSON.parse` only, never `eval`), recursively sort keys, copy/download `.json`, and show exact error line and column.
+- **Text Diff Checker** (`/utilities/diff-checker`): Line and inline word-level diff with ignore-case and ignore-whitespace toggles.
+
+## Privacy Tools
+
+- **Password Generator** (`/private/password-generator`): Generate unbiased random passwords or multi-word passphrases in memory using `crypto.getRandomValues` (never saved, logged, or sent).
+- **SHA-256 Hash Generator & Verifier** (`/private/sha256`): Compute SHA-256 checksums for files or UTF-8 text using Web Crypto (`crypto.subtle.digest`) and verify against an expected hash; warns before hashing files over 250 MB with a **Continue anyway** option and catches memory errors cleanly.
+- **Clean URL (Remove Tracking)** (`/private/clean-url`): Parse URLs purely as text (never fetched or opened), strip tracking parameters (`utm_*`, `fbclid`, `gclid`, `msclkid`, `igshid`, `mc_cid`, `mc_eid`, and others), keep original parameter encoding, order, and `#fragment` intact, and toggle individual parameters back on.
 
 ## App & Safeguards
 
-- Dedicated `/guides` walkthrough pages covering privacy verification, file-size limits, OCR (English, Hindi, and Marathi), and QR tools.
-- File size warnings above 50 MB per file and 200 MB total (with **Continue anyway**), plus a warning above 50 megapixels for decoded images.
+- Dedicated `/guides` walkthrough pages (13 lazy-loaded articles) covering privacy verification, file-size limits, OCR (English, Hindi, and Marathi), and QR tools.
+- Lazy-loaded tool info copy (grouped by category), lazy-loaded Hindi (`hi`) and Marathi (`mr`) UI dictionaries, and split search keyword lists.
+- Pure-logic and redaction unit tests runnable via `npm test` (`tsx --test "src/**/*.test.ts"`).
+- File size warnings above 50 MB per file and 200 MB total (with **Continue anyway**), plus a warning above 50 megapixels for decoded images and 250 MB for SHA-256 hashing.
 - `public/_headers` with strict CSP (`'wasm-unsafe-eval'` included for local WebAssembly), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Permissions-Policy`.
 - `public/manifest.json`, icons, `public/sw.js` (registered in production builds), and an online/offline status indicator.
 
@@ -65,10 +86,16 @@
 - **No adding passwords to PDFs:** Password-protecting/encrypting an output PDF is not supported in the browser version. Unlocking an encrypted PDF uses local `qpdf-wasm` and keeps text, fonts, and links selectable.
 - **Basic document conversions:** Word to PDF and Markdown to PDF produce basic layouts; complex formatting, fonts, headers, and footers may differ. PDF to Word keeps text only. PowerPoint and Excel conversions are not supported.
 - **Metadata removal is not guaranteed complete:** Clearing PDF Info fields does not strip metadata embedded elsewhere in the PDF structure (such as XMP streams or object metadata). Image metadata removal re-encodes pixels through a canvas, which re-compresses lossy formats and bakes in EXIF orientation.
-- **Redact PDF flattening:** Redacted pages are converted to images so hidden text is permanently removed (text cannot be selected on those pages); untouched pages remain unchanged.
+- **Redact PDF flattening:** Redacted pages are converted to images so hidden text is permanently removed (text cannot be selected on those pages); untouched pages keep selectable text (unless they have filled form values) and annotations/links/unflattened form fields are stripped.
 - **Device memory limits:** Very large files, long PDFs, or high-DPI / high-megapixel images can fail or run slowly depending on browser and device RAM.
 - **OCR limits:** OCR supports **English (`eng`), Hindi (`hin`), and Marathi (`mar`)** via dedicated PDF and Image OCR tools; other languages are not supported yet. Accuracy depends on scan quality, contrast, and font clarity (especially for Devanagari matras and conjuncts). First use downloads the local worker, WASM cores, and that tool's language data from `/tesseract/` on the app host (~13–14 MB total offline cache per language; trained data is ~2.9 MB EN, ~1.4 MB HI, ~1.9 MB MR).
 - **Background removal limits:** Works best on people and portraits, downloads the local AI model and ONNX Runtime on first use, and may be slow on phones.
 - **QR Code Reader browser support:** Relies on the browser's built-in `BarcodeDetector` API, which is not supported in every browser (for example, desktop Firefox).
+- **Barcode Generator limits:** Printed barcodes do not give you a registered retail product number (GS1), and scanning depends on print quality and contrast.
+- **ZIP limits:** Password-protected or encrypted ZIP archives are not supported.
+- **Base64 is not encryption:** Anyone can decode Base64 immediately; do not use it to hide passwords or secrets.
+- **Clean URL limits:** Shortened links (like `bit.ly`) cannot be unwrapped without a network request and are not supported.
+- **SHA-256 limits:** Files are read into browser memory (files over 250 MB trigger a warning and may fail on phones). A hash match is meaningful only if the expected hash came from a trusted source.
+- **Age Calculator notice:** Always verify exact cutoff dates, leap-day rules, and relaxations against the official exam or job notification.
 - **Text to PDF / Sign PDF / Word to PDF font:** Uses `pdf-lib`'s standard Helvetica (WinAnsi encoding); unsupported characters (such as non-Latin scripts or emojis) are replaced with `?`.
 - **Untested deployment features:** Live host headers (`public/_headers`) and full offline / airplane-mode behavior require verification on the deployed host.

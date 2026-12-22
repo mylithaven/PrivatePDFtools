@@ -1,7 +1,5 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { en, type TranslationKey } from './en';
-import { hi } from './hi';
-import { mr } from './mr';
 import {
   DEFAULT_LOCALE,
   HREFLANG_CODES,
@@ -22,11 +20,41 @@ import {
   type LocaleSeoEntry,
 } from './seo';
 
-const DICTIONARIES: Record<Locale, Partial<Record<TranslationKey, string>>> = {
+type TranslationDictionary = Partial<Record<TranslationKey, string>>;
+
+const loadedDictionaries: Partial<Record<Locale, TranslationDictionary>> = {
   en,
-  hi,
-  mr,
 };
+
+const pendingLoads: Partial<Record<Locale, Promise<TranslationDictionary>>> = {};
+
+export function loadLocaleDictionary(locale: Locale): Promise<TranslationDictionary> {
+  const existing = loadedDictionaries[locale];
+  if (existing) {
+    return Promise.resolve(existing);
+  }
+  const pending = pendingLoads[locale];
+  if (pending) {
+    return pending;
+  }
+
+  let promise: Promise<TranslationDictionary>;
+  if (locale === 'hi') {
+    promise = import('./hi').then((m) => m.hi);
+  } else if (locale === 'mr') {
+    promise = import('./mr').then((m) => m.mr);
+  } else {
+    return Promise.resolve(en);
+  }
+
+  const tracked = promise.then((dict) => {
+    loadedDictionaries[locale] = dict;
+    delete pendingLoads[locale];
+    return dict;
+  });
+  pendingLoads[locale] = tracked;
+  return tracked;
+}
 
 let currentLocale: Locale = DEFAULT_LOCALE;
 
@@ -40,10 +68,10 @@ export function getCurrentLocale(): Locale {
 
 /**
  * Looks up a translation key in the specified (or active) locale,
- * falling back to English whenever a key is missing or blank.
+ * falling back to English whenever a key is missing, blank, or not yet loaded.
  */
 export function t(key: TranslationKey, locale: Locale = currentLocale): string {
-  const dict = DICTIONARIES[locale];
+  const dict = loadedDictionaries[locale];
   const value = dict?.[key];
   return value !== undefined && value !== '' ? value : en[key];
 }
@@ -65,12 +93,30 @@ export interface I18nProviderProps {
 
 export function I18nProvider({ locale, children }: I18nProviderProps) {
   setCurrentLocale(locale);
+  const [, setDictVersion] = useState(0);
+  const isLoaded = Boolean(loadedDictionaries[locale]);
+
+  useEffect(() => {
+    if (locale === 'en' || loadedDictionaries[locale]) {
+      return;
+    }
+    let active = true;
+    loadLocaleDictionary(locale).then(() => {
+      if (active) {
+        setDictVersion((v) => v + 1);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [locale]);
+
   const value = useMemo<I18nContextValue>(
     () => ({
       locale,
       t: (key: TranslationKey) => t(key, locale),
     }),
-    [locale]
+    [locale, isLoaded]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
@@ -92,11 +138,9 @@ export {
   en,
   getLocaleFromPath,
   hasTranslatedSeo,
-  hi,
   isLocalePublished,
   isRouteIndexable,
   localizePath,
-  mr,
   resolveLocalizedSeo,
   stripLocalePrefix,
 };

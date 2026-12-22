@@ -12,8 +12,11 @@ import { RouteFallback } from './components/RouteFallback';
 import { ToolInfoSection } from './components/ToolInfoSection';
 import { ToolSearchDialog } from './components/ToolSearchDialog';
 import { IMAGE_TOOL_CONTENT } from './features/image/imageToolContent';
-import { PDF_TOOL_CONTENT } from './features/pdf/pdfToolContent';
-import { GUIDES_INDEX_PATH, findGuideByPath } from './guides/guideContent';
+import { loadPdfToolContent, hasLazyPdfToolContent } from './features/pdf/pdfToolContent/loader';
+import type { ToolGuideContent } from './features/pdf/pdfToolContent/types';
+import { loadGuideByPath } from './guides/loadGuide';
+import { GUIDES_INDEX_PATH, findGuideMetaByPath } from './guides/meta';
+import type { GuideEntry } from './guides/types';
 import {
   I18nProvider,
   getLocaleFromPath,
@@ -40,10 +43,52 @@ import {
 export default function App() {
   const { path, navigate } = useHashRoute();
   const [searchOpen, setSearchOpen] = useState(false);
+  const [loadedToolGuide, setLoadedToolGuide] = useState<{
+    path: string;
+    content: ToolGuideContent | undefined;
+  } | null>(null);
+  const [loadedGuide, setLoadedGuide] = useState<{
+    path: string;
+    entry: GuideEntry | undefined;
+  } | null>(null);
   const locale = getLocaleFromPath(path);
   const routePath = stripLocalePrefix(path);
   const activeNav = getNavItemForPath(routePath);
+  const matchedTool = findToolRoute(routePath);
+  const matchedGuideMeta = matchedTool ? undefined : findGuideMetaByPath(routePath);
   useSeo(getSeoForPath(routePath, locale));
+
+  useEffect(() => {
+    const toolPath = matchedTool?.path;
+    if (!toolPath || !hasLazyPdfToolContent(toolPath)) {
+      return;
+    }
+    let active = true;
+    loadPdfToolContent(toolPath).then((content) => {
+      if (active) {
+        setLoadedToolGuide({ path: toolPath, content });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [matchedTool?.path]);
+
+  useEffect(() => {
+    const guidePath = matchedGuideMeta?.path;
+    if (!guidePath) {
+      return;
+    }
+    let active = true;
+    loadGuideByPath(guidePath).then((entry) => {
+      if (active) {
+        setLoadedGuide({ path: guidePath, entry });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [matchedGuideMeta?.path]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -96,11 +141,13 @@ export default function App() {
   };
 
   const renderContent = () => {
-    const matchedTool = findToolRoute(routePath);
     if (matchedTool) {
       const ToolComponent = matchedTool.component;
       const backPath = getToolSection(matchedTool).path;
-      const guide = PDF_TOOL_CONTENT[matchedTool.path] ?? IMAGE_TOOL_CONTENT[matchedTool.path];
+      const guide =
+        loadedToolGuide?.path === matchedTool.path
+          ? loadedToolGuide.content
+          : IMAGE_TOOL_CONTENT[matchedTool.path];
       const relatedTools = getRelatedTools(matchedTool, 4);
       return (
         <>
@@ -143,9 +190,12 @@ export default function App() {
       return <GuidesPage onNavigate={navigateInLocale} />;
     }
 
-    const matchedGuide = findGuideByPath(routePath);
-    if (matchedGuide) {
-      return <GuideArticlePage guide={matchedGuide} onNavigate={navigateInLocale} />;
+    if (matchedGuideMeta) {
+      const entry = loadedGuide?.path === matchedGuideMeta.path ? loadedGuide.entry : undefined;
+      if (!entry) {
+        return <RouteFallback />;
+      }
+      return <GuideArticlePage guide={entry} onNavigate={navigateInLocale} />;
     }
 
     if (routePath === '/privacy') {

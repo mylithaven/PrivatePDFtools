@@ -1,5 +1,5 @@
-import { hiSeo } from './hi';
-import { mrSeo } from './mr';
+import { hiSeo } from './hiSeo';
+import { mrSeo } from './mrSeo';
 
 export type Locale = 'en' | 'hi' | 'mr';
 
