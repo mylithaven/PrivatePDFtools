@@ -33,6 +33,16 @@ import {
   type AlternateLink,
   type Locale,
 } from './src/i18n/seo';
+import {
+  HOME_INTRO_HEADING,
+  HOME_INTRO_PARAGRAPHS,
+  buildHomeJsonLd,
+} from './src/lib/homeSeo';
+import {
+  HOME_INTRO_HEADING,
+  HOME_INTRO_PARAGRAPHS,
+  buildHomeJsonLd,
+} from './src/lib/homeSeo';
 
 function escapeHtml(value: string): string {
   return value
@@ -76,6 +86,20 @@ function renderPrerenderNavbar(locale: Locale): string {
     )
     .join('');
   return `<header class="prerender-header"><div class="prerender-header-inner"><a href="${escapeHtml(localizePath('/', locale))}" class="prerender-brand"><img src="/favicon.ico" alt="" width="24" height="24" class="prerender-brand-icon" /><span>Private Toolkit</span></a><nav aria-label="Primary" class="prerender-nav">${linksHtml}</nav></div></header>`;
+}
+
+function renderHomeIntroHtml(): string {
+  const paragraphs = HOME_INTRO_PARAGRAPHS.map(
+    (p) => `<p class="prerender-article-p">${escapeHtml(p)}</p>`
+  ).join('');
+  return `<section aria-labelledby="home-intro-heading" class="prerender-card prerender-card-padded"><h2 id="home-intro-heading" class="prerender-section-heading">${escapeHtml(HOME_INTRO_HEADING)}</h2>${paragraphs}</section>`;
+}
+
+function renderHomeIntroHtml(): string {
+  const paragraphs = HOME_INTRO_PARAGRAPHS.map(
+    (p) => `<p class="prerender-article-p">${escapeHtml(p)}</p>`
+  ).join('');
+  return `<section aria-labelledby="home-intro-heading" class="prerender-card prerender-card-padded"><h2 id="home-intro-heading" class="prerender-section-heading">${escapeHtml(HOME_INTRO_HEADING)}</h2>${paragraphs}</section>`;
 }
 
 function renderGuidesIndexHtml(): string {
@@ -432,6 +456,12 @@ export default defineConfig(() => {
                 seoDescription: description,
                 noindex: !indexable,
                 alternates: indexable ? hreflangAlternates : [],
+                ...(base.path === '/' && locale === 'en'
+                  ? {
+                      bodyHtml: renderHomeIntroHtml(),
+                      jsonLd: buildHomeJsonLd(SITE_URL),
+                    }
+                  : {}),
               };
             });
           });
@@ -516,6 +546,23 @@ self.addEventListener('activate', (event) => {
   );
 });
 `);
+          });
+        },
+      },
+      // Dev-only security headers so the preview iframe, Vite inline scripts,
+      // and dev websockets run normally while public/_headers stays strict for production.
+      {
+        name: 'dev-security-headers',
+        apply: 'serve',
+        configureServer(server) {
+          server.middlewares.use((_req, res, next) => {
+            res.setHeader(
+              'Content-Security-Policy',
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self' ws: wss:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors *"
+            );
+            res.setHeader('X-Content-Type-Options', 'nosniff');
+            res.setHeader('Referrer-Policy', 'no-referrer');
+            next();
           });
         },
       },

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent, type MouseEvent } from 'react';
 import type { NavItemId } from './components/Navbar';
 import { lazyWithReload } from './lib/chunkReload';
+import { buildHomeJsonLd } from './lib/homeSeo';
 import { type UseSeoOptions } from './lib/seo';
 import {
   SITE_URL,
@@ -262,9 +263,11 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
       noindex: !indexable,
       alternates,
       jsonLd:
-        staticPage.path === GUIDES_INDEX_PATH
-          ? buildGuidesIndexBreadcrumbJsonLd(SITE_URL)
-          : undefined,
+        staticPage.path === '/' && locale === 'en'
+          ? buildHomeJsonLd(SITE_URL)
+          : staticPage.path === GUIDES_INDEX_PATH
+            ? buildGuidesIndexBreadcrumbJsonLd(SITE_URL)
+            : undefined,
     };
   }
 
