@@ -7,7 +7,7 @@ export const DEFAULT_LOCALE: Locale = 'en';
 
 export const LOCALES: readonly Locale[] = ['en', 'hi', 'mr'] as const;
 
-export const LOCALES_PUBLISHED: readonly Locale[] = ['en'] as const;
+export const LOCALES_PUBLISHED: readonly Locale[] = ['en', 'hi', 'mr'] as const;
 
 export const LOCALE_LABELS: Record<Locale, string> = {
   en: 'English',

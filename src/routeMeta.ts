@@ -768,6 +768,19 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Count words, characters (with and without spaces), sentences, paragraphs, and reading time directly in your browser. Includes UPPER/lower/Title case conversion, extra-space cleanup, and common form-limit meters.',
   },
   {
+    path: '/utilities/base64',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'Base64 Encoder & Decoder',
+    description: 'Encode or decode UTF-8 text (including Hindi & Marathi) and convert files or images to Base64 and back, with a URL-safe option.',
+    keywords: ['base64', 'base64 encode', 'base64 decode', 'url safe base64', 'data uri', 'image to base64', 'file to base64', 'utf-8 base64'],
+    seoTitle: 'Base64 Encoder & Decoder (Text, File, Image, URL-Safe) - No Upload | Private Toolkit',
+    seoDescription:
+      'Encode and decode UTF-8 text (including Hindi and Marathi) or convert files and images to Base64 and back locally in your browser with URL-safe support. Base64 is not encryption.',
+    staticDescription:
+      'Encode or decode UTF-8 text (English, Hindi, Marathi, emoji) and convert files or images to Base64 or data URIs and back directly in browser memory with URL-safe support. Note: Base64 is not encryption.',
+  },
+  {
     path: '/private/password-generator',
     category: 'private',
     group: 'Privacy Tools',
@@ -779,6 +792,19 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Generate strong random passwords or multi-word passphrases locally in browser memory using crypto.getRandomValues. Passwords are never saved, logged, or sent.',
     staticDescription:
       'Create unbiased random passwords (with custom length, symbols, and ambiguous-character filtering) or readable passphrases using crypto.getRandomValues. Generated in memory and never saved or sent.',
+  },
+  {
+    path: '/private/sha256',
+    category: 'private',
+    group: 'Privacy Tools',
+    title: 'SHA-256 Hash Generator & Verifier',
+    description: 'Compute SHA-256 hashes for files or text using Web Crypto (crypto.subtle.digest) and verify against an expected hash.',
+    keywords: ['sha256', 'sha-256', 'hash', 'checksum', 'verify hash', 'file hash', 'crypto subtle digest', 'integrity check'],
+    seoTitle: 'SHA-256 Hash Generator & Verifier (File & Text) - No Upload | Private Toolkit',
+    seoDescription:
+      'Pick a file or paste text to calculate its SHA-256 hash locally using Web Crypto (crypto.subtle.digest) and check if it matches an expected checksum. Zero uploads.',
+    staticDescription:
+      'Compute SHA-256 checksums for files or UTF-8 text directly in browser memory using Web Crypto and compare against an expected hash. A match is meaningful only if the expected hash came from a trusted source.',
   },
 ];
 

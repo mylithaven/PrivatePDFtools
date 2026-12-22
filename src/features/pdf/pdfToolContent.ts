@@ -810,6 +810,56 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  '/private/sha256': {
+    steps: [
+      'Choose File to pick any file from your device, or switch to Text and paste your text.',
+      'Copy the computed 64-character SHA-256 hash (toggle Uppercase if needed).',
+      'Optionally paste an expected hash to see instantly whether it shows “Match” or “Does not match”.',
+    ],
+    privacyLines: [
+      'Hashing runs strictly inside your browser memory using Web Crypto (crypto.subtle.digest).',
+      'No files, text, or hashes are uploaded, stored, or sent anywhere. A match is meaningful only if the expected hash came from a trusted source.',
+    ],
+    faqs: [
+      {
+        question: 'Why does a large file sometimes fail on a phone?',
+        answer: 'The browser reads the file into memory at once to pass it to crypto.subtle.digest. Very large files can hit memory limits on mobile devices.',
+      },
+      {
+        question: 'Does letter case matter when verifying an expected hash?',
+        answer: 'No. Comparison trims surrounding spaces and ignores uppercase vs. lowercase letters.',
+      },
+      {
+        question: 'Can a SHA-256 match prove a file is safe on its own?',
+        answer: 'Only if the expected hash came from a trusted source (for example, an official download page over HTTPS). Comparing against an untrusted hash proves nothing.',
+      },
+    ],
+  },
+  '/utilities/base64': {
+    steps: [
+      'Pick Text (UTF-8) to encode or decode text (English, Hindi, Marathi, or emoji), or switch to File / Image.',
+      'Toggle URL-safe if you need - and _ instead of + and / without trailing = padding.',
+      'Copy the Base64 result, swap direction in place, or download the decoded file directly.',
+    ],
+    privacyLines: [
+      'All encoding and decoding happen inside your browser memory with zero network calls.',
+      'Base64 is not encryption—anyone can decode it immediately, so never use it to hide passwords or secrets.',
+    ],
+    faqs: [
+      {
+        question: 'Does Base64 encoding here support Hindi and Marathi text?',
+        answer: 'Yes. Text is encoded and decoded as UTF-8 bytes with TextEncoder and TextDecoder, so Devanagari scripts and emoji round-trip cleanly.',
+      },
+      {
+        question: 'What is URL-safe Base64?',
+        answer: 'It replaces + with -, replaces / with _, and strips trailing = padding so the string can safely sit inside URLs or filenames.',
+      },
+      {
+        question: 'Is Base64 safe for protecting passwords or private documents?',
+        answer: 'No. Base64 is only a text representation of binary data, not encryption. It provides zero secrecy.',
+      },
+    ],
+  },
   '/pdf/crop': {
     steps: [
       'Choose a PDF file to display a page thumbnail (use Previous/Next to preview any page).',

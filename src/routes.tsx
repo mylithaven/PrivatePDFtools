@@ -84,7 +84,9 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/qr/qr-reader': lazy(() => import('./features/utilities/QrReaderTool')),
   '/utilities/zip': lazy(() => import('./features/utilities/ZipTool')),
   '/utilities/word-counter': lazy(() => import('./features/utilities/WordCounterTool')),
+  '/utilities/base64': lazy(() => import('./features/utilities/Base64Tool')),
   '/private/password-generator': lazy(() => import('./features/private/PasswordGeneratorTool')),
+  '/private/sha256': lazy(() => import('./features/private/Sha256Tool')),
 };
 
 // Register lazy-loaded tool pages in src/routeMeta.ts and TOOL_COMPONENTS above.
