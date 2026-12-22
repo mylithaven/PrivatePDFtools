@@ -81,7 +81,9 @@ function isTrackingParam(key: string): boolean {
 interface ParsedParam {
   id: string;
   key: string;
+  matchKey: string;
   value: string;
+  hasEquals: boolean;
   isTracking: boolean;
 }
 
@@ -146,37 +148,60 @@ function parseAndCleanUrl(rawInput: string, keptTrackingKeys: Set<string>): Pars
   const params: ParsedParam[] = [];
   const removedParams: ParsedParam[] = [];
   const keptParams: ParsedParam[] = [];
-  const nextSearch = new URLSearchParams();
+  const keptRawSegments: string[] = [];
 
-  let index = 0;
-  for (const [key, value] of parsed.searchParams.entries()) {
-    const tracking = isTrackingParam(key);
-    const param: ParsedParam = {
-      id: `${index}-${key}`,
-      key,
-      value,
-      isTracking: tracking,
-    };
-    index += 1;
-    params.push(param);
+  // Split raw URL text directly so base, encoding, parameter order, "=" presence,
+  // and #fragment are preserved verbatim without URL/URLSearchParams normalization.
+  const hashIndex = trimmed.indexOf('#');
+  const fragment = hashIndex >= 0 ? trimmed.slice(hashIndex) : '';
+  const beforeHash = hashIndex >= 0 ? trimmed.slice(0, hashIndex) : trimmed;
 
-    const lowerKey = key.toLowerCase();
-    const shouldKeep = !tracking || keptTrackingKeys.has(lowerKey);
-    if (shouldKeep) {
-      keptParams.push(param);
-      nextSearch.append(key, value);
-    } else {
-      removedParams.push(param);
+  const queryIndex = beforeHash.indexOf('?');
+  const base = queryIndex >= 0 ? beforeHash.slice(0, queryIndex) : beforeHash;
+  const rawQuery = queryIndex >= 0 ? beforeHash.slice(queryIndex + 1) : '';
+
+  if (queryIndex >= 0 && rawQuery.length > 0) {
+    const rawSegments = rawQuery.split('&');
+    for (let i = 0; i < rawSegments.length; i += 1) {
+      const rawSegment = rawSegments[i];
+      if (!rawSegment) continue;
+
+      const eqIndex = rawSegment.indexOf('=');
+      const hasEquals = eqIndex >= 0;
+      const rawKey = hasEquals ? rawSegment.slice(0, eqIndex) : rawSegment;
+      const rawValue = hasEquals ? rawSegment.slice(eqIndex + 1) : '';
+
+      let decodedKey = rawKey;
+      try {
+        decodedKey = decodeURIComponent(rawKey.replace(/\+/g, ' '));
+      } catch {
+        decodedKey = rawKey;
+      }
+      const matchKey = decodedKey.toLowerCase();
+
+      const tracking = isTrackingParam(decodedKey);
+      const param: ParsedParam = {
+        id: `${i}-${rawKey}`,
+        key: rawKey,
+        matchKey,
+        value: rawValue,
+        hasEquals,
+        isTracking: tracking,
+      };
+      params.push(param);
+
+      const shouldKeep = !tracking || keptTrackingKeys.has(matchKey);
+      if (shouldKeep) {
+        keptParams.push(param);
+        keptRawSegments.push(rawSegment);
+      } else {
+        removedParams.push(param);
+      }
     }
   }
 
-  const cleanObj = new URL(parsed.toString());
-  cleanObj.search = nextSearch.toString();
-
-  let cleanedUrl = cleanObj.toString();
-  if (!hasScheme) {
-    cleanedUrl = cleanedUrl.replace(/^https:\/\//i, '');
-  }
+  const nextQuery = keptRawSegments.join('&');
+  const cleanedUrl = nextQuery ? `${base}?${nextQuery}${fragment}` : `${base}${fragment}`;
 
   return {
     error: null,
@@ -202,7 +227,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
   const trackingParamNames = useMemo(() => {
     const names = new Set<string>();
     for (const p of result.params) {
-      if (p.isTracking) names.add(p.key.toLowerCase());
+      if (p.isTracking) names.add(p.matchKey);
     }
     return names;
   }, [result.params]);
@@ -436,7 +461,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                           <span className="font-semibold" style={{ color: 'var(--color-error)' }}>
                             {p.key}
                           </span>
-                          {p.value && (
+                          {p.hasEquals && (
                             <span style={{ color: 'var(--color-text-muted)' }}>={p.value}</span>
                           )}
                         </div>
@@ -447,7 +472,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                           <input
                             type="checkbox"
                             checked={false}
-                            onChange={() => toggleKeepParam(p.key)}
+                            onChange={() => toggleKeepParam(p.matchKey)}
                             className="h-3.5 w-3.5 accent-[var(--color-accent)]"
                           />
                           <span>Keep</span>
@@ -490,7 +515,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                           <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
                             {p.key}
                           </span>
-                          {p.value && (
+                          {p.hasEquals && (
                             <span style={{ color: 'var(--color-text-muted)' }}>={p.value}</span>
                           )}
                         </div>
@@ -502,7 +527,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                             <input
                               type="checkbox"
                               checked
-                              onChange={() => toggleKeepParam(p.key)}
+                              onChange={() => toggleKeepParam(p.matchKey)}
                               className="h-3.5 w-3.5 accent-[var(--color-accent)]"
                             />
                             <span>Keep</span>
