@@ -18,6 +18,7 @@ import {
 import {
   OG_LOCALES,
   buildHreflangAlternates,
+  isRouteIndexable,
   localizePath,
   resolveLocalizedSeo,
   stripLocalePrefix,
@@ -195,7 +196,8 @@ export function findToolRoute(path: string): ToolRoute | undefined {
 export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOptions {
   const basePath = stripLocalePrefix(path);
   const localizedPath = localizePath(basePath, locale);
-  const alternates = buildHreflangAlternates(SITE_URL, basePath);
+  const indexable = isRouteIndexable(basePath, locale);
+  const alternates = indexable ? buildHreflangAlternates(SITE_URL, basePath) : [];
   const ogLocale = OG_LOCALES[locale];
 
   const matchedTool = findToolRoute(basePath);
@@ -211,6 +213,7 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
       description,
       path: localizedPath,
       ogLocale,
+      noindex: !indexable,
       alternates,
       jsonLd: [buildToolWebAppJsonLd(matchedTool), buildToolBreadcrumbJsonLd(matchedTool)],
     };
@@ -229,6 +232,7 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
       description,
       path: localizedPath,
       ogLocale,
+      noindex: !indexable,
       alternates,
       jsonLd: buildGuideBreadcrumbJsonLd(SITE_URL, matchedGuide),
     };
@@ -247,6 +251,7 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
       description,
       path: localizedPath,
       ogLocale,
+      noindex: !indexable,
       alternates,
       jsonLd:
         staticPage.path === GUIDES_INDEX_PATH

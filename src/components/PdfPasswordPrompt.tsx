@@ -1,5 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Lock } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 export interface PdfPasswordPromptProps {
   fileName?: string;
@@ -13,9 +14,11 @@ export function PdfPasswordPrompt({
   fileName,
   error,
   busy = false,
-  note = 'The password is used only in memory to unlock this file and is never stored or logged.',
+  note,
   onSubmit,
 }: PdfPasswordPromptProps) {
+  const { t } = useI18n();
+  const resolvedNote = note ?? t('passwordPrompt.defaultNote');
   const inputId = useId();
   const [value, setValue] = useState('');
   const [visible, setVisible] = useState(false);
@@ -49,13 +52,15 @@ export function PdfPasswordPrompt({
             className="block font-medium"
             style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
           >
-            {fileName ? `Password required for ${fileName}` : 'This PDF is password-protected'}
+            {fileName
+              ? `${t('passwordPrompt.labelWithFilePrefix')}${fileName}`
+              : t('passwordPrompt.labelDefault')}
           </label>
           <p
             className="mt-0.5 leading-snug"
             style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
           >
-            {note}
+            {resolvedNote}
           </p>
         </div>
       </div>
@@ -70,7 +75,7 @@ export function PdfPasswordPrompt({
             disabled={busy}
             autoComplete="off"
             spellCheck={false}
-            placeholder="Enter PDF password"
+            placeholder={t('passwordPrompt.placeholder')}
             className="min-h-[44px] w-full rounded-[var(--radius-md)] border pl-[var(--space-3)] pr-12 text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -83,7 +88,7 @@ export function PdfPasswordPrompt({
             type="button"
             onClick={() => setVisible((v) => !v)}
             disabled={busy}
-            aria-label={visible ? 'Hide password' : 'Show password'}
+            aria-label={visible ? t('passwordPrompt.hidePassword') : t('passwordPrompt.showPassword')}
             className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-50"
             style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
           >
@@ -105,7 +110,7 @@ export function PdfPasswordPrompt({
             outlineColor: 'var(--color-accent)',
           }}
         >
-          {busy ? 'Unlocking…' : 'Unlock'}
+          {busy ? t('passwordPrompt.unlocking') : t('passwordPrompt.unlock')}
         </button>
       </div>
 

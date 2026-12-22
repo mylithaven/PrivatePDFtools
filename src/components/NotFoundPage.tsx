@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 export interface NotFoundPageProps {
   path: string;
@@ -7,6 +8,7 @@ export interface NotFoundPageProps {
 }
 
 export function NotFoundPage({ path, onNavigate }: NotFoundPageProps) {
+  const { t } = useI18n();
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, target: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
       return;
@@ -23,7 +25,7 @@ export function NotFoundPage({ path, onNavigate }: NotFoundPageProps) {
         className="font-mono text-[var(--text-xs)] font-semibold uppercase tracking-wider"
         style={{ color: 'var(--color-accent)' }}
       >
-        404
+        {t('notFound.code')}
       </p>
       <h1
         className="mt-[var(--space-2)] font-semibold tracking-tight"
@@ -33,13 +35,13 @@ export function NotFoundPage({ path, onNavigate }: NotFoundPageProps) {
           lineHeight: 1.12,
         }}
       >
-        Page not found
+        {t('notFound.title')}
       </h1>
       <p
         className="mt-[var(--space-3)] leading-relaxed"
         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-base)' }}
       >
-        No tool or page exists at{' '}
+        {t('notFound.bodyBeforeCode')}{' '}
         <code
           className="rounded px-1.5 py-0.5 font-mono text-[var(--text-sm)]"
           style={{
@@ -49,7 +51,7 @@ export function NotFoundPage({ path, onNavigate }: NotFoundPageProps) {
         >
           {path}
         </code>
-        .
+        {t('notFound.bodyAfterCode')}
       </p>
 
       <div className="mt-[var(--space-6)] flex flex-wrap items-center gap-[var(--space-3)]">
@@ -64,7 +66,7 @@ export function NotFoundPage({ path, onNavigate }: NotFoundPageProps) {
           }}
         >
           <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>Back to home</span>
+          <span>{t('notFound.backHome')}</span>
         </a>
       </div>
     </section>

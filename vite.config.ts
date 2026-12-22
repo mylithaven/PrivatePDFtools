@@ -27,6 +27,7 @@ import {
   LOCALES,
   OG_LOCALES,
   buildHreflangAlternates,
+  isRouteIndexable,
   localizePath,
   resolveLocalizedSeo,
   type AlternateLink,
@@ -51,6 +52,7 @@ interface PrerenderRoute {
   seoDescription: string;
   staticDescription: string;
   alternates: AlternateLink[];
+  noindex: boolean;
   guide?: ToolGuideContent;
   relatedTools?: ToolRouteMeta[];
   jsonLd?: Array<Record<string, unknown>>;
@@ -254,6 +256,7 @@ function renderRouteHtml(templateHtml: string, route: PrerenderRoute): string {
     .replace(/<div id="root"><\/div>/, rootMarkup);
 
   const headAdditions = [
+    route.noindex ? '<meta name="robots" content="noindex" />' : '',
     `<meta property="og:locale" content="${ogLocaleEscaped}" />`,
     hreflangTags,
     jsonLdScripts,
@@ -411,8 +414,9 @@ export default defineConfig(() => {
           ];
 
           const routes: PrerenderRoute[] = baseRoutes.flatMap((base) => {
-            const alternates = buildHreflangAlternates(SITE_URL, base.path);
+            const hreflangAlternates = buildHreflangAlternates(SITE_URL, base.path);
             return LOCALES.map((locale) => {
+              const indexable = isRouteIndexable(base.path, locale);
               const { title, description } = resolveLocalizedSeo(
                 base.path,
                 locale,
@@ -426,7 +430,8 @@ export default defineConfig(() => {
                 locale,
                 seoTitle: title,
                 seoDescription: description,
-                alternates,
+                noindex: !indexable,
+                alternates: indexable ? hreflangAlternates : [],
               };
             });
           });
@@ -442,6 +447,7 @@ export default defineConfig(() => {
           }
 
           const urlEntries = routes
+            .filter((route) => !route.noindex)
             .map((route) => {
               const loc = `${SITE_URL}${route.path === '/' ? '/' : route.path}`;
               const xhtmlLinks = route.alternates
@@ -450,7 +456,9 @@ export default defineConfig(() => {
                     `    <xhtml:link rel="alternate" hreflang="${escapeHtml(alt.hreflang)}" href="${escapeHtml(alt.href)}" />`
                 )
                 .join('\n');
-              return `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n${xhtmlLinks}\n  </url>`;
+              return xhtmlLinks
+                ? `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n${xhtmlLinks}\n  </url>`
+                : `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n  </url>`;
             })
             .join('\n');
           const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urlEntries}\n</urlset>\n`;

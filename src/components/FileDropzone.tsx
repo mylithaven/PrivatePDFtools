@@ -2,6 +2,7 @@ import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react
 import { AlertCircle, AlertTriangle, File as FileIcon, Upload, X } from 'lucide-react';
 import { formatFileSize } from '../lib/format';
 import { checkFileSizeLimits, type FileSizeWarning } from '../lib/limits';
+import { useI18n } from '../i18n';
 
 export interface FileDropzoneProps {
   files: File[];
@@ -44,10 +45,12 @@ export function FileDropzone({
   accept,
   multiple = false,
   disabled = false,
-  label = 'Choose files',
+  label,
   hint,
   showFileList = true,
 }: FileDropzoneProps) {
+  const { t } = useI18n();
+  const resolvedLabel = label ?? t('dropzone.chooseFiles');
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -72,8 +75,11 @@ export function FileDropzone({
 
     if (rejected.length > 0) {
       const sample = rejected.slice(0, 2).join(', ');
-      const extra = rejected.length > 2 ? ` and ${rejected.length - 2} more` : '';
-      setError(`Unsupported file type: ${sample}${extra}.`);
+      const extra =
+        rejected.length > 2
+          ? `${t('dropzone.unsupportedMoreBefore')}${rejected.length - 2}${t('dropzone.unsupportedMoreAfter')}`
+          : '';
+      setError(`${t('dropzone.unsupportedPrefix')}${sample}${extra}${t('dropzone.unsupportedSuffix')}`);
     } else {
       setError(null);
     }
@@ -196,13 +202,13 @@ export function FileDropzone({
           className="font-semibold"
           style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
         >
-          {label}
+          {resolvedLabel}
         </p>
         <p
           className="mt-1"
           style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
         >
-          {hint ?? (multiple ? 'Tap to browse or drag and drop files' : 'Tap to browse or drag and drop a file')}
+          {hint ?? (multiple ? t('dropzone.hintMultiple') : t('dropzone.hintSingle'))}
         </p>
       </div>
 
@@ -232,7 +238,7 @@ export function FileDropzone({
                 outlineColor: 'var(--color-accent)',
               }}
             >
-              Continue anyway
+              {t('dropzone.continueAnyway')}
             </button>
             <button
               type="button"
@@ -243,7 +249,7 @@ export function FileDropzone({
                 outlineColor: 'var(--color-accent)',
               }}
             >
-              Cancel
+              {t('dropzone.cancel')}
             </button>
           </div>
         </div>
@@ -305,7 +311,7 @@ export function FileDropzone({
                 type="button"
                 onClick={() => handleRemove(index)}
                 disabled={disabled}
-                aria-label={`Remove ${file.name}`}
+                aria-label={`${t('dropzone.removePrefix')}${file.name}`}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
                 style={{
                   color: 'var(--color-text-muted)',

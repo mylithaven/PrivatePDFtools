@@ -1,4 +1,5 @@
 import { Download } from 'lucide-react';
+import { useI18n } from '../i18n';
 import { formatFileSize } from '../lib/format';
 
 export interface DownloadButtonProps {
@@ -15,13 +16,15 @@ export interface DownloadButtonProps {
 export function DownloadButton({
   blob,
   filename,
-  label = 'Download',
+  label,
   showSize = false,
   disabled = false,
   variant = 'primary',
   className = '',
   onDownloaded,
 }: DownloadButtonProps) {
+  const { t } = useI18n();
+  const resolvedLabel = label ?? t('downloadButton.label');
   const isDisabled = disabled || !blob;
   const isSecondary = variant === 'secondary';
 
@@ -63,7 +66,7 @@ export function DownloadButton({
       }}
     >
       <Download size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-      <span className="whitespace-nowrap">{label}</span>
+      <span className="whitespace-nowrap">{resolvedLabel}</span>
       {showSize && blob && (
         <span className="whitespace-nowrap opacity-85 tabular-nums">
           ({formatFileSize(blob.size)})

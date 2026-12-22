@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, X } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -64,6 +65,7 @@ export interface PWAInstallButtonProps {
 }
 
 export function PWAInstallButton({ className = '' }: PWAInstallButtonProps) {
+  const { t } = useI18n();
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
 
@@ -85,7 +87,7 @@ export function PWAInstallButton({ className = '' }: PWAInstallButtonProps) {
         }}
       >
         <Download size={14} strokeWidth={1.75} aria-hidden="true" />
-        <span className="whitespace-nowrap">Install</span>
+        <span className="whitespace-nowrap">{t('pwa.install')}</span>
       </button>
     );
   }
@@ -105,7 +107,7 @@ export function PWAInstallButton({ className = '' }: PWAInstallButtonProps) {
           }}
         >
           <Download size={14} strokeWidth={1.75} aria-hidden="true" />
-          <span className="whitespace-nowrap">Install</span>
+          <span className="whitespace-nowrap">{t('pwa.install')}</span>
         </button>
 
         {showIOSGuide && (
@@ -130,12 +132,12 @@ export function PWAInstallButton({ className = '' }: PWAInstallButtonProps) {
                   className="font-semibold"
                   style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
                 >
-                  Add to Home Screen
+                  {t('pwa.iosTitle')}
                 </h2>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
-                  aria-label="Close"
+                  aria-label={t('pwa.close')}
                   className="flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
                 >
@@ -147,10 +149,14 @@ export function PWAInstallButton({ className = '' }: PWAInstallButtonProps) {
                 style={{ color: 'var(--color-text-muted)' }}
               >
                 <li>
-                  Tap the <strong style={{ color: 'var(--color-text)' }}>Share</strong> button in Safari.
+                  {t('pwa.iosStep1Before')}{' '}
+                  <strong style={{ color: 'var(--color-text)' }}>{t('pwa.iosStep1Bold')}</strong>{' '}
+                  {t('pwa.iosStep1After')}
                 </li>
                 <li>
-                  Scroll down and tap <strong style={{ color: 'var(--color-text)' }}>Add to Home Screen</strong>.
+                  {t('pwa.iosStep2Before')}{' '}
+                  <strong style={{ color: 'var(--color-text)' }}>{t('pwa.iosStep2Bold')}</strong>
+                  {t('pwa.iosStep2After')}
                 </li>
               </ol>
               <button
@@ -164,7 +170,7 @@ export function PWAInstallButton({ className = '' }: PWAInstallButtonProps) {
                   outlineColor: 'var(--color-accent)',
                 }}
               >
-                Close
+                {t('pwa.close')}
               </button>
             </div>
           </div>

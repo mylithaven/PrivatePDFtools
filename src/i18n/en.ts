@@ -106,6 +106,178 @@ export const en = {
   'footer.guides': 'Guides',
   'footer.privacy': 'Privacy',
   'footer.about': 'About',
+
+  // About page
+  'about.title': 'About Private Toolkit',
+  'about.intro':
+    'Private Toolkit is a free collection of everyday PDF, convert, image, and QR tools built to run entirely inside your browser—with no file uploads, no accounts, and no tracking.',
+  'about.why.heading': 'Why use private tools?',
+  'about.why.body':
+    'Most online PDF and photo tools ask you to upload your file to their server. Your file then leaves your phone or computer and goes to a machine owned by someone else. You cannot see what happens next.',
+  'about.why.wrongHeading': 'What can go wrong',
+  'about.why.wrong1': 'A copy of your file may stay on their server longer than they say.',
+  'about.why.wrong2': 'Their server can be hacked, and your files can leak.',
+  'about.why.wrong3':
+    'Your files may be seen by staff, or used for ads, tracking or other purposes.',
+  'about.why.wrong4':
+    'Documents like Aadhaar, PAN, bank statements, marksheets and resumes hold very personal details.',
+  'about.why.summary':
+    'Not every site is unsafe. But when you upload, you have to trust a promise, and you cannot check it yourself.',
+  'about.why.differentHeading': 'How Private Toolkit is different',
+  'about.why.differentBody':
+    "Your file is opened and changed inside your own browser. It is not sent to us. There is no login, and we do not store your files. You can check this yourself with your browser's Network tab. Some tools have limits, such as basic Word conversion, and very large files may fail on older phones.",
+  'about.how.heading': 'How local processing works',
+  'about.how.step1Title': 'Choose a file on your device.',
+  'about.how.step1Body':
+    'Your browser opens it directly into local memory instead of uploading it to a server.',
+  'about.how.step2Title': 'Process it inside your browser.',
+  'about.how.step2Body':
+    'Open-source browser libraries (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode, and Canvas) perform the edit on your own device.',
+  'about.how.step3Title': 'Download and close.',
+  'about.how.step3Body':
+    'Save the finished file straight to your device. Closing the tab or clicking Reset clears the working copy from memory.',
+  'about.how.offlineTitle': 'Offline use:',
+  'about.how.offlineBodyBeforeCode':
+    'Your first visit saves only the main app shell. Every PDF, Convert, Image, and QR tool—including heavy tools like OCR (Tesseract data), Remove Background (local AI model & ONNX Runtime), and Unlock PDF (',
+  'about.how.offlineBodyCode': 'qpdf-wasm',
+  'about.how.offlineBodyAfterCode':
+    ')—needs one online visit or run so your browser can save its files for offline use.',
+  'about.limits.heading': 'What is not supported (and why)',
+  'about.limits.intro':
+    'Some common file tasks are left out on purpose because doing them reliably requires server-side software and uploading your files:',
+  'about.limits.item1Title': 'PowerPoint or Excel to PDF (and complex Word layouts):',
+  'about.limits.item1Body':
+    'Converting presentations, spreadsheets, or intricate Word layouts faithfully normally needs server software (such as LibreOffice), which would mean uploading your file. Basic .docx conversion is available locally in Convert Files.',
+  'about.limits.item2Title': 'Adding password protection to PDFs:',
+  'about.limits.item2BodyBeforeCode':
+    'The client-side PDF tooling used here supports unlocking password-protected PDFs locally in memory with ',
+  'about.limits.item2BodyCode': 'qpdf-wasm',
+  'about.limits.item2BodyAfterCode': ' (keeping text selectable), not encrypting new ones.',
+  'about.limits.item3Title': 'Other OCR languages:',
+  'about.limits.item3Body':
+    'Bundling models for dozens of languages would make hosting and downloads very large, so local OCR supports English, Hindi, and Marathi via dedicated PDF and Image OCR tools.',
+  'about.limits.item4Title': 'Accounts, cloud storage, or file history:',
+  'about.limits.item4Body':
+    'There is no backend database, so nothing is synced, stored, or kept after you leave the page.',
+  'about.limits.item5Title': 'Background removal for non-portrait photos:',
+  'about.limits.item5Body':
+    'Background removal runs locally from files hosted on this site and downloads the model once on first use. It works best on people and portraits, and may be slow on phones.',
+  'about.limits.item6Title': 'Guaranteed full metadata removal:',
+  'about.limits.item6Body':
+    'Clearing standard PDF Info fields does not remove custom XMP streams or embedded objects, and very large files remain bounded by your device memory.',
+  'about.contact.heading': 'Source code & Contact',
+  'about.contact.githubLabel': 'GitHub repository:',
+  'about.contact.githubLinkText': 'github.com/mylithaven/PrivatePDFtools',
+  'about.contact.emailLabel': 'Contact email:',
+  'about.contact.emailLinkText': 'pvtpdftools@gmail.com',
+
+  // Privacy page
+  'privacy.title': 'Privacy',
+  'privacy.intro':
+    'Private Toolkit is built so your documents and images stay on your device from start to finish.',
+  'privacy.files.heading': 'What happens to your files',
+  'privacy.files.body1':
+    'When you select or drop a file, your browser reads it directly into local memory and processes it on your device using client-side libraries (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode, and the Canvas API). No file data is sent over the network, uploaded to a server, or shared with third-party services.',
+  'privacy.files.body2':
+    'Preview and download URLs are created locally and revoked after use. Removing a file, resetting a tool, or closing the tab clears the working copy from memory.',
+  'privacy.host.heading': 'What the host serves',
+  'privacy.host.body':
+    'The host only delivers the application code and self-hosted runtime files required to run the toolkit in your browser: HTML, stylesheets, JavaScript modules, the local PDF.js worker script, and optional local model files (such as OCR data and the background removal model). Heavy processing libraries and models are loaded only when you choose to use a tool that needs them.',
+  'privacy.notStored.heading': 'What is not stored',
+  'privacy.notStored.item1':
+    'No file contents, thumbnails, or converted outputs are saved on any server.',
+  'privacy.notStored.item2': 'No user accounts, logins, or databases are used by this app.',
+  'privacy.notStored.item3':
+    'No analytics, telemetry, or tracking scripts inspect your files or tool usage.',
+  'privacy.notStored.item4': 'No file contents are written to cookies or persistent browser storage.',
+  'privacy.limits.heading': 'Limits',
+  'privacy.limits.item1': 'Adding a password to a PDF is not supported in the browser version.',
+  'privacy.limits.item2': 'Removing metadata may not remove everything stored in the file.',
+  'privacy.limits.item3':
+    'Processing happens inside your device memory, so very large files, long documents, or high-DPI exports can be slow or fail depending on available memory (especially on mobile devices).',
+  'privacy.limits.item4':
+    'OCR accuracy varies and currently supports English, Hindi, and Marathi via dedicated OCR tools.',
+  'privacy.limits.qrBeforeCode': "QR Code Reader uses your browser's built-in ",
+  'privacy.limits.qrCode': 'BarcodeDetector',
+  'privacy.limits.qrAfterCode':
+    ' API, which is not supported in every browser (for example, desktop Firefox). Uploaded images and camera frames stay on your device.',
+  'privacy.limits.bg':
+    'Background removal runs locally from files hosted on this site with no uploads or external AI services. The first time you use it, your browser downloads the model once and caches it locally (you can remove the cached model anytime). It works best on portraits and may be slow on phones.',
+  'privacy.limits.offlineTitle': 'Offline availability:',
+  'privacy.limits.offlinePart1':
+    ' Your first visit only caches the main app shell. All individual PDF, Convert, Image, and QR tools save their own code the first time you open them while online. In addition, the ',
+  'privacy.limits.offlineOcrBold': 'PDF and Image OCR tools',
+  'privacy.limits.offlinePart2':
+    ' (English, Hindi, and Marathi) need one online use (or clicking “Make OCR available offline”) to cache the Tesseract engine and that tool’s language data, ',
+  'privacy.limits.offlineBgBold': 'Remove Background',
+  'privacy.limits.offlinePart3':
+    ' needs one online use to download and cache the local AI model and ONNX Runtime, and ',
+  'privacy.limits.offlineUnlockBold': 'Unlock PDF',
+  'privacy.limits.offlinePart4': ' needs one online use to cache ',
+  'privacy.limits.offlineCode': 'qpdf-wasm',
+  'privacy.limits.offlinePart5': '.',
+  'privacy.limits.hosting':
+    'Standard hosting infrastructure may log basic HTTP request details (such as IP address, timestamp, browser user agent, and requested code assets) for delivery and security, though it never receives your file contents.',
+  'privacy.limits.downloads':
+    'Output files you download are saved by your browser onto your device; manage or delete them from your Downloads folder as needed.',
+  'privacy.limits.network':
+    'Because you are running code delivered by the web host, you can inspect the browser network tab at any time to see what is loaded while using the tools.',
+  'privacy.source.heading': 'Source code',
+  'privacy.source.label': 'You can inspect the full client-side source code on GitHub:',
+  'privacy.source.linkText': 'github.com/mylithaven/PrivatePDFtools',
+
+  // DownloadButton
+  'downloadButton.label': 'Download',
+
+  // ToolLayout
+  'toolLayout.defaultPrivacyNote':
+    'Processed locally in your browser. Your files never leave this device.',
+  'toolLayout.reset': 'Reset',
+  'toolLayout.back': 'Back',
+
+  // FileDropzone
+  'dropzone.chooseFiles': 'Choose files',
+  'dropzone.unsupportedPrefix': 'Unsupported file type: ',
+  'dropzone.unsupportedMoreBefore': ' and ',
+  'dropzone.unsupportedMoreAfter': ' more',
+  'dropzone.unsupportedSuffix': '.',
+  'dropzone.hintMultiple': 'Tap to browse or drag and drop files',
+  'dropzone.hintSingle': 'Tap to browse or drag and drop a file',
+  'dropzone.continueAnyway': 'Continue anyway',
+  'dropzone.cancel': 'Cancel',
+  'dropzone.removePrefix': 'Remove ',
+
+  // PdfPasswordPrompt
+  'passwordPrompt.defaultNote':
+    'The password is used only in memory to unlock this file and is never stored or logged.',
+  'passwordPrompt.labelWithFilePrefix': 'Password required for ',
+  'passwordPrompt.labelDefault': 'This PDF is password-protected',
+  'passwordPrompt.placeholder': 'Enter PDF password',
+  'passwordPrompt.hidePassword': 'Hide password',
+  'passwordPrompt.showPassword': 'Show password',
+  'passwordPrompt.unlocking': 'Unlocking…',
+  'passwordPrompt.unlock': 'Unlock',
+
+  // PWAInstallButton
+  'pwa.install': 'Install',
+  'pwa.iosTitle': 'Add to Home Screen',
+  'pwa.close': 'Close',
+  'pwa.iosStep1Before': 'Tap the',
+  'pwa.iosStep1Bold': 'Share',
+  'pwa.iosStep1After': 'button in Safari.',
+  'pwa.iosStep2Before': 'Scroll down and tap',
+  'pwa.iosStep2Bold': 'Add to Home Screen',
+  'pwa.iosStep2After': '.',
+
+  // OfflineIndicator
+  'offline.status': 'Offline — no internet connection',
+
+  // NotFoundPage
+  'notFound.code': '404',
+  'notFound.title': 'Page not found',
+  'notFound.bodyBeforeCode': 'No tool or page exists at',
+  'notFound.bodyAfterCode': '.',
+  'notFound.backHome': 'Back to home',
 } as const;
 
 export type TranslationKey = keyof typeof en;

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { WifiOff } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 export function useOnlineStatus(): boolean {
   const [isOnline, setIsOnline] = useState(
@@ -23,6 +24,7 @@ export function useOnlineStatus(): boolean {
 }
 
 export function OfflineIndicator() {
+  const { t } = useI18n();
   const isOnline = useOnlineStatus();
 
   if (isOnline) return null;
@@ -39,7 +41,7 @@ export function OfflineIndicator() {
       }}
     >
       <WifiOff size={14} strokeWidth={1.75} aria-hidden="true" />
-      <span>Offline — no internet connection</span>
+      <span>{t('offline.status')}</span>
     </div>
   );
 }

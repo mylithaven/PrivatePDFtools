@@ -7,6 +7,8 @@ export const DEFAULT_LOCALE: Locale = 'en';
 
 export const LOCALES: readonly Locale[] = ['en', 'hi', 'mr'] as const;
 
+export const LOCALES_PUBLISHED: readonly Locale[] = ['en'] as const;
+
 export const LOCALE_LABELS: Record<Locale, string> = {
   en: 'English',
   hi: 'हिन्दी',
@@ -42,6 +44,26 @@ const LOCALE_SEO: Record<Exclude<Locale, 'en'>, Partial<Record<string, LocaleSeo
   mr: mrSeo,
 };
 
+export function isLocalePublished(locale: Locale): boolean {
+  return LOCALES_PUBLISHED.includes(locale);
+}
+
+export function hasTranslatedSeo(routePath: string, locale: Locale): boolean {
+  if (locale === 'en') {
+    return true;
+  }
+  const bare = stripLocalePrefix(routePath);
+  const entry = LOCALE_SEO[locale][bare];
+  return Boolean(entry?.title?.trim() && entry?.description?.trim());
+}
+
+export function isRouteIndexable(routePath: string, locale: Locale): boolean {
+  if (!isLocalePublished(locale)) {
+    return false;
+  }
+  return hasTranslatedSeo(routePath, locale);
+}
+
 export function getLocaleFromPath(pathname: string): Locale {
   const normalized = pathname.startsWith('/') ? pathname : `/${pathname}`;
   for (const loc of NON_DEFAULT_LOCALES) {
@@ -75,15 +97,25 @@ export function localizePath(path: string, locale: Locale): string {
 
 export function buildHreflangAlternates(siteUrl: string, routePath: string): AlternateLink[] {
   const bare = stripLocalePrefix(routePath);
-  const enHref = `${siteUrl}${localizePath(bare, 'en')}`;
-  const hiHref = `${siteUrl}${localizePath(bare, 'hi')}`;
-  const mrHref = `${siteUrl}${localizePath(bare, 'mr')}`;
-  return [
-    { hreflang: HREFLANG_CODES.en, href: enHref },
-    { hreflang: HREFLANG_CODES.hi, href: hiHref },
-    { hreflang: HREFLANG_CODES.mr, href: mrHref },
-    { hreflang: 'x-default', href: enHref },
-  ];
+  const indexableLocales = LOCALES_PUBLISHED.filter((loc) => hasTranslatedSeo(bare, loc));
+
+  if (indexableLocales.length <= 1) {
+    return [];
+  }
+
+  const alternates: AlternateLink[] = indexableLocales.map((loc) => ({
+    hreflang: HREFLANG_CODES[loc],
+    href: `${siteUrl}${localizePath(bare, loc)}`,
+  }));
+
+  if (indexableLocales.includes(DEFAULT_LOCALE)) {
+    alternates.push({
+      hreflang: 'x-default',
+      href: `${siteUrl}${localizePath(bare, DEFAULT_LOCALE)}`,
+    });
+  }
+
+  return alternates;
 }
 
 function formatFallbackTitle(baseTitle: string, label: string): string {

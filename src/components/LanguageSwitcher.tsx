@@ -1,5 +1,5 @@
 import { Globe } from 'lucide-react';
-import { LOCALES, LOCALE_LABELS, useI18n, type Locale } from '../i18n';
+import { LOCALES_PUBLISHED, LOCALE_LABELS, useI18n, type Locale } from '../i18n';
 
 export interface LanguageSwitcherProps {
   onSelectLocale: (locale: Locale) => void;
@@ -13,6 +13,9 @@ export function LanguageSwitcher({
   className = '',
 }: LanguageSwitcherProps) {
   const { locale, t } = useI18n();
+  if (LOCALES_PUBLISHED.length <= 1) {
+    return null;
+  }
   const isFooter = variant === 'footer';
   const isDrawer = variant === 'drawer';
 
@@ -43,7 +46,7 @@ export function LanguageSwitcher({
           color: isFooter ? 'var(--color-text)' : 'inherit',
         }}
       >
-        {LOCALES.map((loc) => (
+        {LOCALES_PUBLISHED.map((loc) => (
           <option
             key={loc}
             value={loc}

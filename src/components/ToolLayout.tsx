@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, Lock, RotateCcw } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 export interface ToolLayoutProps {
   title: string;
@@ -15,9 +16,6 @@ export interface ToolLayoutProps {
   backLabel?: string;
 }
 
-const DEFAULT_PRIVACY_NOTE =
-  'Processed locally in your browser. Your files never leave this device.';
-
 export function ToolLayout({
   title,
   description,
@@ -26,11 +24,15 @@ export function ToolLayout({
   actions,
   result,
   onReset,
-  resetLabel = 'Reset',
-  privacyNote = DEFAULT_PRIVACY_NOTE,
+  resetLabel,
+  privacyNote,
   onBack,
-  backLabel = 'Back',
+  backLabel,
 }: ToolLayoutProps) {
+  const { t } = useI18n();
+  const resolvedResetLabel = resetLabel ?? t('toolLayout.reset');
+  const resolvedPrivacyNote = privacyNote ?? t('toolLayout.defaultPrivacyNote');
+  const resolvedBackLabel = backLabel ?? t('toolLayout.back');
   return (
     <section className="mx-auto w-full max-w-2xl px-[var(--space-4)] py-[var(--space-6)] md:px-[var(--space-6)] md:py-[var(--space-10)]">
       {onBack && (
@@ -44,7 +46,7 @@ export function ToolLayout({
           }}
         >
           <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>{backLabel}</span>
+          <span>{resolvedBackLabel}</span>
         </button>
       )}
 
@@ -85,7 +87,7 @@ export function ToolLayout({
             }}
           >
             <RotateCcw size={15} strokeWidth={1.75} aria-hidden="true" />
-            <span className="whitespace-nowrap">{resetLabel}</span>
+            <span className="whitespace-nowrap">{resolvedResetLabel}</span>
           </button>
         )}
       </header>
@@ -121,7 +123,7 @@ export function ToolLayout({
         )}
       </div>
 
-      {privacyNote && (
+      {resolvedPrivacyNote && (
         <footer
           className="mt-[var(--space-8)] flex items-center gap-[var(--space-2)] border-t pt-[var(--space-4)]"
           style={{
@@ -131,7 +133,7 @@ export function ToolLayout({
           }}
         >
           <Lock size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-          <p className="leading-snug">{privacyNote}</p>
+          <p className="leading-snug">{resolvedPrivacyNote}</p>
         </footer>
       )}
     </section>
