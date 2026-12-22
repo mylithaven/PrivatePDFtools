@@ -20,7 +20,6 @@ Potential features and tools to add under **QR Tools** (`/qr`). All ideas below 
 - **Password Generator** — Create strong random passwords and passphrases using `crypto.getRandomValues` (generated in memory only, never saved or sent).
 - **File Hash / Checksum Checker (SHA-256)** — Verify that downloaded files have not been tampered with, using the browser's built-in Web Crypto API.
 - **Clean URL / Remove Tracking Params** — Strip `utm_*`, `fbclid`, `gclid`, and similar tracking parameters from links before sharing.
-- **Text Redactor / Find & Mask** — Mask emails, phone numbers, or Aadhaar/PAN-style patterns before pasting text into emails or support tickets (with an honest reminder to double-check manually).
 
 ---
 

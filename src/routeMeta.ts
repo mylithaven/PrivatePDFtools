@@ -742,6 +742,19 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Generate a scannable vCard 3.0 contact QR code containing name, phone number, email address, and postal address entirely in your browser with zero uploads.',
   },
   {
+    path: '/qr/barcode-generator',
+    category: 'qr',
+    group: 'QR Tools',
+    title: 'Barcode Generator (Code 128 & EAN-13)',
+    description: 'Create Code 128 and EAN-13 barcodes with check-digit validation and download as PNG or SVG.',
+    keywords: ['barcode generator', 'code 128', 'code128', 'ean 13', 'ean-13', 'ean13', 'barcode svg', 'barcode png', 'check digit'],
+    seoTitle: 'Barcode Generator (Code 128 & EAN-13, PNG & SVG) - No Upload | Private Toolkit',
+    seoDescription:
+      'Generate Code 128 and EAN-13 barcodes locally in your browser with EAN-13 check-digit validation and PNG/SVG download. Does not provide a registered GS1 product number.',
+    staticDescription:
+      'Create Code 128 and EAN-13 barcodes directly in browser memory using JsBarcode and download as crisp PNG or SVG. Note: a printed barcode does not grant a registered retail GS1 product number, and scanning depends on print quality.',
+  },
+  {
     path: '/utilities/zip',
     category: 'utilities',
     group: 'Utilities',

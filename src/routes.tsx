@@ -82,6 +82,7 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/qr/wifi-qr': lazy(() => import('./features/utilities/WifiQrTool')),
   '/qr/contact-qr': lazy(() => import('./features/utilities/ContactQrTool')),
   '/qr/qr-reader': lazy(() => import('./features/utilities/QrReaderTool')),
+  '/qr/barcode-generator': lazy(() => import('./features/utilities/BarcodeGeneratorTool')),
   '/utilities/zip': lazy(() => import('./features/utilities/ZipTool')),
   '/utilities/word-counter': lazy(() => import('./features/utilities/WordCounterTool')),
   '/utilities/base64': lazy(() => import('./features/utilities/Base64Tool')),

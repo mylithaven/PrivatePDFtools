@@ -735,6 +735,31 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  '/qr/barcode-generator': {
+    steps: [
+      'Choose Code 128 (for general ASCII text/IDs) or EAN-13 (13-digit numeric barcode).',
+      'Enter your value—EAN-13 validates the 13th check digit automatically and offers a one-click fix if needed.',
+      'Adjust bar width, height, quiet margin, or colors, then click Download PNG or Download SVG.',
+    ],
+    privacyLines: [
+      'Barcodes are rendered locally inside your browser using a dynamically loaded JsBarcode module.',
+      'No codes or downloads are uploaded, stored, or tracked anywhere.',
+    ],
+    faqs: [
+      {
+        question: 'Does generating an EAN-13 barcode register my product for retail?',
+        answer: 'No. A barcode printed here does not give you a registered retail product number (GS1). Official retail numbers must be licensed from GS1.',
+      },
+      {
+        question: 'How is the EAN-13 check digit validated?',
+        answer: 'It applies the standard Modulo-10 check over the first 12 digits (alternating weights 1 and 3). If the 13th digit does not match, a one-click fix shows the correct digit.',
+      },
+      {
+        question: 'Should I download PNG or SVG for printing?',
+        answer: 'SVG stays razor-sharp at any print size and is best for labels or PDFs. PNG is convenient for quick sharing or pasting into documents. Scanning always depends on print quality and contrast.',
+      },
+    ],
+  },
   '/utilities/zip': {
     steps: [
       'Choose Create ZIP to drop multiple files, pick a filename and compression mode, click Create ZIP, and download the archive.',
