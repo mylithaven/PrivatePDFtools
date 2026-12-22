@@ -1,4 +1,5 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
+import { getBaseName } from '../lib/fileNames';
 import { loadPdfJs, loadPdfLib, mapPdfJsError, type PdfOutputFile } from './pdfService';
 
 export type SignInkColor = 'black' | 'blue' | 'red' | 'gray';
@@ -58,11 +59,6 @@ export const SIGN_INK_HEX: Record<SignInkColor, string> = {
   gray: '#595f69',
 };
 
-function getBaseFilename(filename: string): string {
-  const withoutExt = filename.replace(/\.pdf$/i, '').trim();
-  const safe = withoutExt.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
-  return safe || 'document';
-}
 
 function dataUrlToUint8Array(dataUrl: string): Uint8Array {
   const commaIdx = dataUrl.indexOf(',');
@@ -412,7 +408,7 @@ export async function applySignatureToPdf(
       ? cleanedName.toLowerCase().endsWith('.pdf')
         ? cleanedName
         : `${cleanedName}.pdf`
-      : `${getBaseFilename(file.name)}-signed.pdf`;
+      : `${getBaseName(file.name, { extension: '.pdf', sanitize: true, fallback: 'document' })}-signed.pdf`;
 
     onProgress?.(100, `Saved ${outputName}`);
     return {

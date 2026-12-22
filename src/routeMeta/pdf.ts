@@ -1,0 +1,332 @@
+import type { ToolRouteMeta } from './types';
+
+export const PDF_TOOL_META: ToolRouteMeta[] = [
+  {
+    path: '/pdf/merge',
+    category: 'pdf',
+    group: 'Organize',
+    title: 'Merge PDF',
+    description: 'Combine two or more PDF files into one document.',
+    keywords: ['combine', 'join', 'put together', 'bind', 'append', 'multiple pdfs', 'merge'],
+    seoTitle: 'Merge PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Combine multiple PDF files into one document and arrange their order directly in your browser. Free, fast, and 100% private.',
+    staticDescription:
+      'Combine multiple PDF documents into a single file and drag or move them into order before saving. Everything runs locally in your browser with no file uploads.',
+  },
+  {
+    path: '/pdf/split',
+    category: 'pdf',
+    group: 'Organize',
+    title: 'Split PDF',
+    description: 'Break one PDF into smaller files or save every page separately.',
+    keywords: ['separate', 'divide', 'break apart', 'cut pdf', 'split pages', 'zip'],
+    seoTitle: 'Split PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Split a PDF by custom page ranges or save every page as its own file locally in your browser with no uploads.',
+    staticDescription:
+      'Split a PDF by page ranges or save every page as its own PDF file or ZIP archive. Processing happens locally in your browser memory without uploading your document.',
+  },
+  {
+    path: '/pdf/extract',
+    category: 'pdf',
+    group: 'Organize',
+    title: 'Extract PDF Pages',
+    description: 'Pick only the pages you want and save them as a new PDF.',
+    keywords: ['pull out pages', 'keep pages', 'select pages', 'save specific pages', 'copy pages out'],
+    seoTitle: 'Extract PDF Pages Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Select specific PDF pages by preview thumbnail and save them as a new PDF or ZIP file directly in your browser.',
+    staticDescription:
+      'Browse page previews and pick the exact pages you want to keep as one combined PDF or separate files in a ZIP. All rendering and saving runs locally on your device.',
+  },
+  {
+    path: '/pdf/rotate',
+    category: 'pdf',
+    group: 'Edit',
+    title: 'Rotate PDF',
+    description: 'Turn sideways or upside-down PDF pages upright.',
+    keywords: ['turn', 'rotate pages', 'sideways', 'upside down', '90 degrees', '180', 'portrait', 'landscape', 'orientation'],
+    seoTitle: 'Rotate PDF Pages Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Turn sideways or upside-down PDF pages upright in seconds. Rotate one page or the whole PDF in your browser with no uploads.',
+    staticDescription:
+      'Rotate individual PDF pages or every page at once by 90° left, 90° right, or 180° using visual previews. Saved right inside your browser without uploading your file.',
+  },
+  {
+    path: '/pdf/delete-pages',
+    category: 'pdf',
+    group: 'Organize',
+    title: 'Delete PDF Pages',
+    description: 'Remove unwanted pages from any PDF file.',
+    keywords: ['remove pages', 'erase pages', 'cut out pages', 'drop pages', 'delete page', 'take out'],
+    seoTitle: 'Delete PDF Pages Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Remove unwanted pages from any PDF file right in your browser. Preview thumbnails, pick pages to delete, and save privately.',
+    staticDescription:
+      'Click pages you do not need or type page numbers to remove them from your PDF. Only the pages you keep are saved locally on your device.',
+  },
+  {
+    path: '/pdf/reorder',
+    category: 'pdf',
+    group: 'Organize',
+    title: 'Reorder PDF Pages',
+    description: 'Move pages into the exact order you want.',
+    keywords: ['rearrange', 'sort pages', 'swap pages', 'move pages', 'change page order', 'organize'],
+    seoTitle: 'Reorder PDF Pages Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Drag and move PDF pages into the exact order you want directly in your browser. Free, fast, and 100% private with no uploads.',
+    staticDescription:
+      'Drag page previews or use arrow buttons to move PDF pages into the exact sequence you want. Changes stay on your device from start to finish.',
+  },
+  {
+    path: '/pdf/duplicate-pages',
+    category: 'pdf',
+    group: 'Organize',
+    title: 'Duplicate PDF Pages',
+    description: 'Make extra copies of any page inside your PDF.',
+    keywords: ['copy page', 'repeat page', 'clone page', 'add copy', 'duplicate'],
+    seoTitle: 'Duplicate PDF Pages Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Make extra copies of any page inside your PDF directly in your browser. Click to repeat pages and save with zero uploads.',
+    staticDescription:
+      'Repeat or insert extra copies of any page inside your PDF document with a click. Everything runs locally in your browser memory.',
+  },
+  {
+    path: '/pdf/reverse',
+    category: 'pdf',
+    group: 'Organize',
+    title: 'Reverse PDF Pages',
+    description: 'Flip a PDF so the last page comes first.',
+    keywords: ['backwards', 'invert order', 'flip page order', 'last to first', 'reverse order'],
+    seoTitle: 'Reverse PDF Pages Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Flip a PDF so the last page comes first in one click. Reverse PDF page order locally in your browser without uploading files.',
+    staticDescription:
+      'Flip the entire page order of your PDF backwards so the last page becomes page 1. Runs locally in browser memory with no file uploads.',
+  },
+  {
+    path: '/pdf/editor',
+    category: 'pdf',
+    group: 'Edit',
+    title: 'Edit PDF Pages (All-in-One)',
+    description: 'Delete, rotate, reorder, copy, or flip pages in one place.',
+    keywords: ['page editor', 'organize pdf', 'manage pages', 'fix pages', 'all in one'],
+    seoTitle: 'PDF Page Editor Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Delete, copy, rotate, reverse, and reorder PDF pages together in one place locally in your browser with no file uploads.',
+    staticDescription:
+      'Combine multiple page edits in a single view: reorder, rotate, copy, delete, or reverse PDF pages visually. Changes are applied locally and never leave your device.',
+  },
+  {
+    path: '/pdf/page-tools',
+    category: 'pdf',
+    group: 'Edit',
+    title: 'Add Blank Pages & Resize',
+    description: 'Add empty pages anywhere or resize pages to A4 or Letter.',
+    keywords: ['blank page', 'empty page', 'insert page', 'resize pdf', 'a4', 'letter', 'paper size', 'page size'],
+    seoTitle: 'Add Blank Pages & Resize PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Insert blank pages at any spot and resize existing PDF pages to standard A4 or Letter paper size locally in your browser.',
+    staticDescription:
+      'Insert blank pages at the start, end, or around a specific page, and resize existing PDF pages to A4 or Letter dimensions. Runs locally in your browser with no uploads.',
+  },
+  {
+    path: '/pdf/crop',
+    category: 'pdf',
+    group: 'Edit',
+    title: 'Crop PDF',
+    description: 'Trim page margins visually by dragging a crop box on all pages or a chosen range.',
+    keywords: ['crop pdf', 'trim margins', 'cut borders', 'remove white space', 'crop pages', 'setCropBox'],
+    seoTitle: 'Crop PDF Pages Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Crop PDF margins visually by dragging a touch-friendly box over a page thumbnail. Apply to all pages or a chosen range locally with pdf-lib setCropBox.',
+    staticDescription:
+      'Trim white borders and page margins by dragging a touch-friendly crop box over a page thumbnail with live before-and-after previews. Applied to all pages or a chosen range locally using pdf-lib setCropBox.',
+  },
+  {
+    path: '/pdf/images-to-pdf',
+    category: 'pdf',
+    group: 'To PDF',
+    title: 'Photos & Images to PDF',
+    description: 'Turn JPG, PNG, or WebP pictures into one PDF file.',
+    keywords: ['jpg to pdf', 'jpeg to pdf', 'png to pdf', 'photo to pdf', 'picture to pdf', 'screenshots to pdf'],
+    seoTitle: 'Images to PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Convert and combine JPG, PNG, and WebP pictures into a single A4, Letter, or auto-sized PDF locally in your browser.',
+    staticDescription:
+      'Combine JPG, PNG, and WebP photos into a single PDF with selectable page size, orientation, and margins. Conversion happens locally in your browser without uploading photos.',
+  },
+  {
+    path: '/pdf/to-images',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'PDF to Images',
+    description: 'Save PDF pages as JPG, PNG, or WebP pictures.',
+    keywords: ['pdf to jpg', 'pdf to png', 'pdf to photo', 'pdf to picture', 'export image', 'dpi'],
+    seoTitle: 'PDF to Images Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Save PDF pages as JPG, PNG, or WebP pictures at 72 to 300 DPI and download as images or a ZIP archive in your browser.',
+    staticDescription:
+      'Save PDF pages as JPG, PNG, or WebP pictures at 72, 150, 200, or 300 DPI and download them individually or in a ZIP archive. All rendering runs locally in your browser.',
+  },
+  {
+    path: '/pdf/compress',
+    category: 'pdf',
+    group: 'Optimize',
+    title: 'Compress PDF',
+    description: 'Make a PDF smaller so it is easier to email or upload.',
+    keywords: ['shrink pdf', 'reduce pdf size', 'smaller pdf', 'file too big', 'mb', 'kb', 'email', 'optimize'],
+    seoTitle: 'Compress PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Make a PDF smaller right in your browser so it fits email or upload limits, with before-and-after file size comparison.',
+    staticDescription:
+      'Make large PDF files smaller by adjusting page quality and resolution directly in browser memory. Compare before and after sizes with no file uploads.',
+  },
+  {
+    path: '/pdf/watermark',
+    category: 'pdf',
+    group: 'Secure',
+    title: 'Watermark & Page Numbers',
+    description: 'Stamp text like "Draft" or add page numbers to a PDF.',
+    keywords: ['stamp', 'confidential', 'draft', 'number pages', 'add page numbers', 'header', 'footer', 'watermark'],
+    seoTitle: 'Watermark & Number PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Add custom text stamps, watermarks, and page numbers with flexible placement to PDFs directly in your browser.',
+    staticDescription:
+      'Stamp custom text watermarks and page numbers onto all or selected pages of a PDF document. Everything is processed locally in your browser with no file uploads.',
+  },
+  {
+    path: '/pdf/sign',
+    category: 'pdf',
+    group: 'Secure',
+    title: 'Sign PDF',
+    description: 'Draw a signature, add text or today’s date, place it on any page, and save.',
+    keywords: ['sign pdf', 'signature', 'draw signature', 'e-sign', 'fill and sign', 'add date', 'initials'],
+    seoTitle: 'Sign PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Draw a signature with mouse or touch, place and resize it on any PDF page, add typed text or date, and save locally with pdf-lib. No uploads.',
+    staticDescription:
+      'Draw your signature on a touch-friendly pad, place and resize it on any PDF page, add typed text or today’s date, and save a new PDF directly in your browser with zero uploads.',
+  },
+  {
+    path: '/pdf/redact',
+    category: 'pdf',
+    group: 'Secure',
+    title: 'Redact PDF',
+    description: 'Black out sensitive details permanently. Redacted pages become images; untouched pages stay as they are.',
+    keywords: ['redact pdf', 'black out', 'hide text', 'remove sensitive info', 'censor pdf', 'permanent redaction', 'mask'],
+    seoTitle: 'Redact PDF Permanently Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Draw black redaction boxes on PDF pages locally. Redacted pages are flattened to images with boxes burned in so hidden text is permanently removed. No uploads.',
+    staticDescription:
+      'Draw solid black boxes on PDF pages directly in your browser. On export, redacted pages are re-rendered one at a time as images with boxes burned in so hidden text is gone, while untouched pages stay unchanged.',
+  },
+  {
+    path: '/pdf/unlock',
+    category: 'pdf',
+    group: 'Secure',
+    title: 'Unlock PDF',
+    description: 'Remove password protection from a PDF you know the password for—text stays selectable.',
+    keywords: ['unlock pdf', 'remove password', 'decrypt pdf', 'password protected pdf', 'unprotect pdf'],
+    seoTitle: 'Unlock PDF Online - Remove Password, No Upload | Private Toolkit',
+    seoDescription:
+      'Remove password protection from PDFs you own locally using qpdf-wasm. Lossless decryption keeps text selectable with zero uploads and no password logging.',
+    staticDescription:
+      'Remove password protection from a PDF you own and know the password for right in your browser using qpdf-wasm. Decryption is lossless so text remains selectable, and passwords are never uploaded, stored, or logged.',
+  },
+  {
+    path: '/pdf/to-text',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'PDF to Text',
+    description: 'Copy text out of a PDF or save it as a .txt file.',
+    keywords: ['extract text', 'copy text', 'pdf to txt', 'get text', 'selectable text'],
+    seoTitle: 'PDF to Text Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Copy selectable text out of PDF documents locally in your browser or download it as a plain .txt file with no uploads.',
+    staticDescription:
+      'Pull embedded selectable text from a PDF page by page to copy to your clipboard or save as a .txt file. Runs completely in your browser with no server processing.',
+  },
+  {
+    path: '/pdf/ocr',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'Scanned PDF to Text (OCR)',
+    description: 'Read and copy English text from scanned or photo-based PDFs.',
+    keywords: ['ocr', 'scanned pdf', 'read scan', 'photo pdf to text', 'recognize text', 'english ocr'],
+    seoTitle: 'Scanned PDF to Text (English OCR) Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Read and copy English text from scanned PDFs page by page locally using bundled Tesseract.js OCR with zero uploads.',
+    staticDescription:
+      'Read scanned PDF pages one at a time and recognize English text locally in your browser. Copy the combined text or download it as a .txt file with zero uploads.',
+  },
+  {
+    path: '/pdf/hindi-ocr',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'Hindi PDF OCR (हिन्दी)',
+    description: 'Read and extract Hindi (Devanagari) text from scanned PDFs locally.',
+    keywords: [
+      'hindi ocr',
+      'hindi pdf to text',
+      'scanned hindi pdf',
+      'devanagari ocr',
+      'हिन्दी ocr',
+      'हिंदी पीडीएफ',
+      'ocr',
+    ],
+    seoTitle: 'Hindi PDF OCR Online (हिन्दी PDF to Text) - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Extract Hindi (हिन्दी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
+    staticDescription:
+      'Render scanned Hindi PDF pages one at a time and recognize Devanagari (हिन्दी) text locally inside your browser. Copy the extracted Hindi text or download it as a .txt file without uploading your document.',
+  },
+  {
+    path: '/pdf/marathi-ocr',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'Marathi PDF OCR (मराठी)',
+    description: 'Read and extract Marathi (Devanagari) text from scanned PDFs locally.',
+    keywords: [
+      'marathi ocr',
+      'marathi pdf to text',
+      'scanned marathi pdf',
+      'devanagari ocr',
+      'मराठी ocr',
+      'मराठी पीडीएफ',
+      'ocr',
+    ],
+    seoTitle: 'Marathi PDF OCR Online (मराठी PDF to Text) - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Extract Marathi (मराठी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
+    staticDescription:
+      'Render scanned Marathi PDF pages one at a time and recognize Devanagari (मराठी) text locally inside your browser. Copy the extracted Marathi text or download it as a .txt file without uploading your document.',
+  },
+  {
+    path: '/pdf/text-to-pdf',
+    category: 'pdf',
+    group: 'To PDF',
+    title: 'Text to PDF',
+    description: 'Turn typed text or a .txt note into a clean PDF document.',
+    keywords: ['txt to pdf', 'notes to pdf', 'paste text', 'write pdf', 'plain text'],
+    seoTitle: 'Text to PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Convert typed text or uploaded .txt files into a clean paginated A4 or Letter PDF locally in your browser with no uploads.',
+    staticDescription:
+      'Turn pasted plain text or a .txt file into a cleanly formatted A4 or Letter PDF with customizable font size and margins. Generated directly inside your browser.',
+  },
+  {
+    path: '/pdf/metadata',
+    category: 'pdf',
+    group: 'Secure',
+    title: 'View or Remove PDF Info',
+    description: 'See or clear hidden details like author, title, and date.',
+    keywords: ['metadata', 'author', 'title', 'creator', 'properties', 'hidden info', 'remove author', 'clean pdf'],
+    seoTitle: 'PDF Metadata Viewer & Remover - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Inspect and clear hidden PDF author, title, subject, creator, and date details locally in your browser with no uploads.',
+    staticDescription:
+      'Check or clear hidden document details stored inside a PDF such as author, title, subject, creator, and creation date. Processing stays completely on your device.',
+  },
+];

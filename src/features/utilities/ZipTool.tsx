@@ -4,6 +4,7 @@ import { AlertTriangle, Archive, Download, File as FileIcon, FolderOpen, Trash2 
 import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ToolLayout } from '../../components/ToolLayout';
+import { downloadBlob } from '../../lib/download';
 import { formatFileSize } from '../../lib/format';
 import { loadJSZip } from '../../services/zipService';
 
@@ -65,20 +66,6 @@ function getUncompressedSizeFromEntry(entry: unknown): number | null {
   return typeof size === 'number' && Number.isFinite(size) && size >= 0 ? size : null;
 }
 
-function triggerBlobDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  try {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.rel = 'noopener';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  } finally {
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-}
 
 export function ZipTool({ onBack }: ZipToolProps) {
   const [mode, setMode] = useState<ZipMode>('create');
@@ -211,7 +198,7 @@ export function ZipTool({ onBack }: ZipToolProps) {
         return;
       }
       const blob = await zipEntry.async('blob');
-      triggerBlobDownload(blob, entry.name);
+      downloadBlob(blob, entry.name);
     } catch (err) {
       setOpenError(
         isEncryptedZipError(err)

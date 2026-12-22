@@ -1,4 +1,5 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
+import { getBaseName } from '../lib/fileNames';
 import { extractTextFromPdf, type PdfToTextResult } from './pdfService';
 
 export interface PdfToWordOptions {
@@ -27,11 +28,6 @@ function loadDocx(): Promise<typeof import('docx')> {
   return docxPromise;
 }
 
-function getBaseFilename(filename: string): string {
-  const withoutExt = filename.replace(/\.pdf$/i, '').trim();
-  const safe = withoutExt.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
-  return safe || 'document';
-}
 
 function stripInvalidXmlChars(text: string): string {
   // Remove characters illegal in XML 1.0 so Word/Docs/LibreOffice open the .docx cleanly.
@@ -49,7 +45,7 @@ export async function buildDocxFromExtractedText(
     ? cleanedName.toLowerCase().endsWith('.docx')
       ? cleanedName
       : `${cleanedName}.docx`
-    : `${getBaseFilename(sourceFilename)}.docx`;
+    : `${getBaseName(sourceFilename, { extension: '.pdf', sanitize: true, fallback: 'document' })}.docx`;
 
   if (!extracted.hasText) {
     return {

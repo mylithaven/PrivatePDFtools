@@ -1,4 +1,5 @@
 import { ToolkitError } from '../lib/errors';
+import { getBaseName } from '../lib/fileNames';
 import { decodeImageFile } from './imageService';
 import { createZipBlob, type ZipEntry } from './zipService';
 
@@ -66,12 +67,6 @@ function getExtension(mime: 'image/png' | 'image/jpeg' | 'image/webp'): string {
   return 'png';
 }
 
-function getBaseName(filename: string): string {
-  const dotIndex = filename.lastIndexOf('.');
-  const raw = (dotIndex > 0 ? filename.slice(0, dotIndex) : filename).trim();
-  const safe = raw.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
-  return safe || 'image';
-}
 
 function uniqueFilename(base: string, ext: string, used: Set<string>): string {
   let candidate = `${base}-watermarked.${ext}`;
@@ -299,7 +294,7 @@ export async function applyWatermarkBatch(
         );
       });
 
-      const outName = uniqueFilename(getBaseName(file.name), getExtension(mime), usedNames);
+      const outName = uniqueFilename(getBaseName(file.name, { sanitize: true, fallback: 'image' }), getExtension(mime), usedNames);
       items.push({
         name: outName,
         originalName: file.name,

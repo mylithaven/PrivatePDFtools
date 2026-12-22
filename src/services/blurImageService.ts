@@ -1,4 +1,5 @@
 import { ToolkitError } from '../lib/errors';
+import { getBaseName } from '../lib/fileNames';
 
 export type BlurEffectMode = 'blur' | 'pixelate' | 'black';
 export type BlurOutputFormat = 'image/png' | 'image/jpeg' | 'image/webp';
@@ -30,12 +31,6 @@ export interface ExportBlurredImageOptions {
   outputFilename?: string;
 }
 
-function getBaseName(filename: string): string {
-  const dotIndex = filename.lastIndexOf('.');
-  const raw = (dotIndex > 0 ? filename.slice(0, dotIndex) : filename).trim();
-  const safe = raw.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
-  return safe || 'image';
-}
 
 function getExtension(format: BlurOutputFormat): string {
   switch (format) {
@@ -395,7 +390,7 @@ export async function exportBlurredImage(
     const ext = getExtension(options.format);
     const customBase = (options.outputFilename ?? '').trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '');
     const strippedCustom = customBase.replace(/\.(png|jpe?g|webp)$/i, '').trim();
-    const base = strippedCustom || `${getBaseName(file.name)}-blurred`;
+    const base = strippedCustom || `${getBaseName(file.name, { sanitize: true, fallback: 'image' })}-blurred`;
 
     return {
       name: `${base}.${ext}`,

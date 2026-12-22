@@ -1,4 +1,5 @@
 import { ToolkitError } from '../lib/errors';
+import { getBaseName } from '../lib/fileNames';
 import { decodeImageFile } from './imageService';
 import type { LocalOrtDevice } from './backgroundRemovalConfig';
 
@@ -31,12 +32,6 @@ type WorkerOutMessage =
 let sharedWorker: Worker | null = null;
 let jobCounter = 0;
 
-function getBaseName(filename: string): string {
-  const dotIndex = filename.lastIndexOf('.');
-  const raw = (dotIndex > 0 ? filename.slice(0, dotIndex) : filename).trim();
-  const safe = raw.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
-  return safe || 'portrait';
-}
 
 function getWorker(): Worker {
   if (!sharedWorker) {
@@ -181,7 +176,7 @@ export async function removeImageBackground(
     onProgress?.(100, 'Background removed');
 
     return {
-      name: `${getBaseName(file.name)}-no-bg.png`,
+      name: `${getBaseName(file.name, { sanitize: true, fallback: 'portrait' })}-no-bg.png`,
       blob,
       previewUrl,
       originalPreviewUrl,

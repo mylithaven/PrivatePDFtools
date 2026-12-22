@@ -6,6 +6,7 @@ import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
+import { getBaseName } from '../../lib/fileNames';
 import {
   parsePageRanges,
   renderPdfFirstPageThumbnail,
@@ -21,9 +22,6 @@ export interface SplitPdfToolProps {
   onBack: () => void;
 }
 
-function getBaseName(filename: string): string {
-  return filename.replace(/\.pdf$/i, '').trim() || 'document';
-}
 
 export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
   const [files, setFiles] = useState<File[]>([]);
@@ -170,7 +168,7 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
           }
         );
         setDownloadBlob(zipBlob);
-        setDownloadName(`${getBaseName(file.name)}-split.zip`);
+        setDownloadName(`${getBaseName(file.name, { extension: '.pdf', fallback: 'document' })}-split.zip`);
         setIsZipOutput(true);
         setProgress(100);
         setStatusMessage(`Created ${outputs.length} PDFs in a ZIP archive`);

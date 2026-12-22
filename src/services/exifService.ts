@@ -1,4 +1,5 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
+import { getBaseName } from '../lib/fileNames';
 
 export interface ImageMetadataEntry {
   label: string;
@@ -555,10 +556,6 @@ export async function readImageMetadata(file: File | Blob, filename?: string): P
   };
 }
 
-function getBaseName(filename: string): string {
-  const dot = filename.lastIndexOf('.');
-  return (dot > 0 ? filename.slice(0, dot) : filename).trim() || 'image';
-}
 
 export async function stripImageMetadata(
   file: File,
@@ -620,7 +617,7 @@ export async function stripImageMetadata(
     }
 
     const ext = options.format === 'image/png' ? 'png' : options.format === 'image/webp' ? 'webp' : 'jpg';
-    const name = `${getBaseName(file.name)}-clean.${ext}`;
+    const name = `${getBaseName(file.name, { fallback: 'image' })}-clean.${ext}`;
     const remainingReport = await readImageMetadata(blob, name);
 
     return {

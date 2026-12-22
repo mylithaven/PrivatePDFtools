@@ -27,7 +27,7 @@ interface JsonErrorInfo {
   snippet: string | null;
 }
 
-function offsetToLineCol(text: string, offset: number): { line: number; column: number } {
+export function offsetToLineCol(text: string, offset: number): { line: number; column: number } {
   const clamped = Math.max(0, Math.min(offset, text.length));
   let line = 1;
   let lastNewline = -1;

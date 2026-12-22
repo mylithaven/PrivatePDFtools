@@ -18,6 +18,30 @@ export interface Sha256ToolProps {
 type HashInputMode = 'file' | 'text';
 
 const HEX_64_REGEX = /^[0-9a-f]{64}$/;
+const LARGE_FILE_THRESHOLD_BYTES = 250 * 1024 * 1024;
+
+function isMemoryError(err: unknown): boolean {
+  if (err instanceof RangeError) return true;
+  if (err && typeof err === 'object') {
+    const name = 'name' in err ? String(err.name) : '';
+    const message = 'message' in err ? String(err.message) : '';
+    return /rangeerror|quotaexceeded|memory|alloc|array\s*buffer|out of memory|oom/i.test(
+      `${name} ${message}`
+    );
+  }
+  return false;
+}
+
+function formatHashError(err: unknown, isFile: boolean): string {
+  if (isMemoryError(err)) {
+    return isFile
+      ? 'Your device ran out of memory while hashing this file. Try again on a computer or use a smaller file.'
+      : 'Your device ran out of memory while hashing this text. Try shorter text or a computer.';
+  }
+  return isFile
+    ? 'Could not hash this file. It may be too large for your device memory — try a computer.'
+    : 'Could not compute the SHA-256 hash for this text.';
+}
 
 function bufferToHex(buffer: ArrayBuffer): string {
   const bytes = new Uint8Array(buffer);
@@ -39,8 +63,13 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
   const [computing, setComputing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [confirmedLargeFile, setConfirmedLargeFile] = useState(false);
 
   const selectedFile = files[0] ?? null;
+  const isLargeFile =
+    selectedFile !== null && selectedFile.size > LARGE_FILE_THRESHOLD_BYTES;
+  const awaitingLargeFileConfirm =
+    mode === 'file' && isLargeFile && !confirmedLargeFile;
 
   const textByteCount = useMemo(() => {
     if (!text) return 0;
@@ -68,6 +97,13 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
           return;
         }
 
+        if (selectedFile.size > LARGE_FILE_THRESHOLD_BYTES && !confirmedLargeFile) {
+          setHash('');
+          setError(null);
+          setComputing(false);
+          return;
+        }
+
         setComputing(true);
         setError(null);
         try {
@@ -77,12 +113,10 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
             setHash(bufferToHex(digest));
             setCopied(false);
           }
-        } catch {
+        } catch (err) {
           if (!cancelled) {
             setHash('');
-            setError(
-              'Could not compute the hash. The file may be too large for your device memory.'
-            );
+            setError(formatHashError(err, true));
           }
         } finally {
           if (!cancelled) setComputing(false);
@@ -107,10 +141,10 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
           setHash(bufferToHex(digest));
           setCopied(false);
         }
-      } catch {
+      } catch (err) {
         if (!cancelled) {
           setHash('');
-          setError('Could not compute the SHA-256 hash for this text.');
+          setError(formatHashError(err, false));
         }
       } finally {
         if (!cancelled) setComputing(false);
@@ -122,7 +156,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
     return () => {
       cancelled = true;
     };
-  }, [mode, selectedFile, text]);
+  }, [mode, selectedFile, text, confirmedLargeFile]);
 
   const displayedHash = uppercase ? hash.toUpperCase() : hash;
 
@@ -142,6 +176,14 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
     }
   };
 
+  const handleFilesChange = (nextFiles: File[]) => {
+    setFiles(nextFiles);
+    setConfirmedLargeFile(false);
+    setHash('');
+    setError(null);
+    setCopied(false);
+  };
+
   const handleReset = () => {
     setFiles([]);
     setText('');
@@ -149,6 +191,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
     setHash('');
     setError(null);
     setCopied(false);
+    setConfirmedLargeFile(false);
   };
 
   return (
@@ -219,11 +262,65 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
 
               <FileDropzone
                 files={files}
-                onFilesChange={setFiles}
+                onFilesChange={handleFilesChange}
                 multiple={false}
                 label="Choose a file to hash"
                 hint="Any file type · Hashed locally with crypto.subtle.digest"
               />
+
+              {awaitingLargeFileConfirm && selectedFile && (
+                <div
+                  role="alert"
+                  className="space-y-3 rounded-[var(--radius-lg)] border p-[var(--space-4)]"
+                  style={{
+                    backgroundColor: 'var(--color-warning-soft)',
+                    borderColor: 'var(--color-warning)',
+                    color: 'var(--color-text)',
+                  }}
+                >
+                  <div className="flex items-start gap-2.5">
+                    <AlertTriangle
+                      size={18}
+                      className="mt-0.5 shrink-0"
+                      style={{ color: 'var(--color-warning)' }}
+                      aria-hidden="true"
+                    />
+                    <div className="space-y-1 text-[var(--text-sm)]">
+                      <p className="font-semibold">
+                        Large file ({formatFileSize(selectedFile.size)})
+                      </p>
+                      <p
+                        className="text-[var(--text-xs)] leading-relaxed"
+                        style={{ color: 'var(--color-text-muted)' }}
+                      >
+                        This file is over 250 MB. Hashing it loads the entire file into browser memory — it may fail on phones, try a computer.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConfirmedLargeFile(true)}
+                      className="inline-flex min-h-[40px] items-center justify-center rounded-[var(--radius-md)] px-4 text-[var(--text-sm)] font-semibold text-white"
+                      style={{ backgroundColor: 'var(--color-accent)' }}
+                    >
+                      Continue anyway
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleFilesChange([])}
+                      className="inline-flex min-h-[40px] items-center justify-center rounded-[var(--radius-md)] border px-4 text-[var(--text-sm)] font-medium"
+                      style={{
+                        backgroundColor: 'var(--color-surface)',
+                        borderColor: 'var(--color-border)',
+                        color: 'var(--color-text)',
+                      }}
+                    >
+                      Remove file
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="space-y-2">
@@ -316,9 +413,11 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                   {computing
                     ? 'Computing SHA-256…'
                     : displayedHash ||
-                      (mode === 'file'
-                        ? 'Choose a file above to compute its SHA-256 hash.'
-                        : 'Paste or type text above to compute its SHA-256 hash.')}
+                      (awaitingLargeFileConfirm
+                        ? 'Confirm the large-file warning above to start hashing.'
+                        : mode === 'file'
+                          ? 'Choose a file above to compute its SHA-256 hash.'
+                          : 'Paste or type text above to compute its SHA-256 hash.')}
                 </output>
 
                 <button

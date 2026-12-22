@@ -14,6 +14,7 @@ import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
+import { getBaseName } from '../../lib/fileNames';
 import { applyPdfPageEdits, renderPdfPageThumbnails } from '../../services/pdfService';
 
 interface EditablePage {
@@ -31,9 +32,6 @@ function normalizeRotation(angle: number): number {
   return ((angle % 360) + 360) % 360;
 }
 
-function getBaseName(filename: string): string {
-  return filename.replace(/\.pdf$/i, '').trim() || 'document';
-}
 
 export function PageEditorTool({ onBack }: PageEditorToolProps) {
   const [files, setFiles] = useState<File[]>([]);
@@ -152,7 +150,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
       return;
     }
 
-    setOutputName(`${getBaseName(selected[0].name)}-edited`);
+    setOutputName(`${getBaseName(selected[0].name, { extension: '.pdf', fallback: 'document' })}-edited`);
     loadThumbnails(selected[0]);
   };
 

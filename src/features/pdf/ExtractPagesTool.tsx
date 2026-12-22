@@ -6,6 +6,7 @@ import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
+import { getBaseName } from '../../lib/fileNames';
 import {
   extractPdfPages,
   renderPdfPageThumbnails,
@@ -20,9 +21,6 @@ export interface ExtractPagesToolProps {
   onBack: () => void;
 }
 
-function getBaseName(filename: string): string {
-  return filename.replace(/\.pdf$/i, '').trim() || 'document';
-}
 
 export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
   const [files, setFiles] = useState<File[]>([]);
@@ -181,7 +179,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
           }
         );
         setDownloadBlob(zipBlob);
-        setDownloadName(`${getBaseName(file.name)}-pages.zip`);
+        setDownloadName(`${getBaseName(file.name, { extension: '.pdf', fallback: 'document' })}-pages.zip`);
         setProgress(100);
         setStatusMessage(`Extracted ${sortedPages.length} PDFs into a ZIP archive`);
       } else {

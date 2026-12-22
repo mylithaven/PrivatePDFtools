@@ -1,0 +1,178 @@
+import type { ToolRouteMeta } from './types';
+
+export const IMAGE_TOOL_META: ToolRouteMeta[] = [
+  {
+    path: '/image/compress',
+    category: 'image',
+    group: 'Compress & Resize',
+    title: 'Compress Image',
+    description: 'Make photos smaller to fit email, forms, or a file size limit.',
+    keywords: ['shrink photo', 'reduce image size', 'smaller kb', 'mb', 'target size', 'compress jpg', 'webp'],
+    seoTitle: 'Compress Image Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Make JPG and WebP photos smaller locally using quality controls or a target file size limit directly in your browser.',
+    staticDescription:
+      'Shrink JPG and WebP images using a quality slider or an automatic target file size limit. Runs locally in your browser without uploading photos.',
+  },
+  {
+    path: '/image/resize',
+    category: 'image',
+    group: 'Compress & Resize',
+    title: 'Resize Image',
+    description: 'Change a picture’s width, height, or size for forms or social.',
+    keywords: ['dimensions', 'pixels', 'scale', 'passport size', 'profile picture', 'make photo smaller', 'width height'],
+    seoTitle: 'Resize Image Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Resize images by exact pixels, percentage scale, or common presets with aspect ratio lock locally in your browser.',
+    staticDescription:
+      'Resize pictures by exact pixel width and height, percentage scale, or common presets while keeping proportions locked. Processed locally in your browser with no uploads.',
+  },
+  {
+    path: '/image/convert',
+    category: 'image',
+    group: 'Convert',
+    title: 'Convert Image Format',
+    description: 'Change pictures between JPG, PNG, WebP, and BMP.',
+    keywords: ['png to jpg', 'jpg to png', 'webp to jpg', 'webp to png', 'bmp', 'change image format'],
+    seoTitle: 'Convert Image Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Convert pictures between JPG, PNG, WebP, and BMP formats locally in your browser without uploading files.',
+    staticDescription:
+      'Convert pictures between JPG, PNG, WebP, and 24-bit BMP formats right inside your browser. No files are uploaded to any server.',
+  },
+  {
+    path: '/image/editor',
+    category: 'image',
+    group: 'Edit',
+    title: 'Crop & Edit Image',
+    description: 'Crop, rotate, flip, black & white, or brighten a picture.',
+    keywords: ['crop photo', 'cut image', 'rotate image', 'flip photo', 'black and white', 'grayscale', 'brightness', 'contrast'],
+    seoTitle: 'Crop & Edit Image Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Crop, rotate, flip, and adjust brightness, contrast, and black-and-white on images with live preview in your browser.',
+    staticDescription:
+      'Crop, rotate, flip, and adjust brightness, contrast, or black-and-white on pictures with a live preview. All edits stay local on your device.',
+  },
+  {
+    path: '/image/watermark',
+    category: 'image',
+    group: 'Edit',
+    title: 'Watermark Image',
+    description: 'Add a text or logo watermark with position, size, opacity, and batch ZIP export.',
+    keywords: ['watermark image', 'add logo', 'stamp photo', 'copyright', 'batch watermark', 'tiled watermark', 'zip'],
+    seoTitle: 'Watermark Image Online (Text or Logo) - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Add text or logo watermarks to single or batch images with custom position, size, opacity, and rotation. Download individually or as a ZIP locally with no uploads.',
+    staticDescription:
+      'Stamp a text or logo watermark across one or multiple photos with 9-point placement, tiling, size, opacity, and rotation controls. Batch exports bundle into a ZIP right inside your browser.',
+  },
+  {
+    path: '/image/favicon',
+    category: 'image',
+    group: 'Edit',
+    title: 'Favicon Generator',
+    description: 'Create 16, 32, 180, 192, and 512 px PNG favicons in a ZIP with HTML snippet.',
+    keywords: ['favicon', 'favicon generator', 'app icon', 'apple touch icon', 'pwa icon', 'png icons', 'site icon', 'zip'],
+    seoTitle: 'Favicon Generator Online (PNG ZIP + HTML) - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Generate crisp 16, 32, 180, 192, and 512 px PNG favicons from a single image packaged in a ZIP archive with a copyable HTML link snippet. Zero uploads.',
+    staticDescription:
+      'Turn one logo or image into standard 16×16, 32×32, 180×180, 192×192, and 512×512 PNG icons bundled in a ZIP alongside a short HTML snippet to paste into your site head.',
+  },
+  {
+    path: '/image/remove-background',
+    category: 'image',
+    group: 'Edit',
+    title: 'Remove Background',
+    description: 'Cut out backgrounds from portraits locally with AI (transparent PNG). Best for people and portraits.',
+    keywords: ['remove background', 'cutout', 'transparent background', 'portrait cutout', 'bg remover', 'modnet', 'png'],
+    seoTitle: 'Remove Background from Portraits Online - Local AI, No Upload | Private Toolkit',
+    seoDescription:
+      'Remove backgrounds from portrait photos locally in your browser using MODNet (WebGPU/WASM) with zero uploads or CDNs. Preview on checkerboard and download as transparent PNG.',
+    staticDescription:
+      'Remove backgrounds from people and portrait photos directly in your browser using a locally cached MODNet model in a Web Worker. Download a transparent PNG with zero uploads or external CDNs.',
+  },
+  {
+    path: '/image/metadata',
+    category: 'image',
+    group: 'Privacy',
+    title: 'Remove Photo Location & Info',
+    description: 'Check or remove hidden GPS location and camera details.',
+    keywords: ['exif', 'gps', 'location', 'remove location from photo', 'strip exif', 'camera info', 'privacy'],
+    seoTitle: 'Remove Photo GPS & EXIF Metadata - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Inspect hidden camera EXIF and GPS location tags in photos and strip them locally in your browser before sharing.',
+    staticDescription:
+      'Inspect hidden camera EXIF and GPS location details stored inside photos and remove them locally before sharing. Runs completely inside your browser.',
+  },
+  {
+    path: '/image/blur',
+    category: 'image',
+    group: 'Privacy',
+    title: 'Blur & Redact Image',
+    description: 'Draw rectangles to blur, pixelate, or black out faces, text, or private info.',
+    keywords: ['blur image', 'pixelate', 'mosaic', 'redact image', 'censor photo', 'black out', 'hide face', 'hide text', 'privacy', 'sensitive info'],
+    seoTitle: 'Blur, Pixelate & Black Out Image Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Draw rectangles on photos or screenshots to apply blur, pixelation, or solid black blocks locally in your browser with undo and full-resolution download. No uploads.',
+    staticDescription:
+      'Draw rectangles on any image using mouse or touch to blur, pixelate, or cover areas with a solid black block directly in your browser. Includes undo, full-resolution export, and zero uploads.',
+  },
+  {
+    path: '/image/ocr',
+    category: 'image',
+    group: 'Convert',
+    title: 'Image to Text (OCR)',
+    description: 'Copy English text out of a screenshot, photo, or document picture.',
+    keywords: ['picture to text', 'screenshot to text', 'photo to text', 'read text in image', 'ocr', 'grab text', 'english ocr'],
+    seoTitle: 'Image to Text (English OCR) Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Copy English text out of screenshots and photos locally in your browser using bundled Tesseract.js with no uploads.',
+    staticDescription:
+      'Copy English text out of images, photos, and screenshots locally in your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+  },
+  {
+    path: '/image/hindi-ocr',
+    category: 'image',
+    group: 'Convert',
+    title: 'Hindi Image to Text (OCR)',
+    description: 'Copy Hindi (हिन्दी) text out of a photo, scan, or screenshot.',
+    keywords: [
+      'hindi ocr',
+      'hindi image to text',
+      'hindi photo to text',
+      'screenshot to hindi text',
+      'devanagari ocr',
+      'हिन्दी ocr',
+      'हिंदी इमेज से टेक्स्ट',
+      'ocr',
+    ],
+    seoTitle: 'Hindi Image to Text (हिन्दी OCR) Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Extract Hindi (हिन्दी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
+    staticDescription:
+      'Extract Hindi (हिन्दी / Devanagari) text from photos, scanned pages, and screenshots right inside your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+  },
+  {
+    path: '/image/marathi-ocr',
+    category: 'image',
+    group: 'Convert',
+    title: 'Marathi Image to Text (OCR)',
+    description: 'Copy Marathi (मराठी) text out of a photo, scan, or screenshot.',
+    keywords: [
+      'marathi ocr',
+      'marathi image to text',
+      'marathi photo to text',
+      'screenshot to marathi text',
+      'devanagari ocr',
+      'मराठी ocr',
+      'मराठी इमेज टू टेक्स्ट',
+      'ocr',
+    ],
+    seoTitle: 'Marathi Image to Text (मराठी OCR) Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Extract Marathi (मराठी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
+    staticDescription:
+      'Extract Marathi (मराठी / Devanagari) text from photos, scanned pages, and screenshots right inside your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+  },
+];

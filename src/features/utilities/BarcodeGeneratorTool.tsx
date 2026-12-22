@@ -7,9 +7,9 @@ export interface BarcodeGeneratorToolProps {
   onBack: () => void;
 }
 
-type BarcodeFormat = 'CODE128' | 'EAN13';
+export type BarcodeFormat = 'CODE128' | 'EAN13';
 
-function computeEan13CheckDigit(first12: string): number {
+export function computeEan13CheckDigit(first12: string): number {
   let sum = 0;
   for (let i = 0; i < 12; i += 1) {
     const digit = Number(first12[i]);
@@ -23,7 +23,7 @@ function sanitizeFilenamePart(value: string): string {
   return cleaned.slice(0, 40) || 'barcode';
 }
 
-interface ValidationState {
+export interface ValidationState {
   valid: boolean;
   normalizedValue: string;
   error: string | null;
@@ -31,7 +31,7 @@ interface ValidationState {
   suggestedValue: string | null;
 }
 
-function validateBarcodeInput(format: BarcodeFormat, raw: string): ValidationState {
+export function validateBarcodeInput(format: BarcodeFormat, raw: string): ValidationState {
   const trimmed = raw.trim();
   if (!trimmed) {
     return {

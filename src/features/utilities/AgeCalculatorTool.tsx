@@ -6,17 +6,17 @@ export interface AgeCalculatorToolProps {
   onBack: () => void;
 }
 
-interface CalendarDate {
+export interface CalendarDate {
   y: number;
   m: number; // 1–12
   d: number; // 1–31
 }
 
-function isLeapYear(year: number): boolean {
+export function isLeapYear(year: number): boolean {
   return (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
 }
 
-function daysInMonth(year: number, month: number): number {
+export function daysInMonth(year: number, month: number): number {
   if (month === 2) return isLeapYear(year) ? 29 : 28;
   if (month === 4 || month === 6 || month === 9 || month === 11) return 30;
   return 31;
@@ -30,7 +30,7 @@ function getTodayIso(): string {
   return `${y}-${m}-${d}`;
 }
 
-function parseIsoDate(value: string): CalendarDate | null {
+export function parseIsoDate(value: string): CalendarDate | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
   if (!match) return null;
   const y = Number(match[1]);
@@ -45,7 +45,7 @@ function toUtcDays(date: CalendarDate): number {
   return Math.floor(Date.UTC(date.y, date.m - 1, date.d) / 86_400_000);
 }
 
-interface AgeResult {
+export interface AgeResult {
   years: number;
   months: number;
   days: number;
@@ -57,7 +57,7 @@ interface AgeResult {
   isBirthdayToday: boolean;
 }
 
-function calculateAge(dob: CalendarDate, asOn: CalendarDate): AgeResult | null {
+export function calculateAge(dob: CalendarDate, asOn: CalendarDate): AgeResult | null {
   const dobUtc = toUtcDays(dob);
   const asOnUtc = toUtcDays(asOn);
   if (asOnUtc < dobUtc) return null;

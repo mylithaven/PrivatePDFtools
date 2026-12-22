@@ -1,4 +1,5 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
+import { getBaseName } from '../lib/fileNames';
 import { loadPdfJs, loadPdfLib, mapPdfJsError, type PdfOutputFile } from './pdfService';
 
 export interface RedactionBox {
@@ -38,11 +39,6 @@ export interface RedactPdfResult extends PdfOutputFile {
 const MAX_CANVAS_SIDE_PX = 4096;
 const MAX_PNG_PIXELS = 4_500_000;
 
-function getBaseFilename(filename: string): string {
-  const withoutExt = filename.replace(/\.pdf$/i, '').trim();
-  const safe = withoutExt.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
-  return safe || 'document';
-}
 
 type PdfLibModule = typeof import('pdf-lib');
 type PdfLibDict = import('pdf-lib').PDFDict;
@@ -449,7 +445,7 @@ export async function exportRedactedPdf(
       ? cleanedName.toLowerCase().endsWith('.pdf')
         ? cleanedName
         : `${cleanedName}.pdf`
-      : `${getBaseFilename(file.name)}-redacted.pdf`;
+      : `${getBaseName(file.name, { extension: '.pdf', sanitize: true, fallback: 'document' })}-redacted.pdf`;
 
     onProgress?.(
       100,

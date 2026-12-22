@@ -37,7 +37,7 @@ const MIME_TO_EXT: Record<string, string> = {
   'text/markdown': 'md',
 };
 
-function bytesToBase64(bytes: Uint8Array, urlSafe: boolean): string {
+export function bytesToBase64(bytes: Uint8Array, urlSafe: boolean): string {
   const chunkSize = 0x2000;
   let binary = '';
   for (let i = 0; i < bytes.length; i += chunkSize) {
@@ -51,7 +51,7 @@ function bytesToBase64(bytes: Uint8Array, urlSafe: boolean): string {
   return encoded;
 }
 
-function base64ToBytes(rawInput: string): Uint8Array {
+export function base64ToBytes(rawInput: string): Uint8Array {
   const compact = rawInput.replace(/\s+/g, '');
   if (!compact) return new Uint8Array(0);
 
@@ -76,7 +76,7 @@ function base64ToBytes(rawInput: string): Uint8Array {
   return bytes;
 }
 
-function parseDataUri(input: string): { mime: string | null; base64: string } {
+export function parseDataUri(input: string): { mime: string | null; base64: string } {
   const trimmed = input.trim();
   const match = /^data:([^;,]+)?(?:;charset=[^;,]+)?;base64,([\s\S]*)$/i.exec(trimmed);
   if (match) {

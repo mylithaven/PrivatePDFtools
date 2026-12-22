@@ -6,6 +6,7 @@ import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
+import { getBaseName } from '../../lib/fileNames';
 import {
   pdfToImages,
   renderPdfFirstPageThumbnail,
@@ -19,9 +20,6 @@ export interface PdfToImagesToolProps {
   onBack: () => void;
 }
 
-function getBaseName(filename: string): string {
-  return filename.replace(/\.pdf$/i, '').trim() || 'document';
-}
 
 export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
   const [files, setFiles] = useState<File[]>([]);
@@ -160,7 +158,7 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
         const extLabel =
           format === 'image/png' ? 'png' : format === 'image/webp' ? 'webp' : 'jpg';
         setDownloadBlob(zipBlob);
-        setDownloadName(`${getBaseName(file.name)}-${extLabel}-${dpi}dpi.zip`);
+        setDownloadName(`${getBaseName(file.name, { extension: '.pdf', fallback: 'document' })}-${extLabel}-${dpi}dpi.zip`);
         setIsZipOutput(true);
         setProgress(100);
         setStatusMessage(`Converted ${results.length} pages to ${extLabel.toUpperCase()} (ZIP)`);

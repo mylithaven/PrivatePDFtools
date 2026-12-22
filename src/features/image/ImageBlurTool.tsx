@@ -20,6 +20,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
 import { checkMegapixelLimit, formatFileSize, getFriendlyErrorMessage } from '../../lib';
+import { downloadBlob } from '../../lib/download';
 import {
   exportBlurredImage,
   inferBlurOutputFormat,
@@ -91,20 +92,6 @@ function createRegionId(): string {
   return `blur-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-function triggerBlobDownload(blob: Blob, filename: string): void {
-  const url = URL.createObjectURL(blob);
-  try {
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = filename;
-    link.rel = 'noopener';
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-  } finally {
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-}
 
 export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
   const [files, setFiles] = useState<File[]>([]);
@@ -468,7 +455,7 @@ export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
       );
       setStatus('success');
       if (autoDownload) {
-        triggerBlobDownload(output.blob, output.name);
+        downloadBlob(output.blob, output.name);
       }
     } catch (err) {
       setStatus('error');

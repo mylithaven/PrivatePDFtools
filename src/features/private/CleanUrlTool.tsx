@@ -78,7 +78,7 @@ function isTrackingParam(key: string): boolean {
   return TRACKING_EXACT_KEYS.has(lower);
 }
 
-interface ParsedParam {
+export interface ParsedParam {
   id: string;
   key: string;
   matchKey: string;
@@ -87,7 +87,7 @@ interface ParsedParam {
   isTracking: boolean;
 }
 
-interface ParseResult {
+export interface ParseResult {
   error: string | null;
   cleanedUrl: string;
   isShortener: boolean;
@@ -97,7 +97,7 @@ interface ParseResult {
   keptParams: ParsedParam[];
 }
 
-function parseAndCleanUrl(rawInput: string, keptTrackingKeys: Set<string>): ParseResult {
+export function parseAndCleanUrl(rawInput: string, keptTrackingKeys: Set<string> = new Set()): ParseResult {
   const trimmed = rawInput.trim();
   if (!trimmed) {
     return {

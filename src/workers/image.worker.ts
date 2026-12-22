@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { getBaseName } from '../lib/fileNames';
 
 export type WorkerImageFormat = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/bmp';
 
@@ -44,10 +45,6 @@ export type ImageWorkerResponse =
   | { type: 'done'; results: WorkerImageResult[] }
   | { type: 'error'; message: string };
 
-function getBaseName(filename: string): string {
-  const dotIndex = filename.lastIndexOf('.');
-  return (dotIndex > 0 ? filename.slice(0, dotIndex) : filename).trim() || 'image';
-}
 
 function extensionForMime(mime: WorkerImageFormat): string {
   switch (mime) {
@@ -199,7 +196,7 @@ async function processSingleFile(
     }
 
     const ext = extensionForMime(req.format);
-    const base = getBaseName(file.name);
+    const base = getBaseName(file.name, { fallback: 'image' });
     const name =
       req.type === 'compress'
         ? `${base}-compressed.${ext}`

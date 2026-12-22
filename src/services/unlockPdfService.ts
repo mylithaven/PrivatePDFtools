@@ -1,4 +1,5 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
+import { getBaseName } from '../lib/fileNames';
 import { loadPdfLib, type PdfOutputFile } from './pdfService';
 
 interface QpdfFsExtended {
@@ -42,11 +43,6 @@ async function loadQpdfAssets(): Promise<{
   return qpdfAssetsPromise;
 }
 
-function getBaseFilename(filename: string): string {
-  const withoutExt = filename.replace(/\.pdf$/i, '').trim();
-  const safe = withoutExt.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
-  return safe || 'document';
-}
 
 export async function checkPdfIsEncrypted(file: File): Promise<{ encrypted: boolean; pageCount?: number }> {
   if (!file || file.size === 0) {
@@ -170,7 +166,7 @@ export async function unlockPdfWithQpdf(
       ? cleanedName.toLowerCase().endsWith('.pdf')
         ? cleanedName
         : `${cleanedName}.pdf`
-      : `${getBaseFilename(file.name)}-unlocked.pdf`;
+      : `${getBaseName(file.name, { extension: '.pdf', sanitize: true, fallback: 'document' })}-unlocked.pdf`;
 
     onProgress?.(100, `Unlocked ${outputName}`);
     return {

@@ -1,4 +1,5 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
+import { getBaseName } from '../lib/fileNames';
 
 export type CompressImageFormat = 'image/jpeg' | 'image/webp';
 
@@ -22,10 +23,6 @@ export interface CompressedImageResult {
   targetMet?: boolean;
 }
 
-function getBaseName(filename: string): string {
-  const dotIndex = filename.lastIndexOf('.');
-  return (dotIndex > 0 ? filename.slice(0, dotIndex) : filename).trim() || 'image';
-}
 
 export async function decodeImageFile(
   file: File
@@ -179,7 +176,7 @@ export async function compressImage(
     }
 
     const ext = options.format === 'image/webp' ? 'webp' : 'jpg';
-    const name = `${getBaseName(file.name)}-compressed.${ext}`;
+    const name = `${getBaseName(file.name, { fallback: 'image' })}-compressed.${ext}`;
     const originalSize = file.size;
     const newSize = blob.size;
     const savedPercent =
@@ -405,7 +402,7 @@ export async function resizeImage(
     }
 
     const ext = extensionForMime(options.format);
-    const name = `${getBaseName(file.name)}-${targetWidth}x${targetHeight}.${ext}`;
+    const name = `${getBaseName(file.name, { fallback: 'image' })}-${targetWidth}x${targetHeight}.${ext}`;
 
     return {
       name,
@@ -492,7 +489,7 @@ export async function convertImage(
     }
 
     const ext = extensionForMime(options.format);
-    const name = `${getBaseName(file.name)}.${ext}`;
+    const name = `${getBaseName(file.name, { fallback: 'image' })}.${ext}`;
 
     return {
       name,
@@ -672,7 +669,7 @@ export async function applyImageEdits(
     }
 
     const ext = extensionForMime(options.format);
-    const name = `${getBaseName(file.name)}-edited.${ext}`;
+    const name = `${getBaseName(file.name, { fallback: 'image' })}-edited.${ext}`;
 
     return {
       name,

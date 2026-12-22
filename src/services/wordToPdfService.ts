@@ -1,5 +1,6 @@
 import type { PDFFont, PDFImage, PDFPage } from 'pdf-lib';
 import { ToolkitError, normalizeError } from '../lib/errors';
+import { getBaseName } from '../lib/fileNames';
 import { loadPdfLib, type PdfOutputFile } from './pdfService';
 
 export type WordToPdfPageSize = 'a4' | 'letter';
@@ -130,11 +131,6 @@ async function loadMammoth(): Promise<typeof import('mammoth')> {
   return mammothPromise;
 }
 
-function getBaseFilename(filename: string): string {
-  const withoutExt = filename.replace(/\.docx$/i, '').trim();
-  const safe = withoutExt.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
-  return safe || 'document';
-}
 
 function normalizeTextForWinAnsi(raw: string): string {
   return raw
@@ -1274,7 +1270,7 @@ export async function convertWordToPdf(
       ? cleanedName.toLowerCase().endsWith('.pdf')
         ? cleanedName
         : `${cleanedName}.pdf`
-      : `${getBaseFilename(file.name)}.pdf`;
+      : `${getBaseName(file.name, { extension: '.docx', sanitize: true, fallback: 'document' })}.pdf`;
 
     onProgress?.(100, `Created PDF with ${pageCount} page${pageCount === 1 ? '' : 's'}`);
     return {

@@ -1,4 +1,5 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
+import { getBaseName } from '../lib/fileNames';
 import {
   loadPdfJs,
   loadPdfLib,
@@ -39,11 +40,6 @@ export interface CropPdfResult extends PdfOutputFile {
   croppedHeightPt: number;
 }
 
-function getBaseFilename(filename: string): string {
-  const withoutExt = filename.replace(/\.pdf$/i, '').trim();
-  const safe = withoutExt.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
-  return safe || 'document';
-}
 
 function clampCropBox(box: NormalizedCropBox): NormalizedCropBox {
   const minSpan = 0.05;
@@ -331,7 +327,7 @@ export async function cropPdfPages(
       ? cleanedName.toLowerCase().endsWith('.pdf')
         ? cleanedName
         : `${cleanedName}.pdf`
-      : `${getBaseFilename(file.name)}-cropped.pdf`;
+      : `${getBaseName(file.name, { extension: '.pdf', sanitize: true, fallback: 'document' })}-cropped.pdf`;
 
     onProgress?.(100, `Cropped ${targetPages.length} page${targetPages.length === 1 ? '' : 's'}`);
     return {
