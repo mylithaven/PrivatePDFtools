@@ -4,7 +4,7 @@ import { getPathForNavItem } from '../routes';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { localizePath, useI18n, type Locale, type TranslationKey } from '../i18n';
 
-export type NavItemId = 'home' | 'pdf' | 'convert' | 'image' | 'qr' | 'privacy' | 'about';
+export type NavItemId = 'home' | 'pdf' | 'convert' | 'image' | 'qr' | 'private' | 'utilities' | 'privacy' | 'about';
 
 export interface NavItem {
   id: NavItemId;
@@ -17,8 +17,8 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'convert', labelKey: 'nav.convert' },
   { id: 'image', labelKey: 'nav.image' },
   { id: 'qr', labelKey: 'nav.qr' },
-  { id: 'privacy', labelKey: 'nav.privacy' },
-  { id: 'about', labelKey: 'nav.about' },
+  { id: 'private', labelKey: 'nav.private' },
+  { id: 'utilities', labelKey: 'nav.more' },
 ];
 
 interface NavbarProps {

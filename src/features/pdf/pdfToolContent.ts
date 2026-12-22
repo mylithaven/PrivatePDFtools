@@ -660,6 +660,156 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  '/qr/upi-qr': {
+    steps: [
+      'Enter the payee UPI ID (such as name@okaxis) and payee name.',
+      'Optionally enter a fixed amount in INR or a short payment note.',
+      'Scan the preview once with a UPI app to confirm the payee name and UPI ID, then click Download PNG.',
+    ],
+    privacyLines: [
+      'The UPI link and QR image are built locally inside your browser using the qrcode library.',
+      'Check the UPI ID carefully before printing or sharing. We do not process payments, verify accounts, or store any details.',
+    ],
+    faqs: [
+      {
+        question: 'Does Private Toolkit process or track UPI payments?',
+        answer: 'No. This tool only encodes a standard upi://pay link into a static PNG QR image. All payments happen directly between the payer’s UPI app and their bank.',
+      },
+      {
+        question: 'What if I leave the amount field blank?',
+        answer: 'When left blank, the payer can type any amount in their UPI app after scanning—useful for shops or donations.',
+      },
+      {
+        question: 'Why should I test-scan before printing?',
+        answer: 'A single typo in the UPI ID can send money to the wrong account or cause errors. Always verify the encoded data and test-scan once before sharing or printing.',
+      },
+    ],
+  },
+  '/qr/wifi-qr': {
+    steps: [
+      'Enter your Wi-Fi network name (SSID) exactly as it appears on devices (case-sensitive).',
+      'Choose the security type (WPA/WPA2/WPA3, WEP, or None) and enter the password if needed.',
+      'Tick Hidden network if your router does not broadcast its name, then click Download PNG.',
+    ],
+    privacyLines: [
+      'Your Wi-Fi password is encoded inside browser memory and is never uploaded or stored anywhere.',
+      'Anyone who scans the generated QR code can view the password, so share it only with trusted guests.',
+    ],
+    faqs: [
+      {
+        question: 'Which security option should I pick?',
+        answer: 'Most home and office routers use WPA/WPA2/WPA3. Choose WEP only for legacy routers or None for open public networks.',
+      },
+      {
+        question: 'Do special characters in Wi-Fi passwords work?',
+        answer: 'Yes. Backslashes, semicolons, commas, colons, and quotes are automatically escaped using the standard Wi-Fi QR format.',
+      },
+      {
+        question: 'Will it work on both Android and iPhone?',
+        answer: 'Yes. Modern Android and iPhone camera apps recognize standard WIFI: QR codes and prompt to join the network automatically.',
+      },
+    ],
+  },
+  '/qr/contact-qr': {
+    steps: [
+      'Enter the full name and any optional phone number, email address, or postal address.',
+      'Customize the PNG size, error correction level, quiet margin, or colors if needed.',
+      'Click Download PNG to save your vCard contact QR code for business cards, badges, or email signatures.',
+    ],
+    privacyLines: [
+      'Your contact details are formatted into a vCard 3.0 payload locally inside your browser.',
+      'Nothing you type is sent to a server, stored online, or wrapped in tracking redirects.',
+    ],
+    faqs: [
+      {
+        question: 'What format does the Contact QR code use?',
+        answer: 'It uses the standard vCard 3.0 format, which Android and iPhone cameras open directly as a “Save contact” prompt.',
+      },
+      {
+        question: 'Do I have to fill in every field?',
+        answer: 'No. Only the full name is required—empty phone, email, or address fields are omitted so the QR code stays simple and easy to scan.',
+      },
+      {
+        question: 'Why does the QR pattern look dense with a long address?',
+        answer: 'More text adds more squares. Choose a larger PNG size (512–1024 px) and keep strong foreground/background contrast for reliable scanning.',
+      },
+    ],
+  },
+  '/utilities/zip': {
+    steps: [
+      'Choose Create ZIP to drop multiple files, pick a filename and compression mode, click Create ZIP, and download the archive.',
+      'Choose Open ZIP to select an unencrypted .zip file and inspect all files inside it.',
+      'Click Download next to any file inside the archive to save it to your device.',
+    ],
+    privacyLines: [
+      'ZIP creation and extraction run entirely inside browser memory using JSZip.',
+      'Password-protected or encrypted ZIPs are not supported, and no files are ever uploaded.',
+    ],
+    faqs: [
+      {
+        question: 'Are password-protected ZIP files supported?',
+        answer: 'No. JSZip only supports unencrypted standard ZIP archives, so password-protected ZIPs cannot be created or extracted here.',
+      },
+      {
+        question: 'What happens if two added files have the same name?',
+        answer: 'Duplicate names are automatically numbered (for example, file (2).pdf) so no file silently overwrites another.',
+      },
+      {
+        question: 'Are there file size limits?',
+        answer: 'There is no server limit, but very large files or archives depend on your browser and device memory (especially on phones).',
+      },
+    ],
+  },
+  '/utilities/word-counter': {
+    steps: [
+      'Paste or type your text into the box to see live counts for words, characters, sentences, paragraphs, lines, and reading time.',
+      'Use UPPERCASE, lowercase, Title Case, or Clean extra spaces to format the text in place.',
+      'Check the Common form limits cards to see how many characters or words remain (or if you are over the limit), then click Copy text.',
+    ],
+    privacyLines: [
+      'Counting, case conversion, and space cleanup run strictly inside your browser memory.',
+      'Your text is never saved, logged, or sent to any server.',
+    ],
+    faqs: [
+      {
+        question: 'What does Clean extra spaces do?',
+        answer: 'It trims spaces at the start and end of lines, collapses repeated spaces or tabs into a single space, and reduces extra blank lines to at most one.',
+      },
+      {
+        question: 'Does Title Case leave small words lowercase?',
+        answer: 'Yes. Short articles, conjunctions, and prepositions like “a”, “the”, “and”, “of”, and “in” stay lowercase unless they are the first word.',
+      },
+      {
+        question: 'Can I count Hindi, Marathi, or other Unicode text?',
+        answer: 'Yes. Word, character, line, and sentence counting (including the Devanagari danda “।”) work directly on Unicode text in your browser.',
+      },
+    ],
+  },
+  '/private/password-generator': {
+    steps: [
+      'Choose Random password or Passphrase mode.',
+      'Adjust length or word count, toggle symbols/options, and click New to regenerate anytime.',
+      'Click Copy to place the result on your clipboard and paste it directly into your password manager or signup form.',
+    ],
+    privacyLines: [
+      'Passwords are made in browser memory using crypto.getRandomValues and are never saved, logged, or sent anywhere.',
+      'No browser storage, cookies, or network requests are used to hold generated passwords.',
+    ],
+    faqs: [
+      {
+        question: 'Why use crypto.getRandomValues instead of Math.random()?',
+        answer: 'crypto.getRandomValues provides cryptographically strong randomness from your operating system, using unbiased rejection sampling so every character or word is equally likely.',
+      },
+      {
+        question: 'Should I choose a random password or a passphrase?',
+        answer: 'Random passwords with 16+ characters are ideal for password managers. Passphrases (5+ words) are easier to type and remember for device logins or master passwords.',
+      },
+      {
+        question: 'Are generated passwords stored anywhere when I close the tab?',
+        answer: 'No. They live only in temporary page memory and disappear as soon as you refresh, close the tab, or generate a new one.',
+      },
+    ],
+  },
   '/pdf/crop': {
     steps: [
       'Choose a PDF file to display a page thumbnail (use Previous/Next to preview any page).',

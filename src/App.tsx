@@ -26,7 +26,9 @@ import { getRelatedTools, getToolSection } from './routeMeta';
 import {
   ConvertToolsPageLazy,
   ImageToolsPageLazy,
+  MoreToolsPageLazy,
   PdfToolsPageLazy,
+  PrivacyToolsPageLazy,
   UtilitiesPageLazy,
   findToolRoute,
   getNavItemForPath,
@@ -127,6 +129,14 @@ export default function App() {
 
     if (routePath === '/qr') {
       return <UtilitiesPageLazy onOpenTool={navigateInLocale} />;
+    }
+
+    if (routePath === '/utilities') {
+      return <MoreToolsPageLazy onOpenTool={navigateInLocale} />;
+    }
+
+    if (routePath === '/private') {
+      return <PrivacyToolsPageLazy onOpenTool={navigateInLocale} />;
     }
 
     if (routePath === GUIDES_INDEX_PATH) {

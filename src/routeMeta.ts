@@ -1,7 +1,7 @@
 export const SITE_URL = 'https://privatepdfs.ai.studio';
 
 export interface StaticPageSeoMeta {
-  path: '/' | '/pdf' | '/convert' | '/image' | '/qr' | '/guides' | '/privacy' | '/about';
+  path: '/' | '/pdf' | '/convert' | '/image' | '/qr' | '/utilities' | '/private' | '/guides' | '/privacy' | '/about';
   heading: string;
   seoTitle: string;
   seoDescription: string;
@@ -18,16 +18,20 @@ export type ToolGroup =
   | 'Compress & Resize'
   | 'Convert'
   | 'Privacy'
-  | 'QR Tools';
+  | 'QR Tools'
+  | 'Utilities'
+  | 'Privacy Tools';
 
 export const PDF_GROUPS: readonly ToolGroup[] = ['Organize', 'Edit', 'Secure', 'Optimize'];
 export const CONVERT_GROUPS: readonly ToolGroup[] = ['To PDF', 'From PDF'];
 export const IMAGE_GROUPS: readonly ToolGroup[] = ['Compress & Resize', 'Convert', 'Edit', 'Privacy'];
 export const QR_GROUPS: readonly ToolGroup[] = ['QR Tools'];
+export const UTILITY_GROUPS: readonly ToolGroup[] = ['Utilities'];
+export const PRIVACY_TOOL_GROUPS: readonly ToolGroup[] = ['Privacy Tools'];
 
 export interface ToolRouteMeta {
   path: string;
-  category: 'pdf' | 'image' | 'qr';
+  category: 'pdf' | 'image' | 'qr' | 'utilities' | 'private';
   group: ToolGroup;
   title: string;
   description: string;
@@ -77,11 +81,29 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
   {
     path: '/qr',
     heading: 'QR Tools',
-    seoTitle: 'QR Tools – Free Generator & Scanner, No Upload | Private Toolkit',
+    seoTitle: 'QR Tools – Free Generator, UPI, Wi-Fi, vCard & Scanner | Private Toolkit',
     seoDescription:
-      'Create downloadable PNG QR codes and scan QR codes locally in your browser. Free, fast, private, and no uploads or accounts.',
+      'Create downloadable PNG QR codes for links, UPI payments, Wi-Fi, and vCard contacts, or scan QR codes locally in your browser. No uploads or accounts.',
     staticDescription:
-      'Create PNG QR codes from text or links and scan QR codes from images or your camera right in your browser with zero uploads or accounts.',
+      'Create PNG QR codes for links, UPI payments, Wi-Fi networks, and vCard contacts, or scan QR codes from images or your camera right in your browser with zero uploads or accounts.',
+  },
+  {
+    path: '/utilities',
+    heading: 'More Tools',
+    seoTitle: 'More Tools – ZIP, Word Counter & Local Utilities | Private Toolkit',
+    seoDescription:
+      'Create and extract ZIP archives, count words and characters, convert text case, and clean up extra spaces directly in your browser with no uploads.',
+    staticDescription:
+      'Everyday local utilities that run directly in browser memory—including ZIP creation/extraction and Word & Character Counter—with zero uploads or accounts.',
+  },
+  {
+    path: '/private',
+    heading: 'Privacy Tools',
+    seoTitle: 'Privacy Tools – Password Generator, No Upload | Private Toolkit',
+    seoDescription:
+      'Local privacy utilities that run strictly in browser memory, including a crypto.getRandomValues Password & Passphrase Generator. Nothing is saved or sent.',
+    staticDescription:
+      'Privacy-focused browser utilities such as a secure Password & Passphrase Generator powered by crypto.getRandomValues. Passwords are created in memory and never saved or sent.',
   },
   {
     path: '/guides',
@@ -680,11 +702,89 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
     staticDescription:
       'Scan QR codes from uploaded images or your camera right inside your browser using BarcodeDetector where supported. Images and camera frames never leave your device.',
   },
+  {
+    path: '/qr/upi-qr',
+    category: 'qr',
+    group: 'QR Tools',
+    title: 'UPI QR Code Generator',
+    description: 'Create a static UPI payment QR code from a UPI ID, name, and optional amount.',
+    keywords: ['upi qr', 'upi qr code generator', 'gpay qr', 'phonepe qr', 'paytm qr', 'bhim qr', 'payment qr', 'india upi'],
+    seoTitle: 'UPI QR Code Generator Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Generate a static UPI payment QR code (PNG) locally in your browser from your UPI ID, payee name, and optional amount. No uploads, no redirects, no payment processing.',
+    staticDescription:
+      'Build a scannable UPI QR code from your UPI ID, payee name, and optional INR amount directly in your browser. Check the UPI ID carefully before printing or sharing—we do not process payments.',
+  },
+  {
+    path: '/qr/wifi-qr',
+    category: 'qr',
+    group: 'QR Tools',
+    title: 'Wi-Fi QR Code Generator',
+    description: 'Create a QR code so guests can join your Wi-Fi without typing the password.',
+    keywords: ['wifi qr', 'wifi qr code generator', 'share wifi qr', 'ssid qr', 'wpa2 qr', 'guest wifi'],
+    seoTitle: 'Wi-Fi QR Code Generator Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Generate a downloadable PNG Wi-Fi QR code (WPA/WPA2/WPA3, WEP, or open network) locally in your browser. Your Wi-Fi password never leaves your device.',
+    staticDescription:
+      'Create a scannable Wi-Fi QR code from your network name (SSID), security type, and password locally inside your browser so guests can connect quickly without uploading your password.',
+  },
+  {
+    path: '/qr/contact-qr',
+    category: 'qr',
+    group: 'QR Tools',
+    title: 'Contact QR Code Generator (vCard)',
+    description: 'Create a vCard QR code with name, phone, email, and address.',
+    keywords: ['contact qr', 'vcard qr', 'vcard qr code generator', 'business card qr', 'digital contact qr', 'save contact qr'],
+    seoTitle: 'Contact (vCard) QR Code Generator - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Create a standard vCard 3.0 contact QR code (PNG) with name, phone, email, and address directly in your browser. No uploads or tracking redirects.',
+    staticDescription:
+      'Generate a scannable vCard 3.0 contact QR code containing name, phone number, email address, and postal address entirely in your browser with zero uploads.',
+  },
+  {
+    path: '/utilities/zip',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'ZIP Create & Extract',
+    description: 'Create a ZIP from multiple files, or open a ZIP to list and download its files.',
+    keywords: ['zip', 'unzip', 'create zip', 'extract zip', 'open zip', 'archive', 'compress files', 'zip tool'],
+    seoTitle: 'ZIP Creator & Extractor Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Create a ZIP archive from multiple files or open a ZIP to list and download individual files locally in your browser memory using JSZip. Password-protected ZIPs are not supported.',
+    staticDescription:
+      'Pack multiple files into a downloadable ZIP archive or open an existing ZIP to browse and save individual files directly in browser memory. Password-protected ZIPs are not supported.',
+  },
+  {
+    path: '/utilities/word-counter',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'Word & Character Counter',
+    description: 'Count words and characters, convert case (UPPER, lower, Title), clean extra spaces, and check form limits.',
+    keywords: ['word counter', 'character counter', 'case converter', 'uppercase', 'lowercase', 'title case', 'remove extra spaces', 'form limit'],
+    seoTitle: 'Word & Character Counter + Case Converter - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Count words, characters, sentences, and paragraphs, convert text case (UPPER, lower, Title), clean extra spaces, and check common form limits locally in your browser.',
+    staticDescription:
+      'Count words, characters (with and without spaces), sentences, paragraphs, and reading time directly in your browser. Includes UPPER/lower/Title case conversion, extra-space cleanup, and common form-limit meters.',
+  },
+  {
+    path: '/private/password-generator',
+    category: 'private',
+    group: 'Privacy Tools',
+    title: 'Password Generator',
+    description: 'Generate strong random passwords or passphrases using crypto.getRandomValues in memory.',
+    keywords: ['password generator', 'passphrase generator', 'strong password', 'random password', 'crypto getrandomvalues', 'secure password', 'private password'],
+    seoTitle: 'Password & Passphrase Generator - Local & Private | Private Toolkit',
+    seoDescription:
+      'Generate strong random passwords or multi-word passphrases locally in browser memory using crypto.getRandomValues. Passwords are never saved, logged, or sent.',
+    staticDescription:
+      'Create unbiased random passwords (with custom length, symbols, and ambiguous-character filtering) or readable passphrases using crypto.getRandomValues. Generated in memory and never saved or sent.',
+  },
 ];
 
 export interface ToolSectionInfo {
   label: string;
-  path: '/pdf' | '/convert' | '/image' | '/qr';
+  path: '/pdf' | '/convert' | '/image' | '/qr' | '/utilities' | '/private';
 }
 
 export function getToolSection(tool: ToolRouteMeta): ToolSectionInfo {
@@ -698,6 +798,10 @@ export function getToolSection(tool: ToolRouteMeta): ToolSectionInfo {
       return { label: 'Image Tools', path: '/image' };
     case 'qr':
       return { label: 'QR Tools', path: '/qr' };
+    case 'utilities':
+      return { label: 'More Tools', path: '/utilities' };
+    case 'private':
+      return { label: 'Privacy Tools', path: '/private' };
   }
 }
 

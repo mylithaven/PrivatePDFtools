@@ -77,7 +77,13 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/image/hindi-ocr': lazy(() => import('./features/image/ImageHindiOcrTool')),
   '/image/marathi-ocr': lazy(() => import('./features/image/ImageMarathiOcrTool')),
   '/qr/qr-generator': lazy(() => import('./features/utilities/QrGeneratorTool')),
+  '/qr/upi-qr': lazy(() => import('./features/utilities/UpiQrTool')),
+  '/qr/wifi-qr': lazy(() => import('./features/utilities/WifiQrTool')),
+  '/qr/contact-qr': lazy(() => import('./features/utilities/ContactQrTool')),
   '/qr/qr-reader': lazy(() => import('./features/utilities/QrReaderTool')),
+  '/utilities/zip': lazy(() => import('./features/utilities/ZipTool')),
+  '/utilities/word-counter': lazy(() => import('./features/utilities/WordCounterTool')),
+  '/private/password-generator': lazy(() => import('./features/private/PasswordGeneratorTool')),
 };
 
 // Register lazy-loaded tool pages in src/routeMeta.ts and TOOL_COMPONENTS above.
@@ -90,9 +96,10 @@ export const PdfToolsPageLazy = lazy(() => import('./features/pdf/PdfToolsPage')
 export const ConvertToolsPageLazy = lazy(() => import('./components/ConvertToolsPage'));
 export const ImageToolsPageLazy = lazy(() => import('./features/image/ImageToolsPage'));
 export const UtilitiesPageLazy = lazy(() => import('./components/UtilitiesPage'));
+export const MoreToolsPageLazy = lazy(() => import('./components/MoreToolsPage'));
+export const PrivacyToolsPageLazy = lazy(() => import('./components/PrivacyToolsPage'));
 
 const LEGACY_ROUTE_ALIASES: Record<string, string> = {
-  '/utilities': '/qr',
   '/utilities/qr-generator': '/qr/qr-generator',
   '/utilities/qr-code': '/qr/qr-generator',
   '/utilities/qr-reader': '/qr/qr-reader',
@@ -127,12 +134,12 @@ function getTargetPathFromHash(hash: string): string | null {
     trimmed === '#convert' ||
     trimmed === '#image' ||
     trimmed === '#qr' ||
+    trimmed === '#utilities' ||
     trimmed === '#privacy' ||
     trimmed === '#about'
   ) {
     return `/${trimmed.slice(1)}`;
   }
-  if (trimmed === '#utilities') return '/qr';
   return null;
 }
 
@@ -147,6 +154,8 @@ export function getNavItemForPath(path: string): NavItemId | null {
   if (path === '/convert') return 'convert';
   if (path === '/image') return 'image';
   if (path === '/qr') return 'qr';
+  if (path === '/private') return 'private';
+  if (path === '/utilities') return 'utilities';
   if (path === '/privacy') return 'privacy';
   if (path === '/about') return 'about';
   const matched = findToolRoute(path);
@@ -165,6 +174,10 @@ export function getPathForNavItem(item: NavItemId): string {
       return '/image';
     case 'qr':
       return '/qr';
+    case 'private':
+      return '/private';
+    case 'utilities':
+      return '/utilities';
     case 'privacy':
       return '/privacy';
     case 'about':

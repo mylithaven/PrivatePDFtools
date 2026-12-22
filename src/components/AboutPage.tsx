@@ -22,7 +22,7 @@ export function AboutPage() {
             fontSize: 'var(--text-base)',
           }}
         >
-          Private Toolkit is a free collection of everyday PDF and image tools built to run entirely inside your browser—with no file uploads, no accounts, and no tracking.
+          Private Toolkit is a free collection of everyday PDF, convert, image, and QR tools built to run entirely inside your browser—with no file uploads, no accounts, and no tracking.
         </p>
       </header>
 
@@ -97,7 +97,7 @@ export function AboutPage() {
             </li>
             <li>
               <strong style={{ color: 'var(--color-text)' }}>Process it inside your browser.</strong>{' '}
-              Open-source browser libraries (pdf-lib, pdf.js, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, and Canvas) perform the edit on your own device.
+              Open-source browser libraries (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode, and Canvas) perform the edit on your own device.
             </li>
             <li>
               <strong style={{ color: 'var(--color-text)' }}>Download and close.</strong>{' '}
@@ -135,7 +135,7 @@ export function AboutPage() {
             </li>
             <li>
               <strong style={{ color: 'var(--color-text)' }}>Adding password protection to PDFs:</strong>{' '}
-              The client-side PDF library used here supports unlocking and rebuilding password-protected PDFs in memory, not encrypting new ones.
+              The client-side PDF tooling used here supports unlocking password-protected PDFs locally in memory with <code>qpdf-wasm</code> (keeping text selectable), not encrypting new ones.
             </li>
             <li>
               <strong style={{ color: 'var(--color-text)' }}>Other OCR languages:</strong>{' '}

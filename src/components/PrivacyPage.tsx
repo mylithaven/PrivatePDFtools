@@ -41,7 +41,7 @@ export function PrivacyPage() {
             className="mt-[var(--space-2)] leading-relaxed"
             style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
           >
-            When you select or drop a file, your browser reads it directly into local memory and processes it on your device using client-side libraries (pdf-lib, pdf.js, JSZip, and the Canvas API). No file data is sent over the network, uploaded to a server, or shared with third-party services.
+            When you select or drop a file, your browser reads it directly into local memory and processes it on your device using client-side libraries (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode, and the Canvas API). No file data is sent over the network, uploaded to a server, or shared with third-party services.
           </p>
           <p
             className="mt-[var(--space-2)] leading-relaxed"
@@ -101,6 +101,9 @@ export function PrivacyPage() {
               Processing happens inside your device memory, so very large files, long documents, or high-DPI exports can be slow or fail depending on available memory (especially on mobile devices).
             </li>
             <li>OCR accuracy varies and currently supports English, Hindi, and Marathi via dedicated OCR tools.</li>
+            <li>
+              QR Code Reader uses your browser&apos;s built-in <code>BarcodeDetector</code> API, which is not supported in every browser (for example, desktop Firefox). Uploaded images and camera frames stay on your device.
+            </li>
             <li>
               Background removal runs locally from files hosted on this site with no uploads or external AI services. The first time you use it, your browser downloads the model once and caches it locally (you can remove the cached model anytime). It works best on portraits and may be slow on phones.
             </li>

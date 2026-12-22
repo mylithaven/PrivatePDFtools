@@ -23,7 +23,7 @@ export function UtilitiesPage({ onOpenTool }: UtilitiesPageProps) {
         className="mt-[var(--space-2)]"
         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
       >
-        Create and scan QR codes right in your browser—works offline after one online visit, with no uploads or accounts.
+        Create QR codes for links, UPI payments, Wi-Fi networks, and vCard contacts—or scan QR codes right in your browser with no uploads or accounts.
       </p>
 
       <div className="mt-[var(--space-8)]">

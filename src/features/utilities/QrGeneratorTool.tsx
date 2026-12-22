@@ -145,7 +145,31 @@ export function QrGeneratorTool({ onBack }: QrGeneratorToolProps) {
                 }}
               />
               <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                Generated locally in your browser using the <code>qrcode</code> library. Need to decode one? Open{' '}
+                Generated locally in your browser using the <code>qrcode</code> library. Quick presets:{' '}
+                <a
+                  href="/qr/upi-qr"
+                  className="font-medium underline underline-offset-2"
+                  style={{ color: 'var(--color-accent)' }}
+                >
+                  UPI QR
+                </a>
+                ,{' '}
+                <a
+                  href="/qr/wifi-qr"
+                  className="font-medium underline underline-offset-2"
+                  style={{ color: 'var(--color-accent)' }}
+                >
+                  Wi-Fi QR
+                </a>
+                ,{' '}
+                <a
+                  href="/qr/contact-qr"
+                  className="font-medium underline underline-offset-2"
+                  style={{ color: 'var(--color-accent)' }}
+                >
+                  Contact QR
+                </a>
+                , or{' '}
                 <a
                   href="/qr/qr-reader"
                   className="font-medium underline underline-offset-2"

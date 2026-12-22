@@ -498,6 +498,22 @@ export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
             {t('footer.qr')}
           </a>
           <a
+            href={localHref('/utilities')}
+            onClick={(e) => handleLinkClick(e, '/utilities')}
+            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ outlineColor: 'var(--color-accent)' }}
+          >
+            {t('footer.more')}
+          </a>
+          <a
+            href={localHref('/private')}
+            onClick={(e) => handleLinkClick(e, '/private')}
+            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ outlineColor: 'var(--color-accent)' }}
+          >
+            Privacy Tools
+          </a>
+          <a
             href={localHref('/guides')}
             onClick={(e) => handleLinkClick(e, '/guides')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"

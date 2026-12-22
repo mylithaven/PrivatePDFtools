@@ -25,9 +25,9 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 - Redact (permanently hide) content
 - View and clear metadata
 - Compress PDF
-- Unlock a PDF when you know its password
+- Unlock a PDF when you know its password (keeps text selectable)
 - Text to PDF, PDF to text, PDF to images, images to PDF
-- OCR for scanned PDFs (English)
+- OCR for scanned PDFs (English, Hindi and Marathi as separate tools)
 
 **Convert tools**
 - Word to PDF (basic layout)
@@ -39,10 +39,10 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 - Blur or hide parts of an image
 - Add a watermark, make favicons
 - View and remove metadata (such as GPS location)
-- OCR (English)
+- OCR (English, Hindi and Marathi as separate tools)
 - Remove background (best for people and portraits)
 
-**Utilities**
+**QR tools**
 - QR code generator and reader
 
 See [FEATURES.md](FEATURES.md) for details and known limits.
@@ -51,11 +51,12 @@ See [FEATURES.md](FEATURES.md) for details and known limits.
 
 - **Word to PDF and Markdown to PDF are basic.** Complex layouts, fonts, headers and footers may look different.
 - **PDF to Word keeps text only.** Layout and images are not kept.
-- **PowerPoint to PDF is not supported.** Doing it properly would need uploading your file to a server, which this project does not do.
+- **PowerPoint or Excel to PDF is not supported.** Doing it properly would need uploading your file to a server, which this project does not do.
 - **Adding a password to a PDF is not supported** in the browser version.
-- **OCR works for English only** for now.
+- **OCR supports English, Hindi and Marathi** via dedicated PDF and image OCR tools; other languages are not supported yet.
 - **Background removal works best on portraits** and may be slow on phones.
-- **Redacted pages become images**, so the hidden text is truly removed but the text cannot be selected.
+- **QR Code Reader** relies on the browser's built-in `BarcodeDetector` API, which is not supported in every browser (for example, desktop Firefox).
+- **Redacted pages become images**, so the hidden text is truly removed and cannot be selected on those pages; untouched pages stay as they are.
 - **Very large files** may fail on older phones with little memory.
 - Some tools may keep metadata that cannot be fully cleaned from the file.
 

@@ -595,6 +595,156 @@ export const GUIDE_ENTRIES: GuideEntry[] = [
       },
     ],
   },
+  {
+    slug: 'hindi-ocr-pdf-and-images',
+    path: '/guides/hindi-ocr-pdf-and-images',
+    title: 'How to extract Hindi text from scanned PDFs and images',
+    seoTitle: 'Hindi OCR for Scanned PDFs and Images | Private Toolkit',
+    seoDescription:
+      'Extract Devanagari Hindi text from scanned PDFs, notices, and photos right in your browser with no file uploads.',
+    summary:
+      'Read printed Hindi (Devanagari) text from scanned PDFs or photos using Hindi PDF OCR and Hindi Image to Text, directly on your device.',
+    toolPath: '/pdf/hindi-ocr',
+    toolLabel: 'Open Hindi PDF OCR',
+    secondaryLinks: [
+      { path: '/image/hindi-ocr', label: 'Hindi Image to Text' },
+      { path: '/pdf/marathi-ocr', label: 'Marathi PDF OCR' },
+      { path: '/pdf/ocr', label: 'Scanned PDF to Text' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'Scanned PDFs and phone photos store words as pictures, so you cannot select, copy, or search the text inside them. Use Hindi PDF OCR for multi-page PDF documents or Hindi Image to Text for single screenshots and photos.',
+          'Recognition runs locally inside your browser using Tesseract.js with the Hindi language file—your letters, notices, forms, or book pages are never uploaded to a server.',
+        ],
+      },
+      {
+        heading: 'How to extract Hindi text',
+        paragraphs: ['Choose the tool that matches your file type:'],
+        bullets: [
+          'For PDFs, open Hindi PDF OCR and select your scanned file.',
+          'Pick a scan sharpness: 150 DPI (Faster) for clear scans, 200 DPI (Balanced) for most documents, or 300 DPI (Crisper) for small or faint Devanagari text.',
+          'For photos or screenshots, open Hindi Image to Text and upload JPG, PNG, or WebP images.',
+          'Run recognition, review the extracted text on screen, copy it, or click Download .txt to save a plain text copy.',
+        ],
+      },
+      {
+        heading: 'First-time download and offline use',
+        paragraphs: [
+          'Connect to the internet the first time you use this tool so your browser can load and cache the local Tesseract worker, WASM cores, and Hindi trained data (~1.4 MB language file, ~13 MB total offline cache).',
+          'You can also click Make OCR available offline inside the tool to cache everything ahead of time. These files are served from this site, and your documents stay on your device.',
+        ],
+      },
+      {
+        heading: 'Honest limits and tips',
+        paragraphs: [
+          'Sharp, upright, high-contrast printed pages give the best Hindi results. Faint photocopies, skewed photos, heavy shadows, decorative fonts, and handwriting often introduce mistakes.',
+          'Devanagari matras, half-letters, names, dates, and numbers can be misread on noisy scans. Try 300 DPI for small print, use straight daylight photos, and proofread important names and figures before pasting them into a form or email.',
+          'For English documents, use Scanned PDF to Text or Image to Text. For Marathi pages, use Marathi PDF OCR.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'marathi-ocr-pdf-and-images',
+    path: '/guides/marathi-ocr-pdf-and-images',
+    title: 'How to extract Marathi text from scanned PDFs and images',
+    seoTitle: 'Marathi OCR for Scanned PDFs and Images | Private Toolkit',
+    seoDescription:
+      'Extract Marathi (Devanagari) text from scanned PDFs, circulars, and photos privately in your browser without uploading files.',
+    summary:
+      'Turn scanned Marathi circulars, forms, and photos into editable text with Marathi PDF OCR and Marathi Image to Text, processed locally.',
+    toolPath: '/pdf/marathi-ocr',
+    toolLabel: 'Open Marathi PDF OCR',
+    secondaryLinks: [
+      { path: '/image/marathi-ocr', label: 'Marathi Image to Text' },
+      { path: '/pdf/hindi-ocr', label: 'Hindi PDF OCR' },
+      { path: '/pdf/ocr', label: 'Scanned PDF to Text' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'Government circulars, land notices, application forms, and book scans are often shared as image-only PDFs or phone photos. Use Marathi PDF OCR for scanned PDFs and Marathi Image to Text for standalone images.',
+          'All text recognition runs inside your browser with Tesseract.js and the Marathi trained model, so sensitive records never leave your phone or computer.',
+        ],
+      },
+      {
+        heading: 'How to extract Marathi text',
+        paragraphs: ['Follow these steps to copy editable Marathi text:'],
+        bullets: [
+          'Open Marathi PDF OCR for scanned PDF files, or Marathi Image to Text for photos and screenshots.',
+          'On scanned PDFs, choose 150 DPI (Faster), 200 DPI (Balanced), or 300 DPI (Crisper) based on how sharp and small the print is.',
+          'Start recognition and wait for your browser to read each page locally.',
+          'Copy the text directly or click Download .txt to keep a plain text file on your device.',
+        ],
+      },
+      {
+        heading: 'First-time download and offline use',
+        paragraphs: [
+          'Connect to the internet the first time you use this tool so your browser can save the local Tesseract worker, WASM cores, and Marathi trained data (~1.9 MB language file, ~13 MB total offline cache).',
+          'You can also tap Make OCR available offline inside the tool before travelling or working offline. Nothing you scan is sent over the network.',
+        ],
+      },
+      {
+        heading: 'Honest limits and tips',
+        paragraphs: [
+          'Clean, upright printed Marathi text gives far better accuracy than blurry, tilted, or handwritten pages. If a scan is faint or crowded, switching to 300 DPI usually helps.',
+          'Dense Marathi conjuncts (jodakshar), matras, stamps, tables, and small footnotes may still contain errors. Always double-check names, survey numbers, dates, and amounts against the original scan.',
+          'For Hindi documents, use Hindi PDF OCR. For English text, use Scanned PDF to Text or Image to Text.',
+        ],
+      },
+    ],
+  },
+  {
+    slug: 'create-and-scan-qr-codes-privately',
+    path: '/guides/create-and-scan-qr-codes-privately',
+    title: 'How to create and scan QR codes privately in your browser',
+    seoTitle: 'Create and Scan QR Codes Privately | Private Toolkit',
+    seoDescription:
+      'Generate PNG QR codes with no tracking redirects and scan QR images or camera frames directly on your device.',
+    summary:
+      'Make static QR codes with QR Code Generator and decode QR images or live camera feeds with QR Code Reader—all locally with no tracking or expiry.',
+    toolPath: '/qr/qr-generator',
+    toolLabel: 'Open QR Code Generator',
+    secondaryLinks: [
+      { path: '/qr/qr-reader', label: 'QR Code Reader' },
+      { path: '/image/compress', label: 'Image Compress' },
+    ],
+    sections: [
+      {
+        paragraphs: [
+          'Many free QR websites wrap your link inside a tracking redirect that logs scans or stops working after a trial. QR Code Generator creates a direct static QR code inside your browser using the local qrcode library, so the encoded text or URL stays yours with no expiry.',
+          'QR Code Reader works the same way in reverse: uploaded images and live camera frames are decoded directly on your device and are never sent to a server.',
+        ],
+      },
+      {
+        heading: 'How to create a QR code',
+        paragraphs: ['Use QR Code Generator to build a clean PNG image:'],
+        bullets: [
+          'Paste a link, plain text, email address, phone number, or Wi-Fi/UPI text payload.',
+          'Pick an output size (256, 512, 768, or 1024 px) and error correction level: L (7%), M (15%), Q (25%), or H (30%). Higher error correction helps if a printed code might get scratched or folded.',
+          'Keep strong contrast between foreground and background colors and leave a quiet margin around the squares so phone cameras lock on quickly.',
+          'Enter a filename and click Download PNG. If you need a smaller file size for a web upload, pass it through Image Compress.',
+        ],
+      },
+      {
+        heading: 'How to scan a QR code',
+        paragraphs: ['Open QR Code Reader to decode codes on-device:'],
+        bullets: [
+          'Upload or drop a screenshot or photo containing a QR code, or switch to the camera option to scan live with your device camera.',
+          'Copy the decoded text directly, or check the full URL before opening any link.',
+          'If a long text payload fails to generate, shorten the text or lower error correction to L (7%).',
+        ],
+      },
+      {
+        heading: 'Honest limits and browser support',
+        paragraphs: [
+          'QR Code Reader uses your browser’s built-in BarcodeDetector API so it needs no extra third-party upload or large scanner download. Because not every browser supports BarcodeDetector (for example, desktop Firefox), switch to Chrome, Edge, or a supported mobile browser if the tool says detection is unavailable.',
+          'Before printing lots of flyers or sharing a QR code, scan it once with a phone camera to verify the link or text opens as expected. Only open links you recognize.',
+        ],
+      },
+    ],
+  },
 ];
 
 export function findGuideByPath(path: string): GuideEntry | undefined {

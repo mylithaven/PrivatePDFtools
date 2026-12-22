@@ -201,8 +201,14 @@ const EXTRA_TOOL_KEYWORDS: Record<string, string[]> = {
   '/image/blur': ['aadhaar', 'pan', 'id card', 'hide number', 'mask face'],
   '/pdf/redact': ['aadhaar', 'pan', 'bank statement', 'hide account number'],
   '/pdf/unlock': ['aadhaar', 'bank statement', 'e-aadhaar'],
-  '/qr/qr-generator': ['qr', 'qr code', 'upi', 'wifi'],
+  '/qr/qr-generator': ['qr', 'qr code', 'upi', 'wifi', 'vcard', 'url'],
+  '/qr/upi-qr': ['upi', 'upi qr', 'payment qr', 'gpay', 'phonepe', 'paytm', 'bhim', 'india', 'rupee', 'inr'],
+  '/qr/wifi-qr': ['wifi', 'wi-fi', 'wifi qr', 'ssid', 'password', 'guest wifi', 'wpa', 'wep'],
+  '/qr/contact-qr': ['contact', 'contact qr', 'vcard', 'business card', 'phone', 'email', 'address'],
   '/qr/qr-reader': ['qr', 'scan qr', 'camera'],
+  '/utilities/zip': ['zip', 'unzip', 'extract zip', 'create zip', 'archive', 'compress files', 'bundle'],
+  '/utilities/word-counter': ['word count', 'character count', 'char counter', 'case converter', 'uppercase', 'lowercase', 'title case', 'clean spaces', 'extra spaces', 'form limit'],
+  '/private/password-generator': ['password', 'passphrase', 'password generator', 'random password', 'strong password', 'symbols', 'crypto', 'secure password'],
   '/pdf/hindi-ocr': ['hindi', 'हिन्दी', 'हिंदी', 'devanagari', 'scanned pdf', 'ocr', 'extract hindi text'],
   '/pdf/marathi-ocr': ['marathi', 'मराठी', 'devanagari', 'scanned pdf', 'ocr', 'extract marathi text'],
   '/image/hindi-ocr': ['hindi', 'हिन्दी', 'हिंदी', 'devanagari', 'screenshot', 'photo', 'ocr', 'extract hindi text'],
@@ -220,6 +226,9 @@ const GUIDE_KEYWORDS: Record<string, string[]> = {
   'reduce-pdf-under-200kb': ['200kb', '200 kb', 'reduce pdf', 'marksheet', 'aadhaar', 'certificate', 'govt portal', 'dpi', 'under 200 kb'],
   'join-pdfs-for-job-application': ['job application', 'resume', 'cv', 'cover letter', 'marksheets', 'certificates', 'hr', 'merge pdf'],
   'resize-signature-image-exam-forms': ['signature', 'resize signature', 'exam form', 'recruitment', 'pixels', 'crop', '20kb', '20 kb', '50kb', '50 kb', '10kb'],
+  'hindi-ocr-pdf-and-images': ['hindi', 'हिन्दी', 'हिंदी', 'hindi ocr', 'devanagari', 'scanned pdf', 'image to text', 'ocr', 'extract hindi text', 'hindi guide'],
+  'marathi-ocr-pdf-and-images': ['marathi', 'मराठी', 'marathi ocr', 'devanagari', 'scanned pdf', 'image to text', 'ocr', 'extract marathi text', 'jodakshar', 'marathi guide'],
+  'create-and-scan-qr-codes-privately': ['qr', 'qr code', 'qr tools', 'qr generator', 'qr reader', 'scan qr', 'barcode', 'camera', 'upi', 'wifi', 'static qr', 'no tracking'],
 };
 
 const STATIC_PAGE_KEYWORDS: Record<StaticPageSeoMeta['path'], string[]> = {
@@ -227,8 +236,10 @@ const STATIC_PAGE_KEYWORDS: Record<StaticPageSeoMeta['path'], string[]> = {
   '/pdf': ['pdf', 'pdf tools', 'all pdf tools', 'organize', 'edit', 'secure', 'optimize', 'hindi ocr', 'marathi ocr'],
   '/convert': ['convert', 'convert files', 'word to pdf', 'pdf to word', 'markdown to pdf', 'images to pdf', 'pdf to images', 'pdf to text', 'ocr', 'hindi ocr', 'marathi ocr', 'docx'],
   '/image': ['image', 'image tools', 'photo', 'photos', 'picture', 'pictures', 'compress', 'resize', 'crop', 'exif', 'gps', 'blur', 'favicon', 'watermark', 'hindi ocr', 'marathi ocr'],
-  '/qr': ['qr tools', 'qr', 'qr code', 'qr generator', 'qr reader', 'scanner'],
-  '/guides': ['guides', 'guide', 'how to', 'walkthrough', 'tutorials', 'help', 'tips', '50kb', '200kb', 'exam', 'form', 'privacy'],
+  '/qr': ['qr tools', 'qr', 'qr code', 'qr generator', 'qr reader', 'scanner', 'upi', 'wifi', 'vcard', 'contact'],
+  '/utilities': ['more tools', 'utilities', 'zip', 'unzip', 'archive', 'extract', 'word counter', 'character counter', 'case converter'],
+  '/private': ['privacy tools', 'private', 'password generator', 'passphrase', 'random password', 'secure'],
+  '/guides': ['guides', 'guide', 'how to', 'walkthrough', 'tutorials', 'help', 'tips', '50kb', '200kb', 'exam', 'form', 'privacy', 'hindi ocr', 'marathi ocr', 'qr code', 'qr tools'],
   '/privacy': ['privacy', 'limits', 'safe', 'security', 'policy', 'no upload', 'offline', 'cookies', 'analytics', 'browser memory', 'password limit', 'network tab', 'not stored'],
   '/about': ['about', 'contact', 'email', 'pvtpdftools', 'pvtpdftools@gmail.com', 'how it works', 'not supported', 'why', 'aadhaar', 'pan', 'marksheets', 'resumes', 'powerpoint', 'excel', 'limits'],
 };
@@ -285,6 +296,10 @@ function getToolBadge(tool: ToolRouteMeta): string {
       return 'Image';
     case 'qr':
       return 'QR Tools';
+    case 'utilities':
+      return 'More Tools';
+    case 'private':
+      return 'Privacy Tools';
   }
 }
 
