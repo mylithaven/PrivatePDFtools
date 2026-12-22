@@ -860,6 +860,106 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  '/private/clean-url': {
+    steps: [
+      'Paste any link into the box—it is parsed purely as text in your browser.',
+      'Review the Removed and Kept lists, and check Keep next to any tracking parameter you want to preserve.',
+      'Click Copy to copy the cleaned link without ever opening or fetching it.',
+    ],
+    privacyLines: [
+      'Everything runs strictly as text parsing in browser memory—this tool never opens, previews, or fetches the link.',
+      'Shortened links (like bit.ly) cannot be unwrapped without a network request, so they are not supported.',
+    ],
+    faqs: [
+      {
+        question: 'Which tracking parameters are removed?',
+        answer: 'All utm_* parameters plus common click and campaign trackers such as fbclid, gclid, gclsrc, dclid, gbraid, wbraid, msclkid, igshid, igsh, mc_cid, mc_eid, yclid, ttclid, twclid, li_fat_id, si, srsltid, and similar tags.',
+      },
+      {
+        question: 'Why are shortened links like bit.ly not unwrapped?',
+        answer: 'Unwrapping a short link requires contacting the shortening service over the network, which breaks our no-network-request privacy model.',
+      },
+      {
+        question: 'What if removing a parameter breaks a link?',
+        answer: 'Use the Keep checkbox beside any removed parameter to immediately restore it in the cleaned URL.',
+      },
+    ],
+  },
+  '/utilities/age-calculator': {
+    steps: [
+      'Select your Date of birth and adjust the “Age as on” cutoff date (defaults to today).',
+      'Read your exact age in years, months, and days—plus total months, weeks, and days.',
+      'Optionally enter minimum and maximum age limits (in years) to check exam or job form eligibility.',
+    ],
+    privacyLines: [
+      'All date calculations run strictly in your browser memory—no birth dates are saved or sent anywhere.',
+      'Always check the official notification for exact cutoff and relaxation rules.',
+    ],
+    faqs: [
+      {
+        question: 'How are leap years and 29 February birthdays handled?',
+        answer: 'Calculations use exact calendar days per month and year (including 29 days in leap-year Februarys) without timezone drift.',
+      },
+      {
+        question: 'Does the maximum age check allow exact cutoff birthdays?',
+        answer: 'Yes. Exact equality (for example, 30 years, 0 months, 0 days for a maximum of 30) passes, while 30 years and 1 day is flagged as above maximum.',
+      },
+      {
+        question: 'Can I rely on this alone for a competitive exam or job application?',
+        answer: 'No. Always check the official notification, since cutoff dates, leap-day handling, and category age relaxations vary by organization.',
+      },
+    ],
+  },
+  '/utilities/json-formatter': {
+    steps: [
+      'Paste JSON into the input box to validate it live with JSON.parse.',
+      'Choose an indent size (2 spaces, 4 spaces, or Tab) and optionally check Sort keys (A–Z).',
+      'Click Format or Minify, then Copy or Download .json.',
+    ],
+    privacyLines: [
+      'JSON parsing, formatting, minifying, and key sorting run strictly in browser memory using JSON.parse only (never eval).',
+      'No JSON payloads are saved, logged, or sent over the network.',
+    ],
+    faqs: [
+      {
+        question: 'Does this tool use eval() to parse JSON?',
+        answer: 'No. It uses the browser’s native JSON.parse() exclusively, so pasted input is never executed as JavaScript.',
+      },
+      {
+        question: 'Does sorting keys change array order?',
+        answer: 'No. Only object keys are sorted alphabetically (recursively); array item order is preserved exactly.',
+      },
+      {
+        question: 'How does it locate syntax errors?',
+        answer: 'It reads the engine’s reported line/column or character position and displays the exact line number, column number, and offending line snippet.',
+      },
+    ],
+  },
+  '/utilities/diff-checker': {
+    steps: [
+      'Paste the original text and the modified text into the two boxes (stacked on mobile, side by side on wider screens).',
+      'Toggle Ignore case or Ignore whitespace if you only want to spot content changes.',
+      'Review the summary counts, added/removed lines, and inline highlighted word differences.',
+    ],
+    privacyLines: [
+      'All diff comparisons run strictly inside your browser memory using a lightweight built-in diff algorithm.',
+      'Your text is never uploaded, stored, or sent anywhere.',
+    ],
+    faqs: [
+      {
+        question: 'Does Diff Checker highlight word changes inside modified lines?',
+        answer: 'Yes. Consecutive removed and added lines are paired up to run a word-level diff that highlights only the changed words.',
+      },
+      {
+        question: 'What happens when I paste very large texts?',
+        answer: 'To avoid freezing mobile browsers, inputs above the dynamic-programming threshold automatically switch to a fast linear line-by-line comparison.',
+      },
+      {
+        question: 'Does ignoring case or whitespace change the displayed text?',
+        answer: 'No. Original casing and spacing stay visible in the output; the toggles affect comparison only.',
+      },
+    ],
+  },
   '/pdf/crop': {
     steps: [
       'Choose a PDF file to display a page thumbnail (use Previous/Next to preview any page).',

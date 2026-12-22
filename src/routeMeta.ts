@@ -781,6 +781,45 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Encode or decode UTF-8 text (English, Hindi, Marathi, emoji) and convert files or images to Base64 or data URIs and back directly in browser memory with URL-safe support. Note: Base64 is not encryption.',
   },
   {
+    path: '/utilities/age-calculator',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'Age Calculator',
+    description: 'Calculate exact age in years, months, and days on any cutoff date, with an optional min/max age check for exam or job forms.',
+    keywords: ['age calculator', 'age as on', 'exam age limit', 'job form age', 'dob calculator', 'leap year age', 'eligibility check'],
+    seoTitle: 'Age Calculator (Exact Years, Months, Days & Exam Limit) - No Upload | Private Toolkit',
+    seoDescription:
+      'Calculate exact age in years, months, and days from date of birth to any cutoff date locally in your browser. Handles leap years with optional min/max age check. Always check the official notification.',
+    staticDescription:
+      'Compute exact age in years, months, and days between a date of birth and an “age as on” cutoff date, handling leap years accurately with optional minimum/maximum age eligibility checks. Always check the official notification.',
+  },
+  {
+    path: '/utilities/json-formatter',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'JSON Formatter & Validator',
+    description: 'Format, minify, and validate JSON with exact error line and column, optional key sorting, and copy or download. Uses JSON.parse only.',
+    keywords: ['json formatter', 'json validator', 'minify json', 'prettify json', 'sort json keys', 'json error line column', 'json lint'],
+    seoTitle: 'JSON Formatter, Minifier & Validator - No Upload | Private Toolkit',
+    seoDescription:
+      'Format, minify, and validate JSON locally in your browser using JSON.parse only (no eval). Shows error line and column, optional A–Z key sorting, and copy/download.',
+    staticDescription:
+      'Format, minify, and validate JSON directly in browser memory using JSON.parse only with error line/column pointers, recursive key sorting, copy, and .json download.',
+  },
+  {
+    path: '/utilities/diff-checker',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'Text Diff Checker',
+    description: 'Compare two texts to see added and removed lines with highlighted word changes, plus ignore-case and ignore-whitespace toggles.',
+    keywords: ['diff checker', 'text compare', 'compare text', 'word diff', 'line diff', 'ignore whitespace', 'ignore case'],
+    seoTitle: 'Text Diff Checker (Line & Word Highlights) - No Upload | Private Toolkit',
+    seoDescription:
+      'Compare two texts locally in your browser to highlight added and removed lines and changed words, with toggles to ignore case and whitespace. Zero uploads.',
+    staticDescription:
+      'Compare original and modified text directly in browser memory to inspect added/removed lines and word-level changes, with ignore-case and ignore-whitespace options.',
+  },
+  {
     path: '/private/password-generator',
     category: 'private',
     group: 'Privacy Tools',
@@ -805,6 +844,19 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
       'Pick a file or paste text to calculate its SHA-256 hash locally using Web Crypto (crypto.subtle.digest) and check if it matches an expected checksum. Zero uploads.',
     staticDescription:
       'Compute SHA-256 checksums for files or UTF-8 text directly in browser memory using Web Crypto and compare against an expected hash. A match is meaningful only if the expected hash came from a trusted source.',
+  },
+  {
+    path: '/private/clean-url',
+    category: 'private',
+    group: 'Privacy Tools',
+    title: 'Clean URL (Remove Tracking)',
+    description: 'Paste a link and strip tracking parameters (utm_*, fbclid, gclid, msclkid, igshid, mc_cid, mc_eid) as plain text—never opens or fetches the link.',
+    keywords: ['clean url', 'remove tracking', 'utm remover', 'fbclid', 'gclid', 'msclkid', 'igshid', 'mc_cid', 'mc_eid', 'strip tracking params', 'link cleaner'],
+    seoTitle: 'Clean URL – Remove Tracking Parameters (utm, fbclid, gclid) | Private Toolkit',
+    seoDescription:
+      'Remove utm_*, fbclid, gclid, msclkid, igshid, mc_cid, mc_eid, and other tracking parameters from links purely as text in your browser. Shortened links are not supported.',
+    staticDescription:
+      'Strip common tracking parameters from URLs locally as plain text with a toggle to keep chosen parameters. Never opens or fetches the link; shortened links (like bit.ly) cannot be unwrapped without a network request.',
   },
 ];
 
