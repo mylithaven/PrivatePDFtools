@@ -5,8 +5,7 @@ import { TOOL_ROUTES, isModifiedLinkClick } from '../routes';
 import { ToolGroupList } from './ToolGroupList';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { localizePath, useI18n, type Locale, type TranslationKey } from '../i18n';
-import { HOME_INTRO_HEADING, HOME_INTRO_PARAGRAPHS } from '../lib/homeSeo';
-import { HOME_INTRO_HEADING, HOME_INTRO_PARAGRAPHS } from '../lib/homeSeo';
+import { getHomeIntro } from '../lib/homeSeo';
 
 export interface HomePageProps {
   onNavigate: (path: string) => void;
@@ -301,41 +300,44 @@ export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
             />
           </section>
 
-      {/* Home introduction (English only for now) */}
-      {locale === 'en' && (
-        <section
-          aria-labelledby="home-intro-heading"
-          className="border-t py-[var(--space-8)]"
-          style={{ borderColor: 'var(--color-border)' }}
-        >
-          <div
-            className="rounded-[var(--radius-lg)] border p-[var(--space-5)]"
-            style={{
-              backgroundColor: 'var(--color-surface)',
-              borderColor: 'var(--color-border)',
-            }}
+      {/* Home introduction */}
+      {(() => {
+        const homeIntro = getHomeIntro(locale);
+        return (
+          <section
+            aria-labelledby="home-intro-heading"
+            className="border-t py-[var(--space-8)]"
+            style={{ borderColor: 'var(--color-border)' }}
           >
-            <div className="max-w-3xl space-y-[var(--space-3)]">
-              <h2
-                id="home-intro-heading"
-                className="font-semibold tracking-tight"
-                style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-              >
-                {HOME_INTRO_HEADING}
-              </h2>
-              {HOME_INTRO_PARAGRAPHS.map((paragraph, index) => (
-                <p
-                  key={index}
-                  className="leading-relaxed"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+            <div
+              className="rounded-[var(--radius-lg)] border p-[var(--space-5)]"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-border)',
+              }}
+            >
+              <div className="max-w-3xl space-y-[var(--space-3)]">
+                <h2
+                  id="home-intro-heading"
+                  className="font-semibold tracking-tight"
+                  style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
                 >
-                  {paragraph}
-                </p>
-              ))}
+                  {homeIntro.heading}
+                </h2>
+                {homeIntro.paragraphs.map((paragraph, index) => (
+                  <p
+                    key={index}
+                    className="leading-relaxed"
+                    style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+                  >
+                    {paragraph}
+                  </p>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        );
+      })()}
 
       {/* Why use private tools? */}
       <section

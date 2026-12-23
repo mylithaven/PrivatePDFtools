@@ -47,7 +47,7 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   'home.quickStart.compressImage.label': 'Compress Image',
   'home.quickStart.compressImage.hint': 'फ़ोटो का साइज़ छोटा करें',
   'home.quickStart.qrGenerator.label': 'QR Code Generator',
-  'home.quickStart.qrGenerator.hint': 'PNG में QR कोड बनाएँ',
+  'home.quickStart.qrGenerator.hint': 'QR कोड बनाएँ',
 
   // Home page — Category sections
   'home.sections.pdf': 'PDF टूल्स',
@@ -87,7 +87,7 @@ export const hi: Partial<Record<TranslationKey, string>> = {
     'नहीं। हर टूल बिल्कुल फ़्री है — न साइन-अप, न लॉगिन, न कोई ट्रैकिंग।',
   'home.faq.q3.question': 'क्या पासवर्ड वाली PDF पर काम हो सकता है?',
   'home.faq.q3.answer':
-    'हाँ, अगर आपको पासवर्ड पता है तो उसे डालकर PDF को मेमोरी में खोल सकते हैं और मर्ज, स्प्लिट या रोटेट कर सकते हैं। PDF पर नया पासवर्ड लगाने की सुविधा यहाँ नहीं है।',
+    'हाँ। आप Lock PDF से 256-bit AES पासवर्ड लगा सकते हैं, या सही पासवर्ड डालकर Unlock PDF और बाकी टूल्स में PDF खोलकर मर्ज, स्प्लिट या रोटेट कर सकते हैं — सारा काम मेमोरी में होता है और टेक्स्ट सेलेक्ट करने योग्य रहता है।',
   'home.faq.q4.question': 'स्कैन की हुई PDF या फ़ोटो से टेक्स्ट पढ़ने में कौन सी भाषाएँ चलती हैं?',
   'home.faq.q4.answer':
     'स्कैन की हुई PDF और फ़ोटो से टेक्स्ट पढ़ने के लिए अलग OCR टूल हैं, जो English, हिन्दी और मराठी पढ़ सकते हैं। ये साइट के साथ दिए गए Tesseract.js डेटा से चलते हैं और किसी बाहरी सर्वर से संपर्क नहीं करते।',
@@ -97,7 +97,7 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   'home.faq.q6.question':
     'कौन से टूल्स को ऑफ़लाइन चलाने से पहले एक बार ऑनलाइन खोलना पड़ता है?',
   'home.faq.q6.answer':
-    'पहली बार साइट खोलने पर सिर्फ़ मुख्य ऐप ऑफ़लाइन सेव होता है। हर PDF, Convert, फ़ोटो और QR टूल पहली बार ऑनलाइन खोलने पर अपनी फ़ाइलें सेव कर लेता है — इनमें OCR (Tesseract इंजन और English, हिन्दी या मराठी भाषा डेटा), Remove Background (AI मॉडल और ONNX Runtime) और Unlock PDF (qpdf-wasm) शामिल हैं। किसी भी टूल को एक बार ऑनलाइन खोल दें, उसके बाद वह ऑफ़लाइन भी काम करेगा।',
+    'पहली बार साइट खोलने पर सिर्फ़ मुख्य ऐप ऑफ़लाइन सेव होता है। हर PDF, Convert, फ़ोटो और QR टूल पहली बार ऑनलाइन खोलने पर अपनी फ़ाइलें सेव कर लेता है — इनमें OCR (Tesseract इंजन और English, हिन्दी या मराठी भाषा डेटा), Remove Background (AI मॉडल और ONNX Runtime) और Lock व Unlock PDF (qpdf-wasm) शामिल हैं। किसी भी टूल को एक बार ऑनलाइन खोल दें, उसके बाद वह ऑफ़लाइन भी काम करेगा।',
 
   // Footer
   'footer.ariaLabel': 'फुटर',
@@ -141,7 +141,7 @@ export const hi: Partial<Record<TranslationKey, string>> = {
     'तैयार फ़ाइल सीधे अपने फ़ोन या कंप्यूटर में सेव करें। टैब बंद करते ही या रीसेट दबाते ही काम की कॉपी मेमोरी से हट जाती है।',
   'about.how.offlineTitle': 'ऑफ़लाइन इस्तेमाल:',
   'about.how.offlineBodyBeforeCode':
-    'पहली बार साइट खोलने पर सिर्फ़ मुख्य ऐप सेव होता है। हर PDF, Convert, फ़ोटो और QR टूल — जिनमें भारी टूल्स जैसे OCR (Tesseract डेटा), Remove Background (लोकल AI मॉडल और ONNX Runtime) और Unlock PDF (',
+    'पहली बार साइट खोलने पर सिर्फ़ मुख्य ऐप सेव होता है। हर PDF, Convert, फ़ोटो और QR टूल — जिनमें भारी टूल्स जैसे OCR (Tesseract डेटा), Remove Background (लोकल AI मॉडल और ONNX Runtime) और Lock व Unlock PDF (',
   'about.how.offlineBodyCode': 'qpdf-wasm',
   'about.how.offlineBodyAfterCode':
     ') शामिल हैं — को एक बार ऑनलाइन खोलना या चलाना पड़ता है ताकि ब्राउज़र उसकी फ़ाइलें ऑफ़लाइन इस्तेमाल के लिए सेव कर सके।',
@@ -151,12 +151,12 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   'about.limits.item1Title': 'PowerPoint या Excel से PDF (और भारी Word डिज़ाइन):',
   'about.limits.item1Body':
     'प्रेज़ेंटेशन, शीट या ज़्यादा डिज़ाइन वाली Word फ़ाइलें बिल्कुल वैसी की वैसी PDF में बदलने के लिए आमतौर पर सर्वर सॉफ़्टवेयर (जैसे LibreOffice) चाहिए, यानी फ़ाइल अपलोड करनी पड़ती है। हाँ, साधारण .docx फ़ाइल के लिए बेसिक कन्वर्ज़न यहाँ मौजूद है।',
-  'about.limits.item2Title': 'PDF पर नया पासवर्ड लगाना:',
+  'about.limits.item2Title': 'भूले हुए PDF पासवर्ड रिकवर करना:',
   'about.limits.item2BodyBeforeCode':
-    'यहाँ इस्तेमाल होने वाली ब्राउज़र PDF लाइब्रेरी ',
+    'Lock PDF और Unlock PDF दोनों आपके डिवाइस की मेमोरी में ',
   'about.limits.item2BodyCode': 'qpdf-wasm',
   'about.limits.item2BodyAfterCode':
-    ' से पासवर्ड वाली PDF को मेमोरी में खोलने (unlock) का काम करती है (टेक्स्ट सेलेक्ट करने योग्य रखते हुए), नया पासवर्ड लगाने का नहीं।',
+    ' से चलते हैं (टेक्स्ट सेलेक्ट करने योग्य रखते हुए), लेकिन पासवर्ड कहीं सेव नहीं होता — इसलिए भुलाए गए पासवर्ड को तोड़ा या रिकवर नहीं किया जा सकता।',
   'about.limits.item3Title': 'अन्य भाषाओं का OCR:',
   'about.limits.item3Body':
     'दर्जनों भाषाओं के मॉडल जोड़ने से होस्टिंग और डाउनलोड बहुत भारी हो जाते, इसलिए लोकल OCR अलग PDF और फ़ोटो OCR टूल्स के ज़रिए English, हिन्दी और मराठी सपोर्ट करता है।',
@@ -196,7 +196,8 @@ export const hi: Partial<Record<TranslationKey, string>> = {
     'कोई एनालिटिक्स, टेलीमेट्री या ट्रैकिंग स्क्रिप्ट आपकी फ़ाइलों या इस्तेमाल पर नज़र नहीं रखती।',
   'privacy.notStored.item4': 'फ़ाइल का डेटा कुकीज़ या ब्राउज़र की परमानेंट स्टोरेज में नहीं लिखा जाता।',
   'privacy.limits.heading': 'सीमाएँ (ध्यान रखें)',
-  'privacy.limits.item1': 'ब्राउज़र वर्ज़न में PDF पर नया पासवर्ड लगाने की सुविधा नहीं है।',
+  'privacy.limits.item1':
+    'भूला हुआ PDF पासवर्ड रिकवर या बायपास नहीं किया जा सकता; लॉक और अनलॉक दोनों के लिए आपका पासवर्ड ज़रूरी है।',
   'privacy.limits.item2': 'मेटाडेटा हटाने पर भी फ़ाइल के अंदर छिपी हर जानकारी हमेशा नहीं हटती।',
   'privacy.limits.item3':
     'पूरा काम आपके डिवाइस की मेमोरी में होता है, इसलिए बहुत बड़ी फ़ाइलें, ज़्यादा पन्नों वाले PDF या हाई-DPI एक्सपोर्ट धीमे चल सकते हैं या कम मेमोरी वाले फ़ोन पर फ़ेल हो सकते हैं।',
@@ -217,7 +218,7 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   'privacy.limits.offlineBgBold': 'Remove Background',
   'privacy.limits.offlinePart3':
     ' को लोकल AI मॉडल और ONNX Runtime डाउनलोड कर कैश करने के लिए एक बार ऑनलाइन चलाना पड़ता है, और ',
-  'privacy.limits.offlineUnlockBold': 'Unlock PDF',
+  'privacy.limits.offlineUnlockBold': 'Lock और Unlock PDF',
   'privacy.limits.offlinePart4': ' को ',
   'privacy.limits.offlineCode': 'qpdf-wasm',
   'privacy.limits.offlinePart5': ' कैश करने के लिए एक बार ऑनलाइन चलाना पड़ता है।',

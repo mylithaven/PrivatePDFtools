@@ -13,6 +13,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Make JPG and WebP photos smaller locally using quality controls or a target file size limit directly in your browser.',
     staticDescription:
       'Shrink JPG and WebP images using a quality slider or an automatic target file size limit. Runs locally in your browser without uploading photos.',
+    hi: {
+      heading: 'फ़ोटो छोटा करें',
+      staticDescription:
+        'फ़ोटो का साइज़ छोटा करें — JPG और WebP फ़ोटो को quality slider या तय file साइज़ के हिसाब से कम करें। सारा काम आपके browser में होता है, फ़ोटो upload नहीं होती।',
+    },
+    mr: {
+      heading: 'फोटो साइज कमी करा',
+      staticDescription:
+        'फोटोचा साइज कमी करा — JPG आणि WebP फोटो quality slider किंवा ठरलेल्या file साइजनुसार छोटे करा. सगळं काम तुमच्या browser मध्ये होतं, फोटो अपलोड होत नाही.',
+    },
   },
   {
     path: '/image/resize',
@@ -60,9 +70,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Watermark Image',
     description: 'Add a text or logo watermark with position, size, opacity, and batch ZIP export.',
     keywords: ['watermark image', 'add logo', 'stamp photo', 'copyright', 'batch watermark', 'tiled watermark', 'zip'],
-    seoTitle: 'Watermark Image Online (Text or Logo) - Free, No Upload | Private Toolkit',
+    seoTitle: 'Watermark Image (Text or Logo) - Free, No Upload',
     seoDescription:
-      'Add text or logo watermarks to single or batch images with custom position, size, opacity, and rotation. Download individually or as a ZIP locally with no uploads.',
+      'Add text or logo watermarks to single or batch images with custom position, size, opacity, and rotation. Export one file or a ZIP locally.',
     staticDescription:
       'Stamp a text or logo watermark across one or multiple photos with 9-point placement, tiling, size, opacity, and rotation controls. Batch exports bundle into a ZIP right inside your browser.',
   },
@@ -73,7 +83,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Favicon Generator',
     description: 'Create 16, 32, 180, 192, and 512 px PNG favicons in a ZIP with HTML snippet.',
     keywords: ['favicon', 'favicon generator', 'app icon', 'apple touch icon', 'pwa icon', 'png icons', 'site icon', 'zip'],
-    seoTitle: 'Favicon Generator Online (PNG ZIP + HTML) - Free, No Upload | Private Toolkit',
+    seoTitle: 'Favicon Generator (PNG ZIP & HTML) - Free, No Upload',
     seoDescription:
       'Generate crisp 16, 32, 180, 192, and 512 px PNG favicons from a single image packaged in a ZIP archive with a copyable HTML link snippet. Zero uploads.',
     staticDescription:
@@ -86,11 +96,21 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Remove Background',
     description: 'Cut out backgrounds from portraits locally with AI (transparent PNG). Best for people and portraits.',
     keywords: ['remove background', 'cutout', 'transparent background', 'portrait cutout', 'bg remover', 'modnet', 'png'],
-    seoTitle: 'Remove Background from Portraits Online - Local AI, No Upload | Private Toolkit',
+    seoTitle: 'Remove Portrait Background - Local AI, No Upload',
     seoDescription:
-      'Remove backgrounds from portrait photos locally in your browser using MODNet (WebGPU/WASM) with zero uploads or CDNs. Preview on checkerboard and download as transparent PNG.',
+      'Remove portrait backgrounds locally in your browser using MODNet (WebGPU/WASM) with no uploads or CDNs. Preview and download a transparent PNG.',
     staticDescription:
       'Remove backgrounds from people and portrait photos directly in your browser using a locally cached MODNet model in a Web Worker. Download a transparent PNG with zero uploads or external CDNs.',
+    hi: {
+      heading: 'फ़ोटो का background हटाएँ',
+      staticDescription:
+        'लोगों और पोर्ट्रेट फ़ोटो का background सीधे अपने browser में हटाएँ और transparent PNG डाउनलोड करें। यह काम लोकल MODNet मॉडल से होता है, आपकी फ़ोटो बाहर नहीं जाती।',
+    },
+    mr: {
+      heading: 'फोटोचा background काढा',
+      staticDescription:
+        'माणसांच्या आणि पोर्ट्रेट फोटोचा background थेट तुमच्या browser मध्ये काढा आणि transparent PNG डाउनलोड करा. हे काम लोकल MODNet मॉडेलवर होतं, तुमचा फोटो बाहेर जात नाही.',
+    },
   },
   {
     path: '/image/metadata',
@@ -99,11 +119,21 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Remove Photo Location & Info',
     description: 'Check or remove hidden GPS location and camera details.',
     keywords: ['exif', 'gps', 'location', 'remove location from photo', 'strip exif', 'camera info', 'privacy'],
-    seoTitle: 'Remove Photo GPS & EXIF Metadata - Free, No Upload | Private Toolkit',
+    seoTitle: 'Remove Photo GPS & EXIF Data - Free | Private Toolkit',
     seoDescription:
       'Inspect hidden camera EXIF and GPS location tags in photos and strip them locally in your browser before sharing.',
     staticDescription:
       'Inspect hidden camera EXIF and GPS location details stored inside photos and remove them locally before sharing. Runs completely inside your browser.',
+    hi: {
+      heading: 'फ़ोटो की location और EXIF हटाएँ',
+      staticDescription:
+        'शेयर करने से पहले फ़ोटो में छुपी GPS location और कैमरे की EXIF जानकारी देखें और हटाएँ। पूरा काम आपके browser में होता है, फ़ोटो upload नहीं होती।',
+    },
+    mr: {
+      heading: 'फोटोची location आणि EXIF काढा',
+      staticDescription:
+        'शेअर करण्याआधी फोटोमध्ये लपलेली GPS location आणि कॅमेऱ्याची EXIF माहिती पहा आणि काढा. सगळं काम तुमच्या browser मध्ये होतं, फोटो अपलोड होत नाही.',
+    },
   },
   {
     path: '/image/blur',
@@ -112,9 +142,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Blur & Redact Image',
     description: 'Draw rectangles to blur, pixelate, or black out faces, text, or private info.',
     keywords: ['blur image', 'pixelate', 'mosaic', 'redact image', 'censor photo', 'black out', 'hide face', 'hide text', 'privacy', 'sensitive info'],
-    seoTitle: 'Blur, Pixelate & Black Out Image Online - Free, No Upload | Private Toolkit',
+    seoTitle: 'Blur & Black Out Image - No Upload | Private Toolkit',
     seoDescription:
-      'Draw rectangles on photos or screenshots to apply blur, pixelation, or solid black blocks locally in your browser with undo and full-resolution download. No uploads.',
+      'Draw boxes on photos or screenshots to blur, pixelate, or black out areas locally in your browser with undo and full-resolution export. No uploads.',
     staticDescription:
       'Draw rectangles on any image using mouse or touch to blur, pixelate, or cover areas with a solid black block directly in your browser. Includes undo, full-resolution export, and zero uploads.',
   },
@@ -125,7 +155,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Image to Text (OCR)',
     description: 'Copy English text out of a screenshot, photo, or document picture.',
     keywords: ['picture to text', 'screenshot to text', 'photo to text', 'read text in image', 'ocr', 'grab text', 'english ocr'],
-    seoTitle: 'Image to Text (English OCR) Online - Free, No Upload | Private Toolkit',
+    seoTitle: 'Image to Text (English OCR) - Free | Private Toolkit',
     seoDescription:
       'Copy English text out of screenshots and photos locally in your browser using bundled Tesseract.js with no uploads.',
     staticDescription:
@@ -147,7 +177,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'हिंदी इमेज से टेक्स्ट',
       'ocr',
     ],
-    seoTitle: 'Hindi Image to Text (हिन्दी OCR) Online - Free, No Upload | Private Toolkit',
+    seoTitle: 'Hindi Image to Text (हिन्दी OCR) - Free, No Upload',
     seoDescription:
       'Extract Hindi (हिन्दी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
     staticDescription:
@@ -169,7 +199,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'मराठी इमेज टू टेक्स्ट',
       'ocr',
     ],
-    seoTitle: 'Marathi Image to Text (मराठी OCR) Online - Free, No Upload | Private Toolkit',
+    seoTitle: 'Marathi Image to Text (मराठी OCR) - Free, No Upload',
     seoDescription:
       'Extract Marathi (मराठी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
     staticDescription:

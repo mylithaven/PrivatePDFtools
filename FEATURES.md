@@ -19,6 +19,7 @@
 - **Watermark & Page Numbers** (`/pdf/watermark`): Add text watermarks (opacity, size, rotation, position) and page numbers (position, start number, format) with a page range selector.
 - **Sign PDF** (`/pdf/sign`): Draw a signature, add text or today’s date, place and resize it on any page, and save.
 - **Redact PDF** (`/pdf/redact`): Black out sensitive details permanently. Redacted pages are flattened into images so hidden text is removed; untouched pages keep selectable text (pages with filled form values are flattened to images so values remain visible) while links, comments, and unflattened form fields are stripped.
+- **Lock PDF** (`/pdf/lock`): Password-protect a PDF with 256-bit AES encryption and optional print, copy, or edit permissions using local `qpdf-wasm` (~1.3 MB); text, fonts, and links stay selectable.
 - **Unlock PDF** (`/pdf/unlock`): Remove password protection from a PDF you know the password for using local `qpdf-wasm` (~1.3 MB); text, fonts, and links stay selectable.
 - **Text to PDF** (`/pdf/text-to-pdf`): Paste text or upload a `.txt` file, set font size, margins, and A4/Letter size with automatic line wrapping and page breaks.
 - **PDF to Text** (`/pdf/to-text`): Extract selectable text with `pdf.js`, toggle page headers, and copy or download `.txt`.
@@ -64,6 +65,7 @@
 - **Base64 Encoder & Decoder** (`/utilities/base64`): Encode and decode UTF-8 text (including Hindi, Marathi, and emoji) or files/images to Base64/data URIs and back, with URL-safe mode.
 - **Age Calculator** (`/utilities/age-calculator`): Exact age in years, months, and days on any cutoff date with leap-year handling and optional min/max age checks for exam or job forms.
 - **JSON Formatter & Validator** (`/utilities/json-formatter`): Format, minify, validate (using `JSON.parse` only, never `eval`), recursively sort keys, copy/download `.json`, and show exact error line and column.
+- **CSV ↔ JSON Converter** (`/utilities/csv-json`): Convert CSV/TSV to JSON and JSON to CSV locally with auto delimiter detection (comma, semicolon, tab, pipe), optional header/type parsing, nested object flattening, table preview, and `.json`/`.csv` download.
 - **Text Diff Checker** (`/utilities/diff-checker`): Line and inline word-level diff with ignore-case and ignore-whitespace toggles.
 
 ## Privacy Tools
@@ -71,6 +73,7 @@
 - **Password Generator** (`/private/password-generator`): Generate unbiased random passwords or multi-word passphrases in memory using `crypto.getRandomValues` (never saved, logged, or sent).
 - **SHA-256 Hash Generator & Verifier** (`/private/sha256`): Compute SHA-256 checksums for files or UTF-8 text using Web Crypto (`crypto.subtle.digest`) and verify against an expected hash; warns before hashing files over 250 MB with a **Continue anyway** option and catches memory errors cleanly.
 - **Clean URL (Remove Tracking)** (`/private/clean-url`): Parse URLs purely as text (never fetched or opened), strip tracking parameters (`utm_*`, `fbclid`, `gclid`, `msclkid`, `igshid`, `mc_cid`, `mc_eid`, and others), keep original parameter encoding, order, and `#fragment` intact, and toggle individual parameters back on.
+- **Lock & Unlock Any File** (`/private/lock-file`): Encrypt and password-protect any file type (Word, Excel, PDF, photos, ZIP, text) locally using Web Crypto AES-256-GCM (600,000 PBKDF2-SHA256 iterations) into a `.locked` file with encrypted filename/MIME metadata, and decrypt back to the exact original file.
 
 ## App & Safeguards
 
@@ -83,7 +86,7 @@
 
 ## Known Limits
 
-- **No adding passwords to PDFs:** Password-protecting/encrypting an output PDF is not supported in the browser version. Unlocking an encrypted PDF uses local `qpdf-wasm` and keeps text, fonts, and links selectable.
+- **No recovering forgotten PDF passwords:** Locking and unlocking PDFs via local `qpdf-wasm` (256-bit AES) keeps text, fonts, and links selectable, but passwords are never saved or logged and forgotten passwords cannot be recovered or bypassed.
 - **Basic document conversions:** Word to PDF and Markdown to PDF produce basic layouts; complex formatting, fonts, headers, and footers may differ. PDF to Word keeps text only. PowerPoint and Excel conversions are not supported.
 - **Metadata removal is not guaranteed complete:** Clearing PDF Info fields does not strip metadata embedded elsewhere in the PDF structure (such as XMP streams or object metadata). Image metadata removal re-encodes pixels through a canvas, which re-compresses lossy formats and bakes in EXIF orientation.
 - **Redact PDF flattening:** Redacted pages are converted to images so hidden text is permanently removed (text cannot be selected on those pages); untouched pages keep selectable text (unless they have filled form values) and annotations/links/unflattened form fields are stripped.

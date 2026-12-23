@@ -57,6 +57,7 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/pdf/watermark': lazyWithReload(() => import('./features/pdf/WatermarkPageNumbersTool')),
   '/pdf/sign': lazyWithReload(() => import('./features/pdf/SignPdfTool')),
   '/pdf/redact': lazyWithReload(() => import('./features/pdf/RedactPdfTool')),
+  '/pdf/lock': lazyWithReload(() => import('./features/pdf/LockPdfTool')),
   '/pdf/unlock': lazyWithReload(() => import('./features/pdf/UnlockPdfTool')),
   '/pdf/text-to-pdf': lazyWithReload(() => import('./features/pdf/TextToPdfTool')),
   '/pdf/to-text': lazyWithReload(() => import('./features/pdf/PdfToTextTool')),
@@ -90,10 +91,12 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/utilities/base64': lazyWithReload(() => import('./features/utilities/Base64Tool')),
   '/utilities/age-calculator': lazyWithReload(() => import('./features/utilities/AgeCalculatorTool')),
   '/utilities/json-formatter': lazyWithReload(() => import('./features/utilities/JsonFormatterTool')),
+  '/utilities/csv-json': lazyWithReload(() => import('./features/utilities/CsvJsonTool')),
   '/utilities/diff-checker': lazyWithReload(() => import('./features/utilities/DiffCheckerTool')),
   '/private/password-generator': lazyWithReload(() => import('./features/private/PasswordGeneratorTool')),
   '/private/sha256': lazyWithReload(() => import('./features/private/Sha256Tool')),
   '/private/clean-url': lazyWithReload(() => import('./features/private/CleanUrlTool')),
+  '/private/lock-file': lazyWithReload(() => import('./features/private/LockFileTool')),
 };
 
 // Register lazy-loaded tool pages in src/routeMeta.ts and TOOL_COMPONENTS above.

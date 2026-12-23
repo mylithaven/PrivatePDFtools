@@ -101,6 +101,31 @@ export const EDIT_SECURE_PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  "/pdf/lock": {
+    steps: [
+      "Choose a PDF file from your device (if it already has a password, enter the current password to re-lock it).",
+      "Enter and confirm an open password, and optionally expand Permissions to set an owner password or restrict printing, copying, or editing.",
+      "Click Lock PDF and download your 256-bit AES password-protected PDF.",
+    ],
+    privacyLines: [
+      "Encryption runs locally inside your browser via qpdf-wasm (~1.3 MB) with zero server calls or uploads.",
+      "Passwords stay strictly in memory, console output is suppressed during encryption, and password fields clear right after success.",
+    ],
+    faqs: [
+      {
+        question: "Does locking keep text selectable and original PDF layout intact?",
+        answer: "Yes. qpdf-wasm encrypts the PDF structure directly with 256-bit AES rather than converting pages to images, so fonts, links, and selectable text are preserved.",
+      },
+      {
+        question: "Can my password be recovered if I forget it?",
+        answer: "No. Nothing is saved on any server or in browser storage. Keep a copy of your password somewhere safe before closing the tab.",
+      },
+      {
+        question: "What is the difference between Open password and Owner password?",
+        answer: "An Open password is required to view the PDF at all. An optional Owner password lets you set permissions for printing, copying text, or editing—even if you leave the Open password blank.",
+      },
+    ],
+  },
   "/pdf/unlock": {
     steps: [
       "Select a password-protected PDF file you own from your device.",

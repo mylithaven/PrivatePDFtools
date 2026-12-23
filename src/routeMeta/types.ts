@@ -29,6 +29,11 @@ export const QR_GROUPS: readonly ToolGroup[] = ['QR Tools'];
 export const UTILITY_GROUPS: readonly ToolGroup[] = ['Utilities'];
 export const PRIVACY_TOOL_GROUPS: readonly ToolGroup[] = ['Privacy Tools'];
 
+export interface LocalizedToolPageMeta {
+  heading: string;
+  staticDescription: string;
+}
+
 export interface ToolRouteMeta {
   path: string;
   category: 'pdf' | 'image' | 'qr' | 'utilities' | 'private';
@@ -39,6 +44,8 @@ export interface ToolRouteMeta {
   seoTitle: string;
   seoDescription: string;
   staticDescription: string;
+  hi?: LocalizedToolPageMeta;
+  mr?: LocalizedToolPageMeta;
 }
 
 export interface ToolSectionInfo {

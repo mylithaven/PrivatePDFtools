@@ -3,8 +3,13 @@ export interface ToolFaqItem {
   answer: string;
 }
 
-export interface ToolGuideContent {
+export interface LocalizedToolGuideText {
   steps: [string, string, string];
   privacyLines: [string, string];
   faqs: [ToolFaqItem, ToolFaqItem, ToolFaqItem];
+}
+
+export interface ToolGuideContent extends LocalizedToolGuideText {
+  hi?: LocalizedToolGuideText;
+  mr?: LocalizedToolGuideText;
 }

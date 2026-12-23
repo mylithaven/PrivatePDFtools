@@ -1,48 +1,16 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
 import { getBaseName } from '../lib/fileNames';
 import { loadPdfLib, type PdfOutputFile } from './pdfService';
-
-interface QpdfFsExtended {
-  writeFile: (path: string, data: Uint8Array) => void;
-  readFile: (path: string) => Uint8Array;
-  unlink: (path: string) => void;
-}
-
-interface QpdfModuleFactory {
-  (opts: { locateFile: (path?: string) => string }): Promise<{
-    callMain: (args: string[]) => number;
-    FS: QpdfFsExtended;
-  }>;
-}
+import {
+  loadQpdfAssets,
+  runQpdfMainQuietly,
+  safeUnlinkQpdfFiles,
+  type QpdfInstance,
+} from './qpdfShared';
 
 export interface UnlockPdfResult extends PdfOutputFile {
   hadWarnings: boolean;
 }
-
-let qpdfAssetsPromise: Promise<{
-  createModule: QpdfModuleFactory;
-  wasmUrl: string;
-}> | null = null;
-
-async function loadQpdfAssets(): Promise<{
-  createModule: QpdfModuleFactory;
-  wasmUrl: string;
-}> {
-  if (!qpdfAssetsPromise) {
-    qpdfAssetsPromise = (async () => {
-      const [mod, wasmMod] = await Promise.all([
-        import('@neslinesli93/qpdf-wasm'),
-        import('@neslinesli93/qpdf-wasm/dist/qpdf.wasm?url'),
-      ]);
-      const rawDefault = (mod as unknown as { default?: unknown }).default ?? mod;
-      const createModule = rawDefault as QpdfModuleFactory;
-      const wasmUrl = (wasmMod as { default: string }).default;
-      return { createModule, wasmUrl };
-    })();
-  }
-  return qpdfAssetsPromise;
-}
-
 
 export async function checkPdfIsEncrypted(file: File): Promise<{ encrypted: boolean; pageCount?: number }> {
   if (!file || file.size === 0) {
@@ -77,9 +45,7 @@ export async function unlockPdfWithQpdf(
   const inPath = `/in-${runId}.pdf`;
   const outPath = `/out-${runId}.pdf`;
 
-  let qpdf: { callMain: (args: string[]) => number; FS: QpdfFsExtended } | null = null;
-  let capturedStderr = '';
-  let exitCode = 2;
+  let qpdf: QpdfInstance | null = null;
 
   try {
     onProgress?.(15, 'Loading local decryption engine…');
@@ -93,30 +59,14 @@ export async function unlockPdfWithQpdf(
     qpdf.FS.writeFile(inPath, inputBytes);
 
     onProgress?.(65, 'Decrypting PDF locally…');
-    // Intercept console.log/error strictly around synchronous callMain so qpdf
-    // messages (and password inputs) are never written to browser console logs.
-    const origLog = console.log;
-    const origError = console.error;
-    const captureErr = (...args: unknown[]) => {
-      capturedStderr += `${args.map(String).join(' ')}\n`;
-    };
-    console.log = () => undefined;
-    console.error = captureErr;
-    try {
-      const args = [
-        password.length > 0 ? `--password=${password}` : '--password=',
-        '--decrypt',
-        inPath,
-        outPath,
-      ];
-      exitCode = qpdf.callMain(args);
-    } finally {
-      console.log = origLog;
-      console.error = origError;
-    }
-
-    const lowerErr = capturedStderr.toLowerCase();
-    capturedStderr = '';
+    const args = [
+      password.length > 0 ? `--password=${password}` : '--password=',
+      '--decrypt',
+      inPath,
+      outPath,
+    ];
+    const { exitCode, stderr } = runQpdfMainQuietly(qpdf, args);
+    const lowerErr = stderr.toLowerCase();
 
     if (exitCode !== 0 && exitCode !== 3) {
       if (lowerErr.includes('invalid password') || lowerErr.includes('password')) {
@@ -176,20 +126,8 @@ export async function unlockPdfWithQpdf(
       hadWarnings: exitCode === 3,
     };
   } catch (err) {
-    capturedStderr = '';
     throw normalizeError(err);
   } finally {
-    if (qpdf) {
-      try {
-        qpdf.FS.unlink(inPath);
-      } catch {
-        // Ignore cleanup errors
-      }
-      try {
-        qpdf.FS.unlink(outPath);
-      } catch {
-        // Ignore cleanup errors
-      }
-    }
+    safeUnlinkQpdfFiles(qpdf, [inPath, outPath]);
   }
 }

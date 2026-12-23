@@ -33,6 +33,7 @@ const GROUP_LOADERS_BY_PATH: Record<string, GroupLoader> = {
   '/pdf/watermark': loadEditAndSecure,
   '/pdf/sign': loadEditAndSecure,
   '/pdf/redact': loadEditAndSecure,
+  '/pdf/lock': loadEditAndSecure,
   '/pdf/unlock': loadEditAndSecure,
   // Optimize, text & OCR
   '/pdf/compress': loadOptimizeAndOcr,
@@ -60,10 +61,12 @@ const GROUP_LOADERS_BY_PATH: Record<string, GroupLoader> = {
   '/utilities/base64': loadUtilitiesAndPrivate,
   '/utilities/age-calculator': loadUtilitiesAndPrivate,
   '/utilities/json-formatter': loadUtilitiesAndPrivate,
+  '/utilities/csv-json': loadUtilitiesAndPrivate,
   '/utilities/diff-checker': loadUtilitiesAndPrivate,
   '/private/password-generator': loadUtilitiesAndPrivate,
   '/private/sha256': loadUtilitiesAndPrivate,
   '/private/clean-url': loadUtilitiesAndPrivate,
+  '/private/lock-file': loadUtilitiesAndPrivate,
 };
 
 const groupCache = new Map<GroupLoader, Promise<Record<string, ToolGuideContent>>>();

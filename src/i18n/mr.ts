@@ -47,7 +47,7 @@ export const mr: Partial<Record<TranslationKey, string>> = {
   'home.quickStart.compressImage.label': 'Compress Image',
   'home.quickStart.compressImage.hint': 'फोटोचा साइज कमी करा',
   'home.quickStart.qrGenerator.label': 'QR Code Generator',
-  'home.quickStart.qrGenerator.hint': 'PNG मध्ये QR कोड बनवा',
+  'home.quickStart.qrGenerator.hint': 'QR कोड बनवा',
 
   // Home page — Category sections
   'home.sections.pdf': 'PDF टूल्स',
@@ -87,7 +87,7 @@ export const mr: Partial<Record<TranslationKey, string>> = {
     'नाही. प्रत्येक टूल पूर्णपणे मोफत आहे — साइन-अप नाही, लॉगिन नाही, ट्रॅकिंग नाही.',
   'home.faq.q3.question': 'पासवर्ड असलेल्या PDF वर काम करता येतं का?',
   'home.faq.q3.answer':
-    'हो, तुम्हाला पासवर्ड माहीत असेल तर तो टाकून PDF मेमरीमध्ये उघडता येते आणि ती जोडता, वेगळी करता किंवा फिरवता येते. PDF ला नवीन पासवर्ड लावण्याची सोय इथे नाही.',
+    'हो. तुम्ही Lock PDF ने 256-bit AES पासवर्ड लावू शकता, किंवा पासवर्ड माहीत असेल तर Unlock PDF आणि इतर टूल्समध्ये PDF उघडून जोडता, वेगळी करता किंवा फिरवता येते — सगळं काम मेमरीमध्ये होतं आणि टेक्स्ट निवडता येण्याजोगा राहतो.',
   'home.faq.q4.question': 'स्कॅन केलेल्या PDF किंवा फोटोमधून टेक्स्ट वाचण्यासाठी कोणत्या भाषा चालतात?',
   'home.faq.q4.answer':
     'स्कॅन केलेल्या PDF आणि फोटोमधून टेक्स्ट वाचण्यासाठी वेगळे OCR टूल्स आहेत, जे English, हिन्दी आणि मराठी वाचू शकतात. ते साइटसोबत दिलेल्या Tesseract.js डेटामधून चालतात आणि कोणत्याही बाहेरच्या सर्व्हरशी संपर्क करत नाहीत.',
@@ -96,7 +96,7 @@ export const mr: Partial<Record<TranslationKey, string>> = {
     'कारण सगळं काम सर्व्हरऐवजी तुमच्या फोनच्या मेमरीमध्ये होतं. त्यामुळे खूप मोठ्या PDF, जास्त पानांच्या फाइल्स किंवा जड फोटोचा वेग तुमच्या फोनच्या मेमरीवर अवलंबून असतो.',
   'home.faq.q6.question': 'कोणते टूल्स ऑफलाइन चालवण्यापूर्वी एकदा ऑनलाइन उघडावे लागतात?',
   'home.faq.q6.answer':
-    'पहिल्यांदा साइट उघडताना फक्त मुख्य अॅप ऑफलाइन सेव्ह होतं. प्रत्येक PDF, Convert, फोटो आणि QR टूल पहिल्यांदा ऑनलाइन उघडल्यावर त्याच्या फाइल्स सेव्ह करतं — यामध्ये OCR (Tesseract इंजिन आणि English, हिन्दी किंवा मराठी भाषा डेटा), Remove Background (AI मॉडेल आणि ONNX Runtime) आणि Unlock PDF (qpdf-wasm) यांचा समावेश आहे. कोणतंही टूल एकदा ऑनलाइन उघडून ठेवा, त्यानंतर ते ऑफलाइनही चालेल.',
+    'पहिल्यांदा साइट उघडताना फक्त मुख्य अॅप ऑफलाइन सेव्ह होतं. प्रत्येक PDF, Convert, फोटो आणि QR टूल पहिल्यांदा ऑनलाइन उघडल्यावर त्याच्या फाइल्स सेव्ह करतं — यामध्ये OCR (Tesseract इंजिन आणि English, हिन्दी किंवा मराठी भाषा डेटा), Remove Background (AI मॉडेल आणि ONNX Runtime) आणि Lock व Unlock PDF (qpdf-wasm) यांचा समावेश आहे. कोणतंही टूल एकदा ऑनलाइन उघडून ठेवा, त्यानंतर ते ऑफलाइनही चालेल.',
 
   // Footer
   'footer.ariaLabel': 'फुटर',
@@ -140,7 +140,7 @@ export const mr: Partial<Record<TranslationKey, string>> = {
     'तयार फाइल थेट तुमच्या फोन किंवा कॉम्प्युटरवर सेव्ह करा. टॅब बंद केला किंवा रीसेट दाबलं की कामाची कॉपी मेमरीमधून निघून जाते.',
   'about.how.offlineTitle': 'ऑफलाइन वापर:',
   'about.how.offlineBodyBeforeCode':
-    'पहिल्यांदा साइट उघडताना फक्त मुख्य अॅप सेव्ह होतं. प्रत्येक PDF, Convert, फोटो आणि QR टूल — ज्यामध्ये OCR (Tesseract डेटा), Remove Background (लोकल AI मॉडेल आणि ONNX Runtime) आणि Unlock PDF (',
+    'पहिल्यांदा साइट उघडताना फक्त मुख्य अॅप सेव्ह होतं. प्रत्येक PDF, Convert, फोटो आणि QR टूल — ज्यामध्ये OCR (Tesseract डेटा), Remove Background (लोकल AI मॉडेल आणि ONNX Runtime) आणि Lock व Unlock PDF (',
   'about.how.offlineBodyCode': 'qpdf-wasm',
   'about.how.offlineBodyAfterCode':
     ') सारखे मोठे टूल्सही येतात — एकदा ऑनलाइन उघडावं किंवा वापरावं लागतं, म्हणजे ब्राउझर त्याच्या फाइल्स ऑफलाइन वापरासाठी सेव्ह करू शकेल.',
@@ -150,11 +150,11 @@ export const mr: Partial<Record<TranslationKey, string>> = {
   'about.limits.item1Title': 'PowerPoint किंवा Excel मधून PDF (आणि गुंतागुंतीचे Word डिझाइन):',
   'about.limits.item1Body':
     'प्रेझेंटेशन, शीट्स किंवा जास्त डिझाइनच्या Word फाइल्स जशाच्या तशा PDF करायला सहसा सर्व्हर सॉफ्टवेअर (जसं की LibreOffice) लागतं, म्हणजे फाइल अपलोड करावी लागते. मात्र साध्या .docx फाइलसाठी बेसिक कन्व्हर्जन इथे उपलब्ध आहे.',
-  'about.limits.item2Title': 'PDF ला नवीन पासवर्ड लावणं:',
-  'about.limits.item2BodyBeforeCode': 'इथे वापरलेली ब्राउझर PDF लायब्ररी ',
+  'about.limits.item2Title': 'विसरलेले PDF पासवर्ड रिकव्हर करणं:',
+  'about.limits.item2BodyBeforeCode': 'Lock PDF आणि Unlock PDF दोन्ही तुमच्या डिवाइसच्या मेमरीमध्ये ',
   'about.limits.item2BodyCode': 'qpdf-wasm',
   'about.limits.item2BodyAfterCode':
-    ' च्या मदतीने पासवर्ड असलेली PDF मेमरीमध्ये उघडण्यासाठी (unlock) चालते (टेक्स्ट निवडता येण्याजोगा ठेवून), नवीन पासवर्ड लावण्यासाठी नाही.',
+    ' द्वारे चालतात (टेक्स्ट निवडता येण्याजोगा ठेवून), पण पासवर्ड कुठेही सेव्ह होत नाही — त्यामुळे विसरलेला पासवर्ड तोडता किंवा रिकव्हर करता येत नाही.',
   'about.limits.item3Title': 'इतर भाषांमधील OCR:',
   'about.limits.item3Body':
     'अनेक भाषांचे मॉडेल्स जोडल्यास होस्टिंग आणि डाउनलोड खूप मोठं झालं असतं, म्हणून लोकल OCR वेगळ्या PDF आणि फोटो OCR टूल्सद्वारे English, हिन्दी आणि मराठी सपोर्ट करतं.',
@@ -194,7 +194,8 @@ export const mr: Partial<Record<TranslationKey, string>> = {
   'privacy.notStored.item4':
     'फाइलचा डेटा कुकीज किंवा ब्राउझरच्या कायमच्या स्टोरेजमध्ये लिहिला जात नाही.',
   'privacy.limits.heading': 'मर्यादा (लक्षात ठेवा)',
-  'privacy.limits.item1': 'ब्राउझर व्हर्जनमध्ये PDF ला नवीन पासवर्ड लावण्याची सोय नाही.',
+  'privacy.limits.item1':
+    'विसरलेला PDF पासवर्ड रिकव्हर किंवा बायपास करता येत नाही; लॉक आणि अनलॉक दोन्हीसाठी तुमचा पासवर्ड आवश्यक आहे.',
   'privacy.limits.item2': 'मेटाडेटा काढल्यावरही फाइलमध्ये लपलेली प्रत्येक माहिती नेहमीच निघत नाही.',
   'privacy.limits.item3':
     'सर्व काम तुमच्या डिवाइसच्या मेमरीमध्ये होतं, त्यामुळे खूप मोठ्या फाइल्स, जास्त पानांची PDF किंवा हाय-DPI एक्सपोर्ट हळू चालतात किंवा कमी मेमरीच्या फोनवर फेल होऊ शकतात.',
@@ -215,7 +216,7 @@ export const mr: Partial<Record<TranslationKey, string>> = {
   'privacy.limits.offlineBgBold': 'Remove Background',
   'privacy.limits.offlinePart3':
     ' ला लोकल AI मॉडेल आणि ONNX Runtime डाउनलोड करून कॅश करण्यासाठी एकदा ऑनलाइन वापरावं लागतं, आणि ',
-  'privacy.limits.offlineUnlockBold': 'Unlock PDF',
+  'privacy.limits.offlineUnlockBold': 'Lock आणि Unlock PDF',
   'privacy.limits.offlinePart4': ' ला ',
   'privacy.limits.offlineCode': 'qpdf-wasm',
   'privacy.limits.offlinePart5': ' कॅश करण्यासाठी एकदा ऑनलाइन वापरावं लागतं.',

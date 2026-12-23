@@ -33,16 +33,18 @@ import {
   type AlternateLink,
   type Locale,
 } from './src/i18n/seo';
+import {hi} from './src/i18n/hi';
+import {mr} from './src/i18n/mr';
 import {
   HOME_INTRO_HEADING,
   HOME_INTRO_PARAGRAPHS,
   buildHomeJsonLd,
 } from './src/lib/homeSeo';
 import {
-  HOME_INTRO_HEADING,
-  HOME_INTRO_PARAGRAPHS,
-  buildHomeJsonLd,
-} from './src/lib/homeSeo';
+  renderLocalizedAboutBodyHtml,
+  renderLocalizedHomeBodyHtml,
+  renderLocalizedPrivacyBodyHtml,
+} from './src/lib/staticPagePrerender';
 
 function escapeHtml(value: string): string {
   return value
@@ -70,15 +72,36 @@ interface PrerenderRoute {
 }
 
 function renderPrerenderNavbar(locale: Locale): string {
-  const navItems: Array<{ label: string; path: string }> = [
-    { label: 'Home', path: '/' },
-    { label: 'PDF Tools', path: '/pdf' },
-    { label: 'Convert', path: '/convert' },
-    { label: 'Image Tools', path: '/image' },
-    { label: 'QR Tools', path: '/qr' },
-    { label: 'Privacy', path: '/privacy' },
-    { label: 'About', path: '/about' },
-  ];
+  const navItems: Array<{ label: string; path: string }> =
+    locale === 'hi'
+      ? [
+          { label: 'होम', path: '/' },
+          { label: 'PDF टूल्स', path: '/pdf' },
+          { label: 'कन्वर्ट', path: '/convert' },
+          { label: 'फ़ोटो टूल्स', path: '/image' },
+          { label: 'QR टूल्स', path: '/qr' },
+          { label: 'प्राइवेसी', path: '/privacy' },
+          { label: 'हमारे बारे में', path: '/about' },
+        ]
+      : locale === 'mr'
+        ? [
+            { label: 'होम', path: '/' },
+            { label: 'PDF टूल्स', path: '/pdf' },
+            { label: 'कन्व्हर्ट', path: '/convert' },
+            { label: 'फोटो टूल्स', path: '/image' },
+            { label: 'QR टूल्स', path: '/qr' },
+            { label: 'प्रायव्हसी', path: '/privacy' },
+            { label: 'आमच्याबद्दल', path: '/about' },
+          ]
+        : [
+            { label: 'Home', path: '/' },
+            { label: 'PDF Tools', path: '/pdf' },
+            { label: 'Convert', path: '/convert' },
+            { label: 'Image Tools', path: '/image' },
+            { label: 'QR Tools', path: '/qr' },
+            { label: 'Privacy', path: '/privacy' },
+            { label: 'About', path: '/about' },
+          ];
   const linksHtml = navItems
     .map(
       (item) =>
@@ -86,13 +109,6 @@ function renderPrerenderNavbar(locale: Locale): string {
     )
     .join('');
   return `<header class="prerender-header"><div class="prerender-header-inner"><a href="${escapeHtml(localizePath('/', locale))}" class="prerender-brand"><img src="/favicon.ico" alt="" width="24" height="24" class="prerender-brand-icon" /><span>Private Toolkit</span></a><nav aria-label="Primary" class="prerender-nav">${linksHtml}</nav></div></header>`;
-}
-
-function renderHomeIntroHtml(): string {
-  const paragraphs = HOME_INTRO_PARAGRAPHS.map(
-    (p) => `<p class="prerender-article-p">${escapeHtml(p)}</p>`
-  ).join('');
-  return `<section aria-labelledby="home-intro-heading" class="prerender-card prerender-card-padded"><h2 id="home-intro-heading" class="prerender-section-heading">${escapeHtml(HOME_INTRO_HEADING)}</h2>${paragraphs}</section>`;
 }
 
 function renderHomeIntroHtml(): string {
@@ -147,33 +163,69 @@ function renderGuideArticleHtml(entry: GuideEntry): string {
   return `<div class="prerender-article-body">${sectionsHtml}<p class="prerender-article-p"><a href="${escapeHtml(entry.toolPath)}" class="prerender-article-link">${escapeHtml(entry.toolLabel)}</a></p>${secondaryHtml}<p class="prerender-article-p"><a href="${GUIDES_INDEX_PATH}" class="prerender-article-link">All guides</a></p></div>`;
 }
 
-function renderToolGuideHtml(guide?: ToolGuideContent): string {
+function renderToolGuideHtml(guide?: ToolGuideContent, locale: Locale = 'en'): string {
   if (!guide) {
     return '';
   }
-  const stepsHtml = guide.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('');
-  const privacyHtml = guide.privacyLines.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
-  const faqsHtml = guide.faqs
+  const isHindi = locale === 'hi' && Boolean(guide.hi);
+  const isMarathi = locale === 'mr' && Boolean(guide.mr);
+  const localized = isHindi && guide.hi ? guide.hi : isMarathi && guide.mr ? guide.mr : guide;
+  const ariaLabel = isHindi
+    ? 'टूल गाइड और प्राइवेसी जानकारी'
+    : isMarathi
+      ? 'टूल गाइड आणि प्रायव्हसी माहिती'
+      : 'Tool guide and privacy details';
+  const howItWorksHeading = isHindi
+    ? 'कैसे काम करता है'
+    : isMarathi
+      ? 'कसं चालतं'
+      : 'How it works';
+  const whyPrivateHeading = isHindi
+    ? 'यह प्राइवेट क्यों है'
+    : isMarathi
+      ? 'हे प्रायव्हेट का आहे'
+      : "Why it's private";
+  const faqHeading = isHindi
+    ? 'अक्सर पूछे जाने वाले सवाल'
+    : isMarathi
+      ? 'नेहमी विचारले जाणारे प्रश्न'
+      : 'Frequently asked questions';
+
+  const stepsHtml = localized.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join('');
+  const privacyHtml = localized.privacyLines.map((line) => `<p>${escapeHtml(line)}</p>`).join('');
+  const faqsHtml = localized.faqs
     .map(
       (faq) =>
         `<div><dt class="prerender-faq-q">${escapeHtml(faq.question)}</dt><dd class="prerender-faq-a">${escapeHtml(faq.answer)}</dd></div>`
     )
     .join('');
 
-  return `<aside aria-label="Tool guide and privacy details" class="prerender-tool-aside"><div class="prerender-card prerender-card-divided"><section class="prerender-card-section"><h2 class="prerender-section-heading">How it works</h2><ol class="prerender-steps">${stepsHtml}</ol></section><section class="prerender-card-section"><h2 class="prerender-section-heading">Why it's private</h2><div class="prerender-copy-stack">${privacyHtml}</div></section><section class="prerender-card-section"><h2 class="prerender-section-heading">Frequently asked questions</h2><dl class="prerender-faq-list">${faqsHtml}</dl></section></div></aside>`;
+  return `<aside aria-label="${escapeHtml(ariaLabel)}" class="prerender-tool-aside"><div class="prerender-card prerender-card-divided"><section class="prerender-card-section"><h2 class="prerender-section-heading">${escapeHtml(howItWorksHeading)}</h2><ol class="prerender-steps">${stepsHtml}</ol></section><section class="prerender-card-section"><h2 class="prerender-section-heading">${escapeHtml(whyPrivateHeading)}</h2><div class="prerender-copy-stack">${privacyHtml}</div></section><section class="prerender-card-section"><h2 class="prerender-section-heading">${escapeHtml(faqHeading)}</h2><dl class="prerender-faq-list">${faqsHtml}</dl></section></div></aside>`;
 }
 
-function renderRelatedToolsHtml(tools?: ToolRouteMeta[]): string {
+function renderRelatedToolsHtml(
+  tools?: ToolRouteMeta[],
+  locale: Locale = 'en',
+  useLocalizedHeading = false
+): string {
   if (!tools || tools.length === 0) {
     return '';
   }
+  const isLocalizedDevanagari = useLocalizedHeading && (locale === 'hi' || locale === 'mr');
+  const heading = isLocalizedDevanagari ? 'संबंधित टूल्स' : 'Related tools';
   const itemsHtml = tools
-    .map(
-      (tool) =>
-        `<li><a href="${escapeHtml(tool.path)}" class="prerender-related-card"><span class="prerender-related-title">${escapeHtml(tool.title)}</span><span class="prerender-related-desc">${escapeHtml(tool.description)}</span></a></li>`
-    )
+    .map((tool) => {
+      const href = isLocalizedDevanagari ? localizePath(tool.path, locale) : tool.path;
+      const title =
+        useLocalizedHeading && locale === 'hi' && tool.hi
+          ? tool.hi.heading
+          : useLocalizedHeading && locale === 'mr' && tool.mr
+            ? tool.mr.heading
+            : tool.title;
+      return `<li><a href="${escapeHtml(href)}" class="prerender-related-card"><span class="prerender-related-title">${escapeHtml(title)}</span><span class="prerender-related-desc">${escapeHtml(tool.description)}</span></a></li>`;
+    })
     .join('');
-  return `<nav aria-label="Related tools" class="prerender-tool-aside"><div class="prerender-card prerender-card-padded"><h2 class="prerender-section-heading">Related tools</h2><ul class="prerender-related-grid">${itemsHtml}</ul></div></nav>`;
+  return `<nav aria-label="${escapeHtml(heading)}" class="prerender-tool-aside"><div class="prerender-card prerender-card-padded"><h2 class="prerender-section-heading">${escapeHtml(heading)}</h2><ul class="prerender-related-grid">${itemsHtml}</ul></div></nav>`;
 }
 
 function renderJsonLdScripts(items?: Array<Record<string, unknown>>): string {
@@ -207,8 +259,15 @@ function renderMainContent(route: PrerenderRoute): string {
   }
 
   if (route.guide || (route.relatedTools && route.relatedTools.length > 0)) {
-    const guideHtml = renderToolGuideHtml(route.guide);
-    const relatedHtml = renderRelatedToolsHtml(route.relatedTools);
+    const isLocalizedTranslated =
+      (route.locale === 'hi' && Boolean(route.guide?.hi)) ||
+      (route.locale === 'mr' && Boolean(route.guide?.mr));
+    const guideHtml = renderToolGuideHtml(route.guide, route.locale);
+    const relatedHtml = renderRelatedToolsHtml(
+      route.relatedTools,
+      route.locale,
+      isLocalizedTranslated
+    );
     return `<main><section class="prerender-tool-main"><header><h1 class="prerender-page-title">${heading}</h1><p class="prerender-page-desc">${desc}</p></header>${extraBodyHtml}</section>${guideHtml}${relatedHtml}</main>`;
   }
 
@@ -431,6 +490,8 @@ export default defineConfig(() => {
               seoTitle: tool.seoTitle,
               seoDescription: tool.seoDescription,
               staticDescription: tool.staticDescription,
+              hi: tool.hi,
+              mr: tool.mr,
               guide: PDF_TOOL_CONTENT[tool.path] ?? IMAGE_TOOL_CONTENT[tool.path],
               relatedTools: getRelatedTools(tool, 4),
               jsonLd: [buildToolWebAppJsonLd(tool), buildToolBreadcrumbJsonLd(tool)],
@@ -447,11 +508,47 @@ export default defineConfig(() => {
                 base.seoTitle,
                 base.seoDescription
               );
+              const localizedOverride =
+                locale === 'hi' && 'hi' in base
+                  ? base.hi
+                  : locale === 'mr' && 'mr' in base
+                    ? base.mr
+                    : undefined;
+              const dict = locale === 'hi' ? hi : locale === 'mr' ? mr : undefined;
+              const staticLocalized =
+                dict && (locale === 'hi' || locale === 'mr')
+                  ? base.path === '/'
+                    ? {
+                        heading: dict['home.hero.title'] ?? base.heading,
+                        staticDescription: dict['home.hero.subtitle'] ?? base.staticDescription,
+                        bodyHtml: renderLocalizedHomeBodyHtml(locale, dict),
+                        jsonLd: buildHomeJsonLd(SITE_URL),
+                      }
+                    : base.path === '/about'
+                      ? {
+                          heading: dict['about.title'] ?? base.heading,
+                          staticDescription: dict['about.intro'] ?? base.staticDescription,
+                          bodyHtml: renderLocalizedAboutBodyHtml(dict),
+                        }
+                      : base.path === '/privacy'
+                        ? {
+                            heading: dict['privacy.title'] ?? base.heading,
+                            staticDescription: dict['privacy.intro'] ?? base.staticDescription,
+                            bodyHtml: renderLocalizedPrivacyBodyHtml(dict),
+                          }
+                        : undefined
+                  : undefined;
               return {
                 ...base,
                 basePath: base.path,
                 path: localizePath(base.path, locale),
                 locale,
+                heading:
+                  staticLocalized?.heading ??
+                  (localizedOverride ? localizedOverride.heading : base.heading),
+                staticDescription:
+                  staticLocalized?.staticDescription ??
+                  (localizedOverride ? localizedOverride.staticDescription : base.staticDescription),
                 seoTitle: title,
                 seoDescription: description,
                 noindex: !indexable,
@@ -460,6 +557,12 @@ export default defineConfig(() => {
                   ? {
                       bodyHtml: renderHomeIntroHtml(),
                       jsonLd: buildHomeJsonLd(SITE_URL),
+                    }
+                  : {}),
+                ...(staticLocalized
+                  ? {
+                      bodyHtml: staticLocalized.bodyHtml,
+                      ...(staticLocalized.jsonLd ? { jsonLd: staticLocalized.jsonLd } : {}),
                     }
                   : {}),
               };
@@ -476,6 +579,7 @@ export default defineConfig(() => {
             fs.writeFileSync(targetPath, html, 'utf8');
           }
 
+          const buildDate = new Date().toISOString().slice(0, 10);
           const urlEntries = routes
             .filter((route) => !route.noindex)
             .map((route) => {
@@ -487,8 +591,8 @@ export default defineConfig(() => {
                 )
                 .join('\n');
               return xhtmlLinks
-                ? `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n${xhtmlLinks}\n  </url>`
-                : `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n  </url>`;
+                ? `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n    <lastmod>${buildDate}</lastmod>\n${xhtmlLinks}\n  </url>`
+                : `  <url>\n    <loc>${escapeHtml(loc)}</loc>\n    <lastmod>${buildDate}</lastmod>\n  </url>`;
             })
             .join('\n');
           const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urlEntries}\n</urlset>\n`;

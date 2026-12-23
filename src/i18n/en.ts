@@ -44,7 +44,7 @@ export const en = {
   'home.quickStart.compressImage.label': 'Compress Image',
   'home.quickStart.compressImage.hint': 'Shrink photos for email',
   'home.quickStart.qrGenerator.label': 'QR Code Generator',
-  'home.quickStart.qrGenerator.hint': 'Make a PNG QR code',
+  'home.quickStart.qrGenerator.hint': 'Make a QR Code',
 
   // Home page — Category sections
   'home.sections.pdf': 'PDF Tools',
@@ -84,7 +84,7 @@ export const en = {
     'No. Every tool is free to use in your browser with no sign-up, login, or tracking.',
   'home.faq.q3.question': 'Can I work with password-protected PDFs?',
   'home.faq.q3.answer':
-    'Yes, you can type the password to unlock a PDF in memory so you can split, merge, rotate, or export it. Adding a new password to lock a PDF is not supported here.',
+    'Yes. You can add a 256-bit AES password with Lock PDF, or enter an existing password to unlock a PDF with Unlock PDF and other tools—all locally in memory with selectable text kept intact.',
   'home.faq.q4.question':
     'Which languages are supported for reading text from scans or images?',
   'home.faq.q4.answer':
@@ -94,7 +94,7 @@ export const en = {
     'Because everything runs inside your device memory rather than on a remote server, huge PDFs, long documents, or high-resolution images depend on your device memory and speed.',
   'home.faq.q6.question': 'Which tools need one online use before working offline?',
   'home.faq.q6.answer':
-    'On your first visit, only the main app is saved offline. Every individual PDF, Convert, Image, and QR tool saves its own files the first time you open it while online—including OCR (Tesseract engine & English, Hindi, or Marathi language data), Remove Background (AI model & ONNX Runtime), and Unlock PDF (qpdf-wasm). Open any tool once while online and it will work offline afterward.',
+    'On your first visit, only the main app is saved offline. Every individual PDF, Convert, Image, and QR tool saves its own files the first time you open it while online—including OCR (Tesseract engine & English, Hindi, or Marathi language data), Remove Background (AI model & ONNX Runtime), and Lock & Unlock PDF (qpdf-wasm). Open any tool once while online and it will work offline afterward.',
 
   // Footer
   'footer.ariaLabel': 'Footer',
@@ -138,7 +138,7 @@ export const en = {
     'Save the finished file straight to your device. Closing the tab or clicking Reset clears the working copy from memory.',
   'about.how.offlineTitle': 'Offline use:',
   'about.how.offlineBodyBeforeCode':
-    'Your first visit saves only the main app shell. Every PDF, Convert, Image, and QR tool—including heavy tools like OCR (Tesseract data), Remove Background (local AI model & ONNX Runtime), and Unlock PDF (',
+    'Your first visit saves only the main app shell. Every PDF, Convert, Image, and QR tool—including heavy tools like OCR (Tesseract data), Remove Background (local AI model & ONNX Runtime), and Lock & Unlock PDF (',
   'about.how.offlineBodyCode': 'qpdf-wasm',
   'about.how.offlineBodyAfterCode':
     ')—needs one online visit or run so your browser can save its files for offline use.',
@@ -148,11 +148,12 @@ export const en = {
   'about.limits.item1Title': 'PowerPoint or Excel to PDF (and complex Word layouts):',
   'about.limits.item1Body':
     'Converting presentations, spreadsheets, or intricate Word layouts faithfully normally needs server software (such as LibreOffice), which would mean uploading your file. Basic .docx conversion is available locally in Convert Files.',
-  'about.limits.item2Title': 'Adding password protection to PDFs:',
+  'about.limits.item2Title': 'Recovering forgotten PDF passwords:',
   'about.limits.item2BodyBeforeCode':
-    'The client-side PDF tooling used here supports unlocking password-protected PDFs locally in memory with ',
+    'Lock PDF and Unlock PDF use ',
   'about.limits.item2BodyCode': 'qpdf-wasm',
-  'about.limits.item2BodyAfterCode': ' (keeping text selectable), not encrypting new ones.',
+  'about.limits.item2BodyAfterCode':
+    ' locally in memory (keeping text selectable), so locking requires choosing a password and unlocking requires knowing the existing one—forgotten passwords cannot be recovered or bypassed.',
   'about.limits.item3Title': 'Other OCR languages:',
   'about.limits.item3Body':
     'Bundling models for dozens of languages would make hosting and downloads very large, so local OCR supports English, Hindi, and Marathi via dedicated PDF and Image OCR tools.',
@@ -191,7 +192,8 @@ export const en = {
     'No analytics, telemetry, or tracking scripts inspect your files or tool usage.',
   'privacy.notStored.item4': 'No file contents are written to cookies or persistent browser storage.',
   'privacy.limits.heading': 'Limits',
-  'privacy.limits.item1': 'Adding a password to a PDF is not supported in the browser version.',
+  'privacy.limits.item1':
+    'Forgotten PDF passwords cannot be recovered or bypassed; locking and unlocking require your chosen password.',
   'privacy.limits.item2': 'Removing metadata may not remove everything stored in the file.',
   'privacy.limits.item3':
     'Processing happens inside your device memory, so very large files, long documents, or high-DPI exports can be slow or fail depending on available memory (especially on mobile devices).',
@@ -212,7 +214,7 @@ export const en = {
   'privacy.limits.offlineBgBold': 'Remove Background',
   'privacy.limits.offlinePart3':
     ' needs one online use to download and cache the local AI model and ONNX Runtime, and ',
-  'privacy.limits.offlineUnlockBold': 'Unlock PDF',
+  'privacy.limits.offlineUnlockBold': 'Lock & Unlock PDF',
   'privacy.limits.offlinePart4': ' needs one online use to cache ',
   'privacy.limits.offlineCode': 'qpdf-wasm',
   'privacy.limits.offlinePart5': '.',

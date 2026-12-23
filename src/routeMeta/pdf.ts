@@ -13,6 +13,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Combine multiple PDF files into one document and arrange their order directly in your browser. Free, fast, and 100% private.',
     staticDescription:
       'Combine multiple PDF documents into a single file and drag or move them into order before saving. Everything runs locally in your browser with no file uploads.',
+    hi: {
+      heading: 'PDF मर्ज करें',
+      staticDescription:
+        'कई PDF को जोड़ें और सेव करने से पहले उन्हें सही क्रम में लगाएँ। सारा काम आपके browser में होता है, बिना किसी file upload के।',
+    },
+    mr: {
+      heading: 'PDF जोडा',
+      staticDescription:
+        'अनेक PDF जोडा आणि सेव्ह करण्याआधी त्या योग्य क्रमाने लावा. सगळं काम तुमच्या browser मध्ये होतं, कोणतीही file अपलोड न करता.',
+    },
   },
   {
     path: '/pdf/split',
@@ -26,6 +36,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Split a PDF by custom page ranges or save every page as its own file locally in your browser with no uploads.',
     staticDescription:
       'Split a PDF by page ranges or save every page as its own PDF file or ZIP archive. Processing happens locally in your browser memory without uploading your document.',
+    hi: {
+      heading: 'PDF स्प्लिट करें',
+      staticDescription:
+        'किसी PDF को मनचाहे पेज नंबर के हिसाब से अलग करें या हर पेज को अलग PDF या ZIP में सेव करें। सारा काम आपके browser की मेमोरी में होता है, file upload नहीं होती।',
+    },
+    mr: {
+      heading: 'PDF वेगळी करा',
+      staticDescription:
+        'कोणतीही PDF हव्या त्या पान नंबरनुसार वेगळी करा किंवा प्रत्येक पान वेगळी PDF किंवा ZIP म्हणून सेव्ह करा. सगळं काम तुमच्या browser मेमरीमध्ये होतं, अपलोडशिवाय.',
+    },
   },
   {
     path: '/pdf/extract',
@@ -86,7 +106,7 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Duplicate PDF Pages',
     description: 'Make extra copies of any page inside your PDF.',
     keywords: ['copy page', 'repeat page', 'clone page', 'add copy', 'duplicate'],
-    seoTitle: 'Duplicate PDF Pages Online - Free, No Upload | Private Toolkit',
+    seoTitle: 'Duplicate PDF Pages - Free, No Upload | Private Toolkit',
     seoDescription:
       'Make extra copies of any page inside your PDF directly in your browser. Click to repeat pages and save with zero uploads.',
     staticDescription:
@@ -125,7 +145,7 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Add Blank Pages & Resize',
     description: 'Add empty pages anywhere or resize pages to A4 or Letter.',
     keywords: ['blank page', 'empty page', 'insert page', 'resize pdf', 'a4', 'letter', 'paper size', 'page size'],
-    seoTitle: 'Add Blank Pages & Resize PDF Online - Free, No Upload | Private Toolkit',
+    seoTitle: 'Add Blank Pages & Resize PDF | Private Toolkit',
     seoDescription:
       'Insert blank pages at any spot and resize existing PDF pages to standard A4 or Letter paper size locally in your browser.',
     staticDescription:
@@ -182,6 +202,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Make a PDF smaller right in your browser so it fits email or upload limits, with before-and-after file size comparison.',
     staticDescription:
       'Make large PDF files smaller by adjusting page quality and resolution directly in browser memory. Compare before and after sizes with no file uploads.',
+    hi: {
+      heading: 'PDF छोटा करें',
+      staticDescription:
+        'PDF का साइज़ कम करें — पेज quality और resolution बदलकर बड़ी PDF file को ईमेल या फ़ॉर्म के लायक छोटा बनाएँ। पहले और बाद का साइज़ यहीं देखें, बिना file upload के।',
+    },
+    mr: {
+      heading: 'PDF साइज कमी करा',
+      staticDescription:
+        'PDF चा साइज कमी करा — पान quality आणि resolution बदलून मोठी PDF file ईमेल किंवा फॉर्मसाठी छोटी बनवा. आधीचा आणि नंतरचा साइज इथेच पहा, अपलोडशिवाय.',
+    },
   },
   {
     path: '/pdf/watermark',
@@ -190,7 +220,7 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Watermark & Page Numbers',
     description: 'Stamp text like "Draft" or add page numbers to a PDF.',
     keywords: ['stamp', 'confidential', 'draft', 'number pages', 'add page numbers', 'header', 'footer', 'watermark'],
-    seoTitle: 'Watermark & Number PDF Online - Free, No Upload | Private Toolkit',
+    seoTitle: 'Watermark & Number PDF - No Upload | Private Toolkit',
     seoDescription:
       'Add custom text stamps, watermarks, and page numbers with flexible placement to PDFs directly in your browser.',
     staticDescription:
@@ -216,11 +246,34 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Redact PDF',
     description: 'Black out sensitive details permanently. Redacted pages become images; untouched pages stay as they are.',
     keywords: ['redact pdf', 'black out', 'hide text', 'remove sensitive info', 'censor pdf', 'permanent redaction', 'mask'],
-    seoTitle: 'Redact PDF Permanently Online - Free, No Upload | Private Toolkit',
+    seoTitle: 'Redact PDF Permanently - No Upload | Private Toolkit',
     seoDescription:
-      'Draw black redaction boxes on PDF pages locally. Redacted pages are flattened to images with boxes burned in so hidden text is permanently removed. No uploads.',
+      'Draw black redaction boxes on PDF pages locally. Redacted pages are flattened to images with boxes burned in to permanently remove hidden text.',
     staticDescription:
       'Draw solid black boxes on PDF pages directly in your browser. On export, redacted pages are re-rendered one at a time as images with boxes burned in so hidden text is gone, while untouched pages stay unchanged.',
+  },
+  {
+    path: '/pdf/lock',
+    category: 'pdf',
+    group: 'Secure',
+    title: 'Lock PDF',
+    description: 'Protect a PDF with a password using 256-bit AES encryption—text stays selectable.',
+    keywords: ['lock pdf', 'password protect pdf', 'encrypt pdf', 'add password to pdf', 'pdf security'],
+    seoTitle: 'Lock PDF - Add Password Protection | Private Toolkit',
+    seoDescription:
+      'Add 256-bit AES password protection to a PDF locally in your browser using qpdf-wasm. Selectable text stays intact with zero uploads or password logging.',
+    staticDescription:
+      'Add a password and optional print, copy, or edit permissions to a PDF directly in your browser using qpdf-wasm with 256-bit AES encryption. Selectable text stays intact, and passwords are never uploaded, stored, or logged.',
+    hi: {
+      heading: 'PDF लॉक करें (पासवर्ड लगाएँ)',
+      staticDescription:
+        'अपने PDF पर सीधे ब्राउज़र में 256-bit AES पासवर्ड लगाएँ और चाहें तो प्रिंट, कॉपी या एडिट की अनुमति तय करें। टेक्स्ट सेलेक्ट करने योग्य रहता है और पासवर्ड कहीं सेव या अपलोड नहीं होता।',
+    },
+    mr: {
+      heading: 'PDF लॉक करा (पासवर्ड लावा)',
+      staticDescription:
+        'तुमच्या PDF ला थेट ब्राउझरमध्ये 256-bit AES पासवर्ड लावा आणि हवे असल्यास प्रिंट, कॉपी किंवा एडिट परवानग्या ठरवा. टेक्स्ट निवडता येण्याजोगा राहतो आणि पासवर्ड कुठेही सेव्ह किंवा अपलोड होत नाही.',
+    },
   },
   {
     path: '/pdf/unlock',
@@ -229,7 +282,7 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Unlock PDF',
     description: 'Remove password protection from a PDF you know the password for—text stays selectable.',
     keywords: ['unlock pdf', 'remove password', 'decrypt pdf', 'password protected pdf', 'unprotect pdf'],
-    seoTitle: 'Unlock PDF Online - Remove Password, No Upload | Private Toolkit',
+    seoTitle: 'Unlock PDF - Remove Password | Private Toolkit',
     seoDescription:
       'Remove password protection from PDFs you own locally using qpdf-wasm. Lossless decryption keeps text selectable with zero uploads and no password logging.',
     staticDescription:
@@ -255,11 +308,21 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Scanned PDF to Text (OCR)',
     description: 'Read and copy English text from scanned or photo-based PDFs.',
     keywords: ['ocr', 'scanned pdf', 'read scan', 'photo pdf to text', 'recognize text', 'english ocr'],
-    seoTitle: 'Scanned PDF to Text (English OCR) Online - Free, No Upload | Private Toolkit',
+    seoTitle: 'Scanned PDF to Text (English OCR) - Free, No Upload',
     seoDescription:
       'Read and copy English text from scanned PDFs page by page locally using bundled Tesseract.js OCR with zero uploads.',
     staticDescription:
       'Read scanned PDF pages one at a time and recognize English text locally in your browser. Copy the combined text or download it as a .txt file with zero uploads.',
+    hi: {
+      heading: 'स्कैन PDF से text निकालें (OCR)',
+      staticDescription:
+        'स्कैन या फ़ोटो वाली PDF के एक-एक पेज से English text सीधे अपने browser में पढ़ें। सारा text कॉपी करें या .txt file डाउनलोड करें, बिना file upload के।',
+    },
+    mr: {
+      heading: 'स्कॅन PDF मधून text काढा (OCR)',
+      staticDescription:
+        'स्कॅन किंवा फोटो असलेल्या PDF च्या एका-एका पानावरून English text थेट तुमच्या browser मध्ये वाचा. सगळं text कॉपी करा किंवा .txt file डाउनलोड करा, अपलोडशिवाय.',
+    },
   },
   {
     path: '/pdf/hindi-ocr',
@@ -276,7 +339,7 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'हिंदी पीडीएफ',
       'ocr',
     ],
-    seoTitle: 'Hindi PDF OCR Online (हिन्दी PDF to Text) - Free, No Upload | Private Toolkit',
+    seoTitle: 'Hindi PDF OCR (हिन्दी PDF to Text) - Free, No Upload',
     seoDescription:
       'Extract Hindi (हिन्दी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
     staticDescription:
@@ -297,7 +360,7 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'मराठी पीडीएफ',
       'ocr',
     ],
-    seoTitle: 'Marathi PDF OCR Online (मराठी PDF to Text) - Free, No Upload | Private Toolkit',
+    seoTitle: 'Marathi PDF OCR (मराठी PDF to Text) - Free, No Upload',
     seoDescription:
       'Extract Marathi (मराठी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
     staticDescription:
@@ -323,7 +386,7 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'View or Remove PDF Info',
     description: 'See or clear hidden details like author, title, and date.',
     keywords: ['metadata', 'author', 'title', 'creator', 'properties', 'hidden info', 'remove author', 'clean pdf'],
-    seoTitle: 'PDF Metadata Viewer & Remover - Free, No Upload | Private Toolkit',
+    seoTitle: 'PDF Metadata Viewer & Remover | Private Toolkit',
     seoDescription:
       'Inspect and clear hidden PDF author, title, subject, creator, and date details locally in your browser with no uploads.',
     staticDescription:

@@ -22,7 +22,7 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
   {
     path: '/convert',
     heading: 'Convert Files',
-    seoTitle: 'Convert PDF, Image & Text Online - Free, No Upload | Private Toolkit',
+    seoTitle: 'Convert PDF, Image & Text - No Upload | Private Toolkit',
     seoDescription:
       'Convert images to PDF, text to PDF, PDF to images, PDF to text, run English, Hindi, or Marathi OCR, and convert image formats locally with no uploads.',
     staticDescription:
@@ -40,7 +40,7 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
   {
     path: '/qr',
     heading: 'QR Tools',
-    seoTitle: 'QR Tools – Free Generator, UPI, Wi-Fi, vCard & Scanner | Private Toolkit',
+    seoTitle: 'QR Tools – Generator, UPI, Wi-Fi & Scanner | Private Toolkit',
     seoDescription:
       'Create downloadable PNG QR codes for links, UPI payments, Wi-Fi, and vCard contacts, or scan QR codes locally in your browser. No uploads or accounts.',
     staticDescription:
@@ -49,7 +49,7 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
   {
     path: '/utilities',
     heading: 'More Tools',
-    seoTitle: 'More Tools – ZIP, Word Counter & Local Utilities | Private Toolkit',
+    seoTitle: 'More Tools – ZIP, Word Counter & Utilities | Private Toolkit',
     seoDescription:
       'Create and extract ZIP archives, count words and characters, convert text case, and clean up extra spaces directly in your browser with no uploads.',
     staticDescription:
@@ -58,11 +58,11 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
   {
     path: '/private',
     heading: 'Privacy Tools',
-    seoTitle: 'Privacy Tools – Password Generator, No Upload | Private Toolkit',
+    seoTitle: 'Privacy Tools – File Locker & Passwords | Private Toolkit',
     seoDescription:
-      'Local privacy utilities that run strictly in browser memory, including a crypto.getRandomValues Password & Passphrase Generator. Nothing is saved or sent.',
+      'Local browser privacy tools: AES-256 File Locker for any file, Password Generator, SHA-256 Verifier, and Clean URL. Zero uploads or tracking.',
     staticDescription:
-      'Privacy-focused browser utilities such as a secure Password & Passphrase Generator powered by crypto.getRandomValues. Passwords are created in memory and never saved or sent.',
+      'Privacy-focused browser utilities including AES-256-GCM Lock & Unlock Any File, a Password & Passphrase Generator (crypto.getRandomValues), SHA-256 Hash Verifier, and Clean URL. Everything runs in memory and is never saved or sent.',
   },
   {
     path: '/guides',

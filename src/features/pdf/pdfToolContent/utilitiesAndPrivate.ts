@@ -126,6 +126,31 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
       },
     ],
   },
+  "/utilities/csv-json": {
+    steps: [
+      "Choose CSV → JSON or JSON → CSV, then paste data or click Load file (or drop a .csv, .tsv, or .json file).",
+      "Adjust delimiter detection, header row, number/boolean parsing, indent, or nested-object flattening options.",
+      "Inspect the Raw output or Table preview, then Copy, Swap direction, or Download .json / .csv.",
+    ],
+    privacyLines: [
+      "CSV parsing, delimiter detection, JSON parsing (with JSON.parse only), and conversion run strictly inside your browser memory.",
+      "No spreadsheets, tabular records, or JSON files are uploaded, logged, or saved.",
+    ],
+    faqs: [
+      {
+        question: "Does it preserve leading zeros in PIN codes, IDs, or phone numbers?",
+        answer: "Yes. Even with Parse numbers & booleans enabled, values with leading zeros (like 00123) and very large integer IDs stay strings so digits are never lost.",
+      },
+      {
+        question: "How are nested JSON objects handled when converting to CSV?",
+        answer: "With Flatten nested objects enabled, nested keys become dot-separated columns (like user.name). Nested arrays are serialized safely into a single CSV cell.",
+      },
+      {
+        question: "Can it open semicolon- or tab-separated files?",
+        answer: "Yes. Auto-detect recognizes comma, semicolon, tab, and pipe delimiters outside quotes, or you can pick a delimiter manually.",
+      },
+    ],
+  },
   "/utilities/diff-checker": {
     steps: [
       "Paste the original text and the modified text into the two boxes (stacked on mobile, side by side on wider screens).",
@@ -223,6 +248,31 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
       {
         question: "What if removing a parameter breaks a link?",
         answer: "Use the Keep checkbox beside any removed parameter to immediately restore it in the cleaned URL.",
+      },
+    ],
+  },
+  "/private/lock-file": {
+    steps: [
+      "Choose Lock file or Unlock file (dropping a .locked file automatically switches to Unlock file).",
+      "Pick any file from your device (Word .docx, Excel .xlsx, PDF, photo, ZIP, text, etc.) and enter your password—or click Generate strong and copy it first.",
+      "Click Lock file to download a .locked encrypted file, or Unlock file to restore the original file with its exact filename and type.",
+    ],
+    privacyLines: [
+      "Encryption and decryption run strictly in browser memory using Web Crypto AES-256-GCM with 600,000 PBKDF2-SHA256 iterations and random salt/IV per file.",
+      "Original filenames and MIME types are encrypted inside the payload, passwords clear from memory immediately after processing, and zero data leaves your device.",
+    ],
+    faqs: [
+      {
+        question: "What file types can I lock with this tool?",
+        answer: "Any file type works—including Word (.docx), Excel (.xlsx), PowerPoint, PDF, JPG/PNG photos, ZIP archives, JSON, and plain text. The output is saved as a .locked file that you can unlock right back here.",
+      },
+      {
+        question: "How is this different from Lock PDF under PDF Tools?",
+        answer: "Lock PDF creates a standard password-protected PDF that opens directly in Adobe Reader, Chrome, or Preview. Lock & Unlock Any File encrypts any file format with AES-256-GCM into a .locked file (and hides the original filename too).",
+      },
+      {
+        question: "Can a forgotten password be recovered?",
+        answer: "No. Neither the password nor the file is ever stored anywhere. Keep a copy of your password safely before closing the tab.",
       },
     ],
   },
