@@ -13,6 +13,16 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
       'Create a ZIP from multiple files or extract files from an archive locally in your browser with JSZip. Password-protected ZIPs are not supported.',
     staticDescription:
       'Pack multiple files into a downloadable ZIP archive or open an existing ZIP to browse and save individual files directly in browser memory. Password-protected ZIPs are not supported.',
+    hi: {
+      heading: 'ZIP बनाएँ और खोलें',
+      staticDescription:
+        'कई file को मिलाकर एक ZIP file बनाएँ, या किसी ZIP को खोलकर उसके अंदर की file देखें और डाउनलोड करें। ध्यान रहे: पासवर्ड वाली ZIP file सपोर्ट नहीं होतीं।',
+    },
+    mr: {
+      heading: 'ZIP बनवा आणि उघडा',
+      staticDescription:
+        'अनेक file एकत्र करून एक ZIP file बनवा, किंवा कोणतीही ZIP उघडून त्यातील file पहा आणि डाउनलोड करा. लक्षात ठेवा: पासवर्ड असलेल्या ZIP file चालत नाहीत.',
+    },
   },
   {
     path: '/utilities/word-counter',

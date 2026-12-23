@@ -177,6 +177,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Draw boxes on photos or screenshots to blur, pixelate, or black out areas locally in your browser with undo and full-resolution export. No uploads.',
     staticDescription:
       'Draw rectangles on any image using mouse or touch to blur, pixelate, or cover areas with a solid black block directly in your browser. Includes undo, full-resolution export, and zero uploads.',
+    hi: {
+      heading: 'फ़ोटो ब्लर और काला करें (Blur & Redact)',
+      staticDescription:
+        'फ़ोटो या स्क्रीनशॉट पर चेहरा, नंबर या निजी जानकारी छिपाने के लिए ब्लर, पिक्सल या ठोस काला बॉक्स बनाएँ। चेतावनी: पासवर्ड या ID के लिए हमेशा ठोस काला बॉक्स चुनें।',
+    },
+    mr: {
+      heading: 'फोटो ब्लर आणि काळा करा (Blur & Redact)',
+      staticDescription:
+        'फोटो किंवा स्क्रीनशॉटवर चेहरा, नंबर किंवा खाजगी माहिती लपवण्यासाठी ब्लर, पिक्सेल किंवा काळा बॉक्स काढा. चेतावणी: पासवर्ड किंवा ID साठी नेहमी काळा बॉक्स वापरा.',
+    },
   },
   {
     path: '/image/ocr',
@@ -190,6 +200,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Copy English text out of screenshots and photos locally in your browser using bundled Tesseract.js with no uploads.',
     staticDescription:
       'Copy English text out of images, photos, and screenshots locally in your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+    hi: {
+      heading: 'फ़ोटो से text निकालें (OCR)',
+      staticDescription:
+        'स्क्रीनशॉट, दस्तावेज़ या फ़ोटो में लिखा English text सीधे अपने browser में पढ़ें। निकाला गया text कॉपी करें या .txt file डाउनलोड करें — बिना file upload के।',
+    },
+    mr: {
+      heading: 'फोटोमधून text काढा (OCR)',
+      staticDescription:
+        'स्क्रीनशॉट, कागदपत्र किंवा फोटोमधील English text थेट तुमच्या browser मध्ये वाचा. काढलेलं text कॉपी करा किंवा .txt file डाउनलोड करा — अपलोडशिवाय.',
+    },
   },
   {
     path: '/image/hindi-ocr',

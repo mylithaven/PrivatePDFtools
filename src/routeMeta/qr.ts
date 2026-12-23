@@ -49,6 +49,16 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
       'Generate a static UPI payment QR code (PNG) locally from your UPI ID, payee name, and optional amount. No uploads, redirects, or payments.',
     staticDescription:
       'Build a scannable UPI QR code from your UPI ID, payee name, and optional INR amount directly in your browser. Check the UPI ID carefully before printing or sharing—we do not process payments.',
+    hi: {
+      heading: 'UPI QR कोड बनाएँ',
+      staticDescription:
+        'अपनी UPI ID, नाम और तय रकम से सीधे browser में UPI पेमेंट QR कोड (PNG) बनाएँ। चेतावनी: प्रिंट या शेयर करने से पहले ₹1 का टेस्ट पेमेंट करके ज़रूर जाँचें।',
+    },
+    mr: {
+      heading: 'UPI QR कोड बनवा',
+      staticDescription:
+        'तुमच्या UPI ID, नाव आणि ठरलेल्या रकमेवरून थेट browser मध्ये UPI पेमेंट QR कोड (PNG) बनवा. चेतावणी: प्रिंट किंवा शेअर करण्याआधी ₹1 चं टेस्ट पेमेंट करून नक्की तपासा.',
+    },
   },
   {
     path: '/qr/wifi-qr',

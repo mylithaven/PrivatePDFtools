@@ -7,7 +7,7 @@ import { hiSeo } from './hiSeo';
 import { mrSeo } from './mrSeo';
 import { buildHreflangAlternates, isRouteIndexable } from './seo';
 
-const NEXT_10_TOOL_PATHS = [
+const BATCH_2_TOOL_PATHS = [
   '/pdf/rotate',
   '/pdf/lock',
   '/pdf/to-images',
@@ -18,6 +18,19 @@ const NEXT_10_TOOL_PATHS = [
   '/utilities/word-counter',
   '/utilities/json-formatter',
   '/utilities/age-calculator',
+] as const;
+
+const BATCH_3_TOOL_PATHS = [
+  '/pdf/unlock',
+  '/pdf/sign',
+  '/pdf/delete-pages',
+  '/pdf/watermark',
+  '/pdf/hindi-ocr',
+  '/pdf/marathi-ocr',
+  '/image/ocr',
+  '/image/blur',
+  '/qr/upi-qr',
+  '/utilities/zip',
 ] as const;
 
 test('all Hindi and Marathi SEO titles are <= 60 chars and descriptions are <= 155 chars', () => {
@@ -66,8 +79,8 @@ test('all indexable localized tool routes have complete heading, intro, steps, p
   }
 });
 
-test('the 10 newly translated tool pages are indexable in hi/mr and emit full hreflang alternates', () => {
-  for (const routePath of NEXT_10_TOOL_PATHS) {
+test('the translated Batch 2 and Batch 3 tool pages are indexable in hi/mr and emit full hreflang alternates', () => {
+  for (const routePath of [...BATCH_2_TOOL_PATHS, ...BATCH_3_TOOL_PATHS]) {
     assert.equal(isRouteIndexable(routePath, 'en'), true);
     assert.equal(isRouteIndexable(routePath, 'hi'), true);
     assert.equal(isRouteIndexable(routePath, 'mr'), true);

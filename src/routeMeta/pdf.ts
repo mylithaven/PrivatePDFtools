@@ -95,6 +95,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Remove unwanted pages from any PDF file right in your browser. Preview thumbnails, pick pages to delete, and save privately.',
     staticDescription:
       'Click pages you do not need or type page numbers to remove them from your PDF. Only the pages you keep are saved locally on your device.',
+    hi: {
+      heading: 'PDF के पेज हटाएँ',
+      staticDescription:
+        'PDF से गैर-ज़रूरी पेज हटाने के लिए पेज पर क्लिक करें या पेज नंबर डालें। केवल चुने हुए पेज ही आपकी नई PDF file में सेव होते हैं — सारा काम सीधे browser में होता है।',
+    },
+    mr: {
+      heading: 'PDF मधील पानं काढा',
+      staticDescription:
+        'PDF मधून नको असलेली पानं काढण्यासाठी पानावर क्लिक करा किंवा पान नंबर टाका. फक्त तुम्ही ठेवलेली पानंच नवीन PDF file मध्ये सेव्ह होतात — सगळं काम थेट browser मध्ये होतं.',
+    },
   },
   {
     path: '/pdf/reorder',
@@ -255,6 +265,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Add custom text stamps, watermarks, and page numbers with flexible placement to PDFs directly in your browser.',
     staticDescription:
       'Stamp custom text watermarks and page numbers onto all or selected pages of a PDF document. Everything is processed locally in your browser with no file uploads.',
+    hi: {
+      heading: 'PDF वॉटरमार्क और पेज नंबर',
+      staticDescription:
+        'अपनी PDF file के सभी या चुने हुए पेजों पर Draft जैसा text वॉटरमार्क और पेज नंबर लगाएँ। पूरा काम बिना file upload के सीधे आपके browser में होता है।',
+    },
+    mr: {
+      heading: 'PDF वॉटरमार्क आणि पान नंबर',
+      staticDescription:
+        'तुमच्या PDF file च्या सर्व किंवा निवडलेल्या पानांवर Draft सारखा text वॉटरमार्क आणि पान नंबर लावा. सगळं काम अपलोडशिवाय थेट तुमच्या browser मध्ये होतं.',
+    },
   },
   {
     path: '/pdf/sign',
@@ -268,6 +288,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Draw a signature with mouse or touch, place and resize it on any PDF page, add typed text or date, and save locally with pdf-lib. No uploads.',
     staticDescription:
       'Draw your signature on a touch-friendly pad, place and resize it on any PDF page, add typed text or today’s date, and save a new PDF directly in your browser with zero uploads.',
+    hi: {
+      heading: 'PDF पर साइन करें (Sign PDF)',
+      staticDescription:
+        'स्क्रीन या माउस से अपना साइन बनाएँ, नाम या आज की तारीख लिखें, PDF के किसी भी पेज पर सही जगह व साइज़ में लगाएँ और सेव करें। ध्यान रहे: यह डिजिटल सर्टिफ़िकेट साइन नहीं है।',
+    },
+    mr: {
+      heading: 'PDF वर सही करा (Sign PDF)',
+      staticDescription:
+        'स्क्रीन किंवा माउसने तुमची सही काढा, नाव किंवा आजची तारीख लिहा, PDF च्या कोणत्याही पानावर योग्य जागी व आकारात लावा आणि सेव्ह करा. लक्षात ठेवा: ही डिजिटल सर्टिफिकेट सही नाही.',
+    },
   },
   {
     path: '/pdf/redact',
@@ -317,6 +347,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Remove password protection from PDFs you own locally using qpdf-wasm. Lossless decryption keeps text selectable with zero uploads and no password logging.',
     staticDescription:
       'Remove password protection from a PDF you own and know the password for right in your browser using qpdf-wasm. Decryption is lossless so text remains selectable, and passwords are never uploaded, stored, or logged.',
+    hi: {
+      heading: 'PDF अनलॉक करें (पासवर्ड हटाएँ)',
+      staticDescription:
+        'जिस PDF file का पासवर्ड आपको मालूम है, उसका पासवर्ड सीधे अपने browser में हटाएँ। text सेलेक्ट रहता है और पासवर्ड कहीं सेव नहीं होता। चेतावनी: यह भूला पासवर्ड नहीं तोड़ता।',
+    },
+    mr: {
+      heading: 'PDF अनलॉक करा (पासवर्ड काढा)',
+      staticDescription:
+        'ज्या PDF file चा पासवर्ड तुम्हाला माहीत आहे, तिचा पासवर्ड थेट तुमच्या browser मध्ये काढा. text निवडता येतो आणि पासवर्ड कुठेही सेव्ह होत नाही. चेतावणी: विसरलेला पासवर्ड निघत नाही.',
+    },
   },
   {
     path: '/pdf/to-text',
@@ -374,6 +414,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Extract Hindi (हिन्दी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
     staticDescription:
       'Render scanned Hindi PDF pages one at a time and recognize Devanagari (हिन्दी) text locally inside your browser. Copy the extracted Hindi text or download it as a .txt file without uploading your document.',
+    hi: {
+      heading: 'हिन्दी PDF OCR (स्कैन PDF से text)',
+      staticDescription:
+        'स्कैन की हुई हिन्दी PDF के एक-एक पेज से देवनागरी (हिन्दी) text सीधे अपने browser में पढ़ें। सारा text कॉपी करें या .txt file डाउनलोड करें — बिना file upload के।',
+    },
+    mr: {
+      heading: 'हिंदी PDF OCR (स्कॅन PDF मधून text)',
+      staticDescription:
+        'स्कॅन केलेल्या हिंदी PDF च्या एका-एका पानावरून देवनागरी (हिन्दी) text थेट तुमच्या browser मध्ये वाचा. सगळं text कॉपी करा किंवा .txt file डाउनलोड करा — अपलोडशिवाय.',
+    },
   },
   {
     path: '/pdf/marathi-ocr',
@@ -395,6 +445,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Extract Marathi (मराठी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
     staticDescription:
       'Render scanned Marathi PDF pages one at a time and recognize Devanagari (मराठी) text locally inside your browser. Copy the extracted Marathi text or download it as a .txt file without uploading your document.',
+    hi: {
+      heading: 'मराठी PDF OCR (स्कैन PDF से text)',
+      staticDescription:
+        'स्कैन की हुई मराठी PDF के एक-एक पेज से देवनागरी (मराठी) text सीधे अपने browser में पढ़ें। निकाला गया text कॉपी करें या .txt file डाउनलोड करें — बिना file upload के।',
+    },
+    mr: {
+      heading: 'मराठी PDF OCR (स्कॅन PDF मधून text)',
+      staticDescription:
+        'स्कॅन केलेल्या मराठी PDF च्या एका-एका पानावरून देवनागरी (मराठी) text थेट तुमच्या browser मध्ये वाचा. काढलेलं text कॉपी करा किंवा .txt file डाउनलोड करा — अपलोडशिवाय.',
+    },
   },
   {
     path: '/pdf/text-to-pdf',

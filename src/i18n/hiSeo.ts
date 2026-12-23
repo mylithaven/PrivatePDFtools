@@ -118,4 +118,54 @@ export const hiSeo: Partial<Record<string, LocaleSeoEntry>> = {
     description:
       'किसी भी तारीख तक अपनी सटीक उम्र साल, महीने और दिन में गिनें। परीक्षा या नौकरी फ़ॉर्म की उम्र जाँचें — हमेशा आधिकारिक नियम भी देखें।',
   },
+  '/pdf/unlock': {
+    title: 'PDF अनलॉक करें – पासवर्ड हटाएँ | Private Toolkit',
+    description:
+      'पासवर्ड वाली PDF file को अनलॉक कर बिना पासवर्ड के सेव करें। खुलने पर सही पासवर्ड डालें — सारा काम सीधे browser में, बिना upload के।',
+  },
+  '/pdf/sign': {
+    title: 'PDF पर साइन करें – डिजिटल हस्ताक्षर | Private Toolkit',
+    description:
+      'अपनी PDF file पर साइन बनाएँ, टाइप करें या साइन फ़ोटो जोड़ें और सही जगह लगाएँ। बिना upload के सीधे browser में काम करें।',
+  },
+  '/pdf/delete-pages': {
+    title: 'PDF पेज हटाएँ – फ़ालतू पेज निकालें | Private Toolkit',
+    description:
+      'किसी भी PDF file से गैर-ज़रूरी या खाली पेज चुनकर हटाएँ और नई PDF सेव करें। पूरा काम आपके browser में होता है, बिना file upload के।',
+  },
+  '/pdf/watermark': {
+    title: 'PDF वॉटरमार्क और पेज नंबर जोड़ें | Private Toolkit',
+    description:
+      'अपनी PDF file के पेजों पर कस्टम text वॉटरमार्क और पेज नंबर जोड़ें। रंग, आकार और पारदर्शिता बदलें, सीधे browser में बिना upload के।',
+  },
+  '/pdf/hindi-ocr': {
+    title: 'हिंदी PDF OCR – स्कैन PDF से text | Private Toolkit',
+    description:
+      'स्कैन या फ़ोटो वाली हिंदी PDF से text पढ़ें, copy करें या .txt file में सेव करें। देवनागरी OCR सीधे आपके browser में, बिना upload के।',
+  },
+  '/pdf/marathi-ocr': {
+    title: 'मराठी PDF OCR – स्कैन PDF से text | Private Toolkit',
+    description:
+      'स्कैन या फ़ोटो वाली मराठी PDF से text पढ़ें, copy करें या .txt file में सेव करें। देवनागरी OCR सीधे आपके browser में, बिना upload के।',
+  },
+  '/image/ocr': {
+    title: 'फ़ोटो से text निकालें (OCR) | Private Toolkit',
+    description:
+      'JPG या PNG फ़ोटो, स्क्रीनशॉट या रसीद से text पहचानें और copy करें या .txt file डाउनलोड करें। बिना upload के सीधे आपके browser में।',
+  },
+  '/image/blur': {
+    title: 'फ़ोटो ब्लर या ब्लैकआउट करें | Private Toolkit',
+    description:
+      'शेयर करने से पहले फ़ोटो में चेहरा, नंबर या निजी जानकारी ब्लर, पिक्सेलेट या काले बॉक्स से ढकें। सारा काम सीधे browser में, बिना upload के।',
+  },
+  '/qr/upi-qr': {
+    title: 'UPI QR कोड बनाएँ – फ़्री PNG | Private Toolkit',
+    description:
+      'दुकान या पर्सनल पेमेंट के लिए UPI ID और रकम से QR कोड बनाएँ। प्रिंट करने से पहले ₹1 का टेस्ट पेमेंट ज़रूर जाँचें — सीधे browser में।',
+  },
+  '/utilities/zip': {
+    title: 'ZIP file बनाएँ और खोलें | Private Toolkit',
+    description:
+      'कई file को जोड़कर एक ZIP बनाएँ या किसी ZIP file से अंदर की फ़ाइलें निकालें। बिना server upload के सीधे आपके browser में।',
+  },
 };
