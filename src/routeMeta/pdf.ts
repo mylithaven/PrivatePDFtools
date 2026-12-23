@@ -72,6 +72,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Turn sideways or upside-down PDF pages upright in seconds. Rotate one page or the whole PDF in your browser with no uploads.',
     staticDescription:
       'Rotate individual PDF pages or every page at once by 90° left, 90° right, or 180° using visual previews. Saved right inside your browser without uploading your file.',
+    hi: {
+      heading: 'PDF घुमाएँ (रोटेट करें)',
+      staticDescription:
+        'एक पेज या पूरी PDF को 90° बाएँ, 90° दाएँ या 180° घुमाकर सीधा करें। प्रीव्यू देखकर सेव करें — आपकी file बिना upload के आपके browser में ही रहती है।',
+    },
+    mr: {
+      heading: 'PDF फिरवा (रोटेट करा)',
+      staticDescription:
+        'एक पान किंवा संपूर्ण PDF 90° डावीकडे, 90° उजवीकडे किंवा 180° फिरवून सरळ करा. प्रिव्ह्यू पाहून सेव्ह करा — तुमची file अपलोड न होता तुमच्या browser मध्येच राहते.',
+    },
   },
   {
     path: '/pdf/delete-pages',
@@ -176,6 +186,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Convert and combine JPG, PNG, and WebP pictures into a single A4, Letter, or auto-sized PDF locally in your browser.',
     staticDescription:
       'Combine JPG, PNG, and WebP photos into a single PDF with selectable page size, orientation, and margins. Conversion happens locally in your browser without uploading photos.',
+    hi: {
+      heading: 'फ़ोटो से PDF बनाएँ (JPG, PNG, WebP)',
+      staticDescription:
+        'एक या ज़्यादा JPG, PNG या WebP फ़ोटो को एक PDF file में बदलें। पेज साइज़ (A4, Letter या फ़ोटो के बराबर), दिशा और मार्जिन चुनें — बिना file upload के।',
+    },
+    mr: {
+      heading: 'फोटोमधून PDF बनवा (JPG, PNG, WebP)',
+      staticDescription:
+        'एक किंवा जास्त JPG, PNG किंवा WebP फोटो एका PDF file मध्ये बदला. पान साइज (A4, Letter किंवा फोटोएवढा), दिशा आणि मार्जिन निवडा — अपलोडशिवाय.',
+    },
   },
   {
     path: '/pdf/to-images',
@@ -189,6 +209,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Save PDF pages as JPG, PNG, or WebP pictures at 72 to 300 DPI and download as images or a ZIP archive in your browser.',
     staticDescription:
       'Save PDF pages as JPG, PNG, or WebP pictures at 72, 150, 200, or 300 DPI and download them individually or in a ZIP archive. All rendering runs locally in your browser.',
+    hi: {
+      heading: 'PDF से फ़ोटो बनाएँ (JPG, PNG, WebP)',
+      staticDescription:
+        'PDF के पेज को 72, 150, 200 या 300 DPI पर साफ़ JPG, PNG या WebP फ़ोटो में सेव करें। एक से ज़्यादा पेज होने पर सभी फ़ोटो एक ZIP file में डाउनलोड होती हैं।',
+    },
+    mr: {
+      heading: 'PDF मधून फोटो बनवा (JPG, PNG, WebP)',
+      staticDescription:
+        'PDF ची पानं 72, 150, 200 किंवा 300 DPI वर स्पष्ट JPG, PNG किंवा WebP फोटोत सेव्ह करा. एकापेक्षा जास्त पानं असल्यास सर्व फोटो एका ZIP file मध्ये डाउनलोड होतात.',
+    },
   },
   {
     path: '/pdf/compress',
@@ -267,12 +297,12 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     hi: {
       heading: 'PDF लॉक करें (पासवर्ड लगाएँ)',
       staticDescription:
-        'अपने PDF पर सीधे ब्राउज़र में 256-bit AES पासवर्ड लगाएँ और चाहें तो प्रिंट, कॉपी या एडिट की अनुमति तय करें। टेक्स्ट सेलेक्ट करने योग्य रहता है और पासवर्ड कहीं सेव या अपलोड नहीं होता।',
+        'अपनी PDF file पर सीधे browser में 256-bit AES पासवर्ड लगाएँ और चाहें तो प्रिंट, कॉपी या एडिट की अनुमति तय करें। text सेलेक्ट रहता है; चेतावनी: भूला पासवर्ड रिकवर नहीं होता।',
     },
     mr: {
       heading: 'PDF लॉक करा (पासवर्ड लावा)',
       staticDescription:
-        'तुमच्या PDF ला थेट ब्राउझरमध्ये 256-bit AES पासवर्ड लावा आणि हवे असल्यास प्रिंट, कॉपी किंवा एडिट परवानग्या ठरवा. टेक्स्ट निवडता येण्याजोगा राहतो आणि पासवर्ड कुठेही सेव्ह किंवा अपलोड होत नाही.',
+        'तुमच्या PDF file ला थेट browser मध्ये 256-bit AES पासवर्ड लावा आणि हवं असल्यास प्रिंट, कॉपी किंवा एडिट परवानग्या ठरवा. text निवडता येतो; चेतावणी: विसरलेला पासवर्ड परत मिळत नाही.',
     },
   },
   {

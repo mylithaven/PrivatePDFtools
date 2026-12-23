@@ -26,6 +26,16 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
       'Count words, characters, sentences, and paragraphs, convert case (UPPER, lower, Title), clean extra spaces, and check form limits in your browser.',
     staticDescription:
       'Count words, characters (with and without spaces), sentences, paragraphs, and reading time directly in your browser. Includes UPPER/lower/Title case conversion, extra-space cleanup, and common form-limit meters.',
+    hi: {
+      heading: 'शब्द और अक्षर गिनती (Word Counter)',
+      staticDescription:
+        'सीधे अपने browser में शब्द, अक्षर (स्पेस सहित और बिना स्पेस), वाक्य, पैराग्राफ और पढ़ने का समय गिनें। साथ ही केस बदलें, फ़ालतू स्पेस साफ़ करें और फ़ॉर्म की शब्द-सीमा जाँचें।',
+    },
+    mr: {
+      heading: 'शब्द आणि अक्षर मोजणी (Word Counter)',
+      staticDescription:
+        'थेट तुमच्या browser मध्ये शब्द, अक्षरं (स्पेससह आणि स्पेसशिवाय), वाक्ये, परिच्छेद आणि वाचण्याचा वेळ मोजा. तसेच केस बदला, जास्त स्पेस काढा आणि फॉर्मची मर्यादा तपासा.',
+    },
   },
   {
     path: '/utilities/base64',
@@ -52,6 +62,16 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
       'Calculate exact age in years, months, and days to any cutoff date locally in your browser. Handles leap years and optional min/max age checks.',
     staticDescription:
       'Compute exact age in years, months, and days between a date of birth and an “age as on” cutoff date, handling leap years accurately with optional minimum/maximum age eligibility checks. Always check the official notification.',
+    hi: {
+      heading: 'सटीक उम्र कैलकुलेटर (Age Calculator)',
+      staticDescription:
+        'जन्म तिथि से किसी भी तय तारीख तक साल, महीने और दिन में सटीक उम्र निकालें। लीप ईयर भी सही गिने जाते हैं और परीक्षा फ़ॉर्म की न्यूनतम/अधिकतम उम्र जाँच सकते हैं। चेतावनी: आधिकारिक सूचना ज़रूर देखें।',
+    },
+    mr: {
+      heading: 'अचूक वय मोजणी (Age Calculator)',
+      staticDescription:
+        'जन्मतारखेवरून कोणत्याही ठरलेल्या तारखेपर्यंत वर्षे, महिने आणि दिवसांत अचूक वय काढा. लीप वर्षेही अचूक मोजली जातात आणि फॉर्मची किमान/कमाल वयोमर्यादा तपासता येते. चेतावणी: अधिकृत जाहिरात नक्की तपासा.',
+    },
   },
   {
     path: '/utilities/json-formatter',
@@ -65,6 +85,16 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
       'Format, minify, and validate JSON locally using JSON.parse only (no eval). Shows error line and column, optional key sorting, and copy/download.',
     staticDescription:
       'Format, minify, and validate JSON directly in browser memory using JSON.parse only with error line/column pointers, recursive key sorting, copy, and .json download.',
+    hi: {
+      heading: 'JSON फ़ॉर्मेट और वैलिडेटर',
+      staticDescription:
+        'JSON को सीधे अपने browser में फ़ॉर्मेट, छोटा (minify) और चेक करें। गलती होने पर सही लाइन और कॉलम नंबर दिखता है, और कुंजियाँ (keys) A–Z क्रम में लगाई जा सकती हैं। बिना eval और बिना upload के।',
+    },
+    mr: {
+      heading: 'JSON फॉरमॅट आणि पडताळणी',
+      staticDescription:
+        'JSON थेट तुमच्या browser मध्ये फॉरमॅट, लहान (minify) आणि तपासा. चूक असल्यास अचूक ओळ आणि स्तंभ क्रमांक दिसतो, तसेच की (keys) A–Z क्रमाने लावता येतात. eval किंवा अपलोडशिवाय.',
+    },
   },
   {
     path: '/utilities/csv-json',

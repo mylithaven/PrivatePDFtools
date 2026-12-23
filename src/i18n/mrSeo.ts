@@ -68,4 +68,54 @@ export const mrSeo: Partial<Record<string, LocaleSeoEntry>> = {
     description:
       'कोणत्याही text किंवा लिंकवरून लगेच QR कोड बनवा आणि PNG मध्ये डाउनलोड करा. साइज आणि रंग बदला, अपलोड किंवा ट्रॅकिंगशिवाय.',
   },
+  '/pdf/rotate': {
+    title: 'PDF फिरवा – पानं सरळ करा | Private Toolkit',
+    description:
+      'वाकडी किंवा उलटी PDF पानं थेट तुमच्या browser मध्ये 90° किंवा 180° फिरवून सरळ करा. सगळं काम file अपलोडशिवाय आणि मोफत होतं.',
+  },
+  '/pdf/lock': {
+    title: 'PDF लॉक करा – पासवर्ड लावा | Private Toolkit',
+    description:
+      'तुमच्या PDF ला browser मध्येच 256-bit AES पासवर्ड लावा. text निवडता येण्याजोगा राहतो. लक्षात ठेवा: विसरलेला पासवर्ड परत मिळत नाही.',
+  },
+  '/pdf/to-images': {
+    title: 'PDF मधून JPG, PNG फोटो बनवा | Private Toolkit',
+    description:
+      'PDF मधील प्रत्येक पान 72 ते 300 DPI वर JPG, PNG किंवा WebP फोटोमध्ये बदला. एक-एक फोटो किंवा ZIP डाउनलोड करा, थेट browser मध्ये.',
+  },
+  '/pdf/images-to-pdf': {
+    title: 'फोटोमधून PDF बनवा (JPG, PNG) | Private Toolkit',
+    description:
+      'अनेक JPG, PNG किंवा WebP फोटो जोडून एक A4, Letter किंवा मूळ आकाराची PDF file बनवा. क्रम बदला आणि थेट browser मध्ये सेव्ह करा.',
+  },
+  '/image/resize': {
+    title: 'फोटोचा आकार बदला (Resize) | Private Toolkit',
+    description:
+      'फॉर्म किंवा सोशल मीडियासाठी फोटोची रुंदी, उंची (pixels) किंवा टक्केवारी बदला. अनेक फोटो एकत्र रिसाइज करा, थेट browser मध्ये.',
+  },
+  '/image/editor': {
+    title: 'फोटो क्रॉप आणि एडिट करा | Private Toolkit',
+    description:
+      'फोटो क्रॉप करा, फिरवा, उलटवा आणि ब्राइटनेस, कॉन्ट्रास्ट किंवा ब्लॅक अँड व्हाइट बदला. थेट प्रिव्ह्यूसह तुमच्या browser मध्येच.',
+  },
+  '/image/convert': {
+    title: 'फोटो फॉरमॅट बदला (JPG, PNG) | Private Toolkit',
+    description:
+      'JPG, PNG, WebP आणि BMP फोटो एकमेकांच्या फॉरमॅटमध्ये बदला. अनेक फोटो एकत्र रूपांतरित करा, अपलोडशिवाय थेट browser मध्ये.',
+  },
+  '/utilities/word-counter': {
+    title: 'शब्द आणि अक्षर मोजा (Word Counter) | Private Toolkit',
+    description:
+      'शब्द, अक्षरं, वाक्ये मोजा, UPPER/lower/Title केस बदला, जास्त स्पेस काढा आणि फॉर्मची मर्यादा तपासा. सगळं काम थेट browser मध्ये.',
+  },
+  '/utilities/json-formatter': {
+    title: 'JSON फॉरमॅट आणि तपासणी टूल | Private Toolkit',
+    description:
+      'JSON नीट फॉरमॅट करा, लहान (minify) करा आणि अचूक ओळ-स्तंभासह चूक तपासा. फक्त JSON.parse वापरून थेट browser मध्ये चालतं.',
+  },
+  '/utilities/age-calculator': {
+    title: 'वय मोजणी टूल (वर्षे, महिने, दिवस) | Private Toolkit',
+    description:
+      'कोणत्याही तारखेनुसार तुमचं अचूक वय वर्षे, महिने आणि दिवसांत मोजा. परीक्षा किंवा नोकरी फॉर्मची वयोमर्यादा तपासा — नेहमी अधिकृत नियम पहा.',
+  },
 };

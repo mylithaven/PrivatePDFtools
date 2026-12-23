@@ -68,4 +68,54 @@ export const hiSeo: Partial<Record<string, LocaleSeoEntry>> = {
     description:
       'किसी भी text या link से तुरंत QR कोड बनाएँ और PNG में डाउनलोड करें। साइज़ और रंग बदलें, बिना upload या tracking के।',
   },
+  '/pdf/rotate': {
+    title: 'PDF घुमाएँ – पेज सीधा करें | Private Toolkit',
+    description:
+      'टेढ़े या उल्टे PDF पेज को सीधे अपने browser में 90° या 180° घुमाकर सीधा करें। सारा काम बिना file upload के फ़्री होता है।',
+  },
+  '/pdf/lock': {
+    title: 'PDF लॉक करें – पासवर्ड लगाएँ | Private Toolkit',
+    description:
+      'अपने PDF पर browser में ही 256-bit AES पासवर्ड लगाएँ। text सेलेक्ट करने योग्य रहता है। ध्यान रहे: भूला पासवर्ड रिकवर नहीं होता।',
+  },
+  '/pdf/to-images': {
+    title: 'PDF से JPG, PNG फ़ोटो बनाएँ | Private Toolkit',
+    description:
+      'PDF के हर पेज को 72 से 300 DPI पर JPG, PNG या WebP फ़ोटो में बदलें। एक-एक फ़ोटो या ZIP डाउनलोड करें, सीधे browser में।',
+  },
+  '/pdf/images-to-pdf': {
+    title: 'फ़ोटो से PDF बनाएँ (JPG, PNG) | Private Toolkit',
+    description:
+      'कई JPG, PNG या WebP फ़ोटो को जोड़कर एक A4, Letter या असली साइज़ की PDF file बनाएँ। क्रम बदलें और browser में ही सेव करें।',
+  },
+  '/image/resize': {
+    title: 'फ़ोटो का साइज़ बदलें (Resize) | Private Toolkit',
+    description:
+      'फ़ॉर्म या सोशल मीडिया के लिए फ़ोटो की चौड़ाई, ऊँचाई (pixels) या प्रतिशत बदलें। एक साथ कई फ़ोटो रीसाइज़ करें, सीधे browser में।',
+  },
+  '/image/editor': {
+    title: 'फ़ोटो क्रॉप और एडिट करें | Private Toolkit',
+    description:
+      'फ़ोटो को क्रॉप करें, घुमाएँ, पलटें और ब्राइटनेस, कॉन्ट्रास्ट या ब्लैक एंड वाइट बदलें। लाइव प्रीव्यू के साथ सीधे browser में।',
+  },
+  '/image/convert': {
+    title: 'फ़ोटो फ़ॉर्मेट बदलें (JPG, PNG) | Private Toolkit',
+    description:
+      'JPG, PNG, WebP और BMP फ़ोटो को एक दूसरे फ़ॉर्मेट में बदलें। कई फ़ोटो एक साथ बदलें, बिना file upload के सीधे browser में।',
+  },
+  '/utilities/word-counter': {
+    title: 'शब्द और अक्षर गिनें (Word Counter) | Private Toolkit',
+    description:
+      'शब्द, अक्षर, वाक्य गिनें, UPPER/lower/Title केस बदलें, फ़ालतू स्पेस हटाएँ और फ़ॉर्म की लिमिट जाँचें। पूरा काम सीधे browser में।',
+  },
+  '/utilities/json-formatter': {
+    title: 'JSON फ़ॉर्मेट और जाँच टूल | Private Toolkit',
+    description:
+      'JSON को साफ़ फ़ॉर्मेट करें, छोटा (minify) करें और सही लाइन-कॉलम के साथ गलती जाँचें। केवल JSON.parse से सीधे browser में चले।',
+  },
+  '/utilities/age-calculator': {
+    title: 'उम्र कैलकुलेटर (साल, महीने, दिन) | Private Toolkit',
+    description:
+      'किसी भी तारीख तक अपनी सटीक उम्र साल, महीने और दिन में गिनें। परीक्षा या नौकरी फ़ॉर्म की उम्र जाँचें — हमेशा आधिकारिक नियम भी देखें।',
+  },
 };

@@ -36,6 +36,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Resize images by exact pixels, percentage scale, or common presets with aspect ratio lock locally in your browser.',
     staticDescription:
       'Resize pictures by exact pixel width and height, percentage scale, or common presets while keeping proportions locked. Processed locally in your browser with no uploads.',
+    hi: {
+      heading: 'फ़ोटो की लंबाई-चौड़ाई बदलें (Resize)',
+      staticDescription:
+        'फ़ोटो की सही चौड़ाई-ऊँचाई, प्रतिशत या आम प्रीसेट चुनकर नया साइज़ बनाएँ। अनुपात लॉक रखने का विकल्प भी है। सारा काम आपके browser में बिना file upload के होता है।',
+    },
+    mr: {
+      heading: 'फोटोची लांबी-रुंदी बदला (Resize)',
+      staticDescription:
+        'फोटोची अचूक रुंदी-उंची, टक्केवारी किंवा नेहमीचे प्रीसेट निवडून नवीन आकार बनवा. प्रमाण लॉक ठेवण्याचा पर्यायही आहे. सगळं काम तुमच्या browser मध्ये अपलोडशिवाय होतं.',
+    },
   },
   {
     path: '/image/convert',
@@ -49,6 +59,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Convert pictures between JPG, PNG, WebP, and BMP formats locally in your browser without uploading files.',
     staticDescription:
       'Convert pictures between JPG, PNG, WebP, and 24-bit BMP formats right inside your browser. No files are uploaded to any server.',
+    hi: {
+      heading: 'फ़ोटो का फ़ॉर्मेट बदलें (JPG, PNG, WebP)',
+      staticDescription:
+        'JPG, PNG, WebP और 24-bit BMP फ़ोटो को आपस में बदलें। JPG या BMP में बदलने पर पारदर्शी हिस्सा सफ़ेद बैकग्राउंड पर आता है। सारा काम बिना upload के browser में होता है।',
+    },
+    mr: {
+      heading: 'फोटोचा फॉरमॅट बदला (JPG, PNG, WebP)',
+      staticDescription:
+        'JPG, PNG, WebP आणि 24-bit BMP फोटो परस्परांमध्ये बदला. JPG किंवा BMP मध्ये बदलल्यास पारदर्शक भाग पांढऱ्या पार्श्वभूमीवर येतो. सगळं काम अपलोडशिवाय browser मध्ये होतं.',
+    },
   },
   {
     path: '/image/editor',
@@ -62,6 +82,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Crop, rotate, flip, and adjust brightness, contrast, and black-and-white on images with live preview in your browser.',
     staticDescription:
       'Crop, rotate, flip, and adjust brightness, contrast, or black-and-white on pictures with a live preview. All edits stay local on your device.',
+    hi: {
+      heading: 'फ़ोटो क्रॉप और एडिट करें',
+      staticDescription:
+        'फ़ोटो को क्रॉप करें, घुमाएँ, पलटें और ब्राइटनेस, कॉन्ट्रास्ट या ब्लैक एंड वाइट रंग बदलें। लाइव प्रीव्यू देखें और बिना file upload के browser में ही सेव करें।',
+    },
+    mr: {
+      heading: 'फोटो क्रॉप आणि एडिट करा',
+      staticDescription:
+        'फोटो क्रॉप करा, फिरवा, उलटवा आणि ब्राइटनेस, कॉन्ट्रास्ट किंवा ब्लॅक अँड व्हाइट बदला. थेट प्रिव्ह्यू पहा आणि अपलोडशिवाय browser मध्येच सेव्ह करा.',
+    },
   },
   {
     path: '/image/watermark',
