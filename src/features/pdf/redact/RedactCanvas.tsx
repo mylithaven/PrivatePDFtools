@@ -1,14 +1,7 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, Eraser, Loader2, Trash2, Undo2 } from 'lucide-react';
+import { useRegionDrawing } from '../../../components/regionEditor/useRegionDrawing';
 import type { RedactionBox, RenderedRedactPage } from '../../../services/redactPdfService';
-import {
-  clientPointToStageFrac,
-  draftBoxToRect,
-  finalizeDraftBox,
-  pointerDeltaToStageFrac,
-  type DraftBox,
-  type MoveState,
-} from './redactGeometry';
+import { MIN_BOX_FRAC, createBoxId } from './redactGeometry';
 
 export interface RedactCanvasProps {
   currentPage: number;
@@ -43,102 +36,28 @@ export function RedactCanvas({
   onClearPage,
   onPageChange,
 }: RedactCanvasProps) {
-  const [draftBox, setDraftBox] = useState<DraftBox | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const drawPointerIdRef = useRef<number | null>(null);
-  const moveRef = useRef<MoveState | null>(null);
-
-  // Clear active draft when page preview resets or changes
-  useEffect(() => {
-    setDraftBox(null);
-    drawPointerIdRef.current = null;
-    moveRef.current = null;
-  }, [currentPage, pagePreview]);
-
-  const getStageFrac = (e: ReactPointerEvent<HTMLElement>): { x: number; y: number } => {
-    const rect = stageRef.current?.getBoundingClientRect();
-    if (!rect) return { x: 0, y: 0 };
-    return clientPointToStageFrac(e.clientX, e.clientY, rect.left, rect.top, rect.width, rect.height);
-  };
-
-  // Drawing a new redaction box on the page background
-  const handleStagePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!pagePreview || isProcessing) return;
-    e.preventDefault();
-    onSelectBox(null);
-    const pt = getStageFrac(e);
-    drawPointerIdRef.current = e.pointerId;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    setDraftBox({ startX: pt.x, startY: pt.y, currentX: pt.x, currentY: pt.y });
-  };
-
-  const handleStagePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (drawPointerIdRef.current !== e.pointerId) return;
-    e.preventDefault();
-    const pt = getStageFrac(e);
-    setDraftBox((prev) => (prev ? { ...prev, currentX: pt.x, currentY: pt.y } : null));
-  };
-
-  const handleStagePointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (drawPointerIdRef.current !== e.pointerId) return;
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-    drawPointerIdRef.current = null;
-
-    if (draftBox) {
-      const committed = finalizeDraftBox(draftBox, currentPage);
-      if (committed) {
-        onAddBox(committed);
-      }
-      setDraftBox(null);
-    }
-  };
-
-  // Moving an existing box
-  const handleBoxPointerDown = (e: ReactPointerEvent<HTMLDivElement>, box: RedactionBox) => {
-    e.stopPropagation();
-    e.preventDefault();
-    onSelectBox(box.id);
-    moveRef.current = {
-      boxId: box.id,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      originX: box.x,
-      originY: box.y,
-    };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  const handleBoxPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    const move = moveRef.current;
-    const stage = stageRef.current;
-    if (!move || !stage) return;
-    e.preventDefault();
-    e.stopPropagation();
-
-    const rect = stage.getBoundingClientRect();
-    const { dx, dy } = pointerDeltaToStageFrac(
-      move.startClientX,
-      move.startClientY,
-      e.clientX,
-      e.clientY,
-      rect.width,
-      rect.height
-    );
-    onMoveBox(move.boxId, move.originX, move.originY, dx, dy);
-  };
-
-  const handleBoxPointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!moveRef.current) return;
-    e.stopPropagation();
-    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    }
-    moveRef.current = null;
-  };
-
-  const draftRect = draftBox ? draftBoxToRect(draftBox) : null;
+  const {
+    stageRef,
+    draftRect,
+    handleStagePointerDown,
+    handleStagePointerMove,
+    handleStagePointerUp,
+    handleBoxPointerDown,
+  } = useRegionDrawing({
+    items: currentPageBoxes,
+    minBoxFrac: MIN_BOX_FRAC,
+    disabled: !pagePreview || isProcessing,
+    resetKey: pagePreview ? `${currentPage}-${pagePreview.dataUrl}` : currentPage,
+    onSelect: onSelectBox,
+    onBeginMove: (box) => onSelectBox(box.id),
+    onCreateRect: (rect) =>
+      onAddBox({
+        id: createBoxId(),
+        pageNumber: currentPage,
+        ...rect,
+      }),
+    onMovePreview: onMoveBox,
+  });
 
   return (
     <>
@@ -277,9 +196,6 @@ export function RedactCanvas({
                   role="group"
                   aria-label="Redaction box"
                   onPointerDown={(e) => handleBoxPointerDown(e, box)}
-                  onPointerMove={handleBoxPointerMove}
-                  onPointerUp={handleBoxPointerUp}
-                  onPointerCancel={handleBoxPointerUp}
                   className="absolute cursor-move touch-none bg-black"
                   style={{
                     left: `${box.x * 100}%`,

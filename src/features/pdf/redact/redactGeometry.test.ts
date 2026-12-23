@@ -68,6 +68,7 @@ test('moveRedactionBox clamps movement inside stage bounds without resizing', ()
   assertClose(clampedBottomRight.y, 0.85);
 
   const delta = pointerDeltaToStageFrac(10, 20, 60, 45, 200, 100);
+  assert.ok(delta);
   assertClose(delta.dx, 0.25);
   assertClose(delta.dy, 0.25);
 });

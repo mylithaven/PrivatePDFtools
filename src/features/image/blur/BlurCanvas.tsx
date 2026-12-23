@@ -1,19 +1,15 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef } from 'react';
+import { useRegionDrawing } from '../../../components/regionEditor/useRegionDrawing';
 import {
   renderBlurredCanvas,
   type BlurEffectMode,
   type BlurOutputFormat,
   type BlurRegion,
 } from '../../../services/blurImageService';
-import {
-  clientPointToStageFrac,
-  draftBoxToRect,
-  finalizeDraftRegion,
-  hasSignificantMove,
-  pointerDeltaToStageFrac,
-} from './regionGeometry';
+import { MIN_BOX_FRAC } from './constants';
+import { createRegionId } from './regionGeometry';
 import { RegionList } from './RegionList';
-import type { DraftBox, LoadedImageState, MoveState } from './types';
+import type { LoadedImageState } from './types';
 
 export interface BlurCanvasProps {
   loadedImage: LoadedImageState;
@@ -52,18 +48,32 @@ export function BlurCanvas({
   onMoveRegionPreview,
   onCommitRegionMove,
 }: BlurCanvasProps) {
-  const [draftBox, setDraftBox] = useState<DraftBox | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const drawPointerIdRef = useRef<number | null>(null);
-  const moveRef = useRef<MoveState | null>(null);
 
-  // Clear active pointer interactions when source image changes
-  useEffect(() => {
-    setDraftBox(null);
-    drawPointerIdRef.current = null;
-    moveRef.current = null;
-  }, [loadedImage]);
+  const {
+    stageRef,
+    draftRect,
+    handleStagePointerDown,
+    handleStagePointerMove,
+    handleStagePointerUp,
+    handleBoxPointerDown,
+  } = useRegionDrawing({
+    items: regions,
+    minBoxFrac: MIN_BOX_FRAC,
+    disabled: isProcessing || !loadedImage,
+    resetKey: loadedImage,
+    onSelect: onSelectRegion,
+    onBeginMove: onBeginRegionMove,
+    onCreateRect: (rect) =>
+      onAddRegion({
+        id: createRegionId(),
+        ...rect,
+        mode,
+        strength,
+      }),
+    onMovePreview: onMoveRegionPreview,
+    onCommitMove: onCommitRegionMove,
+  });
 
   // Redraw live preview canvas whenever image or regions change
   useEffect(() => {
@@ -90,95 +100,6 @@ export function BlurCanvas({
     };
   }, [loadedImage, previewDimensions, regions, outputFormat]);
 
-  const getStageFrac = (e: ReactPointerEvent<HTMLElement>): { x: number; y: number } => {
-    const rect = stageRef.current?.getBoundingClientRect();
-    if (!rect) return { x: 0, y: 0 };
-    return clientPointToStageFrac(e.clientX, e.clientY, rect.left, rect.top, rect.width, rect.height);
-  };
-
-  const handleStagePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (isProcessing || !loadedImage) return;
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    e.preventDefault();
-    const { x, y } = getStageFrac(e);
-    onSelectRegion(null);
-    drawPointerIdRef.current = e.pointerId;
-    setDraftBox({ startX: x, startY: y, currentX: x, currentY: y });
-    e.currentTarget.setPointerCapture?.(e.pointerId);
-  };
-
-  const handleStagePointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (moveRef.current) {
-      const rect = stageRef.current?.getBoundingClientRect();
-      if (!rect) return;
-      const delta = pointerDeltaToStageFrac(
-        moveRef.current.startClientX,
-        moveRef.current.startClientY,
-        e.clientX,
-        e.clientY,
-        rect.width,
-        rect.height
-      );
-      if (!delta) return;
-      if (hasSignificantMove(delta.dx, delta.dy)) {
-        moveRef.current.moved = true;
-      }
-      onMoveRegionPreview(
-        moveRef.current.boxId,
-        moveRef.current.originX,
-        moveRef.current.originY,
-        delta.dx,
-        delta.dy
-      );
-      return;
-    }
-
-    if (drawPointerIdRef.current !== e.pointerId || !draftBox) return;
-    const { x, y } = getStageFrac(e);
-    setDraftBox((prev) => (prev ? { ...prev, currentX: x, currentY: y } : null));
-  };
-
-  const handleStagePointerUp = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (moveRef.current) {
-      if (moveRef.current.moved) {
-        onCommitRegionMove(moveRef.current.snapshot);
-      }
-      moveRef.current = null;
-      return;
-    }
-
-    if (drawPointerIdRef.current !== e.pointerId) return;
-    drawPointerIdRef.current = null;
-
-    if (!draftBox) return;
-    const nextRegion = finalizeDraftRegion(draftBox, mode, strength);
-    setDraftBox(null);
-    if (!nextRegion) return;
-
-    onAddRegion(nextRegion);
-  };
-
-  const handleBoxPointerDown = (
-    e: ReactPointerEvent<HTMLDivElement>,
-    region: BlurRegion
-  ) => {
-    if (isProcessing) return;
-    e.stopPropagation();
-    e.preventDefault();
-    onBeginRegionMove(region);
-    moveRef.current = {
-      boxId: region.id,
-      startClientX: e.clientX,
-      startClientY: e.clientY,
-      originX: region.x,
-      originY: region.y,
-      snapshot: regions,
-      moved: false,
-    };
-    stageRef.current?.setPointerCapture?.(e.pointerId);
-  };
-
-  const draftRect = draftBox ? draftBoxToRect(draftBox) : null;
   const draftRectStyle = draftRect
     ? {
         left: `${draftRect.x * 100}%`,

@@ -1,21 +1,17 @@
 import type { LucideIcon } from 'lucide-react';
+import type { DraftBox, NormalizedRect } from '../../../components/regionEditor/geometry';
 import type {
   BlurEffectMode,
   BlurOutputFormat,
   BlurRegion,
 } from '../../../services/blurImageService';
 
+export type { DraftBox, NormalizedRect };
+
 export interface LoadedImageState {
   img: HTMLImageElement;
   width: number;
   height: number;
-}
-
-export interface DraftBox {
-  startX: number;
-  startY: number;
-  currentX: number;
-  currentY: number;
 }
 
 export interface MoveState {
@@ -26,13 +22,6 @@ export interface MoveState {
   originY: number;
   snapshot: BlurRegion[];
   moved: boolean;
-}
-
-export interface NormalizedRect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
 }
 
 export interface ModeOption {

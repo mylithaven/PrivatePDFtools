@@ -1,14 +1,20 @@
+import {
+  clampUnit,
+  clientPointToStageFrac,
+  draftBoxToRect,
+  isRectAboveMinSpan,
+  moveNormalizedRect,
+  pointerDeltaToStageFrac,
+  type DraftBox,
+  type NormalizedRect,
+} from '../../../components/regionEditor/geometry';
 import type { RedactDpi, RedactionBox } from '../../../services/redactPdfService';
 
 export const DPI_OPTIONS: RedactDpi[] = [150, 200, 300];
 export const MIN_BOX_FRAC = 0.012;
 
-export interface DraftBox {
-  startX: number;
-  startY: number;
-  currentX: number;
-  currentY: number;
-}
+export type { DraftBox, NormalizedRect };
+export { clampUnit, clientPointToStageFrac, draftBoxToRect, pointerDeltaToStageFrac };
 
 export interface MoveState {
   boxId: string;
@@ -16,13 +22,6 @@ export interface MoveState {
   startClientY: number;
   originX: number;
   originY: number;
-}
-
-export interface NormalizedRect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
 }
 
 export interface PageRedactionSummary {
@@ -34,63 +33,19 @@ export function createBoxId(): string {
   return `redact-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function clampUnit(value: number): number {
-  return Math.max(0, Math.min(1, value));
-}
-
-export function clientPointToStageFrac(
-  clientX: number,
-  clientY: number,
-  rectLeft: number,
-  rectTop: number,
-  rectWidth: number,
-  rectHeight: number
-): { x: number; y: number } {
-  return {
-    x: clampUnit((clientX - rectLeft) / Math.max(1, rectWidth)),
-    y: clampUnit((clientY - rectTop) / Math.max(1, rectHeight)),
-  };
-}
-
-export function pointerDeltaToStageFrac(
-  startClientX: number,
-  startClientY: number,
-  clientX: number,
-  clientY: number,
-  rectWidth: number,
-  rectHeight: number
-): { dx: number; dy: number } {
-  return {
-    dx: (clientX - startClientX) / Math.max(1, rectWidth),
-    dy: (clientY - startClientY) / Math.max(1, rectHeight),
-  };
-}
-
-export function draftBoxToRect(draft: DraftBox): NormalizedRect {
-  return {
-    x: Math.min(draft.startX, draft.currentX),
-    y: Math.min(draft.startY, draft.currentY),
-    width: Math.abs(draft.currentX - draft.startX),
-    height: Math.abs(draft.currentY - draft.startY),
-  };
-}
-
 export function finalizeDraftBox(
   draft: DraftBox,
   pageNumber: number,
   id: string = createBoxId()
 ): RedactionBox | null {
   const rect = draftBoxToRect(draft);
-  if (rect.width < MIN_BOX_FRAC || rect.height < MIN_BOX_FRAC) {
+  if (!isRectAboveMinSpan(rect, MIN_BOX_FRAC)) {
     return null;
   }
   return {
     id,
     pageNumber,
-    x: rect.x,
-    y: rect.y,
-    width: rect.width,
-    height: rect.height,
+    ...rect,
   };
 }
 
@@ -101,11 +56,7 @@ export function moveRedactionBox(
   dx: number,
   dy: number
 ): RedactionBox {
-  return {
-    ...box,
-    x: Math.max(0, Math.min(1 - box.width, originX + dx)),
-    y: Math.max(0, Math.min(1 - box.height, originY + dy)),
-  };
+  return moveNormalizedRect(box, originX, originY, dx, dy);
 }
 
 export function summarizeRedactedPages(boxes: RedactionBox[]): PageRedactionSummary[] {
