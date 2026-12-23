@@ -12,7 +12,7 @@ import {
   base64ToBytes,
   bytesToBase64,
   parseDataUri,
-} from '../features/utilities/Base64Tool';
+} from './base64';
 import { offsetToLineCol } from '../features/utilities/JsonFormatterTool';
 import {
   computeEan13CheckDigit,
