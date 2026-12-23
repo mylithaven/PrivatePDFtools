@@ -55,7 +55,8 @@ export function UpiQrTool({ onBack }: UpiQrToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              <strong>Check the UPI ID carefully before printing or sharing. We do not process payments.</strong>
+              <strong>Check the UPI ID carefully before printing or sharing. We do not process payments.</strong>{' '}
+              Test with a ₹1 payment before printing.
             </p>
           </div>
 

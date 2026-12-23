@@ -44,7 +44,7 @@ export function buildUpiPayload(input: UpiPayloadInput): QrPayloadResult {
   }
 
   const params: string[] = [
-    `pa=${encodeURIComponent(upiId)}`,
+    `pa=${encodeURIComponent(upiId).replace(/%40/g, '@')}`,
     `pn=${encodeURIComponent(name)}`,
   ];
   if (normalizedAmount) {

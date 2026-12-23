@@ -18,6 +18,7 @@ import {
   computeEan13CheckDigit,
   validateBarcodeInput,
 } from '../features/utilities/BarcodeGeneratorTool';
+import { buildUpiPayload } from '../features/utilities/qrPayloads';
 
 // --- parsePageRanges ---
 test('parsePageRanges parses single pages, ranges, and whitespace', () => {
@@ -148,4 +149,36 @@ test('computeEan13CheckDigit and validateBarcodeInput verify EAN-13 check digits
   const twelve = validateBarcodeInput('EAN13', '400638133393');
   assert.equal(twelve.valid, false);
   assert.equal(twelve.suggestedValue, '4006381333931');
+});
+
+// --- UPI QR payload ---
+test('buildUpiPayload keeps @ unencoded in pa, encodes other values, and preserves pa, pn, am, cu, tn order', () => {
+  const full = buildUpiPayload({
+    upiId: 'fresh.shop@okaxis',
+    name: 'Fresh & Co',
+    amount: '150.5',
+    note: 'Order #42',
+  });
+  assert.equal(full.error, null);
+  assert.equal(
+    full.payload,
+    'upi://pay?pa=fresh.shop@okaxis&pn=Fresh%20%26%20Co&am=150.50&cu=INR&tn=Order%20%2342'
+  );
+
+  const minimal = buildUpiPayload({
+    upiId: 'user@ybl',
+    name: 'Asha',
+    amount: '',
+  });
+  assert.equal(minimal.error, null);
+  assert.equal(minimal.payload, 'upi://pay?pa=user@ybl&pn=Asha&cu=INR');
+
+  assert.match(
+    buildUpiPayload({ upiId: 'invalid', name: 'Asha', amount: '' }).error ?? '',
+    /valid UPI ID/i
+  );
+  assert.match(
+    buildUpiPayload({ upiId: 'user@ybl', name: 'Asha', amount: '-5' }).error ?? '',
+    /positive amount/i
+  );
 });
