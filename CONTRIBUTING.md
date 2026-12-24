@@ -1,3 +1,5 @@
+Project rules live in docs/rules/ (start with docs/rules/00-index.md).
+
 # Contributing to Private Toolkit
 
 Thank you for helping. This project has one rule above all others:

@@ -1,3 +1,5 @@
+Project rules live in docs/rules/ (start with docs/rules/00-index.md).
+
 # Architecture
 
 Private Toolkit is a client-side React + Vite + TypeScript app. All file processing runs in browser memory (plus local Web Workers and self-hosted WASM/model files under `public/`). No backend server or file uploads are used.
