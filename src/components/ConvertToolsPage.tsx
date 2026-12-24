@@ -1,5 +1,7 @@
 import { ToolGroupList } from './ToolGroupList';
-import { CONVERT_GROUPS, TOOL_ROUTE_META, type ToolGroup, type ToolRouteMeta } from '../routeMeta';
+import { useI18n } from '../i18n';
+import { getHubContent, isConvertHubTool } from '../lib/hubSeo';
+import { CONVERT_GROUPS, TOOL_ROUTE_META, type ToolGroup } from '../routeMeta';
 
 export interface ConvertToolsPageProps {
   onOpenTool: (routePath: string) => void;
@@ -7,23 +9,15 @@ export interface ConvertToolsPageProps {
 
 const IMAGE_CONVERT_GROUP: readonly ToolGroup[] = ['Convert'];
 
-function isConvertTool(tool: ToolRouteMeta): boolean {
-  return (
-    tool.group === 'To PDF' ||
-    tool.group === 'From PDF' ||
-    tool.path === '/image/convert' ||
-    tool.path === '/image/ocr' ||
-    tool.path === '/image/hindi-ocr' ||
-    tool.path === '/image/marathi-ocr'
-  );
-}
-
 export function ConvertToolsPage({ onOpenTool }: ConvertToolsPageProps) {
-  const allConvertTools = TOOL_ROUTE_META.filter(isConvertTool);
+  const { locale } = useI18n();
+  const hub = getHubContent('/convert', locale);
+  const allConvertTools = TOOL_ROUTE_META.filter(isConvertHubTool);
   const pdfConvertTools = allConvertTools.filter(
     (tool) => tool.group === 'To PDF' || tool.group === 'From PDF'
   );
   const imageConvertTools = allConvertTools.filter((tool) => tool.category === 'image');
+  const imagePrefix = locale === 'en' ? 'Image' : locale === 'hi' ? 'फ़ोटो' : 'फोटो';
 
   return (
     <section
@@ -34,13 +28,13 @@ export function ConvertToolsPage({ onOpenTool }: ConvertToolsPageProps) {
         className="font-semibold tracking-tight"
         style={{ color: 'var(--color-text)', fontSize: 'var(--text-2xl)' }}
       >
-        Convert Files
+        {hub.heading}
       </h1>
       <p
-        className="mt-[var(--space-2)]"
+        className="mt-[var(--space-2)] max-w-3xl leading-relaxed"
         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
       >
-        Convert images, text, and PDFs directly in your browser with no file uploads.
+        {hub.intro}
       </p>
 
       <div className="mt-[var(--space-8)] space-y-[var(--space-8)]">
@@ -58,7 +52,7 @@ export function ConvertToolsPage({ onOpenTool }: ConvertToolsPageProps) {
             tools={imageConvertTools.map((tool) => ({ ...tool, group: 'Convert' }))}
             onNavigate={onOpenTool}
             headingLevel="h2"
-            showGroupPrefix={{ Convert: 'Image' }}
+            showGroupPrefix={{ Convert: imagePrefix }}
           />
         )}
       </div>

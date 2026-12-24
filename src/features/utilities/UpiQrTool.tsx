@@ -1,25 +1,36 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n, type TranslationKey } from '../../i18n';
 import { QrCodeCanvasPanel } from './QrCodeCanvasPanel';
 import { buildUpiPayload } from './qrPayloads';
+
+const UPI_ERROR_KEYS: Record<string, TranslationKey> = {
+  'Enter a UPI ID (for example, name@bank).': 'upiQr.error.missingUpiId',
+  'Enter a valid UPI ID format like name@okaxis or shop@ybl.': 'upiQr.error.invalidUpiId',
+  'Enter the payee name.': 'upiQr.error.missingName',
+  'Enter a positive amount with up to 2 decimal places (or leave it blank).':
+    'upiQr.error.invalidAmount',
+};
 
 export interface UpiQrToolProps {
   onBack: () => void;
 }
 
 export function UpiQrTool({ onBack }: UpiQrToolProps) {
+  const { t } = useI18n();
   const [upiId, setUpiId] = useState('');
   const [name, setName] = useState('');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [resetToken, setResetToken] = useState(0);
 
-  const { payload, error } = useMemo(
+  const { payload, error: rawError } = useMemo(
     () => buildUpiPayload({ upiId, name, amount, note }),
     [upiId, name, amount, note]
   );
 
+  const error = rawError ? (UPI_ERROR_KEYS[rawError] ? t(UPI_ERROR_KEYS[rawError]) : rawError) : null;
   const hasInput = Boolean(upiId || name || amount || note);
 
   const handleReset = () => {
@@ -32,10 +43,10 @@ export function UpiQrTool({ onBack }: UpiQrToolProps) {
 
   return (
     <ToolLayout
-      title="UPI QR Code Generator"
-      description="Create a scannable UPI payment QR code from your UPI ID, payee name, and optional amount directly in your browser—no uploads, no redirects."
+      title={t('upiQr.title')}
+      description={t('upiQr.description')}
       onBack={onBack}
-      backLabel="QR Tools"
+      backLabel={t('nav.qr')}
       onReset={hasInput ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
@@ -55,15 +66,14 @@ export function UpiQrTool({ onBack }: UpiQrToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              <strong>Check the UPI ID carefully before printing or sharing. We do not process payments.</strong>{' '}
-              Test with a ₹1 payment before printing.
+              <strong>{t('upiQr.warningTitle')}</strong> {t('upiQr.warningBody')}
             </p>
           </div>
 
           <QrCodeCanvasPanel
             payload={payload}
             validationError={error}
-            emptyMessage="Enter a UPI ID and payee name to preview your UPI QR code."
+            emptyMessage={t('upiQr.emptyMessage')}
             defaultFilename="upi-qr-code"
             idPrefix="upi-qr"
             resetToken={resetToken}
@@ -73,7 +83,7 @@ export function UpiQrTool({ onBack }: UpiQrToolProps) {
                 className="max-w-[260px] text-center text-[var(--text-xs)] leading-snug"
                 style={{ color: 'var(--color-text-muted)' }}
               >
-                Scan with your UPI app once to confirm the payee name before printing or sharing.
+                {t('upiQr.previewNote')}
               </p>
             }
           >
@@ -84,7 +94,7 @@ export function UpiQrTool({ onBack }: UpiQrToolProps) {
                   className="block text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  UPI ID <span style={{ color: '#b45309' }}>*</span>
+                  {t('upiQr.upiIdLabel')} <span style={{ color: '#b45309' }}>*</span>
                 </label>
                 <input
                   id="upi-id"
@@ -93,7 +103,7 @@ export function UpiQrTool({ onBack }: UpiQrToolProps) {
                   spellCheck={false}
                   value={upiId}
                   onChange={(e) => setUpiId(e.target.value)}
-                  placeholder="yourname@okaxis"
+                  placeholder={t('upiQr.upiIdPlaceholder')}
                   className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{
                     backgroundColor: 'var(--color-surface)',
@@ -110,14 +120,14 @@ export function UpiQrTool({ onBack }: UpiQrToolProps) {
                   className="block text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Payee name <span style={{ color: '#b45309' }}>*</span>
+                  {t('upiQr.nameLabel')} <span style={{ color: '#b45309' }}>*</span>
                 </label>
                 <input
                   id="upi-name"
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Your name or shop name"
+                  placeholder={t('upiQr.namePlaceholder')}
                   className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{
                     backgroundColor: 'var(--color-surface)',
@@ -135,7 +145,7 @@ export function UpiQrTool({ onBack }: UpiQrToolProps) {
                     className="block text-[var(--text-sm)] font-medium"
                     style={{ color: 'var(--color-text)' }}
                   >
-                    Amount in INR (optional)
+                    {t('upiQr.amountLabel')}
                   </label>
                   <input
                     id="upi-amount"
@@ -143,7 +153,7 @@ export function UpiQrTool({ onBack }: UpiQrToolProps) {
                     inputMode="decimal"
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
-                    placeholder="e.g. 250 or 99.50"
+                    placeholder={t('upiQr.amountPlaceholder')}
                     className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
                     style={{
                       backgroundColor: 'var(--color-surface)',
@@ -160,14 +170,14 @@ export function UpiQrTool({ onBack }: UpiQrToolProps) {
                     className="block text-[var(--text-sm)] font-medium"
                     style={{ color: 'var(--color-text)' }}
                   >
-                    Note (optional)
+                    {t('upiQr.noteLabel')}
                   </label>
                   <input
                     id="upi-note"
                     type="text"
                     value={note}
                     onChange={(e) => setNote(e.target.value)}
-                    placeholder="Invoice or order note"
+                    placeholder={t('upiQr.notePlaceholder')}
                     className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
                     style={{
                       backgroundColor: 'var(--color-surface)',

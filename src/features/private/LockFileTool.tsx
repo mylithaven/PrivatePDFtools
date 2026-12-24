@@ -14,14 +14,20 @@ import {
 } from '../../services/lockFileService';
 import { LockFileFields, type LockFileMode } from './LockFileFields';
 import { LockFileSelectedInfo } from './LockFileSelectedInfo';
+import { LockTextPanel } from './LockTextPanel';
 
 export interface LockFileToolProps {
   onBack: () => void;
 }
 
+type LockTarget = 'file' | 'text';
+
 const LARGE_FILE_THRESHOLD_BYTES = 250 * 1024 * 1024;
 
 export function LockFileTool({ onBack }: LockFileToolProps) {
+  const [target, setTarget] = useState<LockTarget>('file');
+  const [textHasContent, setTextHasContent] = useState(false);
+  const [textResetSignal, setTextResetSignal] = useState(0);
   const [mode, setMode] = useState<LockFileMode>('lock');
   const [files, setFiles] = useState<File[]>([]);
   const [detectedLocked, setDetectedLocked] = useState<boolean | null>(null);
@@ -197,16 +203,19 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
     setShowPassword(false);
     setPasswordCopied(false);
     setOutputFilename('');
+    setTextResetSignal((n) => n + 1);
     clearResult();
   };
 
+  const canReset = target === 'file' ? Boolean(file || downloadBlob) : textHasContent;
+
   return (
     <ToolLayout
-      title="Lock & Unlock Any File"
-      description="Password-protect any file type (Word, Excel, PDF, photos, ZIP, text) locally using AES-256-GCM encryption in your browser."
+      title="Lock & Unlock Files or Text"
+      description="Password-protect any file or encrypt pasted text locally using AES-256-GCM (PBKDF2-SHA256, 600,000 iterations) in your browser."
       onBack={onBack}
       backLabel="Privacy Tools"
-      onReset={file || downloadBlob ? handleReset : undefined}
+      onReset={canReset ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
           <div
@@ -225,13 +234,13 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              Files are encrypted in browser memory using <strong>AES-256-GCM</strong> (PBKDF2-SHA256, 600,000 iterations). Original filename and type stay encrypted inside the <code>.locked</code> file; passwords are never stored or sent. Need a native PDF password that opens directly in PDF viewers? Use <strong>Lock PDF</strong> under PDF Tools.
+              Files and text are encrypted in browser memory using <strong>AES-256-GCM</strong> (PBKDF2-SHA256, 600,000 iterations, random salt and IV). Original filenames stay encrypted inside <code>.locked</code> files; passphrases are never stored or sent. <strong>If you forget the passphrase, nothing can recover it.</strong> Need a native PDF password? Use <strong>Lock PDF</strong> under PDF Tools.
             </p>
           </div>
 
           <div
             role="tablist"
-            aria-label="File lock action"
+            aria-label="Encryption target"
             className="grid max-w-xs grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -240,11 +249,11 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
           >
             {(
               [
-                { id: 'lock', label: 'Lock file' },
-                { id: 'unlock', label: 'Unlock file' },
+                { id: 'file', label: 'File' },
+                { id: 'text', label: 'Text' },
               ] as const
             ).map((opt) => {
-              const active = mode === opt.id;
+              const active = target === opt.id;
               return (
                 <button
                   key={opt.id}
@@ -252,7 +261,7 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
                   role="tab"
                   aria-selected={active}
                   disabled={isProcessing}
-                  onClick={() => handleModeSwitch(opt.id)}
+                  onClick={() => setTarget(opt.id)}
                   className="min-h-[40px] rounded-[var(--radius-sm)] px-3 text-[var(--text-sm)] font-medium transition-colors"
                   style={{
                     backgroundColor: active ? 'var(--color-surface)' : 'transparent',
@@ -266,39 +275,85 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
             })}
           </div>
 
-          <FileDropzone
-            files={files}
-            onFilesChange={handleFilesChange}
-            multiple={false}
-            disabled={isProcessing}
-            showFileList={false}
-            label={
-              file
-                ? 'Replace file'
-                : mode === 'lock'
-                  ? 'Choose any file to lock'
-                  : 'Choose a .locked file to unlock'
-            }
-            hint={
-              mode === 'lock'
-                ? 'PDF, Word (.docx), Excel (.xlsx), images, ZIP, text, or any file · No uploads'
-                : 'Drop a .locked file created here to restore the original file'
-            }
-          />
-
-          {file && (
-            <LockFileSelectedInfo
-              file={file}
-              detectedLocked={detectedLocked}
-              awaitingLargeFileConfirm={awaitingLargeFileConfirm}
-              onContinueLargeFile={() => setConfirmedLargeFile(true)}
-              onRemoveFile={() => handleFilesChange([])}
+          {target === 'text' ? (
+            <LockTextPanel
+              resetSignal={textResetSignal}
+              onHasContentChange={setTextHasContent}
             />
+          ) : (
+            <>
+              <div
+                role="tablist"
+                aria-label="File lock action"
+                className="grid max-w-xs grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
+                style={{
+                  backgroundColor: 'var(--color-bg)',
+                  borderColor: 'var(--color-border)',
+                }}
+              >
+                {(
+                  [
+                    { id: 'lock', label: 'Lock file' },
+                    { id: 'unlock', label: 'Unlock file' },
+                  ] as const
+                ).map((opt) => {
+                  const active = mode === opt.id;
+                  return (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      disabled={isProcessing}
+                      onClick={() => handleModeSwitch(opt.id)}
+                      className="min-h-[40px] rounded-[var(--radius-sm)] px-3 text-[var(--text-sm)] font-medium transition-colors"
+                      style={{
+                        backgroundColor: active ? 'var(--color-surface)' : 'transparent',
+                        color: active ? 'var(--color-text)' : 'var(--color-text-muted)',
+                        boxShadow: active ? '0 1px 2px rgba(0, 0, 0, 0.06)' : 'none',
+                      }}
+                    >
+                      {opt.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <FileDropzone
+                files={files}
+                onFilesChange={handleFilesChange}
+                multiple={false}
+                disabled={isProcessing}
+                showFileList={false}
+                label={
+                  file
+                    ? 'Replace file'
+                    : mode === 'lock'
+                      ? 'Choose any file to lock'
+                      : 'Choose a .locked file to unlock'
+                }
+                hint={
+                  mode === 'lock'
+                    ? 'PDF, Word (.docx), Excel (.xlsx), images, ZIP, text, or any file · No uploads'
+                    : 'Drop a .locked file created here to restore the original file'
+                }
+              />
+
+              {file && (
+                <LockFileSelectedInfo
+                  file={file}
+                  detectedLocked={detectedLocked}
+                  awaitingLargeFileConfirm={awaitingLargeFileConfirm}
+                  onContinueLargeFile={() => setConfirmedLargeFile(true)}
+                  onRemoveFile={() => handleFilesChange([])}
+                />
+              )}
+            </>
           )}
         </div>
       }
       settings={
-        file && !awaitingLargeFileConfirm ? (
+        target === 'file' && file && !awaitingLargeFileConfirm ? (
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-[var(--space-4)]">
             <LockFileFields
               mode={mode}
@@ -330,36 +385,38 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
         ) : undefined
       }
       actions={
-        <button
-          type="button"
-          onClick={() => void handleSubmit()}
-          disabled={!canSubmit}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-          style={{
-            backgroundColor: 'var(--color-accent)',
-            color: '#ffffff',
-            fontSize: 'var(--text-sm)',
-            outlineColor: 'var(--color-accent)',
-          }}
-        >
-          {mode === 'lock' ? (
-            <Lock size={16} strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            <Unlock size={16} strokeWidth={1.75} aria-hidden="true" />
-          )}
-          <span>
-            {isProcessing
-              ? mode === 'lock'
-                ? 'Locking file…'
-                : 'Unlocking file…'
-              : mode === 'lock'
-                ? 'Lock file'
-                : 'Unlock file'}
-          </span>
-        </button>
+        target === 'file' ? (
+          <button
+            type="button"
+            onClick={() => void handleSubmit()}
+            disabled={!canSubmit}
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+            style={{
+              backgroundColor: 'var(--color-accent)',
+              color: '#ffffff',
+              fontSize: 'var(--text-sm)',
+              outlineColor: 'var(--color-accent)',
+            }}
+          >
+            {mode === 'lock' ? (
+              <Lock size={16} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Unlock size={16} strokeWidth={1.75} aria-hidden="true" />
+            )}
+            <span>
+              {isProcessing
+                ? mode === 'lock'
+                  ? 'Locking file…'
+                  : 'Unlocking file…'
+                : mode === 'lock'
+                  ? 'Lock file'
+                  : 'Unlock file'}
+            </span>
+          </button>
+        ) : undefined
       }
       result={
-        status !== 'idle' || downloadBlob ? (
+        target === 'file' && (status !== 'idle' || downloadBlob) ? (
           <div className="space-y-[var(--space-4)]">
             <ProcessingStatus state={status} progress={progress} message={statusMessage} />
             {downloadBlob && status === 'success' && (

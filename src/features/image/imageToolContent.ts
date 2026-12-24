@@ -351,6 +351,81 @@ export const IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  '/image/id-card-merger': {
+    steps: [
+      'Choose the front photo and the back photo of your ID card (Aadhaar, driving licence, voter ID, or PAN).',
+      'Pick Stacked (portrait A4) or Side by side (landscape A4), choose Actual size (85.6 × 54 mm) or Fit to page, adjust margins, and add an optional purpose line such as "For [purpose] only - [date]".',
+      'Check the live A4 preview and download your print-ready sheet as PDF or 300 DPI PNG.',
+    ],
+    privacyLines: [
+      'Your ID card photos are combined strictly inside your browser using HTML Canvas and pdf-lib.',
+      'No ID image, number, or purpose text is ever uploaded to any server or stored outside memory.',
+    ],
+    faqs: [
+      {
+        question: 'How do I print the cards at exact physical size?',
+        answer: 'Choose "Actual size (85.6 × 54 mm)", download as PDF, and select "Actual size / 100%" in your printer dialog instead of "Fit to page".',
+      },
+      {
+        question: 'Why add a "For [purpose] only - [date]" line across the cards?',
+        answer: 'Marking photocopies with the specific purpose and date helps prevent misuse if a KYC copy is ever misplaced or shared beyond that request.',
+      },
+      {
+        question: 'Will corners or numbers on my ID card be cropped?',
+        answer: 'No. Both photos are contain-fitted to preserve their original proportions so every corner, photo, QR code, and digit stays visible.',
+      },
+    ],
+  },
+  '/image/passport-photo-sheet': {
+    steps: [
+      'Choose one clear portrait photo and drag or zoom inside the frame to center your face.',
+      'Select a preset size (35×45 mm, 2×2 inch, 35×35 mm, 25×35 mm) or enter custom millimetre dimensions. Check the size your form requires.',
+      'Pick a 4×6 inch or A4 sheet with 6, 8, or 12 copies, toggle cut guides if needed, and download at 300 DPI as PDF or PNG.',
+    ],
+    privacyLines: [
+      'Cropping, 300 DPI sheet rendering, and PDF generation run strictly inside your browser using Canvas and pdf-lib.',
+      'Your portrait photo never leaves your device or touches an external server.',
+    ],
+    faqs: [
+      {
+        question: 'Which photo size should I pick?',
+        answer: 'Check the size your form requires. 35 × 45 mm is common for Indian passports and many forms, while 2 × 2 inch (50.8 × 50.8 mm) is used for US visas and OCI applications.',
+      },
+      {
+        question: 'Why do 12 copies of 2×2 inch not fit on a 4×6 inch sheet?',
+        answer: 'A 4×6 inch sheet is physically 101.6 × 152.4 mm, which holds at most 6 true-size 2×2 inch (50.8 × 50.8 mm) photos. Switch to A4 to print 8 or 12 copies without shrinking them.',
+      },
+      {
+        question: 'How do I make sure printed copies match exact millimetre dimensions?',
+        answer: 'Download as PDF and print at "Actual size / 100%" (disable "Scale to fit" or "Borderless scaling") so every tile stays true to its millimetre measurements.',
+      },
+    ],
+  },
+  '/image/screenshot-splitter': {
+    steps: [
+      'Choose a tall scrolling screenshot or wide image (PNG, JPG, or WebP). Direction is detected automatically and can be switched between Vertical and Horizontal.',
+      'Split by an equal number of parts (2–50) or by a fixed tile height/width in pixels, checking the dashed cut lines in the preview.',
+      'Choose PNG or JPG tiles and download everything as a ZIP archive or as a multi-page A4 PDF with auto, portrait, or landscape pages.',
+    ],
+    privacyLines: [
+      'Image slicing, ZIP creation, and multi-page A4 PDF generation run strictly inside your browser using Canvas, JSZip, and pdf-lib.',
+      'Your screenshots and images never leave your device or touch any external server.',
+    ],
+    faqs: [
+      {
+        question: 'When should I split by equal parts vs tile height?',
+        answer: 'Use equal parts when you want a fixed number of slides or pages (for example 4 carousel panels or 3 equal strips). Use tile height/width when you want each slice to match a specific pixel size, with the last tile holding any remainder.',
+      },
+      {
+        question: 'Should I choose PNG or JPG?',
+        answer: 'Choose PNG for screenshots, chats, invoices, or text-heavy pages so lettering stays razor sharp. Choose JPG if you want a smaller ZIP or PDF file for photographic banners.',
+      },
+      {
+        question: 'How are vertical tiles placed on A4 PDF pages?',
+        answer: 'Each tile gets its own A4 page, scaled proportionally to fit inside your chosen margin without cropping. Vertical tiles align to the top margin so scrolling screenshots read naturally from page to page.',
+      },
+    ],
+  },
   '/image/remove-background': {
     steps: [
       'Click Download model to cache the local Xenova/modnet model and ONNX Runtime in your browser (~20–23 MB, stored under toolkit-models-v1).',

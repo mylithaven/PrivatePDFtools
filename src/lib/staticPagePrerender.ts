@@ -1,5 +1,12 @@
 import type { TranslationKey } from '../i18n/en';
+import { localizePath, type Locale } from '../i18n/seo';
 import { getHomeIntro } from './homeSeo';
+import {
+  getHubContent,
+  getHubToolSections,
+  getLocalizedToolSummary,
+  type HubPath,
+} from './hubSeo';
 
 type Dict = Partial<Record<TranslationKey, string>>;
 
@@ -16,7 +23,7 @@ function tx(dict: Dict, key: TranslationKey): string {
   return escapeHtml(dict[key] ?? '');
 }
 
-export function renderLocalizedHomeBodyHtml(locale: 'hi' | 'mr', dict: Dict): string {
+export function renderLocalizedHomeBodyHtml(locale: Locale, dict: Dict): string {
   const intro = getHomeIntro(locale);
   const introParagraphs = intro.paragraphs
     .map((p) => `<p class="prerender-article-p">${escapeHtml(p)}</p>`)
@@ -148,4 +155,29 @@ export function renderLocalizedPrivacyBodyHtml(dict: Dict): string {
   <p class="prerender-article-p">${tx(dict, 'privacy.source.label')} <a href="https://github.com/mylithaven/PrivatePDFtools" class="prerender-article-link">${tx(dict, 'privacy.source.linkText')}</a></p>
 </section>
 </div>`;
+}
+
+export function renderHubBodyHtml(hubPath: HubPath, locale: Locale): string {
+  const content = getHubContent(hubPath, locale);
+  const sections = getHubToolSections(hubPath, locale);
+
+  const sectionsHtml = sections
+    .map((section) => {
+      const itemsHtml = section.tools
+        .map((tool) => {
+          const summary = getLocalizedToolSummary(tool, locale);
+          const href = localizePath(tool.path, locale);
+          return `<li><a href="${escapeHtml(href)}" class="prerender-related-card"><span class="prerender-related-title">${escapeHtml(summary.title)}</span><span class="prerender-related-desc">${escapeHtml(summary.description)}</span></a></li>`;
+        })
+        .join('');
+      return `<section class="prerender-card prerender-card-padded"><h2 class="prerender-section-heading">${escapeHtml(section.label)}</h2><ul class="prerender-related-grid">${itemsHtml}</ul></section>`;
+    })
+    .join('');
+
+  const crossLinkHtml =
+    content.crossLinkPath && content.crossLinkLabel
+      ? `<p class="prerender-article-p">${escapeHtml(content.crossLinkBefore ?? '')}<a href="${escapeHtml(localizePath(content.crossLinkPath, locale))}" class="prerender-article-link">${escapeHtml(content.crossLinkLabel)}</a>${escapeHtml(content.crossLinkAfter ?? '')}</p>`
+      : '';
+
+  return `<nav aria-label="${escapeHtml(content.allToolsHeading)}" class="prerender-copy-stack">${sectionsHtml}${crossLinkHtml}</nav>`;
 }

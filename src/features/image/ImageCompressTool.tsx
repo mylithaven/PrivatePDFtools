@@ -4,6 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { checkMegapixelLimit, formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   getImageDimensions,
@@ -27,6 +28,7 @@ export interface ImageCompressToolProps {
 }
 
 export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
+  const { t } = useI18n();
   const [items, setItems] = useState<CompressItem[]>([]);
   const [format, setFormat] = useState<CompressImageFormat>('image/jpeg');
   const [mode, setMode] = useState<'quality' | 'target'>('quality');
@@ -112,7 +114,7 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
     clearResults();
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing images…');
+    setStatusMessage(t('imageCompress.statusPreparing'));
 
     try {
       const numericTarget = Number(targetValue);
@@ -144,7 +146,7 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
         setDownloadName(results[0].name);
         setIsZipOutput(false);
         setProgress(100);
-        setStatusMessage('Ready to download');
+        setStatusMessage(t('imageCompress.statusReady'));
       } else {
         const zipBlob = await createZipBlob(
           results.map((r) => ({ name: r.name, blob: r.blob })),
@@ -158,7 +160,9 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
         setDownloadName(`compressed-images-${extLabel}.zip`);
         setIsZipOutput(true);
         setProgress(100);
-        setStatusMessage(`Compressed ${results.length} images (ZIP ready)`);
+        setStatusMessage(
+          `${t('imageCompress.statusZipPrefix')} ${results.length} ${t('imageCompress.statusZipSuffix')}`
+        );
       }
 
       setStatus('success');
@@ -193,10 +197,10 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
 
   return (
     <ToolLayout
-      title="Image Compress"
-      description="Compress single or batch images to JPG or WebP directly in your browser."
+      title={t('imageCompress.title')}
+      description={t('imageCompress.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={items.length > 0 || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -207,8 +211,8 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
             multiple
             disabled={isProcessing}
             showFileList={false}
-            label="Add images"
-            hint="Tap to browse or drag and drop one or more images"
+            label={t('imageCompress.dropzone.label')}
+            hint={t('imageCompress.dropzone.hint')}
           />
 
           {items.length > 0 && (
@@ -265,8 +269,8 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                             }}
                           >
                             {res.savedPercent >= 0
-                              ? `${res.savedPercent}% saved`
-                              : `${Math.abs(res.savedPercent)}% larger`}
+                              ? `${res.savedPercent}% ${t('imageCompress.savedSuffix')}`
+                              : `${Math.abs(res.savedPercent)}% ${t('imageCompress.largerSuffix')}`}
                           </span>
                           {' · '}
                           {res.width}×{res.height}
@@ -284,7 +288,8 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                           >
                             <AlertTriangle size={13} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
                             <span>
-                              Smallest possible at full resolution ({formatFileSize(res.newSize)}). Try WebP or resize smaller.
+                              {t('imageCompress.targetNotMetPrefix')} ({formatFileSize(res.newSize)}).{' '}
+                              {t('imageCompress.targetNotMetSuffix')}
                             </span>
                           </p>
                         )}
@@ -318,7 +323,7 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                       type="button"
                       onClick={() => removeItem(item.id)}
                       disabled={isProcessing}
-                      aria-label={`Remove ${item.file.name}`}
+                      aria-label={`${t('imageCompress.removePrefix')} ${item.file.name}`}
                       className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
                       style={{
                         color: 'var(--color-text-muted)',
@@ -342,11 +347,11 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                 className="block font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Output format
+                {t('imageCompress.outputFormatLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Output format"
+                aria-label={t('imageCompress.outputFormatLabel')}
                 className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
@@ -385,17 +390,17 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                 className="block font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Compression mode
+                {t('imageCompress.compressionModeLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Compression mode"
+                aria-label={t('imageCompress.compressionModeLabel')}
                 className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
                 {([
-                  { id: 'quality', label: 'Quality slider' },
-                  { id: 'target', label: 'Target file size' },
+                  { id: 'quality', label: t('imageCompress.modeQuality') },
+                  { id: 'target', label: t('imageCompress.modeTarget') },
                 ] as const).map((option) => {
                   const active = mode === option.id;
                   return (
@@ -431,7 +436,7 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                     className="font-medium"
                     style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                   >
-                    Quality
+                    {t('imageCompress.qualityLabel')}
                   </label>
                   <span
                     className="font-medium tabular-nums"
@@ -455,7 +460,7 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                   className="w-full accent-[var(--color-accent)]"
                 />
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  Lower values create smaller files. 70–85% usually balances size and clarity well.
+                  {t('imageCompress.qualityHint')}
                 </p>
               </div>
             ) : (
@@ -465,7 +470,7 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                   className="block font-medium"
                   style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                 >
-                  Max size per image
+                  {t('imageCompress.targetLabel')}
                 </label>
                 <div className="flex gap-[var(--space-2)]">
                   <input
@@ -491,7 +496,7 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                   />
                   <div
                     role="group"
-                    aria-label="Size unit"
+                    aria-label={t('imageCompress.sizeUnitAriaLabel')}
                     className="grid shrink-0 grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
                     style={{ backgroundColor: 'var(--color-bg)' }}
                   >
@@ -522,7 +527,7 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                   </div>
                 </div>
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  Automatically searches quality (5–96%) to find the highest quality that fits under your target.
+                  {t('imageCompress.targetHint')}
                 </p>
               </div>
             )}
@@ -547,10 +552,10 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
             }}
           >
             {isProcessing
-              ? 'Compressing…'
+              ? t('imageCompress.actionCompressing')
               : items.length === 1
-                ? 'Compress image'
-                : `Compress ${items.length} images`}
+                ? t('imageCompress.actionCompressOne')
+                : `${t('imageCompress.actionCompressManyPrefix')} ${items.length} ${t('imageCompress.actionCompressManySuffix')}`}
           </button>
         ) : undefined
       }
@@ -573,14 +578,14 @@ export function ImageCompressTool({ onBack }: ImageCompressToolProps) {
                     }}
                   >
                     {totalSavedPercent >= 0
-                      ? `${totalSavedPercent}% saved`
-                      : `${Math.abs(totalSavedPercent)}% larger`}
+                      ? `${totalSavedPercent}% ${t('imageCompress.savedSuffix')}`
+                      : `${Math.abs(totalSavedPercent)}% ${t('imageCompress.largerSuffix')}`}
                   </span>
                 </p>
                 <DownloadButton
                   blob={downloadBlob}
                   filename={downloadName}
-                  label={isZipOutput ? 'Download ZIP' : 'Download image'}
+                  label={isZipOutput ? t('imageCompress.downloadZip') : t('imageCompress.downloadImage')}
                 />
               </div>
             )}

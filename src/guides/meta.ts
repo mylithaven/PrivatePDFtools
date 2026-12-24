@@ -375,6 +375,42 @@ export function buildGuidesIndexBreadcrumbJsonLd(siteUrl: string): Record<string
   };
 }
 
+const DEFAULT_GUIDE_DATE = '2026-12-24';
+
+export function buildGuideArticleJsonLd(
+  siteUrl: string,
+  guide: Pick<GuideMeta, 'title' | 'seoDescription' | 'path' | 'datePublished' | 'dateModified'>
+): Record<string, unknown> {
+  const cleanUrl = siteUrl.replace(/\/+$/, '');
+  const pageUrl = `${cleanUrl}${guide.path}`;
+  const datePublished = guide.datePublished ?? DEFAULT_GUIDE_DATE;
+  const dateModified = guide.dateModified ?? datePublished;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: guide.title,
+    description: guide.seoDescription,
+    datePublished,
+    dateModified,
+    url: pageUrl,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': pageUrl,
+    },
+    author: {
+      '@type': 'Organization',
+      name: 'Private Toolkit',
+      url: `${cleanUrl}/`,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'Private Toolkit',
+      url: `${cleanUrl}/`,
+    },
+  };
+}
+
 export function buildGuideBreadcrumbJsonLd(
   siteUrl: string,
   guide: Pick<GuideMeta, 'title' | 'path'>

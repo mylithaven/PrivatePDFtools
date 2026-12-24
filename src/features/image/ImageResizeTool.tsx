@@ -4,6 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n, type TranslationKey } from '../../i18n';
 import { checkMegapixelLimit, formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   getImageDimensions,
@@ -16,19 +17,19 @@ type ResizeFormat = 'image/jpeg' | 'image/png' | 'image/webp';
 
 interface ResizePreset {
   id: string;
-  label: string;
+  labelKey: TranslationKey;
   category: string;
   width: number;
   height: number;
 }
 
 const RESIZE_PRESETS: ResizePreset[] = [
-  { id: 'profile', label: 'Profile', category: 'Square', width: 400, height: 400 },
-  { id: 'social-square', label: 'Social Post', category: 'Square', width: 1080, height: 1080 },
-  { id: 'social-link', label: 'Social Share', category: 'Landscape', width: 1200, height: 630 },
-  { id: 'social-story', label: 'Story', category: 'Portrait', width: 1080, height: 1920 },
-  { id: 'thumb-hd', label: 'Thumbnail', category: '16:9', width: 320, height: 180 },
-  { id: 'thumb-yt', label: 'Video Cover', category: '16:9', width: 1280, height: 720 },
+  { id: 'profile', labelKey: 'imageResize.preset.profile', category: 'Square', width: 400, height: 400 },
+  { id: 'social-square', labelKey: 'imageResize.preset.socialSquare', category: 'Square', width: 1080, height: 1080 },
+  { id: 'social-link', labelKey: 'imageResize.preset.socialLink', category: 'Landscape', width: 1200, height: 630 },
+  { id: 'social-story', labelKey: 'imageResize.preset.socialStory', category: 'Portrait', width: 1080, height: 1920 },
+  { id: 'thumb-hd', labelKey: 'imageResize.preset.thumbHd', category: '16:9', width: 320, height: 180 },
+  { id: 'thumb-yt', labelKey: 'imageResize.preset.thumbYt', category: '16:9', width: 1280, height: 720 },
 ];
 
 export interface ImageResizeToolProps {
@@ -43,6 +44,7 @@ function defaultFormatForFile(file: File): ResizeFormat {
 }
 
 export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
+  const { t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [origWidth, setOrigWidth] = useState<number | null>(null);
@@ -157,7 +159,7 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(25);
-    setStatusMessage('Resizing image…');
+    setStatusMessage(t('imageResize.statusResizing'));
 
     try {
       const output = await resizeImage(file, {
@@ -169,7 +171,7 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
       setResult(output);
       setProgress(100);
       setStatus('success');
-      setStatusMessage(`Resized to ${output.width}×${output.height}`);
+      setStatusMessage(`${t('imageResize.statusResizedPrefix')} ${output.width}×${output.height}`);
     } catch (err) {
       setStatus('error');
       setProgress(0);
@@ -195,10 +197,10 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
 
   return (
     <ToolLayout
-      title="Image Resize"
-      description="Resize an image by exact pixels, percentage, or ready-made presets."
+      title={t('imageResize.title')}
+      description={t('imageResize.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -209,8 +211,8 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace image' : 'Choose an image'}
-            hint="Tap to browse or drag and drop an image"
+            label={file ? t('imageResize.dropzone.replace') : t('imageResize.dropzone.choose')}
+            hint={t('imageResize.dropzone.hint')}
           />
 
           {file && previewUrl && (
@@ -279,14 +281,14 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
           <div className="space-y-[var(--space-4)]">
             <div
               role="group"
-              aria-label="Resize mode"
+              aria-label={t('imageResize.modeAriaLabel')}
               className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] p-1"
               style={{ backgroundColor: 'var(--color-bg)' }}
             >
               {([
-                { id: 'dimensions', label: 'Pixels' },
-                { id: 'percent', label: 'Percent' },
-                { id: 'presets', label: 'Presets' },
+                { id: 'dimensions', label: t('imageResize.modePixels') },
+                { id: 'percent', label: t('imageResize.modePercent') },
+                { id: 'presets', label: t('imageResize.modePresets') },
               ] as const).map((option) => {
                 const active = mode === option.id;
                 return (
@@ -322,7 +324,7 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
                       className="block font-medium"
                       style={{ color: 'var(--color-text)', fontSize: 'var(--text-xs)' }}
                     >
-                      Width (px)
+                      {t('imageResize.widthLabel')}
                     </label>
                     <input
                       id="resize-width"
@@ -348,7 +350,7 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
                       className="block font-medium"
                       style={{ color: 'var(--color-text)', fontSize: 'var(--text-xs)' }}
                     >
-                      Height (px)
+                      {t('imageResize.heightLabel')}
                     </label>
                     <input
                       id="resize-height"
@@ -396,7 +398,7 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
                   ) : (
                     <Unlock size={15} strokeWidth={1.75} aria-hidden="true" />
                   )}
-                  <span>Keep aspect ratio</span>
+                  <span>{t('imageResize.keepAspect')}</span>
                 </button>
               </div>
             )}
@@ -409,7 +411,7 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
                     className="font-medium"
                     style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                   >
-                    Scale
+                    {t('imageResize.scaleLabel')}
                   </label>
                   <span
                     className="tabular-nums font-medium"
@@ -464,7 +466,7 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
                           fontSize: 'var(--text-sm)',
                         }}
                       >
-                        {preset.label}
+                        {t(preset.labelKey)}
                       </span>
                       <span
                         className="tabular-nums"
@@ -483,11 +485,11 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
                 className="block font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Output format
+                {t('imageResize.outputFormatLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Output format"
+                aria-label={t('imageResize.outputFormatLabel')}
                 className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
@@ -538,7 +540,7 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {isProcessing ? 'Resizing…' : 'Resize image'}
+            {isProcessing ? t('imageResize.actionResizing') : t('imageResize.actionResize')}
           </button>
         ) : undefined
       }
@@ -556,7 +558,7 @@ export function ImageResizeTool({ onBack }: ImageResizeToolProps) {
                   {' · '}
                   {formatFileSize(result.newSize)}
                 </p>
-                <DownloadButton blob={result.blob} filename={result.name} label="Download image" />
+                <DownloadButton blob={result.blob} filename={result.name} label={t('imageResize.downloadImage')} />
               </div>
             )}
           </div>

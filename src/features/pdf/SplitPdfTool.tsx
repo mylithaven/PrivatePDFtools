@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import { getBaseName } from '../../lib/fileNames';
 import {
@@ -24,6 +25,7 @@ export interface SplitPdfToolProps {
 
 
 export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
+  const { t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
@@ -124,7 +126,7 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing PDF…');
+    setStatusMessage(t('splitPdf.statusPreparing'));
 
     try {
       let outputs: PdfOutputFile[];
@@ -158,7 +160,7 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
         setDownloadName(outputs[0].name);
         setIsZipOutput(false);
         setProgress(100);
-        setStatusMessage('Ready to download');
+        setStatusMessage(t('splitPdf.statusReady'));
       } else {
         const zipBlob = await createZipBlob(
           outputs.map((entry) => ({ name: entry.name, blob: entry.blob })),
@@ -171,7 +173,7 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
         setDownloadName(`${getBaseName(file.name, { extension: '.pdf', fallback: 'document' })}-split.zip`);
         setIsZipOutput(true);
         setProgress(100);
-        setStatusMessage(`Created ${outputs.length} PDFs in a ZIP archive`);
+        setStatusMessage(`${t('splitPdf.statusZipPrefix')} ${outputs.length} ${t('splitPdf.statusZipSuffix')}`);
       }
 
       setStatus('success');
@@ -205,10 +207,10 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
 
   return (
     <ToolLayout
-      title="Split PDF"
-      description="Split a PDF by custom page ranges or into individual pages. Multiple outputs download as a ZIP."
+      title={t('splitPdf.title')}
+      description={t('splitPdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -219,8 +221,8 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={file ? t('splitPdf.dropzone.replace') : t('splitPdf.dropzone.choose')}
+            hint={t('splitPdf.dropzone.hint')}
           />
 
           {file && (
@@ -250,7 +252,7 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
                 {!metaLoading && thumbnailUrl && (
                   <img
                     src={thumbnailUrl}
-                    alt={`First page preview of ${file.name}`}
+                    alt={`${t('splitPdf.previewAltPrefix')} ${file.name}`}
                     className="h-full w-full object-cover"
                     referrerPolicy="no-referrer"
                   />
@@ -289,7 +291,7 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
                   {pageCount !== null && (
                     <>
                       {' · '}
-                      {pageCount} page{pageCount === 1 ? '' : 's'}
+                      {pageCount} {pageCount === 1 ? t('splitPdf.pageSingular') : t('splitPdf.pagePlural')}
                     </>
                   )}
                 </p>
@@ -306,7 +308,7 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
             <PdfPasswordPrompt
               error={passwordError}
               busy={metaLoading}
-              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when splitting."
+              note={t('splitPdf.passwordNote')}
               onSubmit={(pwd) => loadPdfMeta(file, pwd)}
             />
           )}
@@ -317,13 +319,13 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
           <div className="space-y-[var(--space-4)]">
             <div
               role="group"
-              aria-label="Split mode"
+              aria-label={t('splitPdf.modeAriaLabel')}
               className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
               style={{ backgroundColor: 'var(--color-bg)' }}
             >
               {([
-                { id: 'range', label: 'By range' },
-                { id: 'every', label: 'Every page' },
+                { id: 'range', label: t('splitPdf.modeRange') },
+                { id: 'every', label: t('splitPdf.modeEvery') },
               ] as const).map((option) => {
                 const active = mode === option.id;
                 return (
@@ -357,7 +359,7 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
                   className="block font-medium"
                   style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                 >
-                  Page ranges
+                  {t('splitPdf.rangesLabel')}
                 </label>
                 <input
                   id="split-ranges"
@@ -368,7 +370,7 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
                     clearResult();
                   }}
                   disabled={isProcessing}
-                  placeholder="e.g. 1-3, 4-6, 7"
+                  placeholder={t('splitPdf.rangesPlaceholder')}
                   className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                   style={{
                     backgroundColor: 'var(--color-bg)',
@@ -386,13 +388,15 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
                     className="tabular-nums text-[var(--text-xs)]"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
-                    Creates {rangePreview.groups.length} PDF file
-                    {rangePreview.groups.length === 1 ? '' : 's'}
-                    {rangePreview.groups.length > 1 ? ' (bundled as ZIP)' : ''}
+                    {t('splitPdf.rangeCreatesPrefix')} {rangePreview.groups.length}{' '}
+                    {rangePreview.groups.length === 1
+                      ? t('splitPdf.rangeFileSingular')
+                      : t('splitPdf.rangeFilePlural')}
+                    {rangePreview.groups.length > 1 ? ` ${t('splitPdf.rangeZipSuffix')}` : ''}
                   </p>
                 ) : (
                   <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                    Separate each output PDF with a comma. Valid pages: 1–{pageCount}.
+                    {t('splitPdf.rangesHintPrefix')} 1–{pageCount}.
                   </p>
                 )}
               </div>
@@ -401,9 +405,13 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
                 className="tabular-nums text-[var(--text-sm)]"
                 style={{ color: 'var(--color-text-muted)' }}
               >
-                Splits all {pageCount} page{pageCount === 1 ? '' : 's'} into {pageCount} separate
-                PDF file{pageCount === 1 ? '' : 's'}
-                {pageCount > 1 ? ', downloaded as a ZIP archive.' : '.'}
+                {t('splitPdf.everyPrefix')} {pageCount}{' '}
+                {pageCount === 1 ? t('splitPdf.pageSingular') : t('splitPdf.pagePlural')}{' '}
+                {t('splitPdf.everyInto')} {pageCount}{' '}
+                {pageCount === 1
+                  ? t('splitPdf.everySeparateSingular')
+                  : t('splitPdf.everySeparatePlural')}
+                {pageCount > 1 ? t('splitPdf.everyZipSuffix') : '.'}
               </p>
             )}
           </div>
@@ -423,7 +431,7 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {isProcessing ? 'Splitting…' : 'Split PDF'}
+            {isProcessing ? t('splitPdf.actionSplitting') : t('splitPdf.actionSplit')}
           </button>
         ) : undefined
       }
@@ -437,13 +445,14 @@ export function SplitPdfTool({ onBack }: SplitPdfToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
-                  {downloadName} · {outputFiles.length} file{outputFiles.length === 1 ? '' : 's'} ·{' '}
+                  {downloadName} · {outputFiles.length}{' '}
+                  {outputFiles.length === 1 ? t('splitPdf.fileSingular') : t('splitPdf.filePlural')} ·{' '}
                   {formatFileSize(downloadBlob.size)}
                 </p>
                 <DownloadButton
                   blob={downloadBlob}
                   filename={downloadName}
-                  label={isZipOutput ? 'Download ZIP' : 'Download PDF'}
+                  label={isZipOutput ? t('splitPdf.downloadZip') : t('splitPdf.downloadPdf')}
                 />
               </div>
             )}

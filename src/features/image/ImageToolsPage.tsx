@@ -1,4 +1,6 @@
 import { ToolGroupList } from '../../components/ToolGroupList';
+import { useI18n } from '../../i18n';
+import { getHubContent } from '../../lib/hubSeo';
 import { IMAGE_GROUPS, TOOL_ROUTE_META } from '../../routeMeta';
 
 export interface ImageSectionPageProps {
@@ -6,6 +8,8 @@ export interface ImageSectionPageProps {
 }
 
 export function ImageToolsPage({ onOpenTool }: ImageSectionPageProps) {
+  const { locale } = useI18n();
+  const hub = getHubContent('/image', locale);
   const imageTools = TOOL_ROUTE_META.filter((tool) => tool.category === 'image');
 
   return (
@@ -17,13 +21,13 @@ export function ImageToolsPage({ onOpenTool }: ImageSectionPageProps) {
         className="font-semibold tracking-tight"
         style={{ color: 'var(--color-text)', fontSize: 'var(--text-2xl)' }}
       >
-        Image Tools
+        {hub.heading}
       </h1>
       <p
-        className="mt-[var(--space-2)]"
+        className="mt-[var(--space-2)] max-w-3xl leading-relaxed"
         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
       >
-        Simple image tools that run locally in your browser with no file uploads.
+        {hub.intro}
       </p>
 
       <div className="mt-[var(--space-8)]">

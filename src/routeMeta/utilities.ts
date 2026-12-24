@@ -132,4 +132,43 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     staticDescription:
       'Compare original and modified text directly in browser memory to inspect added/removed lines and word-level changes, with ignore-case and ignore-whitespace options.',
   },
+  {
+    path: '/utilities/jwt-decoder',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'JWT Decoder',
+    description: 'Decode JWT header and payload locally and read exp, iat, and nbf dates in IST and UTC. Does not verify signatures.',
+    keywords: ['jwt decoder', 'decode jwt', 'json web token', 'exp iat nbf', 'bearer token', 'jwt ist', 'jwt utc'],
+    seoTitle: 'JWT Decoder (No Upload, IST & UTC) | Private Toolkit',
+    seoDescription:
+      'Decode JWT headers and payloads locally and inspect exp, iat, and nbf claims as IST and UTC dates. Does not verify signatures; tokens are secrets.',
+    staticDescription:
+      'Decode a JSON Web Token (JWT) header and payload locally in browser memory and convert exp, iat, and nbf claims to readable IST and UTC dates. Note: this tool does not verify signatures, and tokens are secrets.',
+  },
+  {
+    path: '/utilities/uuid-ulid',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'UUID / ULID Generator',
+    description: 'Generate bulk RFC 4122 v4 UUIDs and sortable ULIDs locally using crypto.getRandomValues.',
+    keywords: ['uuid generator', 'uuid v4', 'ulid generator', 'bulk uuid', 'random id', 'sortable id', 'crypto getrandomvalues'],
+    seoTitle: 'UUID v4 & ULID Generator (Bulk) - Free, No Upload',
+    seoDescription:
+      'Generate cryptographically random RFC 4122 UUID v4 identifiers and monotonic ULIDs in bulk locally using crypto.getRandomValues with instant copy.',
+    staticDescription:
+      'Generate 1 to 500 RFC 4122 UUID v4 or monotonically sortable ULID strings strictly inside browser memory using crypto.getRandomValues. Includes uppercase, hyphen-free, and copy options.',
+  },
+  {
+    path: '/utilities/timestamp-converter',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'Timestamp Converter',
+    description: 'Convert Unix timestamps (seconds or milliseconds) to dates and back across IST, UTC, and device time.',
+    keywords: ['timestamp converter', 'unix timestamp', 'epoch converter', 'seconds to date', 'milliseconds to date', 'ist', 'utc'],
+    seoTitle: 'Unix Timestamp Converter (IST, UTC, Local) - Free',
+    seoDescription:
+      'Convert Unix epoch seconds or milliseconds to readable dates and back across IST, UTC, and device time locally in your browser with zero network calls.',
+    staticDescription:
+      'Convert Unix epoch timestamps (seconds or milliseconds) to readable dates and convert dates back to seconds and milliseconds across IST (UTC+5:30), UTC, and your device time zone.',
+  },
 ];

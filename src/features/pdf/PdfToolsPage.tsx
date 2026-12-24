@@ -1,5 +1,7 @@
 import type { MouseEvent } from 'react';
 import { ToolGroupList } from '../../components/ToolGroupList';
+import { localizePath, useI18n } from '../../i18n';
+import { getHubContent } from '../../lib/hubSeo';
 import { CONVERT_GROUPS, PDF_GROUPS, TOOL_ROUTE_META } from '../../routeMeta';
 import { isModifiedLinkClick } from '../../routes';
 
@@ -10,6 +12,8 @@ export interface ToolSectionPageProps {
 const PDF_PAGE_GROUPS = [...PDF_GROUPS, ...CONVERT_GROUPS];
 
 export function PdfToolsPage({ onOpenTool }: ToolSectionPageProps) {
+  const { locale } = useI18n();
+  const hub = getHubContent('/pdf', locale);
   const pdfTools = TOOL_ROUTE_META.filter((tool) => tool.category === 'pdf');
 
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
@@ -27,23 +31,31 @@ export function PdfToolsPage({ onOpenTool }: ToolSectionPageProps) {
         className="font-semibold tracking-tight"
         style={{ color: 'var(--color-text)', fontSize: 'var(--text-2xl)' }}
       >
-        PDF Tools
+        {hub.heading}
       </h1>
       <p
-        className="mt-[var(--space-2)]"
+        className="mt-[var(--space-2)] max-w-3xl leading-relaxed"
         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
       >
-        Simple PDF tools that run locally in your browser with no file uploads. All conversion tools are also collected on{' '}
-        <a
-          href="/convert"
-          onClick={(e) => handleLinkClick(e, '/convert')}
-          className="font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
-          style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-        >
-          Convert
-        </a>
-        .
+        {hub.intro}
       </p>
+      {hub.crossLinkPath && hub.crossLinkLabel && (
+        <p
+          className="mt-[var(--space-2)]"
+          style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+        >
+          {hub.crossLinkBefore}
+          <a
+            href={localizePath(hub.crossLinkPath, locale)}
+            onClick={(e) => handleLinkClick(e, hub.crossLinkPath!)}
+            className="font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+          >
+            {hub.crossLinkLabel}
+          </a>
+          {hub.crossLinkAfter}
+        </p>
+      )}
 
       <div className="mt-[var(--space-8)]">
         <ToolGroupList

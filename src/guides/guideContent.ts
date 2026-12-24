@@ -14,6 +14,7 @@ import { sections as resizeSignatureImageExamForms } from './articles/resize-sig
 import {
   GUIDES_INDEX_PATH,
   GUIDE_META_LIST,
+  buildGuideArticleJsonLd,
   buildGuideBreadcrumbJsonLd,
   buildGuidesIndexBreadcrumbJsonLd,
   findGuideMetaByPath,
@@ -50,6 +51,7 @@ export type { GuideEntry, GuideLink, GuideMeta, GuideSection, GuideTextSegment }
 export {
   GUIDES_INDEX_PATH,
   GUIDE_META_LIST,
+  buildGuideArticleJsonLd,
   buildGuideBreadcrumbJsonLd,
   buildGuidesIndexBreadcrumbJsonLd,
   findGuideMetaByPath,

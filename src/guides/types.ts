@@ -19,6 +19,8 @@ export interface GuideMeta {
   toolPath: string;
   toolLabel: string;
   secondaryLinks?: GuideLink[];
+  datePublished?: string;
+  dateModified?: string;
 }
 
 export interface GuideEntry extends GuideMeta {

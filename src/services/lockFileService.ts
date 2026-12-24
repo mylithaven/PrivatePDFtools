@@ -10,6 +10,11 @@ const MIN_PBKDF2_ITERATIONS = 100_000;
 const MAX_PBKDF2_ITERATIONS = 5_000_000;
 const MAX_META_BYTES = 16 * 1024;
 
+export const TEXT_ENVELOPE_PREFIX = 'PTLOCKTXT1:';
+const TEXT_MAGIC_BYTES = new Uint8Array([0x50, 0x54, 0x58, 0x54, 0x30, 0x31]); // "PTXT01"
+const TEXT_HEADER_LENGTH = 38; // 6 magic + 4 iterations + 16 salt + 12 iv
+export const MIN_TEXT_PBKDF2_ITERATIONS = 600_000;
+
 const PASSWORD_CHARSET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*-_=+?';
 
 export interface LockedFileMetadata {
@@ -384,3 +389,170 @@ export async function unlockAnyFile(
     throw normalizeError(err);
   }
 }
+
+function bytesToBase64(bytes: Uint8Array): string {
+  const chunkSize = 0x8000;
+  let binary = '';
+  for (let i = 0; i < bytes.byteLength; i += chunkSize) {
+    const slice = bytes.subarray(i, Math.min(i + chunkSize, bytes.byteLength));
+    binary += String.fromCharCode(...slice);
+  }
+  return globalThis.btoa(binary);
+}
+
+function base64ToBytes(base64: string): Uint8Array {
+  let binary: string;
+  try {
+    binary = globalThis.atob(base64);
+  } catch {
+    throw new ToolkitError(
+      'INVALID_FILE',
+      'This text is not valid encrypted text (Base64 decoding failed).'
+    );
+  }
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    out[i] = binary.charCodeAt(i);
+  }
+  return out;
+}
+
+function isTextHeader(bytes: Uint8Array): boolean {
+  if (bytes.byteLength < TEXT_MAGIC_BYTES.byteLength) return false;
+  for (let i = 0; i < TEXT_MAGIC_BYTES.byteLength; i += 1) {
+    if (bytes[i] !== TEXT_MAGIC_BYTES[i]) return false;
+  }
+  return true;
+}
+
+export function looksLikeLockedText(input: string): boolean {
+  const trimmed = input.trim();
+  return trimmed.startsWith(TEXT_ENVELOPE_PREFIX) && trimmed.length > TEXT_ENVELOPE_PREFIX.length;
+}
+
+export async function encryptTextWithPassphrase(
+  plainText: string,
+  passphrase: string,
+  options?: { iterations?: number }
+): Promise<string> {
+  if (!plainText) {
+    throw new ToolkitError('UNKNOWN', 'Enter or paste text to encrypt.');
+  }
+  if (!passphrase) {
+    throw new ToolkitError('UNKNOWN', 'Enter a passphrase to encrypt this text.');
+  }
+
+  const iterations = options?.iterations ?? DEFAULT_PBKDF2_ITERATIONS;
+  if (!Number.isInteger(iterations) || iterations < MIN_TEXT_PBKDF2_ITERATIONS || iterations > MAX_PBKDF2_ITERATIONS) {
+    throw new ToolkitError(
+      'UNKNOWN',
+      `PBKDF2 iterations must be between ${MIN_TEXT_PBKDF2_ITERATIONS.toLocaleString('en-US')} and ${MAX_PBKDF2_ITERATIONS.toLocaleString('en-US')}.`
+    );
+  }
+
+  const subtle = getSubtleCrypto();
+  const salt = globalThis.crypto.getRandomValues(new Uint8Array(SALT_LENGTH));
+  const iv = globalThis.crypto.getRandomValues(new Uint8Array(IV_LENGTH));
+
+  const header = new Uint8Array(TEXT_HEADER_LENGTH);
+  header.set(TEXT_MAGIC_BYTES, 0);
+  new DataView(header.buffer).setUint32(6, iterations, false);
+  header.set(salt, 10);
+  header.set(iv, 26);
+
+  const plainBytes = new TextEncoder().encode(plainText);
+  const key = await deriveAesKey(passphrase, salt, iterations, ['encrypt']);
+  const encryptedBuf = await subtle.encrypt(
+    {
+      name: 'AES-GCM',
+      iv: toExactArrayBuffer(iv),
+      additionalData: toExactArrayBuffer(header),
+    },
+    key,
+    toExactArrayBuffer(plainBytes)
+  );
+  plainBytes.fill(0);
+
+  const ciphertext = new Uint8Array(encryptedBuf);
+  const envelope = new Uint8Array(TEXT_HEADER_LENGTH + ciphertext.byteLength);
+  envelope.set(header, 0);
+  envelope.set(ciphertext, TEXT_HEADER_LENGTH);
+
+  return `${TEXT_ENVELOPE_PREFIX}${bytesToBase64(envelope)}`;
+}
+
+export async function decryptTextWithPassphrase(
+  encoded: string,
+  passphrase: string
+): Promise<string> {
+  if (!passphrase) {
+    throw new ToolkitError('UNKNOWN', 'Enter the passphrase to decrypt this text.');
+  }
+
+  const trimmed = encoded.trim();
+  if (!trimmed.startsWith(TEXT_ENVELOPE_PREFIX)) {
+    throw new ToolkitError(
+      'INVALID_FILE',
+      `Paste encrypted text starting with ${TEXT_ENVELOPE_PREFIX}`
+    );
+  }
+
+  const compactBase64 = trimmed.slice(TEXT_ENVELOPE_PREFIX.length).replace(/\s+/g, '');
+  if (!compactBase64) {
+    throw new ToolkitError('INVALID_FILE', 'Encrypted text payload is empty.');
+  }
+
+  const envelope = base64ToBytes(compactBase64);
+  if (!isTextHeader(envelope) || envelope.byteLength < TEXT_HEADER_LENGTH + 16) {
+    throw new ToolkitError(
+      'INVALID_FILE',
+      'This text is not a valid Private Toolkit encrypted message.'
+    );
+  }
+
+  const header = envelope.subarray(0, TEXT_HEADER_LENGTH);
+  const iterations = new DataView(header.buffer, header.byteOffset, header.byteLength).getUint32(
+    6,
+    false
+  );
+  if (iterations < MIN_TEXT_PBKDF2_ITERATIONS || iterations > MAX_PBKDF2_ITERATIONS) {
+    throw new ToolkitError(
+      'INVALID_FILE',
+      'This encrypted text has an unsupported or damaged encryption header.'
+    );
+  }
+
+  const salt = envelope.subarray(10, 26);
+  const iv = envelope.subarray(26, 38);
+  const ciphertext = envelope.subarray(TEXT_HEADER_LENGTH);
+
+  const subtle = getSubtleCrypto();
+  const key = await deriveAesKey(passphrase, salt, iterations, ['decrypt']);
+
+  let plainBuf: ArrayBuffer;
+  try {
+    plainBuf = await subtle.decrypt(
+      {
+        name: 'AES-GCM',
+        iv: toExactArrayBuffer(iv),
+        additionalData: toExactArrayBuffer(header),
+      },
+      key,
+      toExactArrayBuffer(ciphertext)
+    );
+  } catch (err) {
+    if (isMemoryError(err)) {
+      throw new ToolkitError(
+        'FILE_TOO_LARGE',
+        'Your device ran out of memory while decrypting this text.'
+      );
+    }
+    throw new ToolkitError(
+      'WRONG_PASSWORD',
+      'Incorrect passphrase, or this encrypted text has been modified or truncated.'
+    );
+  }
+
+  return new TextDecoder().decode(plainBuf);
+}
+

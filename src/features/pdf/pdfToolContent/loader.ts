@@ -63,10 +63,14 @@ const GROUP_LOADERS_BY_PATH: Record<string, GroupLoader> = {
   '/utilities/json-formatter': loadUtilitiesAndPrivate,
   '/utilities/csv-json': loadUtilitiesAndPrivate,
   '/utilities/diff-checker': loadUtilitiesAndPrivate,
+  '/utilities/jwt-decoder': loadUtilitiesAndPrivate,
+  '/utilities/uuid-ulid': loadUtilitiesAndPrivate,
+  '/utilities/timestamp-converter': loadUtilitiesAndPrivate,
   '/private/password-generator': loadUtilitiesAndPrivate,
   '/private/sha256': loadUtilitiesAndPrivate,
   '/private/clean-url': loadUtilitiesAndPrivate,
   '/private/lock-file': loadUtilitiesAndPrivate,
+  '/private/email-header': loadUtilitiesAndPrivate,
 };
 
 const groupCache = new Map<GroupLoader, Promise<Record<string, ToolGuideContent>>>();

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { QrCode } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
+import { useI18n } from '../../i18n';
 
 export type ErrorCorrectionLevel = 'L' | 'M' | 'Q' | 'H';
 
@@ -27,10 +28,10 @@ function loadQrCode(): Promise<QrCodeApi> {
   return qrcodePromise;
 }
 
-function getShortErrorDetail(err: unknown): string {
+function getShortErrorDetail(err: unknown, unknownFallback: string): string {
   const raw = err instanceof Error ? err.message : String(err);
   const clean = raw.replace(/\s+/g, ' ').trim();
-  if (!clean) return 'Unknown error';
+  if (!clean) return unknownFallback;
   return clean.length > 120 ? `${clean.slice(0, 117)}…` : clean;
 }
 
@@ -59,6 +60,7 @@ export function QrCodeCanvasPanel({
   showEncodedPreview = false,
   previewNote,
 }: QrCodeCanvasPanelProps) {
+  const { t } = useI18n();
   const [size, setSize] = useState<(typeof SIZE_OPTIONS)[number]>(512);
   const [ecLevel, setEcLevel] = useState<ErrorCorrectionLevel>(defaultEcLevel);
   const [marginModules, setMarginModules] = useState(2);
@@ -129,8 +131,8 @@ export function QrCodeCanvasPanel({
             setQrBlob(null);
             setQrError(
               err instanceof Error && /too big/i.test(err.message)
-                ? 'This data is too long for a QR code at the selected error correction level. Shorten the fields or pick L (7%).'
-                : `Could not generate QR code (detail: ${getShortErrorDetail(err)})`
+                ? t('qrPanel.tooLongError')
+                : `${t('qrPanel.errorPrefix')} (${t('qrPanel.detailLabel')}: ${getShortErrorDetail(err, t('qrPanel.unknownError'))})`
             );
           }
         }
@@ -160,11 +162,11 @@ export function QrCodeCanvasPanel({
         <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
           <div className="space-y-1.5">
             <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-              PNG size
+              {t('qrPanel.pngSizeLabel')}
             </span>
             <div
               role="group"
-              aria-label="QR code size"
+              aria-label={t('qrPanel.sizeAriaLabel')}
               className="grid grid-cols-4 gap-1 rounded-[var(--radius-md)] border p-1"
               style={{
                 backgroundColor: 'var(--color-bg)',
@@ -195,11 +197,11 @@ export function QrCodeCanvasPanel({
 
           <div className="space-y-1.5">
             <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-              Error correction
+              {t('qrPanel.ecLabel')}
             </span>
             <div
               role="group"
-              aria-label="Error correction level"
+              aria-label={t('qrPanel.ecAriaLabel')}
               className="grid grid-cols-4 gap-1 rounded-[var(--radius-md)] border p-1"
               style={{
                 backgroundColor: 'var(--color-bg)',
@@ -213,7 +215,7 @@ export function QrCodeCanvasPanel({
                     key={opt.id}
                     type="button"
                     aria-pressed={active}
-                    title={`Error correction ${opt.label}`}
+                    title={`${t('qrPanel.ecTitlePrefix')} ${opt.label}`}
                     onClick={() => setEcLevel(opt.id)}
                     className="min-h-[34px] rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium"
                     style={{
@@ -234,7 +236,7 @@ export function QrCodeCanvasPanel({
           <div className="space-y-1.5">
             <div className="flex justify-between text-[var(--text-xs)]">
               <label htmlFor={`${idPrefix}-margin`} className="font-medium" style={{ color: 'var(--color-text)' }}>
-                Quiet margin
+                {t('qrPanel.quietMarginLabel')}
               </label>
               <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                 {marginModules}
@@ -257,14 +259,14 @@ export function QrCodeCanvasPanel({
             style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
           >
             <span className="text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-text)' }}>
-              Foreground
+              {t('qrPanel.foregroundLabel')}
             </span>
             <input
               type="color"
               value={fgColor}
               onChange={(e) => setFgColor(e.target.value)}
               className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
-              aria-label="QR foreground color"
+              aria-label={t('qrPanel.foregroundAriaLabel')}
             />
           </label>
 
@@ -273,14 +275,14 @@ export function QrCodeCanvasPanel({
             style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
           >
             <span className="text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-text)' }}>
-              Background
+              {t('qrPanel.backgroundLabel')}
             </span>
             <input
               type="color"
               value={bgColor}
               onChange={(e) => setBgColor(e.target.value)}
               className="h-6 w-8 cursor-pointer rounded border-0 bg-transparent p-0"
-              aria-label="QR background color"
+              aria-label={t('qrPanel.backgroundAriaLabel')}
             />
           </label>
         </div>
@@ -291,7 +293,7 @@ export function QrCodeCanvasPanel({
             className="block text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            Output filename
+            {t('qrPanel.outputFilenameLabel')}
           </label>
           <input
             id={`${idPrefix}-filename`}
@@ -318,7 +320,7 @@ export function QrCodeCanvasPanel({
               className="cursor-pointer select-none text-[var(--text-xs)] font-medium"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              Preview encoded QR data
+              {t('qrPanel.encodedPreviewSummary')}
             </summary>
             <pre
               className="mt-2 overflow-x-auto whitespace-pre-wrap break-all font-mono text-[var(--text-xs)]"
@@ -340,7 +342,7 @@ export function QrCodeCanvasPanel({
         >
           <canvas
             ref={canvasRef}
-            aria-label="Generated QR code preview"
+            aria-label={t('qrPanel.canvasAriaLabel')}
             className={hasValidPayload ? 'block h-full w-full max-h-full max-w-full object-contain' : 'hidden'}
             style={{ imageRendering: 'pixelated' }}
           />
@@ -359,7 +361,7 @@ export function QrCodeCanvasPanel({
           <DownloadButton
             blob={qrBlob}
             filename={downloadFilename}
-            label={`Download PNG (${size}×${size})`}
+            label={`${t('qrPanel.downloadPng')} (${size}×${size})`}
           />
         )}
 

@@ -13,6 +13,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import {
   formatFileSize,
   getFriendlyErrorMessage,
@@ -43,6 +44,7 @@ function sanitizePdfFilename(raw: string): string {
 }
 
 export function MergePdfTool({ onBack }: MergePdfToolProps) {
+  const { t } = useI18n();
   const [items, setItems] = useState<PdfItem[]>([]);
   const [outputName, setOutputName] = useState('merged');
   const [status, setStatus] = useState<ProcessingState>('idle');
@@ -186,7 +188,7 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
     setResultPages(0);
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing files…');
+    setStatusMessage(t('mergePdf.statusPreparing'));
 
     try {
       const { blob, pageCount } = await mergePdfFiles(
@@ -221,10 +223,10 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
 
   return (
     <ToolLayout
-      title="Merge PDF"
-      description="Combine multiple PDF files into one document in the order you choose."
+      title={t('mergePdf.title')}
+      description={t('mergePdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={items.length > 0 || resultBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -235,8 +237,8 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
             multiple
             disabled={isProcessing}
             showFileList={false}
-            label="Add PDF files"
-            hint="Tap to browse or drag and drop two or more PDFs"
+            label={t('mergePdf.dropzone.label')}
+            hint={t('mergePdf.dropzone.hint')}
           />
 
           {items.length > 0 && (
@@ -246,15 +248,16 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
                 style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
               >
                 <span className="tabular-nums">
-                  {items.length} file{items.length === 1 ? '' : 's'}
+                  {items.length} {items.length === 1 ? t('mergePdf.fileSingular') : t('mergePdf.filePlural')}
                   {allPagesKnown && (
                     <>
                       {' · '}
-                      {totalSelectedPages} page{totalSelectedPages === 1 ? '' : 's'}
+                      {totalSelectedPages}{' '}
+                      {totalSelectedPages === 1 ? t('mergePdf.pageSingular') : t('mergePdf.pagePlural')}
                     </>
                   )}
                 </span>
-                <span>Drag or use arrows to reorder</span>
+                <span>{t('mergePdf.reorderHint')}</span>
               </div>
 
               <ul
@@ -309,7 +312,7 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
                           {!item.thumbnailLoading && item.thumbnailUrl && (
                             <img
                               src={item.thumbnailUrl}
-                              alt={`First page preview of ${item.file.name}`}
+                              alt={`${t('mergePdf.previewAltPrefix')} ${item.file.name}`}
                               className="h-full w-full object-cover"
                               referrerPolicy="no-referrer"
                             />
@@ -348,10 +351,11 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
                             {item.pageCount !== null && (
                               <>
                                 {' · '}
-                                {item.pageCount} page{item.pageCount === 1 ? '' : 's'}
+                                {item.pageCount}{' '}
+                                {item.pageCount === 1 ? t('mergePdf.pageSingular') : t('mergePdf.pagePlural')}
                               </>
                             )}
-                            {item.needsPassword && ' · Password required'}
+                            {item.needsPassword && ` · ${t('mergePdf.passwordRequired')}`}
                           </p>
                           {item.thumbnailError && (
                             <p
@@ -368,7 +372,7 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
                             type="button"
                             onClick={() => moveItem(index, index - 1)}
                             disabled={isProcessing || index === 0}
-                            aria-label={`Move ${item.file.name} up`}
+                            aria-label={`${t('mergePdf.moveUpPrefix')} ${item.file.name} ${t('mergePdf.moveUpSuffix')}`}
                             className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
                             style={{
                               color: 'var(--color-text-muted)',
@@ -381,7 +385,7 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
                             type="button"
                             onClick={() => moveItem(index, index + 1)}
                             disabled={isProcessing || index === items.length - 1}
-                            aria-label={`Move ${item.file.name} down`}
+                            aria-label={`${t('mergePdf.moveDownPrefix')} ${item.file.name} ${t('mergePdf.moveDownSuffix')}`}
                             className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
                             style={{
                               color: 'var(--color-text-muted)',
@@ -394,7 +398,7 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
                             type="button"
                             onClick={() => handleRemove(item.id)}
                             disabled={isProcessing}
-                            aria-label={`Remove ${item.file.name}`}
+                            aria-label={`${t('mergePdf.removePrefix')} ${item.file.name}`}
                             className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
                             style={{
                               color: 'var(--color-text-muted)',
@@ -410,7 +414,7 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
                         <PdfPasswordPrompt
                           error={item.passwordError}
                           busy={item.thumbnailLoading}
-                          note="Used only in memory to unlock this file. Unlocked pages are rebuilt from rendered images when merging."
+                          note={t('mergePdf.passwordNote')}
                           onSubmit={(pwd) => loadThumbnailForItem(item.id, item.file, pwd)}
                         />
                       )}
@@ -430,7 +434,7 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
               className="block font-medium"
               style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
             >
-              Output filename
+              {t('mergePdf.outputFilenameLabel')}
             </label>
             <div className="flex items-center gap-[var(--space-2)]">
               <input
@@ -473,12 +477,12 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
             }}
           >
             {isProcessing
-              ? 'Merging…'
+              ? t('mergePdf.actionMerging')
               : hasLockedItems
-                ? 'Unlock locked PDFs'
+                ? t('mergePdf.actionUnlockFirst')
                 : items.length < 2
-                  ? 'Add at least 2 PDFs'
-                  : 'Merge PDFs'}
+                  ? t('mergePdf.actionNeedTwo')
+                  : t('mergePdf.actionMerge')}
           </button>
         ) : undefined
       }
@@ -492,10 +496,11 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
-                  {downloadFilename} · {resultPages} page{resultPages === 1 ? '' : 's'} ·{' '}
+                  {downloadFilename} · {resultPages}{' '}
+                  {resultPages === 1 ? t('mergePdf.pageSingular') : t('mergePdf.pagePlural')} ·{' '}
                   {formatFileSize(resultBlob.size)}
                 </p>
-                <DownloadButton blob={resultBlob} filename={downloadFilename} label="Download PDF" />
+                <DownloadButton blob={resultBlob} filename={downloadFilename} label={t('mergePdf.downloadPdf')} />
               </div>
             )}
           </div>

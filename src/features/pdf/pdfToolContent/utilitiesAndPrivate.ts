@@ -376,6 +376,81 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
       },
     ],
   },
+  "/utilities/jwt-decoder": {
+    steps: [
+      "Paste an encoded JWT (an optional “Bearer ” prefix is stripped automatically) or click Load demo token to preview the layout.",
+      "Inspect the decoded Header and Payload JSON blocks and copy either one with a single click.",
+      "Check the readable IST and UTC dates for exp (expiration), iat (issued at), and nbf (not before) claims.",
+    ],
+    privacyLines: [
+      "Decoding runs strictly in your browser using Base64URL and JSON.parse with zero network calls.",
+      "This tool does NOT verify signatures, and tokens are secrets—do not paste live production tokens into untrusted sites or share decoded outputs.",
+    ],
+    faqs: [
+      {
+        question: "Does this JWT Decoder verify the token signature?",
+        answer: "No. It only decodes the Base64URL header and payload to inspect their contents. Anyone can craft an unsigned or tampered JWT with any claims, so always verify signatures server-side with your trusted secret or public key.",
+      },
+      {
+        question: "Why should I treat JWT tokens as secrets?",
+        answer: "Bearer JWTs often act as live session keys granting access to accounts or APIs until they expire. Never share them in screenshots, bug reports, or chat logs.",
+      },
+      {
+        question: "Are exp, iat, and nbf claims read as seconds or milliseconds?",
+        answer: "Per the JWT specification (RFC 7519), NumericDate claims such as exp, iat, and nbf are Unix timestamps in seconds and are displayed here in both IST (UTC+5:30) and UTC.",
+      },
+    ],
+  },
+  "/utilities/uuid-ulid": {
+    steps: [
+      "Choose UUID v4 (36-character random RFC 4122 IDs) or ULID (26-character timestamp-prefixed sortable IDs).",
+      "Pick how many IDs to generate (1 to 500) and toggle Uppercase or Without hyphens (UUID v4 only).",
+      "Click Generate to refresh the batch, then copy individual IDs or use Copy all.",
+    ],
+    privacyLines: [
+      "Every ID is generated strictly in browser memory using crypto.getRandomValues (never Math.random()).",
+      "Zero network requests are made and generated IDs are never stored or logged.",
+    ],
+    faqs: [
+      {
+        question: "When should I pick ULID instead of UUID v4?",
+        answer: "UUID v4 is completely random, making it great for unguessable tokens and general primary keys. ULID encodes a 48-bit millisecond timestamp first, so IDs sort naturally by creation time in databases and logs.",
+      },
+      {
+        question: "How are multiple ULIDs generated in the same millisecond kept in order?",
+        answer: "Bulk ULID generation uses monotonic incrementing on the 80-bit random portion so every ID in a batch stays strictly increasing even within the same millisecond.",
+      },
+      {
+        question: "Does this generator use secure randomness?",
+        answer: "Yes. Both UUID v4 bytes and ULID random bits come directly from the browser’s Web Crypto API (crypto.getRandomValues).",
+      },
+    ],
+  },
+  "/utilities/timestamp-converter": {
+    steps: [
+      "Use the live clock card at the top to copy the current Unix timestamp in seconds or milliseconds, or pause it anytime.",
+      "Under Timestamp → Date, enter a Unix timestamp (seconds, milliseconds, or auto-detect) to read IST, UTC, Device time, and ISO 8601.",
+      "Under Date → Timestamp, pick IST, UTC, or Device time and enter YYYY-MM-DDTHH:mm:ss to get exact seconds and milliseconds.",
+    ],
+    privacyLines: [
+      "All timestamp and time zone conversions run strictly inside your browser using built-in Date and Intl.DateTimeFormat APIs.",
+      "Zero network calls are made, and no entered dates or timestamps are stored.",
+    ],
+    faqs: [
+      {
+        question: "How does Auto mode tell seconds apart from milliseconds?",
+        answer: "Numbers with magnitude 100,000,000,000 (1e11) or larger are treated as milliseconds (covering dates after March 1973); smaller numbers are treated as seconds. You can also force Seconds or Milliseconds manually.",
+      },
+      {
+        question: "How is IST calculated?",
+        answer: "Indian Standard Time (Asia/Kolkata) is fixed at UTC+05:30 with no daylight saving time, so conversions stay consistent year-round.",
+      },
+      {
+        question: "Can I convert pre-1970 negative timestamps or fractional seconds?",
+        answer: "Yes. Negative Unix timestamps (before 1970-01-01 UTC) and decimal seconds (such as 1735689600.5) are both supported.",
+      },
+    ],
+  },
   "/private/password-generator": {
     steps: [
       "Choose Random password or Passphrase mode.",
@@ -403,9 +478,9 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
   },
   "/private/sha256": {
     steps: [
-      "Choose File to pick any file from your device, or switch to Text and paste your text.",
-      "Copy the computed 64-character SHA-256 hash (toggle Uppercase if needed).",
-      "Optionally paste an expected hash to see instantly whether it shows “Match” or “Does not match”.",
+      "Choose File to hash one file, Text to hash UTF-8 text, or Compare two files to drop File A and File B side by side.",
+      "Copy the computed 64-character SHA-256 hash (toggle Uppercase if needed) and review exact byte sizes.",
+      "In single mode, paste an expected hash for Match / Does not match; in Compare two files mode, read Identical or Different immediately.",
     ],
     privacyLines: [
       "Hashing runs strictly inside your browser memory using Web Crypto (crypto.subtle.digest).",
@@ -417,8 +492,8 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
         answer: "The browser reads the file into memory at once to pass it to crypto.subtle.digest. Very large files can hit memory limits on mobile devices.",
       },
       {
-        question: "Does letter case matter when verifying an expected hash?",
-        answer: "No. Comparison trims surrounding spaces and ignores uppercase vs. lowercase letters.",
+        question: "Does Compare two files check filenames or only file contents?",
+        answer: "It compares exact file sizes and SHA-256 digests of the raw bytes. Two copies with different filenames still show Identical if every byte matches.",
       },
       {
         question: "Can a SHA-256 match prove a file is safe on its own?",
@@ -453,26 +528,51 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
   },
   "/private/lock-file": {
     steps: [
-      "Choose Lock file or Unlock file (dropping a .locked file automatically switches to Unlock file).",
-      "Pick any file from your device (Word .docx, Excel .xlsx, PDF, photo, ZIP, text, etc.) and enter your password—or click Generate strong and copy it first.",
-      "Click Lock file to download a .locked encrypted file, or Unlock file to restore the original file with its exact filename and type.",
+      "Choose File (for any document, image, or archive) or Text (to encrypt and decrypt pasted messages as copyable text).",
+      "For files, pick a file and password to download a .locked file or unlock one back to its original name and type.",
+      "For text, choose Encrypt text or Decrypt text, paste your text and passphrase, and copy the resulting PTLOCKTXT1: message or decrypted text.",
     ],
     privacyLines: [
-      "Encryption and decryption run strictly in browser memory using Web Crypto AES-256-GCM with 600,000 PBKDF2-SHA256 iterations and random salt/IV per file.",
-      "Original filenames and MIME types are encrypted inside the payload, passwords clear from memory immediately after processing, and zero data leaves your device.",
+      "Encryption and decryption run strictly in browser memory using Web Crypto AES-256-GCM with 600,000 PBKDF2-SHA256 iterations and random salt and IV per encryption.",
+      "If you forget the passphrase, nothing can recover it. Neither your data nor your passphrase is ever stored or sent.",
     ],
     faqs: [
       {
-        question: "What file types can I lock with this tool?",
-        answer: "Any file type works—including Word (.docx), Excel (.xlsx), PowerPoint, PDF, JPG/PNG photos, ZIP archives, JSON, and plain text. The output is saved as a .locked file that you can unlock right back here.",
+        question: "What file types and text can I lock with this tool?",
+        answer: "Any file type works—including Word (.docx), Excel (.xlsx), PowerPoint, PDF, JPG/PNG photos, ZIP archives, and JSON—saved as a .locked file. Text mode encrypts pasted UTF-8 text into a copyable PTLOCKTXT1: string that you can paste back here to decrypt.",
       },
       {
         question: "How is this different from Lock PDF under PDF Tools?",
-        answer: "Lock PDF creates a standard password-protected PDF that opens directly in Adobe Reader, Chrome, or Preview. Lock & Unlock Any File encrypts any file format with AES-256-GCM into a .locked file (and hides the original filename too).",
+        answer: "Lock PDF creates a standard password-protected PDF that opens directly in Adobe Reader, Chrome, or Preview. This tool encrypts any file format or pasted text with AES-256-GCM and 600,000 PBKDF2-SHA256 iterations.",
       },
       {
-        question: "Can a forgotten password be recovered?",
-        answer: "No. Neither the password nor the file is ever stored anywhere. Keep a copy of your password safely before closing the tab.",
+        question: "Can a forgotten passphrase be recovered?",
+        answer: "No. If you forget the passphrase, nothing can recover it. Save your passphrase safely before closing the tab.",
+      },
+    ],
+  },
+  "/private/email-header": {
+    steps: [
+      "Open a saved .eml file from your device or paste the raw email headers directly into the text box.",
+      "Check From, Reply-To, and Return-Path (with a warning if the Reply-To domain differs from From) alongside the recorded SPF, DKIM, and DMARC results.",
+      "Trace the Received hops from Hop 1 (earliest recorded server) to the final hop closest to the inbox, including IPs, timestamps (IST & UTC), and hop delays.",
+    ],
+    privacyLines: [
+      "Headers are parsed strictly inside your browser memory with zero network or DNS lookups.",
+      "This tool cannot verify SPF, DKIM, or DMARC signatures itself—it only displays what receiving mail servers recorded in Authentication-Results.",
+    ],
+    faqs: [
+      {
+        question: "Can this analyzer verify SPF, DKIM, or DMARC signatures?",
+        answer: "No. Cryptographic DKIM verification and live SPF/DMARC policy checks require DNS lookups and the exact raw body bytes. This tool only displays results already recorded inside Authentication-Results headers.",
+      },
+      {
+        question: "Can headers inside an email be forged?",
+        answer: "Yes. Earlier Received lines and Authentication-Results entries added by untrusted relays can be spoofed. Trust only the headers stamped by your own receiving mail provider (typically near the top).",
+      },
+      {
+        question: "Why are Received hops shown in reverse order?",
+        answer: "Mail servers prepend each new Received header at the top of the message. Reversing them puts Hop 1 (earliest sender) first so delivery flows chronologically down the list.",
       },
     ],
   },

@@ -1,11 +1,16 @@
 import { ToolGroupList } from './ToolGroupList';
+import { localizePath, useI18n } from '../i18n';
+import { getHubContent } from '../lib/hubSeo';
 import { TOOL_ROUTE_META, UTILITY_GROUPS } from '../routeMeta';
+import { isModifiedLinkClick } from '../routes';
 
 export interface MoreToolsPageProps {
   onOpenTool: (routePath: string) => void;
 }
 
 export function MoreToolsPage({ onOpenTool }: MoreToolsPageProps) {
+  const { locale } = useI18n();
+  const hub = getHubContent('/utilities', locale);
   const tools = TOOL_ROUTE_META.filter((tool) => tool.category === 'utilities');
 
   return (
@@ -17,13 +22,13 @@ export function MoreToolsPage({ onOpenTool }: MoreToolsPageProps) {
         className="font-semibold tracking-tight"
         style={{ color: 'var(--color-text)', fontSize: 'var(--text-2xl)' }}
       >
-        More Tools
+        {hub.heading}
       </h1>
       <p
-        className="mt-[var(--space-2)]"
+        className="mt-[var(--space-2)] max-w-3xl leading-relaxed"
         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
       >
-        Everyday local utilities that run inside your browser memory—no uploads, no accounts, and no tracking.
+        {hub.intro}
       </p>
 
       <div className="mt-[var(--space-8)]">
@@ -35,25 +40,27 @@ export function MoreToolsPage({ onOpenTool }: MoreToolsPageProps) {
         />
       </div>
 
-      <p
-        className="mt-[var(--space-8)] text-[var(--text-sm)]"
-        style={{ color: 'var(--color-text-muted)' }}
-      >
-        Looking for security utilities? Visit{' '}
-        <a
-          href="/private"
-          onClick={(e) => {
-            if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-            e.preventDefault();
-            onOpenTool('/private');
-          }}
-          className="font-medium underline underline-offset-2"
-          style={{ color: 'var(--color-accent)' }}
+      {hub.crossLinkPath && hub.crossLinkLabel && (
+        <p
+          className="mt-[var(--space-8)] text-[var(--text-sm)]"
+          style={{ color: 'var(--color-text-muted)' }}
         >
-          Privacy Tools
-        </a>{' '}
-        for the local Password Generator.
-      </p>
+          {hub.crossLinkBefore}
+          <a
+            href={localizePath(hub.crossLinkPath, locale)}
+            onClick={(e) => {
+              if (isModifiedLinkClick(e)) return;
+              e.preventDefault();
+              onOpenTool(hub.crossLinkPath!);
+            }}
+            className="font-medium underline underline-offset-2"
+            style={{ color: 'var(--color-accent)' }}
+          >
+            {hub.crossLinkLabel}
+          </a>
+          {hub.crossLinkAfter}
+        </p>
+      )}
     </section>
   );
 }

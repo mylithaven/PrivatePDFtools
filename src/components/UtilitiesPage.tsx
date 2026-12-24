@@ -1,4 +1,6 @@
 import { ToolGroupList } from './ToolGroupList';
+import { useI18n } from '../i18n';
+import { getHubContent } from '../lib/hubSeo';
 import { TOOL_ROUTE_META, QR_GROUPS } from '../routeMeta';
 
 export interface UtilitiesPageProps {
@@ -6,6 +8,8 @@ export interface UtilitiesPageProps {
 }
 
 export function UtilitiesPage({ onOpenTool }: UtilitiesPageProps) {
+  const { locale } = useI18n();
+  const hub = getHubContent('/qr', locale);
   const tools = TOOL_ROUTE_META.filter((tool) => tool.category === 'qr');
 
   return (
@@ -17,13 +21,13 @@ export function UtilitiesPage({ onOpenTool }: UtilitiesPageProps) {
         className="font-semibold tracking-tight"
         style={{ color: 'var(--color-text)', fontSize: 'var(--text-2xl)' }}
       >
-        QR Tools
+        {hub.heading}
       </h1>
       <p
-        className="mt-[var(--space-2)]"
+        className="mt-[var(--space-2)] max-w-3xl leading-relaxed"
         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
       >
-        Create QR codes for links, UPI payments, Wi-Fi networks, and vCard contacts—or scan QR codes right in your browser with no uploads or accounts.
+        {hub.intro}
       </p>
 
       <div className="mt-[var(--space-8)]">

@@ -120,6 +120,73 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Turn one logo or image into standard 16×16, 32×32, 180×180, 192×192, and 512×512 PNG icons bundled in a ZIP alongside a short HTML snippet to paste into your site head.',
   },
   {
+    path: '/image/id-card-merger',
+    category: 'image',
+    group: 'Edit',
+    title: 'ID Card Merger',
+    description: 'Combine front and back photos of an ID card onto one A4 page as PDF or PNG.',
+    keywords: [
+      'id card merger',
+      'aadhaar front and back',
+      'driving licence',
+      'voter id',
+      'pan card',
+      'id card on a4',
+      '85.6 x 54 mm',
+      'kyc copy',
+    ],
+    seoTitle: 'ID Card Front & Back Merger (A4 PDF/PNG) - No Upload',
+    seoDescription:
+      'Place front and back photos of Aadhaar, licence, or voter ID on one A4 page (stacked or side by side) at actual card size with optional purpose text.',
+    staticDescription:
+      'Place the front and back photos of an ID card (Aadhaar, driving licence, voter ID, or PAN) onto a single A4 page—stacked or side by side—at actual 85.6 × 54 mm card size or fitted to page, with margins and an optional purpose line. Download locally as PDF or PNG.',
+  },
+  {
+    path: '/image/passport-photo-sheet',
+    category: 'image',
+    group: 'Edit',
+    title: 'Passport Photo Sheet',
+    description: 'Crop one photo and tile 6, 8, or 12 copies on a 300 DPI 4×6 or A4 sheet.',
+    keywords: [
+      'passport photo sheet',
+      'passport size photo maker',
+      '35x45 mm',
+      '2x2 inch',
+      '4x6 sheet',
+      'a4 passport photos',
+      '300 dpi',
+      'cut guides',
+      'visa photo',
+    ],
+    seoTitle: 'Passport Photo Sheet Maker (4×6 & A4, 300 DPI) - Free',
+    seoDescription:
+      'Crop a portrait to 35×45 mm, 2×2 inch, or custom size and arrange 6, 8, or 12 copies on a 300 DPI 4×6 inch or A4 sheet with optional cut guides.',
+    staticDescription:
+      'Crop and position one photo inside a passport frame (35×45 mm, 2×2 inch, 35×35 mm, 25×35 mm, or custom mm) and fill a 4×6 inch or A4 sheet with 6, 8, or 12 copies at 300 DPI with optional cut guides. Download as PDF or PNG. Check the size your form requires.',
+  },
+  {
+    path: '/image/screenshot-splitter',
+    category: 'image',
+    group: 'Edit',
+    title: 'Screenshot Splitter',
+    description: 'Split a tall screenshot or wide image into equal tiles as a ZIP of images or multi-page A4 PDF.',
+    keywords: [
+      'screenshot splitter',
+      'split tall screenshot',
+      'split long image',
+      'image slicer',
+      'split image to pdf',
+      'split image to zip',
+      'multi page a4 pdf',
+      'carousel slicer',
+    ],
+    seoTitle: 'Screenshot Splitter (ZIP & A4 PDF) - Free, No Upload',
+    seoDescription:
+      'Split a tall screenshot or wide image into equal tiles by number of parts or pixel height. Download locally as a ZIP of PNG/JPG images or a multi-page A4 PDF.',
+    staticDescription:
+      'Split tall scrolling screenshots or wide panoramic images into equal vertical or horizontal tiles by number of parts or exact pixel height/width. Download locally as a ZIP archive of PNG/JPG images or a multi-page A4 PDF with zero uploads.',
+  },
+  {
     path: '/image/remove-background',
     category: 'image',
     group: 'Edit',

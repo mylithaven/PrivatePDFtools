@@ -11,46 +11,20 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { ToolLayout } from '../../components/ToolLayout';
 import { formatFileSize } from '../../lib/format';
 
+import {
+  CompareTwoFilesPanel,
+  LARGE_FILE_THRESHOLD_BYTES,
+  bufferToHex,
+  formatHashError,
+} from './sha256/CompareTwoFilesPanel';
+
 export interface Sha256ToolProps {
   onBack: () => void;
 }
 
-type HashInputMode = 'file' | 'text';
+type HashInputMode = 'file' | 'text' | 'compare';
 
 const HEX_64_REGEX = /^[0-9a-f]{64}$/;
-const LARGE_FILE_THRESHOLD_BYTES = 250 * 1024 * 1024;
-
-function isMemoryError(err: unknown): boolean {
-  if (err instanceof RangeError) return true;
-  if (err && typeof err === 'object') {
-    const name = 'name' in err ? String(err.name) : '';
-    const message = 'message' in err ? String(err.message) : '';
-    return /rangeerror|quotaexceeded|memory|alloc|array\s*buffer|out of memory|oom/i.test(
-      `${name} ${message}`
-    );
-  }
-  return false;
-}
-
-function formatHashError(err: unknown, isFile: boolean): string {
-  if (isMemoryError(err)) {
-    return isFile
-      ? 'Your device ran out of memory while hashing this file. Try again on a computer or use a smaller file.'
-      : 'Your device ran out of memory while hashing this text. Try shorter text or a computer.';
-  }
-  return isFile
-    ? 'Could not hash this file. It may be too large for your device memory — try a computer.'
-    : 'Could not compute the SHA-256 hash for this text.';
-}
-
-function bufferToHex(buffer: ArrayBuffer): string {
-  const bytes = new Uint8Array(buffer);
-  const parts = new Array<string>(bytes.length);
-  for (let i = 0; i < bytes.length; i += 1) {
-    parts[i] = bytes[i].toString(16).padStart(2, '0');
-  }
-  return parts.join('');
-}
 
 export function Sha256Tool({ onBack }: Sha256ToolProps) {
   const [mode, setMode] = useState<HashInputMode>('file');
@@ -64,6 +38,8 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [confirmedLargeFile, setConfirmedLargeFile] = useState(false);
+  const [compareHasFiles, setCompareHasFiles] = useState(false);
+  const [compareResetSignal, setCompareResetSignal] = useState(0);
 
   const selectedFile = files[0] ?? null;
   const isLargeFile =
@@ -121,6 +97,11 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
         } finally {
           if (!cancelled) setComputing(false);
         }
+        return;
+      }
+
+      if (mode === 'compare') {
+        setComputing(false);
         return;
       }
 
@@ -192,22 +173,28 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
     setError(null);
     setCopied(false);
     setConfirmedLargeFile(false);
+    setCompareResetSignal((n) => n + 1);
   };
+
+  const canReset =
+    mode === 'compare'
+      ? compareHasFiles
+      : Boolean(selectedFile || text || expectedHash);
 
   return (
     <ToolLayout
       title="SHA-256 Hash Generator & Verifier"
-      description="Pick a file or paste text to compute its SHA-256 checksum locally with Web Crypto (crypto.subtle.digest) and verify it against an expected hash."
+      description="Pick a file or paste text to compute its SHA-256 checksum locally with Web Crypto (crypto.subtle.digest), compare two files, or verify against an expected hash."
       onBack={onBack}
       backLabel="Privacy Tools"
-      onReset={selectedFile || text || expectedHash ? handleReset : undefined}
+      onReset={canReset ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
           {/* Mode tabs */}
           <div
             role="tablist"
             aria-label="Hash input type"
-            className="grid max-w-xs grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
+            className="grid max-w-md grid-cols-3 gap-1 rounded-[var(--radius-md)] border p-1"
             style={{
               backgroundColor: 'var(--color-bg)',
               borderColor: 'var(--color-border)',
@@ -217,6 +204,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
               [
                 { id: 'file', label: 'File' },
                 { id: 'text', label: 'Text' },
+                { id: 'compare', label: 'Compare two files' },
               ] as const
             ).map((opt) => {
               const active = mode === opt.id;
@@ -230,7 +218,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                     setMode(opt.id);
                     setCopied(false);
                   }}
-                  className="min-h-[40px] rounded-[var(--radius-sm)] px-3 text-[var(--text-sm)] font-medium transition-colors"
+                  className="min-h-[40px] rounded-[var(--radius-sm)] px-2 text-[var(--text-xs)] font-medium transition-colors sm:px-3 sm:text-[var(--text-sm)]"
                   style={{
                     backgroundColor: active ? 'var(--color-surface)' : 'transparent',
                     color: active ? 'var(--color-text)' : 'var(--color-text-muted)',
@@ -243,7 +231,14 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
             })}
           </div>
 
-          {mode === 'file' ? (
+          {mode === 'compare' ? (
+            <CompareTwoFilesPanel
+              uppercase={uppercase}
+              onUppercaseChange={setUppercase}
+              onHasFilesChange={setCompareHasFiles}
+              resetSignal={compareResetSignal}
+            />
+          ) : mode === 'file' ? (
             <div className="space-y-[var(--space-3)]">
               <div
                 role="note"
@@ -359,9 +354,11 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
             </div>
           )}
 
-          {/* Computed SHA-256 output */}
-          <div
-            className="space-y-3 rounded-[var(--radius-lg)] border p-[var(--space-5)]"
+          {mode !== 'compare' && (
+            <>
+              {/* Computed SHA-256 output */}
+              <div
+                className="space-y-3 rounded-[var(--radius-lg)] border p-[var(--space-5)]"
             style={{
               backgroundColor: 'var(--color-surface)',
               borderColor: 'var(--color-border)',
@@ -527,6 +524,8 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
               </p>
             </div>
           </div>
+            </>
+          )}
         </div>
       }
     />

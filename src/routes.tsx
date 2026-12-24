@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type ComponentType, type LazyExoticCo
 import type { NavItemId } from './components/Navbar';
 import { lazyWithReload } from './lib/chunkReload';
 import { buildHomeJsonLd } from './lib/homeSeo';
+import { buildHubJsonLd, isHubPath } from './lib/hubSeo';
 import { type UseSeoOptions } from './lib/seo';
 import {
   SITE_URL,
@@ -13,6 +14,7 @@ import {
 } from './routeMeta';
 import {
   GUIDES_INDEX_PATH,
+  buildGuideArticleJsonLd,
   buildGuideBreadcrumbJsonLd,
   buildGuidesIndexBreadcrumbJsonLd,
   findGuideMetaByPath,
@@ -74,6 +76,9 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/image/editor': lazyWithReload(() => import('./features/image/ImageEditorTool')),
   '/image/watermark': lazyWithReload(() => import('./features/image/ImageWatermarkTool')),
   '/image/favicon': lazyWithReload(() => import('./features/image/ImageFaviconTool')),
+  '/image/id-card-merger': lazyWithReload(() => import('./features/image/IdCardMergerTool')),
+  '/image/passport-photo-sheet': lazyWithReload(() => import('./features/image/PassportPhotoSheetTool')),
+  '/image/screenshot-splitter': lazyWithReload(() => import('./features/image/ScreenshotSplitterTool')),
   '/image/remove-background': lazyWithReload(() => import('./features/image/ImageRemoveBgTool')),
   '/image/metadata': lazyWithReload(() => import('./features/image/ImageMetadataTool')),
   '/image/blur': lazyWithReload(() => import('./features/image/ImageBlurTool')),
@@ -93,10 +98,14 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/utilities/json-formatter': lazyWithReload(() => import('./features/utilities/JsonFormatterTool')),
   '/utilities/csv-json': lazyWithReload(() => import('./features/utilities/CsvJsonTool')),
   '/utilities/diff-checker': lazyWithReload(() => import('./features/utilities/DiffCheckerTool')),
+  '/utilities/jwt-decoder': lazyWithReload(() => import('./features/utilities/JwtDecoderTool')),
+  '/utilities/uuid-ulid': lazyWithReload(() => import('./features/utilities/UuidUlidTool')),
+  '/utilities/timestamp-converter': lazyWithReload(() => import('./features/utilities/TimestampConverterTool')),
   '/private/password-generator': lazyWithReload(() => import('./features/private/PasswordGeneratorTool')),
   '/private/sha256': lazyWithReload(() => import('./features/private/Sha256Tool')),
   '/private/clean-url': lazyWithReload(() => import('./features/private/CleanUrlTool')),
   '/private/lock-file': lazyWithReload(() => import('./features/private/LockFileTool')),
+  '/private/email-header': lazyWithReload(() => import('./features/private/EmailHeaderTool')),
 };
 
 // Register lazy-loaded tool pages in src/routeMeta.ts and TOOL_COMPONENTS above.
@@ -246,7 +255,10 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
       ogLocale,
       noindex: !indexable,
       alternates,
-      jsonLd: buildGuideBreadcrumbJsonLd(SITE_URL, matchedGuide),
+      jsonLd: [
+        buildGuideArticleJsonLd(SITE_URL, matchedGuide),
+        buildGuideBreadcrumbJsonLd(SITE_URL, matchedGuide),
+      ],
     };
   }
 
@@ -268,9 +280,11 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
       jsonLd:
         staticPage.path === '/' && locale === 'en'
           ? buildHomeJsonLd(SITE_URL)
-          : staticPage.path === GUIDES_INDEX_PATH
-            ? buildGuidesIndexBreadcrumbJsonLd(SITE_URL)
-            : undefined,
+          : isHubPath(staticPage.path)
+            ? buildHubJsonLd(SITE_URL, staticPage.path, locale)
+            : staticPage.path === GUIDES_INDEX_PATH
+              ? buildGuidesIndexBreadcrumbJsonLd(SITE_URL)
+              : undefined,
     };
   }
 

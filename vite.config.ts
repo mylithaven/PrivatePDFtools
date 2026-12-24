@@ -18,6 +18,7 @@ import {
 import {
   GUIDE_ENTRIES,
   GUIDES_INDEX_PATH,
+  buildGuideArticleJsonLd,
   buildGuideBreadcrumbJsonLd,
   buildGuidesIndexBreadcrumbJsonLd,
   splitGuideTextWithToolLinks,
@@ -33,14 +34,17 @@ import {
   type AlternateLink,
   type Locale,
 } from './src/i18n/seo';
+import {en} from './src/i18n/en';
 import {hi} from './src/i18n/hi';
 import {mr} from './src/i18n/mr';
+import {buildHomeJsonLd} from './src/lib/homeSeo';
 import {
-  HOME_INTRO_HEADING,
-  HOME_INTRO_PARAGRAPHS,
-  buildHomeJsonLd,
-} from './src/lib/homeSeo';
+  buildHubJsonLd,
+  getHubContent,
+  isHubPath,
+} from './src/lib/hubSeo';
 import {
+  renderHubBodyHtml,
   renderLocalizedAboutBodyHtml,
   renderLocalizedHomeBodyHtml,
   renderLocalizedPrivacyBodyHtml,
@@ -109,13 +113,6 @@ function renderPrerenderNavbar(locale: Locale): string {
     )
     .join('');
   return `<header class="prerender-header"><div class="prerender-header-inner"><a href="${escapeHtml(localizePath('/', locale))}" class="prerender-brand"><img src="/favicon.ico" alt="" width="24" height="24" class="prerender-brand-icon" /><span>Private Toolkit</span></a><nav aria-label="Primary" class="prerender-nav">${linksHtml}</nav></div></header>`;
-}
-
-function renderHomeIntroHtml(): string {
-  const paragraphs = HOME_INTRO_PARAGRAPHS.map(
-    (p) => `<p class="prerender-article-p">${escapeHtml(p)}</p>`
-  ).join('');
-  return `<section aria-labelledby="home-intro-heading" class="prerender-card prerender-card-padded"><h2 id="home-intro-heading" class="prerender-section-heading">${escapeHtml(HOME_INTRO_HEADING)}</h2>${paragraphs}</section>`;
 }
 
 function renderGuidesIndexHtml(): string {
@@ -482,7 +479,10 @@ export default defineConfig(() => {
               seoDescription: entry.seoDescription,
               staticDescription: entry.summary,
               bodyHtml: renderGuideArticleHtml(entry),
-              jsonLd: [buildGuideBreadcrumbJsonLd(SITE_URL, entry)],
+              jsonLd: [
+                buildGuideArticleJsonLd(SITE_URL, entry),
+                buildGuideBreadcrumbJsonLd(SITE_URL, entry),
+              ],
             })),
             ...TOOL_ROUTE_META.map((tool) => ({
               path: tool.path,
@@ -538,15 +538,28 @@ export default defineConfig(() => {
                           }
                         : undefined
                   : undefined;
+              const hubLocalized = isHubPath(base.path)
+                ? (() => {
+                    const hub = getHubContent(base.path, locale);
+                    return {
+                      heading: hub.heading,
+                      staticDescription: hub.intro,
+                      bodyHtml: renderHubBodyHtml(base.path, locale),
+                      jsonLd: buildHubJsonLd(SITE_URL, base.path, locale),
+                    };
+                  })()
+                : undefined;
               return {
                 ...base,
                 basePath: base.path,
                 path: localizePath(base.path, locale),
                 locale,
                 heading:
+                  hubLocalized?.heading ??
                   staticLocalized?.heading ??
                   (localizedOverride ? localizedOverride.heading : base.heading),
                 staticDescription:
+                  hubLocalized?.staticDescription ??
                   staticLocalized?.staticDescription ??
                   (localizedOverride ? localizedOverride.staticDescription : base.staticDescription),
                 seoTitle: title,
@@ -555,8 +568,16 @@ export default defineConfig(() => {
                 alternates: indexable ? hreflangAlternates : [],
                 ...(base.path === '/' && locale === 'en'
                   ? {
-                      bodyHtml: renderHomeIntroHtml(),
+                      heading: en['home.hero.title'],
+                      staticDescription: en['home.hero.subtitle'],
+                      bodyHtml: renderLocalizedHomeBodyHtml('en', en),
                       jsonLd: buildHomeJsonLd(SITE_URL),
+                    }
+                  : {}),
+                ...(hubLocalized
+                  ? {
+                      bodyHtml: hubLocalized.bodyHtml,
+                      jsonLd: hubLocalized.jsonLd,
                     }
                   : {}),
                 ...(staticLocalized

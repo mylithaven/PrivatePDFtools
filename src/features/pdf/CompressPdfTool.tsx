@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n, type TranslationKey } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import {
   compressPdf,
@@ -12,12 +13,12 @@ import {
   type CompressPdfResult,
 } from '../../services/pdfService';
 
-const DPI_OPTIONS = [
-  { value: 72, label: '72 DPI', hint: 'Smallest' },
-  { value: 100, label: '100 DPI', hint: 'Low' },
-  { value: 120, label: '120 DPI', hint: 'Balanced' },
-  { value: 150, label: '150 DPI', hint: 'Sharp' },
-  { value: 200, label: '200 DPI', hint: 'High' },
+const DPI_OPTIONS: ReadonlyArray<{ value: number; label: string; hintKey: TranslationKey }> = [
+  { value: 72, label: '72 DPI', hintKey: 'compressPdf.dpiHint.72' },
+  { value: 100, label: '100 DPI', hintKey: 'compressPdf.dpiHint.100' },
+  { value: 120, label: '120 DPI', hintKey: 'compressPdf.dpiHint.120' },
+  { value: 150, label: '150 DPI', hintKey: 'compressPdf.dpiHint.150' },
+  { value: 200, label: '200 DPI', hintKey: 'compressPdf.dpiHint.200' },
 ];
 
 export interface CompressPdfToolProps {
@@ -25,6 +26,7 @@ export interface CompressPdfToolProps {
 }
 
 export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
+  const { t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
@@ -112,7 +114,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing PDF…');
+    setStatusMessage(t('compressPdf.statusPreparing'));
 
     try {
       const output = await compressPdf(
@@ -175,10 +177,10 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
 
   return (
     <ToolLayout
-      title="Compress PDF"
-      description="Shrink image-heavy PDFs by re-rendering each page as a compressed JPEG into a new PDF."
+      title={t('compressPdf.title')}
+      description={t('compressPdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -192,7 +194,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
           >
             <AlertTriangle size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
             <p className="leading-snug">
-              <strong>Text becomes non-selectable.</strong> Pages are converted to JPEG images, so selectable text, clickable links, and vector graphics will be flattened.
+              <strong>{t('compressPdf.warningTitle')}</strong> {t('compressPdf.warningBody')}
             </p>
           </div>
 
@@ -203,8 +205,8 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={file ? t('compressPdf.dropzone.replace') : t('compressPdf.dropzone.choose')}
+            hint={t('compressPdf.dropzone.hint')}
           />
 
           {file && (
@@ -234,7 +236,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                 {!metaLoading && thumbnailUrl && (
                   <img
                     src={thumbnailUrl}
-                    alt={`First page preview of ${file.name}`}
+                    alt={`${t('compressPdf.previewAltPrefix')} ${file.name}`}
                     className="h-full w-full object-cover"
                     referrerPolicy="no-referrer"
                   />
@@ -273,7 +275,8 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                   {pageCount !== null && (
                     <>
                       {' · '}
-                      {pageCount} page{pageCount === 1 ? '' : 's'}
+                      {pageCount}{' '}
+                      {pageCount === 1 ? t('compressPdf.pageSingular') : t('compressPdf.pagePlural')}
                     </>
                   )}
                 </p>
@@ -290,7 +293,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
             <PdfPasswordPrompt
               error={passwordError}
               busy={metaLoading}
-              note="Used only in memory to unlock this file for compression."
+              note={t('compressPdf.passwordNote')}
               onSubmit={(pwd) => loadPdfMeta(file, pwd)}
             />
           )}
@@ -304,7 +307,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                 className="block font-semibold"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Resolution (DPI)
+                {t('compressPdf.dpiLabel')}
               </span>
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
                 {DPI_OPTIONS.map((option) => {
@@ -336,7 +339,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                           color: active ? 'var(--color-accent)' : 'var(--color-text-muted)',
                         }}
                       >
-                        {option.hint}
+                        {t(option.hintKey)}
                       </span>
                     </button>
                   );
@@ -347,7 +350,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
             <div className="space-y-1.5">
               <div className="flex justify-between text-[var(--text-sm)]">
                 <label htmlFor="compress-pdf-quality" className="font-semibold" style={{ color: 'var(--color-text)' }}>
-                  JPEG quality
+                  {t('compressPdf.qualityLabel')}
                 </label>
                 <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                   {quality}%
@@ -368,7 +371,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                 className="w-full accent-[var(--color-accent)]"
               />
               <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                Pages are processed one at a time to keep browser memory usage low.
+                {t('compressPdf.memoryHint')}
               </p>
             </div>
           </div>
@@ -389,7 +392,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                 outlineColor: 'var(--color-accent)',
               }}
             >
-              {isProcessing ? 'Compressing…' : 'Compress PDF'}
+              {isProcessing ? t('compressPdf.actionCompressing') : t('compressPdf.actionCompress')}
             </button>
             {isProcessing && (
               <button
@@ -404,7 +407,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                   outlineColor: 'var(--color-accent)',
                 }}
               >
-                Cancel
+                {t('compressPdf.actionCancel')}
               </button>
             )}
           </>
@@ -426,7 +429,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                 >
                   <div>
                     <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                      Original
+                      {t('compressPdf.statOriginal')}
                     </p>
                     <p
                       className="mt-0.5 font-semibold tabular-nums"
@@ -437,7 +440,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                   </div>
                   <div>
                     <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                      Result
+                      {t('compressPdf.statResult')}
                     </p>
                     <p
                       className="mt-0.5 font-semibold tabular-nums"
@@ -448,7 +451,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                   </div>
                   <div>
                     <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                      Change
+                      {t('compressPdf.statChange')}
                     </p>
                     <p
                       className="mt-0.5 font-semibold tabular-nums"
@@ -473,7 +476,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                   >
                     <AlertTriangle size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                     <p className="leading-snug">
-                      The compressed file is larger than the original (common for text-based or already-optimized PDFs). Try lowering DPI/quality, or keep your original file below.
+                      {t('compressPdf.largerWarning')}
                     </p>
                   </div>
                 )}
@@ -484,13 +487,13 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                       <DownloadButton
                         blob={result.blob}
                         filename={result.name}
-                        label="Download result anyway"
+                        label={t('compressPdf.downloadAnyway')}
                         variant="secondary"
                       />
                       <DownloadButton
                         blob={file}
                         filename={file.name}
-                        label="Download original"
+                        label={t('compressPdf.downloadOriginal')}
                         variant="primary"
                       />
                     </>
@@ -498,7 +501,7 @@ export function CompressPdfTool({ onBack }: CompressPdfToolProps) {
                     <DownloadButton
                       blob={result.blob}
                       filename={result.name}
-                      label="Download compressed PDF"
+                      label={t('compressPdf.downloadCompressed')}
                     />
                   )}
                 </div>

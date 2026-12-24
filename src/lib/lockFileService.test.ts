@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  MIN_TEXT_PBKDF2_ITERATIONS,
+  TEXT_ENVELOPE_PREFIX,
   buildLockedFileName,
   decryptFileBytes,
+  decryptTextWithPassphrase,
   encryptFileBytes,
+  encryptTextWithPassphrase,
   generateStrongFilePassword,
   isLockedFileHeader,
+  looksLikeLockedText,
   peekIsLockedFile,
   sanitizeRestoredFileName,
 } from '../services/lockFileService';
@@ -109,3 +114,55 @@ test('peekIsLockedFile detects PTLOCK01 header on File objects', async () => {
   assert.equal(await peekIsLockedFile(lockedFile), true);
   assert.equal(await peekIsLockedFile(plainFile), false);
 });
+
+test('encryptTextWithPassphrase and decryptTextWithPassphrase round-trip Unicode with >= 600k iterations and random salt/IV', async () => {
+  const secret = 'गोपनीय संदेश 🔐\nLine 2: recovery-code-9876';
+  const passphrase = 'correct horse battery staple!';
+
+  const cipherA = await encryptTextWithPassphrase(secret, passphrase);
+  const cipherB = await encryptTextWithPassphrase(secret, passphrase);
+
+  assert.ok(cipherA.startsWith(TEXT_ENVELOPE_PREFIX));
+  assert.equal(looksLikeLockedText(cipherA), true);
+  assert.equal(looksLikeLockedText('just plain text'), false);
+  assert.notEqual(cipherA, cipherB);
+
+  const envelopeBytes = Buffer.from(cipherA.slice(TEXT_ENVELOPE_PREFIX.length), 'base64');
+  const storedIterations = envelopeBytes.readUInt32BE(6);
+  assert.ok(storedIterations >= 600_000);
+  assert.equal(storedIterations, MIN_TEXT_PBKDF2_ITERATIONS);
+
+  // Decrypt line-wrapped copy to simulate email/chat wrapping
+  const wrapped = cipherA.replace(/(.{40})/g, '$1\n');
+  assert.equal(await decryptTextWithPassphrase(wrapped, passphrase), secret);
+});
+
+test('decryptTextWithPassphrase rejects wrong passphrase, tampering, invalid prefix, and low iterations', async () => {
+  const encrypted = await encryptTextWithPassphrase('Top secret note', 'MyStrongPass#1');
+
+  await assert.rejects(
+    () => decryptTextWithPassphrase(encrypted, 'WrongPass#1'),
+    (err: unknown) =>
+      typeof err === 'object' &&
+      err !== null &&
+      'code' in err &&
+      (err as { code: string }).code === 'WRONG_PASSWORD'
+  );
+
+  // Flip last byte in decoded ciphertext/tag
+  const raw = Buffer.from(encrypted.slice(TEXT_ENVELOPE_PREFIX.length), 'base64');
+  raw[raw.length - 1] ^= 0xff;
+  const tampered = `${TEXT_ENVELOPE_PREFIX}${raw.toString('base64')}`;
+  await assert.rejects(
+    () => decryptTextWithPassphrase(tampered, 'MyStrongPass#1'),
+    (err: unknown) =>
+      typeof err === 'object' &&
+      err !== null &&
+      'code' in err &&
+      (err as { code: string }).code === 'WRONG_PASSWORD'
+  );
+
+  await assert.rejects(() => decryptTextWithPassphrase('not-encrypted', 'MyStrongPass#1'));
+  await assert.rejects(() => encryptTextWithPassphrase('abc', 'pass', { iterations: 100_000 }));
+});
+
