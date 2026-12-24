@@ -178,26 +178,26 @@ export const EDIT_SECURE_PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
   },
   "/pdf/redact": {
     steps: [
-      "Choose a PDF file and navigate to the page containing sensitive information.",
+      "Choose a PDF file and navigate to the page containing sensitive details.",
       "Drag directly on the page to draw solid black redaction boxes (tap Undo or Remove selected to adjust).",
-      "Click Export redacted PDF—redacted pages are re-rendered with boxes burned in, while links, comments, and unflattened form fields are stripped from copied pages (pages with filled form values are rendered as images so those values stay visible).",
+      "Click Export redacted PDF—every page is rendered fresh as an image with black boxes burned in, removing hidden text, links, comments, and form fields.",
     ],
     privacyLines: [
-      "Pages are re-rendered locally using pdf.js and reassembled with pdf-lib in browser memory—zero uploads.",
-      "Text underneath black boxes on redacted pages is destroyed from the rendered image, and page annotations/links are stripped from copied pages so hidden pages cannot be referenced.",
+      "Every page is re-rendered locally using pdf.js and assembled into a new PDF with pdf-lib in browser memory—zero uploads.",
+      "Nothing is copied from the original PDF structure, so hidden text behind black boxes and shared resources cannot carry over into the output file.",
     ],
     faqs: [
       {
         question: "Can someone copy or recover the text behind the black boxes?",
-        answer: "No. On redacted pages, the tool re-renders the entire page as an image with the black boxes burned into the pixels, so the original text layer is completely removed.",
+        answer: "No. Every page is rendered into a fresh image with black boxes burned into the pixels, so the original text layer and shared resources are not copied into the output file.",
       },
       {
-        question: "Why is text no longer selectable on redacted pages?",
-        answer: "Flattening redacted pages to images is required to guarantee the hidden text is permanently gone. Pages without redaction boxes keep selectable text unless they have filled form values (which are flattened to images so values do not disappear), and links, comments, and unflattened form fields are removed for privacy.",
+        question: "Why is text no longer selectable on any page after redaction?",
+        answer: "Every page is flattened to an image on export—not just pages with black boxes. Copying untouched pages directly could carry over shared PDF resources or hidden content from redacted pages, and flattening also removes links, comments, and interactive form fields.",
       },
       {
         question: "Are PDFs processed safely on phones?",
-        answer: "Yes. Redacted pages are rendered and released strictly one page at a time to keep browser memory usage low.",
+        answer: "Yes. Pages are rendered and released strictly one page at a time to keep browser memory usage low. Very large PDFs may still run slowly on older phones.",
       },
     ],
   },

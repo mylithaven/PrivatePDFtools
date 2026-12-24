@@ -209,16 +209,17 @@ test('page 1 links to redacted page 2: page 2 text is nowhere in output includin
 
   assert.equal(result.pageCount, 2);
   assert.equal(result.redactedPageCount, 1);
-  assert.equal(result.untouchedPageCount, 1);
-  assert.equal(result.strippedAnnotsPageCount, 1);
+  assert.equal(result.flattenedPageCount, 1);
 
   const outputBytes = new Uint8Array(await result.blob.arrayBuffer());
   const outputDoc = await PDFDocument.load(outputBytes);
   assert.equal(outputDoc.getPageCount(), 2);
-  assert.equal(outputDoc.getPage(0).node.Annots(), undefined);
+  assert.equal(outputDoc.getPage(0).node.Annots()?.size() ?? 0, 0);
+  assert.ok(outputDoc.getPage(0).node.Resources()?.lookup(PDFName.of('XObject')));
+  assert.ok(outputDoc.getPage(1).node.Resources()?.lookup(PDFName.of('XObject')));
 
   assert.equal(await pdfContainsTextAnywhere(outputBytes, 'SECRET_PAGE_2_TOKEN_98765'), false);
-  assert.equal(await pdfContainsTextAnywhere(outputBytes, 'PUBLIC_PAGE_1_TEXT'), true);
+  assert.equal(await pdfContainsTextAnywhere(outputBytes, 'PUBLIC_PAGE_1_TEXT'), false);
 });
 
 test('filled form values on an unredacted page are rendered as an image instead of disappearing', async () => {
@@ -244,8 +245,7 @@ test('filled form values on an unredacted page are rendered as an image instead 
   );
 
   assert.equal(result.redactedPageCount, 1);
-  assert.equal(result.flattenedFormPageCount, 1);
-  assert.equal(result.untouchedPageCount, 0);
+  assert.equal(result.flattenedPageCount, 1);
 
   const outputBytes = new Uint8Array(await result.blob.arrayBuffer());
   const outputDoc = await PDFDocument.load(outputBytes);
@@ -255,7 +255,7 @@ test('filled form values on an unredacted page are rendered as an image instead 
   assert.equal(await pdfContainsTextAnywhere(outputBytes, 'SECRET_PAGE_2_HIDDEN'), false);
 });
 
-test('unfilled form fields and comment annotations on an unredacted page are stripped via copyPages', async () => {
+test('unfilled form fields and comment annotations on an unredacted page are removed when flattened', async () => {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);
 
@@ -290,14 +290,83 @@ test('unfilled form fields and comment annotations on an unredacted page are str
   );
 
   assert.equal(result.redactedPageCount, 1);
-  assert.equal(result.flattenedFormPageCount, 0);
-  assert.equal(result.untouchedPageCount, 1);
-  assert.equal(result.strippedAnnotsPageCount, 1);
+  assert.equal(result.flattenedPageCount, 1);
 
   const outputBytes = new Uint8Array(await result.blob.arrayBuffer());
   const outputDoc = await PDFDocument.load(outputBytes);
-  assert.equal(outputDoc.getPage(0).node.Annots(), undefined);
+  assert.equal(outputDoc.getPage(0).node.Annots()?.size() ?? 0, 0);
+  assert.ok(outputDoc.getPage(0).node.Resources()?.lookup(PDFName.of('XObject')));
   assert.equal(await pdfContainsTextAnywhere(outputBytes, 'SECRET_PAGE_2_DATA'), false);
   assert.equal(await pdfContainsTextAnywhere(outputBytes, 'REVIEWER_COMMENT'), false);
-  assert.equal(await pdfContainsTextAnywhere(outputBytes, 'UNFILLED_PAGE_1_TEXT'), true);
+  assert.equal(await pdfContainsTextAnywhere(outputBytes, 'UNFILLED_PAGE_1_TEXT'), false);
+});
+
+test('two pages sharing one Resources dictionary: redacted content is nowhere in saved bytes', async () => {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+
+  // Build a Form XObject carrying secret text that lives inside the shared Resources dict.
+  const secretFormStream = doc.context.flateStream(
+    'BT /F1 12 Tf 40 300 Td (SHARED_RESOURCE_SECRET_4242) Tj ET',
+    {
+      Type: 'XObject',
+      Subtype: 'Form',
+      BBox: [0, 0, 400, 400],
+      Resources: doc.context.obj({
+        Font: doc.context.obj({ F1: font.ref }),
+      }),
+    }
+  );
+  const secretFormRef = doc.context.register(secretFormStream);
+
+  // Create ONE indirect Resources dictionary shared by BOTH page 1 and page 2.
+  const sharedResourcesRef = doc.context.register(
+    doc.context.obj({
+      Font: doc.context.obj({ F1: font.ref }),
+      XObject: doc.context.obj({ SecretForm: secretFormRef }),
+    })
+  );
+
+  const page1 = doc.addPage([400, 400]);
+  page1.node.set(PDFName.of('Resources'), sharedResourcesRef);
+  page1.node.set(
+    PDFName.of('Contents'),
+    doc.context.register(doc.context.flateStream('BT /F1 14 Tf 40 350 Td (PUBLIC_SHARED_PAGE_1) Tj ET'))
+  );
+
+  const page2 = doc.addPage([400, 400]);
+  page2.node.set(PDFName.of('Resources'), sharedResourcesRef);
+  page2.node.set(
+    PDFName.of('Contents'),
+    doc.context.register(doc.context.flateStream('/SecretForm Do'))
+  );
+
+  const sourceBytes = await doc.save();
+  // Sanity check: the secret really exists in the source PDF before redaction
+  assert.equal(await pdfContainsTextAnywhere(sourceBytes, 'SHARED_RESOURCE_SECRET_4242'), true);
+
+  // Redact page 2 only; page 1 has no boxes drawn
+  const result = await exportRedactedPdf(
+    makePdfFile(sourceBytes),
+    [{ id: 'box-shared-p2', pageNumber: 2, x: 0.05, y: 0.05, width: 0.9, height: 0.9 }],
+    { dpi: 150 }
+  );
+
+  assert.equal(result.pageCount, 2);
+  assert.equal(result.redactedPageCount, 1);
+  assert.equal(result.flattenedPageCount, 1);
+
+  const outputBytes = new Uint8Array(await result.blob.arrayBuffer());
+  const outputDoc = await PDFDocument.load(outputBytes);
+  assert.equal(outputDoc.getPageCount(), 2);
+  assert.equal(outputDoc.getPage(0).node.Annots()?.size() ?? 0, 0);
+  assert.equal(outputDoc.getPage(1).node.Annots()?.size() ?? 0, 0);
+  assert.notEqual(
+    outputDoc.getPage(0).node.get(PDFName.of('Resources')),
+    outputDoc.getPage(1).node.get(PDFName.of('Resources'))
+  );
+
+  assert.equal(await pdfContainsTextAnywhere(outputBytes, 'SHARED_RESOURCE_SECRET_4242'), false);
+  assert.equal(await pdfContainsTextAnywhere(outputBytes, 'SecretForm'), false);
+  assert.equal(await pdfContainsTextAnywhere(outputBytes, 'PUBLIC_SHARED_PAGE_1'), false);
 });

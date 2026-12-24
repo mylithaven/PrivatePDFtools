@@ -54,7 +54,7 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
   return (
     <ToolLayout
       title="Redact PDF"
-      description="Draw solid black boxes over sensitive details. Redacted pages are permanently flattened to images so hidden text is really gone."
+      description="Draw solid black boxes over sensitive details. Every page is flattened to an image on export so hidden text and shared resources cannot remain."
       onBack={onBack}
       backLabel="PDF Tools"
       onReset={file || boxes.length > 0 || result ? handleReset : undefined}
@@ -71,7 +71,7 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
           >
             <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
             <p className="leading-snug">
-              <strong>Redacted pages become images (text is not selectable).</strong> Each page with black boxes is re-rendered locally with the boxes burned into the pixels so hidden text is permanently removed. On other copied pages, links, comments, and unflattened form fields will be removed for privacy (pages with filled form values are rendered as images so those values are preserved).
+              <strong>Every page becomes an image (text is no longer selectable).</strong> On export, each page is rendered fresh locally—with black boxes burned into the pixels—so hidden text, shared resources, links, comments, and form fields cannot carry over into the saved PDF. Always keep your original file.
             </p>
           </div>
 
@@ -249,11 +249,10 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
                     className="tabular-nums"
                     style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                   >
-                    {result.redactedPageCount} redacted page{result.redactedPageCount === 1 ? '' : 's'} flattened to image
-                    {result.flattenedFormPageCount > 0 &&
-                      ` · ${result.flattenedFormPageCount} form page${result.flattenedFormPageCount === 1 ? '' : 's'} flattened to keep values`}
-                    {result.untouchedPageCount > 0 &&
-                      ` · ${result.untouchedPageCount} copied page${result.untouchedPageCount === 1 ? '' : 's'} (links, comments & unflattened form fields removed)`}
+                    {result.redactedPageCount} page{result.redactedPageCount === 1 ? '' : 's'} with boxes ·{' '}
+                    {result.pageCount} total page{result.pageCount === 1 ? '' : 's'} flattened to images
+                    {result.flattenedPageCount > 0 &&
+                      ` (links, comments & form fields removed)`}
                   </p>
                 </div>
                 <DownloadButton blob={result.blob} filename={result.name} label="Download redacted PDF" />

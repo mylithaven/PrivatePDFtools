@@ -304,13 +304,13 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'Secure',
     title: 'Redact PDF',
-    description: 'Black out sensitive details permanently. Redacted pages become images; untouched pages stay as they are.',
+    description: 'Black out sensitive details permanently. Every page is flattened to an image on export so hidden text cannot remain.',
     keywords: ['redact pdf', 'black out', 'hide text', 'remove sensitive info', 'censor pdf', 'permanent redaction', 'mask'],
     seoTitle: 'Redact PDF Permanently - No Upload | Private Toolkit',
     seoDescription:
-      'Draw black redaction boxes on PDF pages locally. Redacted pages are flattened to images with boxes burned in to permanently remove hidden text.',
+      'Draw black redaction boxes on PDF pages locally. Every page is flattened to an image on export so hidden text and shared resources cannot remain.',
     staticDescription:
-      'Draw solid black boxes on PDF pages directly in your browser. On export, redacted pages are re-rendered one at a time as images with boxes burned in so hidden text is gone, while untouched pages stay unchanged.',
+      'Draw solid black boxes on PDF pages directly in your browser. On export, every page is re-rendered one at a time as a fresh image with black boxes burned in, so hidden text, shared resources, links, comments, and interactive form fields cannot carry over into the saved file. Text is no longer selectable on any page.',
   },
   {
     path: '/pdf/lock',

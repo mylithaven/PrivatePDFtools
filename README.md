@@ -56,7 +56,7 @@ See [FEATURES.md](FEATURES.md) for details and known limits.
 - **OCR supports English, Hindi and Marathi** via dedicated PDF and image OCR tools; other languages are not supported yet.
 - **Background removal works best on portraits** and may be slow on phones.
 - **QR Code Reader** relies on the browser's built-in `BarcodeDetector` API, which is not supported in every browser (for example, desktop Firefox).
-- **Redacted pages become images**, so the hidden text is truly removed and cannot be selected on those pages; untouched pages stay as they are.
+- **Redact PDF turns every page into an image**, so hidden text and shared PDF details cannot remain in the output; text is no longer selectable on any page.
 - **Very large files** may fail on older phones with little memory.
 - Some tools may keep metadata that cannot be fully cleaned from the file.
 
