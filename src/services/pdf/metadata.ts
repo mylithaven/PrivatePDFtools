@@ -5,6 +5,7 @@ import {
   loadPdfLib,
   loadPdfLibDocument,
   mapPdfJsError,
+  openPdfJsDocument,
   uint8ToPdfBlob,
   type PdfOutputFile,
 } from './loaders';
@@ -100,7 +101,7 @@ export async function readPdfMetadata(
   const pdfjs = await loadPdfJs();
   let loadingTask: ReturnType<typeof pdfjs.getDocument> | null = null;
   try {
-    loadingTask = pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), password });
+    loadingTask = openPdfJsDocument(pdfjs, new Uint8Array(bytes.slice(0)), password);
     const pdfDoc = await loadingTask.promise;
     const pageCount = pdfDoc.numPages;
     const meta = await pdfDoc.getMetadata();

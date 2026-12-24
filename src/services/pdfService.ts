@@ -1,6 +1,8 @@
 export {
+  PDFJS_WASM_URL,
   loadPdfLib,
   loadPdfJs,
+  openPdfJsDocument,
   setPdfJsLoaderForTests,
   mapPdfJsError,
   type PdfOutputFile,

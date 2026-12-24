@@ -12,7 +12,7 @@ Common English terms (`PDF`, `file`, `ZIP`, `JPEG`, `DPI`) are kept as people na
 | `mergePdf.title` | Merge PDF | PDF जोडा (Merge PDF) |
 | `mergePdf.description` | Combine multiple PDF files into one document in the order you choose. | अनेक PDF file तुम्हाला हव्या त्या क्रमाने एकाच file मध्ये जोडा. |
 | `mergePdf.dropzone.label` | Add PDF files | PDF file जोडा |
-| `mergePdf.dropzone.hint` | Tap to browse or drag and drop two or more PDFs | दोन किंवा जास्त PDF निवडण्यासाठी टॅप करा किंवा ओढून सोडा |
+| `mergePdf.dropzone.hint` | Tap to browse or drag and drop two or more PDFs | दोन किंवा जास्त PDF निवडण्यासाठी टॅप करा किंवा ड्रॅग करून सोडा |
 | `mergePdf.fileSingular` | file | file |
 | `mergePdf.filePlural` | files | file |
 | `mergePdf.pageSingular` | page | पान |
@@ -42,7 +42,7 @@ Common English terms (`PDF`, `file`, `ZIP`, `JPEG`, `DPI`) are kept as people na
 | `splitPdf.description` | Split a PDF by custom page ranges or into individual pages. Multiple outputs download as a ZIP. | कोणतीही PDF पान क्रमांकानुसार किंवा प्रत्येक पान वेगळे करून विभागा. एकापेक्षा जास्त file असल्यास ZIP डाउनलोड होते. |
 | `splitPdf.dropzone.choose` | Choose a PDF file | PDF file निवडा |
 | `splitPdf.dropzone.replace` | Replace PDF file | दुसरी PDF file निवडा |
-| `splitPdf.dropzone.hint` | Tap to browse or drag and drop a single PDF | एक PDF निवडण्यासाठी टॅप करा किंवा ओढून सोडा |
+| `splitPdf.dropzone.hint` | Tap to browse or drag and drop a single PDF | एक PDF निवडण्यासाठी टॅप करा किंवा ड्रॅग करून सोडा |
 | `splitPdf.previewAltPrefix` | First page preview of | पहिल्या पानाचा प्रिव्ह्यू: |
 | `splitPdf.pageSingular` | page | पान |
 | `splitPdf.pagePlural` | pages | पाने |

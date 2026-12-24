@@ -31,7 +31,7 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     title: 'Word & Character Counter',
     description: 'Count words and characters, convert case (UPPER, lower, Title), clean extra spaces, and check form limits.',
     keywords: ['word counter', 'character counter', 'case converter', 'uppercase', 'lowercase', 'title case', 'remove extra spaces', 'form limit'],
-    seoTitle: 'Word & Character Counter + Case Converter - No Upload',
+    seoTitle: 'Word & Character Counter | Private Toolkit',
     seoDescription:
       'Count words, characters, sentences, and paragraphs, convert case (UPPER, lower, Title), clean extra spaces, and check form limits in your browser.',
     staticDescription:
@@ -67,7 +67,7 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     title: 'Age Calculator',
     description: 'Calculate exact age in years, months, and days on any cutoff date, with an optional min/max age check for exam or job forms.',
     keywords: ['age calculator', 'age as on', 'exam age limit', 'job form age', 'dob calculator', 'leap year age', 'eligibility check'],
-    seoTitle: 'Age Calculator (Years, Months, Days) - No Upload',
+    seoTitle: 'Age Calculator (Exact Age) | Private Toolkit',
     seoDescription:
       'Calculate exact age in years, months, and days to any cutoff date locally in your browser. Handles leap years and optional min/max age checks.',
     staticDescription:
@@ -113,7 +113,7 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     title: 'CSV ↔ JSON Converter',
     description: 'Convert CSV to JSON and JSON to CSV locally with auto delimiter detection, nested flattening, table preview, and .csv/.json download.',
     keywords: ['csv to json', 'json to csv', 'csv json converter', 'tsv to json', 'csv parser', 'flatten json to csv', 'spreadsheet to json'],
-    seoTitle: 'CSV to JSON & JSON to CSV Converter - No Upload',
+    seoTitle: 'CSV & JSON Converter | Private Toolkit',
     seoDescription:
       'Convert CSV to JSON and JSON to CSV locally in your browser. Custom delimiters, quoted fields, nested flattening, preview table, and file download.',
     staticDescription:
@@ -152,7 +152,7 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     title: 'UUID / ULID Generator',
     description: 'Generate bulk RFC 4122 v4 UUIDs and sortable ULIDs locally using crypto.getRandomValues.',
     keywords: ['uuid generator', 'uuid v4', 'ulid generator', 'bulk uuid', 'random id', 'sortable id', 'crypto getrandomvalues'],
-    seoTitle: 'UUID v4 & ULID Generator (Bulk) - Free, No Upload',
+    seoTitle: 'UUID v4 & ULID Generator | Private Toolkit',
     seoDescription:
       'Generate cryptographically random RFC 4122 UUID v4 identifiers and monotonic ULIDs in bulk locally using crypto.getRandomValues with instant copy.',
     staticDescription:
@@ -165,7 +165,7 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     title: 'Timestamp Converter',
     description: 'Convert Unix timestamps (seconds or milliseconds) to dates and back across IST, UTC, and device time.',
     keywords: ['timestamp converter', 'unix timestamp', 'epoch converter', 'seconds to date', 'milliseconds to date', 'ist', 'utc'],
-    seoTitle: 'Unix Timestamp Converter (IST, UTC, Local) - Free',
+    seoTitle: 'Unix Timestamp Converter | Private Toolkit',
     seoDescription:
       'Convert Unix epoch seconds or milliseconds to readable dates and back across IST, UTC, and device time locally in your browser with zero network calls.',
     staticDescription:

@@ -100,7 +100,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Watermark Image',
     description: 'Add a text or logo watermark with position, size, opacity, and batch ZIP export.',
     keywords: ['watermark image', 'add logo', 'stamp photo', 'copyright', 'batch watermark', 'tiled watermark', 'zip'],
-    seoTitle: 'Watermark Image (Text or Logo) - Free, No Upload',
+    seoTitle: 'Watermark Image (Text & Logo) | Private Toolkit',
     seoDescription:
       'Add text or logo watermarks to single or batch images with custom position, size, opacity, and rotation. Export one file or a ZIP locally.',
     staticDescription:
@@ -113,7 +113,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Favicon Generator',
     description: 'Create 16, 32, 180, 192, and 512 px PNG favicons in a ZIP with HTML snippet.',
     keywords: ['favicon', 'favicon generator', 'app icon', 'apple touch icon', 'pwa icon', 'png icons', 'site icon', 'zip'],
-    seoTitle: 'Favicon Generator (PNG ZIP & HTML) - Free, No Upload',
+    seoTitle: 'Favicon Generator (PNG & ZIP) | Private Toolkit',
     seoDescription:
       'Generate crisp 16, 32, 180, 192, and 512 px PNG favicons from a single image packaged in a ZIP archive with a copyable HTML link snippet. Zero uploads.',
     staticDescription:
@@ -135,7 +135,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       '85.6 x 54 mm',
       'kyc copy',
     ],
-    seoTitle: 'ID Card Front & Back Merger (A4 PDF/PNG) - No Upload',
+    seoTitle: 'ID Card Front & Back Merger | Private Toolkit',
     seoDescription:
       'Place front and back photos of Aadhaar, licence, or voter ID on one A4 page (stacked or side by side) at actual card size with optional purpose text.',
     staticDescription:
@@ -158,7 +158,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'cut guides',
       'visa photo',
     ],
-    seoTitle: 'Passport Photo Sheet Maker (4×6 & A4, 300 DPI) - Free',
+    seoTitle: 'Passport Photo Sheet Maker | Private Toolkit',
     seoDescription:
       'Crop a portrait to 35×45 mm, 2×2 inch, or custom size and arrange 6, 8, or 12 copies on a 300 DPI 4×6 inch or A4 sheet with optional cut guides.',
     staticDescription:
@@ -180,7 +180,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'multi page a4 pdf',
       'carousel slicer',
     ],
-    seoTitle: 'Screenshot Splitter (ZIP & A4 PDF) - Free, No Upload',
+    seoTitle: 'Screenshot Splitter (ZIP/PDF) | Private Toolkit',
     seoDescription:
       'Split a tall screenshot or wide image into equal tiles by number of parts or pixel height. Download locally as a ZIP of PNG/JPG images or a multi-page A4 PDF.',
     staticDescription:
@@ -193,7 +193,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Remove Background',
     description: 'Cut out backgrounds from portraits locally with AI (transparent PNG). Best for people and portraits.',
     keywords: ['remove background', 'cutout', 'transparent background', 'portrait cutout', 'bg remover', 'modnet', 'png'],
-    seoTitle: 'Remove Portrait Background - Local AI, No Upload',
+    seoTitle: 'Remove Portrait Background | Private Toolkit',
     seoDescription:
       'Remove portrait backgrounds locally in your browser using MODNet (WebGPU/WASM) with no uploads or CDNs. Preview and download a transparent PNG.',
     staticDescription:
@@ -294,7 +294,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'हिंदी इमेज से टेक्स्ट',
       'ocr',
     ],
-    seoTitle: 'Hindi Image to Text (हिन्दी OCR) - Free, No Upload',
+    seoTitle: 'Hindi Image OCR (हिन्दी) | Private Toolkit',
     seoDescription:
       'Extract Hindi (हिन्दी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
     staticDescription:
@@ -316,7 +316,7 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'मराठी इमेज टू टेक्स्ट',
       'ocr',
     ],
-    seoTitle: 'Marathi Image to Text (मराठी OCR) - Free, No Upload',
+    seoTitle: 'Marathi Image OCR (मराठी) | Private Toolkit',
     seoDescription:
       'Extract Marathi (मराठी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
     staticDescription:

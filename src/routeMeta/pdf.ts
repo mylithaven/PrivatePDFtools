@@ -10,7 +10,7 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     keywords: ['combine', 'join', 'put together', 'bind', 'append', 'multiple pdfs', 'merge'],
     seoTitle: 'Merge PDF Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Combine multiple PDF files into one document and arrange their order directly in your browser. Free, fast, and 100% private.',
+      'Combine multiple PDF files into one document and arrange their order directly in your browser. Free and fast. Your file stays on your device.',
     staticDescription:
       'Combine multiple PDF documents into a single file and drag or move them into order before saving. Everything runs locally in your browser with no file uploads.',
     hi: {
@@ -115,7 +115,7 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     keywords: ['rearrange', 'sort pages', 'swap pages', 'move pages', 'change page order', 'organize'],
     seoTitle: 'Reorder PDF Pages Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Drag and move PDF pages into the exact order you want directly in your browser. Free, fast, and 100% private with no uploads.',
+      'Drag and move PDF pages into the exact order you want directly in your browser. Free and fast. Your file stays on your device.',
     staticDescription:
       'Drag page previews or use arrow buttons to move PDF pages into the exact sequence you want. Changes stay on your device from start to finish.',
   },
@@ -378,11 +378,11 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Scanned PDF to Text (OCR)',
     description: 'Read and copy English text from scanned or photo-based PDFs.',
     keywords: ['ocr', 'scanned pdf', 'read scan', 'photo pdf to text', 'recognize text', 'english ocr'],
-    seoTitle: 'Scanned PDF to Text (English OCR) - Free, No Upload',
+    seoTitle: 'Scanned PDF to Text (English OCR) | Private Toolkit',
     seoDescription:
       'Read and copy English text from scanned PDFs page by page locally using bundled Tesseract.js OCR with zero uploads.',
     staticDescription:
-      'Read scanned PDF pages one at a time and recognize English text locally in your browser. Copy the combined text or download it as a .txt file with zero uploads.',
+      'Read scanned PDF pages one at a time and recognise English text locally in your browser. Copy the combined text or download it as a .txt file with zero uploads.',
     hi: {
       heading: 'स्कैन PDF से text निकालें (OCR)',
       staticDescription:
@@ -409,11 +409,11 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'हिंदी पीडीएफ',
       'ocr',
     ],
-    seoTitle: 'Hindi PDF OCR (हिन्दी PDF to Text) - Free, No Upload',
+    seoTitle: 'Hindi PDF OCR (हिन्दी) | Private Toolkit',
     seoDescription:
       'Extract Hindi (हिन्दी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
     staticDescription:
-      'Render scanned Hindi PDF pages one at a time and recognize Devanagari (हिन्दी) text locally inside your browser. Copy the extracted Hindi text or download it as a .txt file without uploading your document.',
+      'Render scanned Hindi PDF pages one at a time and recognise Devanagari (हिन्दी) text locally inside your browser. Copy the extracted Hindi text or download it as a .txt file without uploading your document.',
     hi: {
       heading: 'हिन्दी PDF OCR (स्कैन PDF से text)',
       staticDescription:
@@ -440,11 +440,11 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'मराठी पीडीएफ',
       'ocr',
     ],
-    seoTitle: 'Marathi PDF OCR (मराठी PDF to Text) - Free, No Upload',
+    seoTitle: 'Marathi PDF OCR (मराठी) | Private Toolkit',
     seoDescription:
       'Extract Marathi (मराठी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
     staticDescription:
-      'Render scanned Marathi PDF pages one at a time and recognize Devanagari (मराठी) text locally inside your browser. Copy the extracted Marathi text or download it as a .txt file without uploading your document.',
+      'Render scanned Marathi PDF pages one at a time and recognise Devanagari (मराठी) text locally inside your browser. Copy the extracted Marathi text or download it as a .txt file without uploading your document.',
     hi: {
       heading: 'मराठी PDF OCR (स्कैन PDF से text)',
       staticDescription:
@@ -467,7 +467,7 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     seoDescription:
       'Convert typed text or uploaded .txt files into a clean paginated A4 or Letter PDF locally in your browser with no uploads.',
     staticDescription:
-      'Turn pasted plain text or a .txt file into a cleanly formatted A4 or Letter PDF with customizable font size and margins. Generated directly inside your browser.',
+      'Turn pasted plain text or a .txt file into a cleanly formatted A4 or Letter PDF with customisable font size and margins. Generated directly inside your browser.',
   },
   {
     path: '/pdf/metadata',

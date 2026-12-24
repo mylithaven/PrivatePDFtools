@@ -1,3 +1,4 @@
+import { randomIdSuffix } from '../../../lib/random';
 import type { SignInkColor } from '../../../services/signPdfService';
 
 export interface StrokePoint {
@@ -25,7 +26,7 @@ export const STROKE_WIDTHS: Array<{ value: number; label: string }> = [
 ];
 
 export function createSignItemId(prefix: string): string {
-  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return `${prefix}-${Date.now()}-${randomIdSuffix(6)}`;
 }
 
 export function formatTodayDate(): string {

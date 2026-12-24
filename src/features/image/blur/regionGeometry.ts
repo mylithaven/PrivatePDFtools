@@ -7,6 +7,7 @@ import {
   moveNormalizedRect,
   pointerDeltaToStageFrac,
 } from '../../../components/regionEditor/geometry';
+import { randomIdSuffix } from '../../../lib/random';
 import type { BlurEffectMode, BlurRegion } from '../../../services/blurImageService';
 import { MAX_PREVIEW_DIM, MIN_BOX_FRAC, MOVE_THRESHOLD_FRAC } from './constants';
 import type { DraftBox } from './types';
@@ -14,7 +15,7 @@ import type { DraftBox } from './types';
 export { clampUnit, clientPointToStageFrac, draftBoxToRect, pointerDeltaToStageFrac };
 
 export function createRegionId(): string {
-  return `blur-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return `blur-${Date.now()}-${randomIdSuffix(6)}`;
 }
 
 export function hasSignificantMove(dx: number, dy: number): boolean {

@@ -5,6 +5,7 @@ import {
   loadPdfJs,
   loadPdfLib,
   mapPdfJsError,
+  openPdfJsDocument,
   uint8ToPdfBlob,
   type PdfOutputFile,
 } from './loaders';
@@ -179,9 +180,7 @@ export async function pdfToImages(
     const buffer = await file.arrayBuffer();
     const data = new Uint8Array(buffer);
 
-    loadingTask = pdfjs.getDocument(
-      options.password ? { data, password: options.password } : { data }
-    );
+    loadingTask = openPdfJsDocument(pdfjs, data, options.password);
     const pdfDoc = await loadingTask.promise;
     const totalPages = pdfDoc.numPages;
     const baseName = getBaseName(file.name, { extension: '.pdf', fallback: 'document' });

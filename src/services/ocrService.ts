@@ -1,5 +1,5 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
-import { loadPdfJs, mapPdfJsError } from './pdfService';
+import { loadPdfJs, mapPdfJsError, openPdfJsDocument } from './pdfService';
 
 export type OcrLanguage = 'eng' | 'hin' | 'mar';
 
@@ -246,9 +246,7 @@ export async function runScannedPdfOcr(
 
     const buffer = await file.arrayBuffer();
     const data = new Uint8Array(buffer);
-    loadingTask = pdfjs.getDocument(
-      options.password ? { data, password: options.password } : { data }
-    );
+    loadingTask = openPdfJsDocument(pdfjs, data, options.password);
     const pdfDoc = await loadingTask.promise;
 
     if (aborted || options.signal?.aborted) {

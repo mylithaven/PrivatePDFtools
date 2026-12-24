@@ -4,6 +4,7 @@ import {
   loadPdfJs,
   loadPdfLib,
   mapPdfJsError,
+  openPdfJsDocument,
   uint8ToPdfBlob,
   type PdfOutputFile,
 } from './loaders';
@@ -41,9 +42,7 @@ export async function compressPdf(
     const buffer = await file.arrayBuffer();
     const data = new Uint8Array(buffer);
 
-    loadingTask = pdfjs.getDocument(
-      options.password ? { data, password: options.password } : { data }
-    );
+    loadingTask = openPdfJsDocument(pdfjs, data, options.password);
     const sourceDoc = await loadingTask.promise;
     const totalPages = sourceDoc.numPages;
 

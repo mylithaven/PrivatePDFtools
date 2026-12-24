@@ -1,6 +1,12 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
 import { getBaseName } from '../lib/fileNames';
-import { loadPdfJs, loadPdfLib, mapPdfJsError, type PdfOutputFile } from './pdfService';
+import {
+  loadPdfJs,
+  loadPdfLib,
+  mapPdfJsError,
+  openPdfJsDocument,
+  type PdfOutputFile,
+} from './pdfService';
 
 export interface RedactionBox {
   id: string;
@@ -55,7 +61,7 @@ export async function renderPdfPageForRedaction(
     const buffer = await file.arrayBuffer();
     const data = new Uint8Array(buffer);
 
-    loadingTask = pdfjs.getDocument(password ? { data, password } : { data });
+    loadingTask = openPdfJsDocument(pdfjs, data, password);
     const pdfDoc = await loadingTask.promise;
     const pageCount = pdfDoc.numPages;
     const safePage = Math.max(1, Math.min(pageCount, Math.round(pageNumber)));
@@ -222,11 +228,7 @@ export async function exportRedactedPdf(
 
     const rawBuffer = await file.arrayBuffer();
 
-    loadingTask = pdfjs.getDocument(
-      options.password
-        ? { data: new Uint8Array(rawBuffer), password: options.password }
-        : { data: new Uint8Array(rawBuffer) }
-    );
+    loadingTask = openPdfJsDocument(pdfjs, new Uint8Array(rawBuffer), options.password);
     const pdfJsDoc = await loadingTask.promise;
     const totalPages = pdfJsDoc.numPages;
 

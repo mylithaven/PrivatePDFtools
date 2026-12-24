@@ -8,6 +8,7 @@ import {
   type DraftBox,
   type NormalizedRect,
 } from '../../../components/regionEditor/geometry';
+import { randomIdSuffix } from '../../../lib/random';
 import type { RedactDpi, RedactionBox } from '../../../services/redactPdfService';
 
 export const DPI_OPTIONS: RedactDpi[] = [150, 200, 300];
@@ -30,7 +31,7 @@ export interface PageRedactionSummary {
 }
 
 export function createBoxId(): string {
-  return `redact-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  return `redact-${Date.now()}-${randomIdSuffix(6)}`;
 }
 
 export function finalizeDraftBox(

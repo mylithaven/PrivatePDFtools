@@ -21,7 +21,7 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     title: 'SHA-256 Hash Generator & Verifier',
     description: 'Compute SHA-256 hashes for files or text, compare two files side by side, or verify against an expected hash locally.',
     keywords: ['sha256', 'sha-256', 'hash', 'checksum', 'verify hash', 'file hash', 'compare two files', 'identical files', 'crypto subtle digest', 'integrity check'],
-    seoTitle: 'SHA-256 Hash Generator, Verifier & File Compare',
+    seoTitle: 'SHA-256 Hash & File Compare | Private Toolkit',
     seoDescription:
       'Calculate SHA-256 hashes locally, compare two files to see if they are identical or different, or verify against an expected checksum. Zero uploads.',
     staticDescription:
@@ -34,7 +34,7 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     title: 'Clean URL (Remove Tracking)',
     description: 'Paste a link and strip tracking parameters (utm_*, fbclid, gclid, msclkid, igshid, mc_cid, mc_eid) as plain text—never opens or fetches the link.',
     keywords: ['clean url', 'remove tracking', 'utm remover', 'fbclid', 'gclid', 'msclkid', 'igshid', 'mc_cid', 'mc_eid', 'strip tracking params', 'link cleaner'],
-    seoTitle: 'Clean URL – Remove Tracking Params (utm, fbclid, gclid)',
+    seoTitle: 'Clean URL – Remove Tracking | Private Toolkit',
     seoDescription:
       'Strip utm_*, fbclid, gclid, msclkid, igshid, and other tracking params from links as plain text in your browser. Shortened links unsupported.',
     staticDescription:
@@ -73,7 +73,7 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     path: '/private/email-header',
     category: 'private',
     group: 'Privacy Tools',
-    title: 'Email Header Analyzer',
+    title: 'Email Header Analyser',
     description: 'Paste headers or open a .eml file locally to view Received hops, sender fields, and recorded SPF/DKIM/DMARC results.',
     keywords: [
       'email header analyzer',
@@ -85,7 +85,7 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
       'return-path',
       'reply-to mismatch',
     ],
-    seoTitle: 'Email Header Analyzer (.eml, SPF/DKIM/DMARC) - Free',
+    seoTitle: 'Email Header Analyser | Private Toolkit',
     seoDescription:
       'Inspect pasted email headers or local .eml files for Received hops in order, From/Reply-To/Return-Path, and recorded SPF/DKIM/DMARC results. Zero uploads.',
     staticDescription:

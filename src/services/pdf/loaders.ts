@@ -43,6 +43,20 @@ export async function loadPdfJs(): Promise<typeof import('pdfjs-dist')> {
   return pdfJsPromise;
 }
 
+export const PDFJS_WASM_URL = '/pdfjs-wasm/';
+
+export function openPdfJsDocument(
+  pdfjs: typeof import('pdfjs-dist'),
+  data: Uint8Array,
+  password?: string
+): ReturnType<typeof import('pdfjs-dist').getDocument> {
+  return pdfjs.getDocument(
+    password
+      ? { data, password, wasmUrl: PDFJS_WASM_URL }
+      : { data, wasmUrl: PDFJS_WASM_URL }
+  );
+}
+
 export function setPdfJsLoaderForTests(
   loader: (() => Promise<typeof import('pdfjs-dist')>) | null
 ): void {
@@ -101,7 +115,7 @@ export async function loadPdfLibDocument(
   let loadingTask: ReturnType<typeof pdfjs.getDocument> | null = null;
 
   try {
-    loadingTask = pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), password });
+    loadingTask = openPdfJsDocument(pdfjs, new Uint8Array(bytes.slice(0)), password);
     const pdfDoc = await loadingTask.promise;
     const totalPages = pdfDoc.numPages;
     const unlockedDoc = await PDFDocument.create();

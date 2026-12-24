@@ -26,14 +26,35 @@ type WorkerOutMessage =
     }
   | { type: 'error'; id: number; message: string; isOutOfMemory: boolean };
 
+type TransformersModule = typeof import('@huggingface/transformers');
+type LoadedModel = Awaited<ReturnType<TransformersModule['AutoModel']['from_pretrained']>>;
+type LoadedProcessor = Awaited<ReturnType<TransformersModule['AutoProcessor']['from_pretrained']>>;
+
+interface OutputTensorLike {
+  data?: unknown;
+  dims?: unknown;
+}
+
 interface LoadedPipeline {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  model: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  processor: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  RawImage: any;
+  model: LoadedModel;
+  processor: LoadedProcessor;
+  RawImage: TransformersModule['RawImage'];
   deviceUsed: LocalOrtDevice;
+}
+
+function isOutputTensorLike(value: unknown): value is OutputTensorLike {
+  return typeof value === 'object' && value !== null;
+}
+
+function isNumericMatteArray(
+  value: unknown
+): value is Float32Array | Float64Array | Uint8Array | Uint8ClampedArray {
+  return (
+    value instanceof Float32Array ||
+    value instanceof Float64Array ||
+    value instanceof Uint8Array ||
+    value instanceof Uint8ClampedArray
+  );
 }
 
 let cachedPipeline: LoadedPipeline | null = null;
@@ -217,21 +238,23 @@ self.onmessage = (event: MessageEvent<RunMessage>) => {
       const inputs = await processor(rawImage);
 
       report(72, 'Removing background locally…');
-      const outputDict = await model({ input: inputs.pixel_values });
-      const outputTensor =
-        outputDict.output ?? Object.values(outputDict)[0];
+      const outputDict = (await model({ input: inputs.pixel_values })) as Record<string, unknown>;
+      const rawOutput = outputDict.output ?? Object.values(outputDict)[0];
 
-      if (!outputTensor || !outputTensor.data || !outputTensor.dims) {
+      if (!isOutputTensorLike(rawOutput) || !rawOutput.data || !Array.isArray(rawOutput.dims)) {
         throw new Error('Model returned an unexpected output format.');
       }
 
+      if (!isNumericMatteArray(rawOutput.data)) {
+        throw new Error('Model returned an unsupported alpha matte type.');
+      }
+
       report(90, 'Applying transparent mask…');
-      const dims = outputTensor.dims as number[];
+      const dims = rawOutput.dims.map(Number);
       const srcH = dims[dims.length - 2];
       const srcW = dims[dims.length - 1];
-      const matteData = outputTensor.data as Float32Array | Float64Array | Uint8Array;
 
-      applyAlphaMatte(rgba, width, height, matteData, srcW, srcH);
+      applyAlphaMatte(rgba, width, height, rawOutput.data, srcW, srcH);
 
       report(98, 'Finalizing transparent PNG…');
       postOut(

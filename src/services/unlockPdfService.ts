@@ -1,5 +1,6 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
 import { getBaseName } from '../lib/fileNames';
+import { randomIdSuffix } from '../lib/random';
 import { loadPdfLib, type PdfOutputFile } from './pdfService';
 import {
   loadQpdfAssets,
@@ -41,7 +42,7 @@ export async function unlockPdfWithQpdf(
   }
 
   const inputBytes = new Uint8Array(await file.arrayBuffer());
-  const runId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const runId = `${Date.now()}-${randomIdSuffix(6)}`;
   const inPath = `/in-${runId}.pdf`;
   const outPath = `/out-${runId}.pdf`;
 

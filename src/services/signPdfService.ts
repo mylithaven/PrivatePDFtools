@@ -1,6 +1,12 @@
 import { ToolkitError, normalizeError } from '../lib/errors';
 import { getBaseName } from '../lib/fileNames';
-import { loadPdfJs, loadPdfLib, mapPdfJsError, type PdfOutputFile } from './pdfService';
+import {
+  loadPdfJs,
+  loadPdfLib,
+  mapPdfJsError,
+  openPdfJsDocument,
+  type PdfOutputFile,
+} from './pdfService';
 
 export type SignInkColor = 'black' | 'blue' | 'red' | 'gray';
 
@@ -135,7 +141,7 @@ async function loadUnlockedPdfDocument(
   const pdfjs = await loadPdfJs();
   let loadingTask: ReturnType<typeof pdfjs.getDocument> | null = null;
   try {
-    loadingTask = pdfjs.getDocument({ data: new Uint8Array(bytes.slice(0)), password });
+    loadingTask = openPdfJsDocument(pdfjs, new Uint8Array(bytes.slice(0)), password);
     const pdfDoc = await loadingTask.promise;
     const totalPages = pdfDoc.numPages;
     const unlockedDoc = await PDFDocument.create();
@@ -218,7 +224,7 @@ export async function renderPdfPageForSigning(
     const buffer = await file.arrayBuffer();
     const data = new Uint8Array(buffer);
 
-    loadingTask = pdfjs.getDocument(password ? { data, password } : { data });
+    loadingTask = openPdfJsDocument(pdfjs, data, password);
     const pdfDoc = await loadingTask.promise;
     const pageCount = pdfDoc.numPages;
     const safePage = Math.max(1, Math.min(pageCount, Math.round(pageNumber)));

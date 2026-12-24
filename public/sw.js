@@ -63,20 +63,23 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname === '/sw.js') return;
 
-  // Large local ML model & ONNX Runtime assets live in a dedicated cache
-  // ("toolkit-models-v1") and are cached on first use.
+  // Large local OCR assets live in "toolkit-ocr-v1" and are saved only by the
+  // "Make OCR available offline" button. Read if cached; never store here.
+  if (url.pathname.startsWith('/tesseract/')) {
+    event.respondWith(
+      caches.open('toolkit-ocr-v1').then((cache) =>
+        cache.match(request).then((cached) => cached || fetch(request))
+      )
+    );
+    return;
+  }
+
+  // Large local ML model & ONNX Runtime assets live in "toolkit-models-v1" and are
+  // saved only by the "Download model" button. Read if cached; never store here.
   if (url.pathname.startsWith('/models/') || url.pathname.startsWith('/ort/')) {
     event.respondWith(
       caches.open('toolkit-models-v1').then((cache) =>
-        cache.match(request).then((cached) => {
-          if (cached) return cached;
-          return fetch(request).then((response) => {
-            if (response.ok && response.type === 'basic') {
-              cache.put(request, response.clone());
-            }
-            return response;
-          });
-        })
+        cache.match(request).then((cached) => cached || fetch(request))
       )
     );
     return;
@@ -112,7 +115,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Static assets, lazy tool chunks, workers, and WASM: cache-first in CACHE_NAME,
-  // falling back to other caches (e.g. toolkit-ocr-v1) and caching on first use.
+  // caching on first use. (/tesseract/, /models/, and /ort/ are handled above.)
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
       cache.match(request).then((cached) => {

@@ -6,6 +6,7 @@ import {
   loadPdfLib,
   loadPdfLibDocument,
   mapPdfJsError,
+  openPdfJsDocument,
   uint8ToPdfBlob,
   type PdfOutputFile,
 } from './loaders';
@@ -32,7 +33,7 @@ export async function renderPdfFirstPageThumbnail(
     const buffer = await file.arrayBuffer();
     const data = new Uint8Array(buffer);
 
-    loadingTask = pdfjs.getDocument(password ? { data, password } : { data });
+    loadingTask = openPdfJsDocument(pdfjs, data, password);
     const pdfDoc = await loadingTask.promise;
 
     const pageCount = pdfDoc.numPages;
@@ -103,9 +104,7 @@ export async function renderPdfPageThumbnails(
     const buffer = await file.arrayBuffer();
     const data = new Uint8Array(buffer);
 
-    loadingTask = pdfjs.getDocument(
-      options.password ? { data, password: options.password } : { data }
-    );
+    loadingTask = openPdfJsDocument(pdfjs, data, options.password);
     const pdfDoc = await loadingTask.promise;
     const total = pdfDoc.numPages;
     const thumbnails: PdfPageThumbnail[] = [];

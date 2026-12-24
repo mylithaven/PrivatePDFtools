@@ -85,7 +85,7 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
   {
     path: '/about',
     heading: 'About Private Toolkit',
-    seoTitle: 'About | Private Toolkit',
+    seoTitle: 'About Our Local Tools | Private Toolkit',
     seoDescription:
       'What Private Toolkit is, how local in-browser processing works in 3 steps, what is not supported, and how to get in touch.',
     staticDescription:

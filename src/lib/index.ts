@@ -1,4 +1,5 @@
 export { formatFileSize } from './format';
+export { randomIdSuffix } from './random';
 export {
   ToolkitError,
   getFriendlyErrorMessage,

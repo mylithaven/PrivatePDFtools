@@ -48,9 +48,9 @@ export function reloadOnceForChunkError(): boolean {
  * Wraps React.lazy so a failed dynamic import triggers one guarded page reload
  * before bubbling up to ErrorBoundary if it still fails.
  */
-export function lazyWithReload<T extends ComponentType<any>>(
-  importer: () => Promise<{ default: T }>
-): LazyExoticComponent<T> {
+export function lazyWithReload<P extends object = Record<string, never>>(
+  importer: () => Promise<{ default: ComponentType<P> }>
+): LazyExoticComponent<ComponentType<P>> {
   return lazy(() =>
     importer()
       .then((mod) => {
@@ -59,7 +59,7 @@ export function lazyWithReload<T extends ComponentType<any>>(
       })
       .catch((error: unknown) => {
         if (reloadOnceForChunkError()) {
-          return new Promise<{ default: T }>(() => {});
+          return new Promise<{ default: ComponentType<P> }>(() => {});
         }
         throw error;
       })

@@ -10,9 +10,9 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     keywords: ['qr code', 'qr generator', 'make qr code', 'create qr', 'url to qr', 'text to qr', 'barcode'],
     seoTitle: 'QR Code Generator Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Generate PNG QR codes from text or URLs locally in your browser with qrcode. Customize size, colors, margin, and error correction. No uploads.',
+      'Generate PNG QR codes from text or URLs locally in your browser with qrcode. Customise size, colours, margin, and error correction. No uploads.',
     staticDescription:
-      'Create PNG QR codes from any URL or text locally in your browser with customizable size, colors, quiet margin, and error correction. No uploads or tracking redirects.',
+      'Create PNG QR codes from any URL or text locally in your browser with customisable size, colours, quiet margin, and error correction. No uploads or tracking redirects.',
     hi: {
       heading: 'QR कोड बनाएँ',
       staticDescription:
@@ -80,7 +80,7 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     title: 'Contact QR Code Generator (vCard)',
     description: 'Create a vCard QR code with name, phone, email, and address.',
     keywords: ['contact qr', 'vcard qr', 'vcard qr code generator', 'business card qr', 'digital contact qr', 'save contact qr'],
-    seoTitle: 'Contact (vCard) QR Code Generator - Free, No Upload',
+    seoTitle: 'Contact (vCard) QR Generator | Private Toolkit',
     seoDescription:
       'Create a standard vCard 3.0 contact QR code (PNG) with name, phone, email, and address directly in your browser. No uploads or tracking redirects.',
     staticDescription:
@@ -93,7 +93,7 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     title: 'Barcode Generator (Code 128 & EAN-13)',
     description: 'Create Code 128 and EAN-13 barcodes with check-digit validation and download as PNG or SVG.',
     keywords: ['barcode generator', 'code 128', 'code128', 'ean 13', 'ean-13', 'ean13', 'barcode svg', 'barcode png', 'check digit'],
-    seoTitle: 'Barcode Generator (Code 128 & EAN-13) - No Upload',
+    seoTitle: 'Barcode Generator (EAN/128) | Private Toolkit',
     seoDescription:
       'Generate Code 128 and EAN-13 barcodes locally with check-digit validation and PNG/SVG download. Does not provide a registered GS1 product number.',
     staticDescription:

@@ -1,5 +1,5 @@
 import { ToolkitError, normalizeError } from '../../lib/errors';
-import { loadPdfJs, mapPdfJsError } from './loaders';
+import { loadPdfJs, mapPdfJsError, openPdfJsDocument } from './loaders';
 
 export interface PdfTextPage {
   pageNumber: number;
@@ -36,9 +36,7 @@ export async function extractTextFromPdf(
     const buffer = await file.arrayBuffer();
     const data = new Uint8Array(buffer);
 
-    loadingTask = pdfjs.getDocument(
-      options.password ? { data, password: options.password } : { data }
-    );
+    loadingTask = openPdfJsDocument(pdfjs, data, options.password);
     const pdfDoc = await loadingTask.promise;
     const totalPages = pdfDoc.numPages;
     const pages: PdfTextPage[] = [];
