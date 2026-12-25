@@ -18,7 +18,7 @@ This is a small project. We will try to reply within 3 days and fix serious priv
 We will thank you in the release notes if you want.
 
 ## What is not supported
-- Adding passwords to PDFs (not offered).
+- Recovering or bypassing forgotten PDF passwords (Lock PDF supports adding a 256-bit AES password, and Unlock PDF requires knowing the existing password).
 - Files processed on a device that has malware or a harmful browser extension. We cannot protect against that.
 
 ## Our checks

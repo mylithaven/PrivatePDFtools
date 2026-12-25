@@ -25,7 +25,7 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 - Redact (permanently hide) content
 - View and clear metadata
 - Compress PDF
-- Unlock a PDF when you know its password (keeps text selectable)
+- Lock a PDF with a 256-bit AES password, or unlock one when you know its password (keeps text selectable)
 - Text to PDF, PDF to text, PDF to images, images to PDF
 - OCR for scanned PDFs (English, Hindi and Marathi as separate tools)
 
@@ -52,7 +52,7 @@ See [FEATURES.md](FEATURES.md) for details and known limits.
 - **Word to PDF and Markdown to PDF are basic.** Complex layouts, fonts, headers and footers may look different.
 - **PDF to Word keeps text only.** Layout and images are not kept.
 - **PowerPoint or Excel to PDF is not supported.** Doing it properly would need uploading your file to a server, which this project does not do.
-- **Adding a password to a PDF is not supported** in the browser version.
+- **Forgotten PDF passwords cannot be recovered or bypassed.** Lock PDF adds a 256-bit AES password and Unlock PDF removes an existing password when you know it (keeping text selectable), but passwords are never saved.
 - **OCR supports English, Hindi and Marathi** via dedicated PDF and image OCR tools; other languages are not supported yet.
 - **Background removal works best on portraits** and may be slow on phones.
 - **QR Code Reader** relies on the browser's built-in `BarcodeDetector` API, which is not supported in every browser (for example, desktop Firefox).
@@ -86,7 +86,7 @@ If you find anything different, please open an issue.
 
 - React, TypeScript, Vite, Tailwind CSS
 - [pdf-lib](https://pdf-lib.js.org/) and [PDF.js](https://mozilla.github.io/pdf.js/) for PDF work
-- [qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) for unlocking PDFs
+- [qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) for locking and unlocking PDFs
 - [Tesseract.js](https://tesseract.projectnaptha.com/) for OCR
 - [Transformers.js](https://github.com/huggingface/transformers.js) with the MODNet model for background removal
 - [mammoth](https://github.com/mwilliamson/mammoth.js) and [docx](https://docx.js.org/) for Word files

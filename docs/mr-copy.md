@@ -112,7 +112,7 @@ Simple, everyday Marathi (not heavy or Sanskritised) for **navbar**, **footer**,
 | Key | English | Marathi (Devanagari) |
 | --- | --- | --- |
 | `home.privacy.title` | Private by design | सुरुवातीपासूनच प्रायव्हेट |
-| `home.privacy.body` | Every PDF and image tool runs directly in your browser memory. Nothing is uploaded to a server, stored in a database, or tracked. | प्रत्येक PDF आणि फोटो टूल थेट तुमच्या ब्राउझरच्या मेमरीमध्ये चालतो. काहीही सर्व्हरवर अपलोड होत नाही, डेटाबेसमध्ये सेव्ह होत नाही किंवा ट्रॅक होत नाही. |
+| `home.privacy.body` | Every PDF and image tool runs directly in your browser memory. Nothing is uploaded to a server, stored in a database, or tracked. | प्रत्येक PDF आणि फोटो टूल थेट तुमच्या ब्राउझरच्या मेमरीमध्ये चालतं. काहीही सर्व्हरवर अपलोड होत नाही, डेटाबेसमध्ये सेव्ह होत नाही किंवा ट्रॅक होत नाही. |
 | `home.privacy.readMore` | Read more | अधिक वाचा |
 
 ### Frequently asked questions
@@ -125,9 +125,9 @@ Simple, everyday Marathi (not heavy or Sanskritised) for **navbar**, **footer**,
 | `home.faq.q2.question` | Do I need an account or subscription to use these tools? | हे टूल्स वापरण्यासाठी अकाउंट किंवा पैसे द्यावे लागतात का? |
 | `home.faq.q2.answer` | No. Every tool is free to use in your browser with no sign-up, login, or tracking. | नाही. प्रत्येक टूल पूर्णपणे मोफत आहे — साइन-अप नाही, लॉगिन नाही, ट्रॅकिंग नाही. |
 | `home.faq.q3.question` | Can I work with password-protected PDFs? | पासवर्ड असलेल्या PDF वर काम करता येतं का? |
-| `home.faq.q3.answer` | Yes, you can type the password to unlock a PDF in memory so you can split, merge, rotate, or export it. Adding a new password to lock a PDF is not supported here. | हो, तुम्हाला पासवर्ड माहीत असेल तर तो टाकून PDF मेमरीमध्ये उघडता येते आणि जोडू, वेगळी करू किंवा फिरवू शकता. PDF ला नवीन पासवर्ड लावण्याची सोय इथे नाही. |
+| `home.faq.q3.answer` | Yes. You can add a 256-bit AES password with Lock PDF, or enter an existing password to unlock a PDF with Unlock PDF and other tools—all locally in memory with selectable text kept intact. | हो. तुम्ही Lock PDF ने 256-bit AES पासवर्ड लावू शकता, किंवा पासवर्ड माहीत असेल तर Unlock PDF आणि इतर टूल्समध्ये PDF उघडून जोडता, वेगळी करता किंवा फिरवता येते — सगळं काम मेमरीमध्ये होतं आणि टेक्स्ट निवडता येण्याजोगा राहतो. |
 | `home.faq.q4.question` | Which languages are supported for reading text from scans or images? | स्कॅन केलेल्या PDF किंवा फोटोमधून टेक्स्ट वाचण्यासाठी कोणत्या भाषा चालतात? |
-| `home.faq.q4.answer` | Image to Text and Scanned PDF to Text currently support English only, using locally bundled Tesseract.js data without calling any external servers. | Image to Text आणि Scanned PDF to Text सध्या फक्त English वाचू शकतात. ते साइटसोबतच दिलेल्या Tesseract.js डेटामधून चालतात आणि कोणत्याही बाहेरच्या सर्व्हरशी संपर्क करत नाहीत. |
+| `home.faq.q4.answer` | Dedicated OCR tools support English, Hindi (हिन्दी), and Marathi (मराठी) for both images and scanned PDFs, using locally bundled Tesseract.js data without calling any external servers. | स्कॅन केलेल्या PDF आणि फोटोमधून टेक्स्ट वाचण्यासाठी वेगळे OCR टूल्स आहेत, जे English, हिन्दी आणि मराठी वाचू शकतात. ते साइटसोबत दिलेल्या Tesseract.js डेटामधून चालतात आणि कोणत्याही बाहेरच्या सर्व्हरशी संपर्क करत नाहीत. |
 | `home.faq.q5.question` | Why can very large files feel slow on a phone? | खूप मोठ्या फाइल्स फोनवर हळू का चालतात? |
 | `home.faq.q5.answer` | Because everything runs inside your device memory rather than on a remote server, huge PDFs, long documents, or high-resolution images depend on your device memory and speed. | कारण सगळं काम सर्व्हरऐवजी तुमच्या फोनच्या मेमरीमध्ये होतं. त्यामुळे खूप मोठ्या PDF, जास्त पानांच्या फाइल्स किंवा जड फोटोचा वेग तुमच्या फोनच्या मेमरीवर अवलंबून असतो. |
 
@@ -155,17 +155,17 @@ Simple, everyday Marathi (not heavy or Sanskritised) for **navbar**, **footer**,
 
 ### तुमच्या डिवाइसवर काम कसं होतं
 1. **तुमच्या डिवाइसवरून फाइल निवडा.** ब्राउझर फाइल सर्व्हरवर अपलोड करण्याऐवजी थेट लोकल मेमरीमध्ये उघडतो.
-2. **ब्राउझरमध्येच बदल होतात.** ओपन-सोर्स ब्राउझर लायब्ररी (pdf-lib, pdf.js, JSZip, Tesseract.js, ONNX Runtime / Transformers.js आणि Canvas) तुमच्याच डिवाइसवर काम पूर्ण करतात.
+2. **ब्राउझरमध्येच बदल होतात.** ओपन-सोर्स ब्राउझर लायब्ररी (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode आणि Canvas) तुमच्याच डिवाइसवर काम पूर्ण करतात.
 3. **डाउनलोड करा आणि बंद करा.** तयार फाइल थेट तुमच्या फोन किंवा कॉम्प्युटरवर सेव्ह करा. टॅब बंद केला किंवा Reset दाबलं की कामाची कॉपी मेमरीमधून निघून जाते.
 
 ### काय-काय इथे सपोर्ट नाही (आणि का)
 काही नेहमीची कामं आम्ही जाणूनबुजून ठेवलेली नाहीत, कारण ती नीट करण्यासाठी सर्व्हर सॉफ्टवेअर आणि फाइल अपलोड करावी लागते:
 
 - **PowerPoint किंवा Excel मधून PDF (आणि गुंतागुंतीचे Word डिझाइन):** प्रेझेंटेशन, शीट्स किंवा जास्त डिझाइनच्या Word फाइल्स जशाच्या तशा PDF करायला सहसा सर्व्हर सॉफ्टवेअर (जसं की LibreOffice) लागतं, म्हणजे फाइल अपलोड करावी लागते. मात्र साध्या `.docx` फाइलसाठी बेसिक कन्व्हर्जन इथे उपलब्ध आहे.
-- **PDF ला नवीन पासवर्ड लावणं:** इथे वापरलेली ब्राउझर PDF लायब्ररी पासवर्ड असलेली PDF उघडण्यासाठी (unlock) चालते, नवीन पासवर्ड लावण्यासाठी नाही.
-- **English सोडून इतर भाषांचं OCR:** अनेक भाषांच्या फाइल्स जोडल्यास डाउनलोड खूप मोठा झाला असता. म्हणून सध्या OCR फक्त English साठी आहे.
+- **विसरलेले PDF पासवर्ड रिकव्हर करणं:** Lock PDF आणि Unlock PDF दोन्ही तुमच्या डिवाइसच्या मेमरीमध्ये `qpdf-wasm` द्वारे चालतात (टेक्स्ट निवडता येण्याजोगा ठेवून), पण पासवर्ड कुठेही सेव्ह होत नाही — त्यामुळे विसरलेला पासवर्ड तोडता किंवा रिकव्हर करता येत नाही.
+- **इतर भाषांमधील OCR:** अनेक भाषांचे मॉडेल्स जोडल्यास होस्टिंग आणि डाउनलोड खूप मोठं झालं असतं, म्हणून लोकल OCR वेगळ्या PDF आणि फोटो OCR टूल्सद्वारे English, हिन्दी आणि मराठी सपोर्ट करतं.
 - **अकाउंट, क्लाउड स्टोरेज किंवा फाइल हिस्ट्री:** इथे कोणताही बॅकएंड डेटाबेस नाही. त्यामुळे पेज बंद केल्यावर काहीही सेव्ह किंवा सिंक राहत नाही.
-- **माणसांच्या फोटोशिवाय इतर फोटोचा बॅकग्राउंड काढणं:** बॅकग्राउंड काढणारा टूल या साइटवरच ठेवलेल्या मॉडेलवर चालतो आणि पहिल्यांदा वापरताना मॉडेल एकदा डाउनलोड करतो. तो माणसांच्या आणि पोर्ट्रेट फोटोवर सर्वात चांगला चालतो आणि फोनवर थोडा हळू असू शकतो.
+- **माणसांच्या फोटोशिवाय इतर फोटोचा बॅकग्राउंड काढणं:** बॅकग्राउंड काढणारं टूल या साइटवरच ठेवलेल्या मॉडेलवर चालतं आणि पहिल्यांदा वापरताना मॉडेल एकदा डाउनलोड करतं. ते माणसांच्या आणि पोर्ट्रेट फोटोवर सर्वात चांगलं चालतं आणि फोनवर थोडं हळू असू शकतं.
 - **सर्व मेटाडेटा पूर्णपणे निघून जाण्याची खात्री:** PDF मधील नेहमीची माहिती साफ केल्याने आतला प्रत्येक कस्टम डेटा (जसे XMP) नेहमीच निघत नाही. खूप मोठ्या फाइल्स तुमच्या डिवाइसच्या मेमरीच्या मर्यादेतच चालतात.
 
 ### संपर्क
@@ -180,7 +180,7 @@ Simple, everyday Marathi (not heavy or Sanskritised) for **navbar**, **footer**,
 - **Intro:** Private Toolkit असं बनवलं आहे की तुमच्या फाइल्स आणि फोटो सुरुवातीपासून शेवटपर्यंत तुमच्याच डिवाइसवर राहतील.
 
 ### तुमच्या फाइल्सचं काय होतं
-तुम्ही फाइल निवडता किंवा ड्रॉप करता, तेव्हा ब्राउझर ती थेट लोकल मेमरीमध्ये वाचतो आणि तुमच्या डिवाइसवरच काम करतो (pdf-lib, pdf.js, JSZip आणि Canvas API द्वारे). फाइलचा कोणताही डेटा इंटरनेटवर पाठवला जात नाही, सर्व्हरवर अपलोड होत नाही किंवा बाहेरच्या कोणत्याही सर्विससोबत शेअर होत नाही.
+तुम्ही फाइल निवडता किंवा ड्रॉप करता, तेव्हा ब्राउझर ती थेट लोकल मेमरीमध्ये वाचतो आणि तुमच्या डिवाइसवरच काम करतो (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode आणि Canvas API द्वारे). फाइलचा कोणताही डेटा इंटरनेटवर पाठवला जात नाही, सर्व्हरवर अपलोड होत नाही किंवा बाहेरच्या कोणत्याही सर्विससोबत शेअर होत नाही.
 
 प्रिव्ह्यू आणि डाउनलोड लिंक तुमच्या डिवाइसवरच तयार होतात आणि वापरानंतर काढल्या जातात. फाइल काढली, टूल Reset केलं किंवा टॅब बंद केला की कामाची कॉपी मेमरीमधून साफ होते.
 
@@ -194,12 +194,12 @@ Simple, everyday Marathi (not heavy or Sanskritised) for **navbar**, **footer**,
 - फाइलचा डेटा कुकीज किंवा ब्राउझरच्या कायमच्या स्टोरेजमध्ये लिहिला जात नाही.
 
 ### मर्यादा (लक्षात ठेवा)
-- ब्राउझर व्हर्जनमध्ये PDF ला नवीन पासवर्ड लावण्याची सोय नाही.
+- विसरलेला PDF पासवर्ड रिकव्हर किंवा बायपास करता येत नाही; लॉक आणि अनलॉक दोन्हीसाठी तुमचा पासवर्ड आवश्यक आहे.
 - मेटाडेटा काढल्यावरही फाइलमध्ये लपलेली प्रत्येक माहिती नेहमीच निघत नाही.
 - सर्व काम तुमच्या डिवाइसच्या मेमरीमध्ये होतं, त्यामुळे खूप मोठ्या फाइल्स, जास्त पानांची PDF किंवा हाय-DPI एक्सपोर्ट हळू चालतात किंवा कमी मेमरीच्या फोनवर फेल होऊ शकतात.
-- OCR ची अचूकता स्कॅन किती साफ आहे यावर अवलंबून असते आणि सध्या ते फक्त English साठी आहे.
+- OCR ची अचूकता स्कॅन किती साफ आहे यावर अवलंबून असते आणि सध्या वेगळ्या OCR टूल्सद्वारे English, हिन्दी आणि मराठी सपोर्ट करतं.
 - बॅकग्राउंड काढण्याचं काम या साइटवर ठेवलेल्या फाइल्समधून लोकली होतं — कोणताही अपलोड किंवा बाहेरची AI सर्विस नाही. पहिल्यांदा वापरताना ब्राउझर मॉडेल एकदा डाउनलोड करून कॅशमध्ये ठेवतो (ते तुम्ही कधीही काढू शकता). हे पोर्ट्रेट फोटोवर सर्वात चांगलं चालतं आणि फोनवर हळू होऊ शकतं.
-- पहिल्यांदा कोणताही टूल उघडताना ब्राउझरला त्या टूलचा कोड होस्टवरून डाउनलोड करावा लागतो, त्यानंतर तो लोकली चालतो.
+- पहिल्यांदा कोणतंही टूल उघडताना ब्राउझरला त्या टूलचा कोड होस्टवरून डाउनलोड करावा लागतो, त्यानंतर तो लोकली चालतो.
 - नेहमीची होस्टिंग सिस्टिम डिलिव्हरी आणि सुरक्षेसाठी बेसिक रिक्वेस्ट माहिती (जसं IP अॅड्रेस, वेळ, ब्राउझरची माहिती आणि मागितलेली कोड फाइल) लॉग करू शकते, पण तिला तुमच्या फाइलचा डेटा कधीच मिळत नाही.
 - डाउनलोड केलेल्या फाइल्स तुमच्या ब्राउझरद्वारे तुमच्या डिवाइसवर सेव्ह होतात — गरजेनुसार तुम्ही त्या Downloads फोल्डरमधून व्यवस्थापित किंवा डिलीट करू शकता.
 - तुम्ही केव्हाही ब्राउझरचा Network टॅब उघडून टूल्स वापरताना नेमकं काय लोड होतं आहे ते स्वतः तपासू शकता.
@@ -234,7 +234,7 @@ Simple, everyday Marathi (not heavy or Sanskritised) for **navbar**, **footer**,
 | `PWAInstallButton` (iOS) | Scroll down and tap Add to Home Screen. | खाली स्क्रोल करा आणि Add to Home Screen वर टॅप करा. |
 | `OfflineIndicator` | Offline — no internet connection | ऑफलाइन — इंटरनेट कनेक्शन नाही |
 | `NotFoundPage` | Page not found | पेज सापडलं नाही |
-| `NotFoundPage` | No tool or page exists at … | या पत्त्यावर कोणताही टूल किंवा पेज नाही: … |
+| `NotFoundPage` | No tool or page exists at … | या पत्त्यावर कोणतंही टूल किंवा पेज नाही: … |
 | `NotFoundPage` | Back to home | होम पेजवर जा |
 | Common tool actions | Compress image / Compress PDF / Merge PDFs / Resize image | फोटो कंप्रेस करा / PDF कंप्रेस करा / PDF जोडा / फोटोचा साइज बदला |
 | Common tool states | Processing… / Compressing… / Merging… / Resizing… / Ready to download | काम सुरू आहे… / कंप्रेस होत आहे… / जोडत आहे… / साइज बदलत आहे… / डाउनलोडसाठी तयार |

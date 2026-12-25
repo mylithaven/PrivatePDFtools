@@ -59,7 +59,7 @@ Upload करण्यापूर्वी तयार photo एकदा zoom
 - **Slug:** `reduce-pdf-under-200kb`
 - **Main tool:** **Compress PDF** (`/pdf/compress`)
 - **Related tools:** **Split PDF** (`/pdf/split`), **Delete PDF Pages** (`/pdf/delete-pages`)
-- **Search keywords:** `pdf size 200 kb peksha kami kasa karava`, `pdf chota kasa karava`, `pdf compress 200kb marathi`, `marksheet pdf size kami kasa karava`
+- **Search keywords:** `pdf size 200 kb peksha kami kasa karava`, `pdf lahan kasa karava`, `pdf compress 200kb marathi`, `marksheet pdf size kami kasa karava`
 
 ### Metadata
 
