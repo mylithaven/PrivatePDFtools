@@ -3,13 +3,11 @@ import { ChevronRight, Lock } from 'lucide-react';
 import { CONVERT_GROUPS, IMAGE_GROUPS, PDF_GROUPS, QR_GROUPS } from '../routeMeta';
 import { TOOL_ROUTES, isModifiedLinkClick } from '../routes';
 import { ToolGroupList } from './ToolGroupList';
-import { LanguageSwitcher } from './LanguageSwitcher';
-import { localizePath, useI18n, type Locale, type TranslationKey } from '../i18n';
+import { localizePath, useI18n, type TranslationKey } from '../i18n';
 import { getHomeIntro } from '../lib/homeSeo';
 
 export interface HomePageProps {
   onNavigate: (path: string) => void;
-  onSelectLocale: (locale: Locale) => void;
 }
 
 const HOME_FAQS: ReadonlyArray<{
@@ -37,7 +35,7 @@ const POPULAR_HERO_TOOLS: ReadonlyArray<{
   { path: '/qr/qr-generator', labelKey: 'home.quickStart.qrGenerator.label', hintKey: 'home.quickStart.qrGenerator.hint' },
 ];
 
-export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
+export function HomePage({ onNavigate }: HomePageProps) {
   const { locale, t } = useI18n();
   const pdfTools = TOOL_ROUTES.filter((route) => route.category === 'pdf');
   const imageTools = TOOL_ROUTES.filter((route) => route.category === 'image');
@@ -484,110 +482,6 @@ export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
           ))}
         </dl>
       </section>
-
-      {/* Minimal Footer */}
-      <footer
-        className="flex flex-col gap-[var(--space-3)] border-t py-[var(--space-6)] sm:flex-row sm:items-center sm:justify-between"
-        style={{
-          borderColor: 'var(--color-border)',
-          color: 'var(--color-text-muted)',
-          fontSize: 'var(--text-xs)',
-        }}
-      >
-        <span className="inline-flex items-center gap-2 font-medium" style={{ color: 'var(--color-text)' }}>
-          <img
-            src="/favicon.ico"
-            alt=""
-            width={20}
-            height={20}
-            className="h-5 w-5 shrink-0"
-          />
-          <span>{t('brand.name')}</span>
-        </span>
-        <nav aria-label={t('footer.ariaLabel')} className="flex flex-wrap items-center gap-x-[var(--space-5)] gap-y-[var(--space-2)]">
-          <a
-            href={localHref('/pdf')}
-            onClick={(e) => handleLinkClick(e, '/pdf')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ outlineColor: 'var(--color-accent)' }}
-          >
-            {t('footer.pdf')}
-          </a>
-          <a
-            href={localHref('/convert')}
-            onClick={(e) => handleLinkClick(e, '/convert')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ outlineColor: 'var(--color-accent)' }}
-          >
-            {t('footer.convert')}
-          </a>
-          <a
-            href={localHref('/image')}
-            onClick={(e) => handleLinkClick(e, '/image')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ outlineColor: 'var(--color-accent)' }}
-          >
-            {t('footer.image')}
-          </a>
-          <a
-            href={localHref('/qr')}
-            onClick={(e) => handleLinkClick(e, '/qr')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ outlineColor: 'var(--color-accent)' }}
-          >
-            {t('footer.qr')}
-          </a>
-          <a
-            href={localHref('/utilities')}
-            onClick={(e) => handleLinkClick(e, '/utilities')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ outlineColor: 'var(--color-accent)' }}
-          >
-            {t('footer.more')}
-          </a>
-          <a
-            href={localHref('/developer')}
-            onClick={(e) => handleLinkClick(e, '/developer')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ outlineColor: 'var(--color-accent)' }}
-          >
-            {t('footer.developer')}
-          </a>
-          <a
-            href={localHref('/private')}
-            onClick={(e) => handleLinkClick(e, '/private')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ outlineColor: 'var(--color-accent)' }}
-          >
-            Privacy Tools
-          </a>
-          <a
-            href={localHref('/guides')}
-            onClick={(e) => handleLinkClick(e, '/guides')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ outlineColor: 'var(--color-accent)' }}
-          >
-            {t('footer.guides')}
-          </a>
-          <a
-            href={localHref('/privacy')}
-            onClick={(e) => handleLinkClick(e, '/privacy')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ outlineColor: 'var(--color-accent)' }}
-          >
-            {t('footer.privacy')}
-          </a>
-          <a
-            href={localHref('/about')}
-            onClick={(e) => handleLinkClick(e, '/about')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{ outlineColor: 'var(--color-accent)' }}
-          >
-            {t('footer.about')}
-          </a>
-          <LanguageSwitcher variant="footer" onSelectLocale={onSelectLocale} />
-        </nav>
-      </footer>
     </div>
   );
 }

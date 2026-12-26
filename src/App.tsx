@@ -8,6 +8,7 @@ import { NotFoundPage } from './components/NotFoundPage';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { RelatedTools } from './components/RelatedTools';
 import { RouteFallback } from './components/RouteFallback';
+import { SiteFooter } from './components/SiteFooter';
 import { ToolInfoSection } from './components/ToolInfoSection';
 import type { ToolSearchDialogProps } from './components/ToolSearchDialog';
 import { hasLazyImageToolContent, loadImageToolContent } from './features/image/imageToolContent/loader';
@@ -183,7 +184,7 @@ export default function App() {
     }
 
     if (routePath === '/') {
-      return <HomePage onNavigate={navigateInLocale} onSelectLocale={handleSelectLocale} />;
+      return <HomePage onNavigate={navigateInLocale} />;
     }
 
     if (routePath === '/pdf') {
@@ -240,18 +241,19 @@ export default function App() {
 
   return (
     <I18nProvider locale={locale}>
-      <div className="min-h-dvh">
+      <div className="flex min-h-dvh flex-col">
         <Navbar
           activeItem={activeNav}
           onSelect={handleNavSelect}
           onOpenSearch={() => setSearchOpen(true)}
           onSelectLocale={handleSelectLocale}
         />
-        <main>
+        <main className="flex-1">
           <ErrorBoundary resetKey={routePath}>
             <Suspense fallback={<RouteFallback />}>{renderContent()}</Suspense>
           </ErrorBoundary>
         </main>
+        <SiteFooter onNavigate={navigateInLocale} onSelectLocale={handleSelectLocale} />
         {searchOpen && (
           <ErrorBoundary resetKey="tool-search">
             <Suspense fallback={null}>
