@@ -14,6 +14,7 @@
 - **Add Blank Pages & Resize** (`/pdf/page-tools`): Insert blank pages (at start, before/after a page, or at end, with count and size options) and resize pages to A4 or Letter using `pdf-lib`.
 - **Crop PDF** (`/pdf/crop`): Trim page margins visually by dragging a crop box on all pages or a chosen range.
 - **Compare PDFs** (`/pdf/compare`): Compare two PDFs page by page using `pdf.js` and the shared diff helper, showing added and removed text lines and a side-by-side page preview rendered one page at a time, with a warning above 50 pages and password prompt support.
+- **PDF Bookmarks (Outline)** (`/pdf/bookmarks`): Read existing bookmarks with `pdf.js`, import and edit the list (title with Unicode/Devanagari UTF-16BE support, page number, and indent level), and save a new PDF with the bookmark tree replaced and `PageMode` set to `UseOutlines`.
 - **Photos & Images to PDF** (`/pdf/images-to-pdf`): Combine multiple images into one PDF with `Fit`, `A4`, or `Letter` page size, margins, and custom filename.
 - **PDF to Images** (`/pdf/to-images`): Export pages one at a time as JPG, PNG, or WebP at 72, 150, 200, or 300 DPI (ZIP for multi-page documents).
 - **View or Remove PDF Info** (`/pdf/metadata`): View title, author, subject, creator, producer, creation/modification dates, and page count; clear selected Info dictionary fields.
@@ -103,6 +104,7 @@
 - **Background removal limits:** Works best on people and portraits, downloads the local AI model and ONNX Runtime on first use, and may be slow on phones.
 - **HEIC/AVIF/SVG converter limits:** Live Photos and multi-image HEIC containers convert only the primary still image. Browsers without native HEIC support download the self-hosted 1.4 MB `libheif.wasm` decoder on first use (`libheif-js`, `libheif`, `libde265`: LGPL-3.0; see `THIRD_PARTY_LICENSES.md`). Images above 50 MP show a warning and may use significant memory.
 - **Compare PDFs limits:** Text comparison works only on PDFs with a selectable text layer. Scanned PDFs without a text layer cannot be compared by text (use OCR first or inspect side-by-side page previews visually). Comparisons above 50 pages show a warning and may feel slow on phones.
+- **PDF Bookmarks limits:** Saving replaces the entire outline tree (dropping non-page actions such as external links from old bookmarks) and invalidates existing digital signatures. Password-protected PDFs should be unlocked first with Unlock PDF to keep selectable text.
 - **QR Code Reader browser support:** Relies on the browser's built-in `BarcodeDetector` API, which is not supported in every browser (for example, desktop Firefox).
 - **Barcode Generator limits:** Printed barcodes do not give you a registered retail product number (GS1), and scanning depends on print quality and contrast.
 - **ZIP limits:** Password-protected or encrypted ZIP archives are not supported.

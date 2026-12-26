@@ -505,4 +505,27 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
         'दोन PDF निवडून पान-दर-पान जोडलेला व काढलेला text पहा आणि दोन्ही पानांचा एकत्र प्रिव्ह्यू तपासा. text layer नसलेल्या स्कॅन PDF ची text तुलना होऊ शकत नाही.',
     },
   },
+  {
+    path: '/pdf/bookmarks',
+    category: 'pdf',
+    group: 'Edit',
+    title: 'PDF Bookmarks (Outline)',
+    description: 'View existing bookmarks, edit titles (including Hindi and Marathi), pages, and indent levels, and save a new copy.',
+    keywords: ['pdf bookmarks', 'pdf outline', 'table of contents', 'add bookmarks', 'edit bookmarks', 'toc pdf', 'hindi bookmark', 'marathi bookmark'],
+    seoTitle: 'PDF Bookmarks Editor Offline | Private Toolkit',
+    seoDescription:
+      'View and replace PDF bookmarks (outline) in your browser with Unicode titles including Hindi and Marathi. Sets PageMode to UseOutlines. No uploads.',
+    staticDescription:
+      'Read existing PDF bookmarks with pdf.js, import them as a starting point, edit titles, page numbers, and indent levels (including Hindi and Marathi via UTF-16BE), and save a new PDF with PageMode set to UseOutlines. Saving breaks existing digital signatures.',
+    hi: {
+      heading: 'PDF बुकमार्क (Outline) संपादित करें',
+      staticDescription:
+        'PDF के मौजूदा बुकमार्क देखें, हिन्दी या मराठी सहित शीर्षक, पेज नंबर और इंडेंट बदलें और नए बुकमार्क के साथ नई कॉपी सेव करें। सेव करने से मौजूदा डिजिटल साइन टूट जाते हैं।',
+    },
+    mr: {
+      heading: 'PDF बुकमार्क (Outline) संपादित करा',
+      staticDescription:
+        'PDF मधील विद्यमान बुकमार्क पहा, मराठी किंवा हिंदीसह शीर्षक, पान नंबर व इंडेंट बदला आणि नवीन बुकमार्कसह कॉपी सेव्ह करा. सेव्ह केल्यास डिजिटल स्वाक्षऱ्या अवैध होतात.',
+    },
+  },
 ];

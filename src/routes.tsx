@@ -68,6 +68,7 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/pdf/hindi-ocr': lazyWithReload(() => import('./features/pdf/HindiPdfOcrTool')),
   '/pdf/marathi-ocr': lazyWithReload(() => import('./features/pdf/MarathiPdfOcrTool')),
   '/pdf/compare': lazyWithReload(() => import('./features/pdf/ComparePdfsTool')),
+  '/pdf/bookmarks': lazyWithReload(() => import('./features/pdf/PdfBookmarksTool')),
   '/convert/word-to-pdf': lazyWithReload(() => import('./features/convert/WordToPdfTool')),
   '/convert/pdf-to-word': lazyWithReload(() => import('./features/convert/PdfToWordTool')),
   '/convert/markdown-to-pdf': lazyWithReload(() => import('./features/convert/MarkdownToPdfTool')),

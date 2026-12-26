@@ -501,4 +501,29 @@ export const ORGANIZE_PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  "/pdf/bookmarks": {
+    steps: [
+      "Choose a PDF file to read and display its existing bookmarks (title, page number, and indent level).",
+      "Import the existing list or add rows manually, editing titles (Hindi, Marathi, and English supported), page numbers, order, and indent levels.",
+      "Click Save PDF to download a new copy with the entire bookmark tree replaced and PageMode set to UseOutlines.",
+    ],
+    privacyLines: [
+      "Bookmarks are parsed with pdf.js and written with low-level pdf-lib Outlines objects strictly in browser memory.",
+      "Your PDF is never uploaded, and Unicode titles are encoded as UTF-16BE locally.",
+    ],
+    faqs: [
+      {
+        question: "Does saving bookmarks affect existing digital signatures?",
+        answer: "Yes. Re-saving any PDF with pdf-lib modifies the file structure and invalidates existing digital signatures. Always keep a copy of the original signed PDF.",
+      },
+      {
+        question: "Do Hindi and Marathi bookmark titles work?",
+        answer: "Yes. Titles are encoded as UTF-16BE hex strings with a BOM prefix so Devanagari characters display correctly in PDF readers.",
+      },
+      {
+        question: "What happens with password-protected PDFs?",
+        answer: "You can enter the password to view bookmarks in memory, but unlocking inside pdf-lib rebuilds pages as images. To keep selectable text, unlock the PDF first with Unlock PDF.",
+      },
+    ],
+  },
 };

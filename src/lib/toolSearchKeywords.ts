@@ -189,6 +189,16 @@ export const EXTRA_TOOL_KEYWORDS: Record<string, string[]> = {
     'added removed lines',
     'compare versions',
   ],
+  '/pdf/bookmarks': [
+    'pdf bookmarks',
+    'pdf outline',
+    'table of contents',
+    'add bookmarks',
+    'edit bookmarks',
+    'toc pdf',
+    'pdf index',
+    'navigation pane',
+  ],
   '/image/resize': ['signature', 'exam form', 'passport size', 'pixels', '20kb', '20 kb'],
   '/image/heic-converter': [
     'heic',

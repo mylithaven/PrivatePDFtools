@@ -32,6 +32,16 @@ export const HUB_TOOL_LABELS: Record<string, LocalizedToolSummaryPair> = {
       description: 'दोन PDF मधील पान-दर-पान text बदल आणि एकत्र प्रिव्ह्यू पहा.',
     },
   },
+  '/pdf/bookmarks': {
+    hi: {
+      title: 'PDF बुकमार्क (Outline)',
+      description: 'मौजूदा बुकमार्क देखें, हिन्दी/मराठी सहित संपादित करें और नई PDF सेव करें।',
+    },
+    mr: {
+      title: 'PDF बुकमार्क (Outline)',
+      description: 'विद्यमान बुकमार्क पहा, मराठी/हिंदीसह संपादित करा आणि नवीन PDF सेव्ह करा।',
+    },
+  },
   '/pdf/split': {
     hi: {
       title: 'PDF स्प्लिट करें',

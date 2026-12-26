@@ -21,6 +21,7 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 - Delete, duplicate, rotate, reorder and reverse pages
 - Add blank pages, resize pages, crop pages
 - Compare two PDFs (text diff and side-by-side page preview)
+- View and replace PDF bookmarks (outlines, with Hindi and Marathi support)
 - Add watermarks and page numbers
 - Sign a PDF (draw your signature)
 - Redact (permanently hide) content
