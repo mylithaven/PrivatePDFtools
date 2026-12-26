@@ -24,16 +24,15 @@ Mockups generated to illustrate the layout direction (illustrative text in mocku
 - **Fix applied:** Extracted into shared `src/components/SiteFooter.tsx` and rendered globally in `src/App.tsx` with a `flex min-h-dvh flex-col` layout (`<main className="flex-1">`).
 - **Bug fixed:** Replaced hardcoded `Privacy Tools` with `t('nav.private')` in `SiteFooter.tsx` so Hindi and Marathi footers are localized.
 
-### B. Dead hover transitions on tool cards and desktop nav (`ToolGroupList.tsx`, `Navbar.tsx`)
-- **Current:** Both `ToolGroupList` cards and desktop `Navbar` links declare `transition-colors duration-150`, but have **no `hover:` color or border rule**, so nothing visibly responds to pointer hover.
+### B. Dead hover transition on desktop nav (`Navbar.tsx`)
+- **Current:** Desktop `Navbar` links declare `transition-colors duration-150`, but have **no `hover:` color rule**, so nothing visibly responds to pointer hover.
 - **Suggestion:**
-  - Add a subtle hover token (e.g., `--color-border-hover: rgba(0, 113, 227, 0.35)` light / `rgba(41, 151, 255, 0.45)` dark) in `tokens.css`.
-  - Apply `group` to each card so hovering softly highlights the border and nudges the `ChevronRight` icon (`group-hover:translate-x-0.5 group-hover:text-[var(--color-accent)]`).
   - Add `hover:text-[var(--color-text)]` on inactive desktop nav links.
 
-### C. Cards lack quick visual anchors (`ToolGroupList.tsx`)
-- **Current:** All 40+ tool cards across hubs look identical (plain title + description + chevron), creating a dense text wall on long pages like `/` and `/pdf`.
-- **Suggestion:** Add a compact `32×32` rounded-square soft-accent icon (`bg-[var(--color-accent-soft)] text-[var(--color-accent)]`) per tool group (or per tool using already-bundled `lucide-react` icons) and show the count next to each group heading (e.g., `Organize · 5`).
+### C. Cards lack quick visual anchors (`ToolGroupList.tsx`) — **Done**
+*Reference mockup: `docs/images/card-visual-anchors-comparison.jpg`*
+- **Current:** ~~All 40+ tool cards across hubs look identical (plain title + description + chevron), creating a dense text wall on long pages like `/` and `/pdf`.~~
+- **Fix applied:** Added `src/components/toolIcons.ts` with per-tool `lucide-react` icons (plus per-group fallbacks), rendered a compact `32×32` rounded-square soft-accent icon badge (`--color-accent-soft` / `--color-accent`) on every card in `src/components/ToolGroupList.tsx`, and added the tool count (`· N`) beside each group heading.
 
 ### D. Inconsistent "Related tool sections" panel — **Done**
 - **Current:** ~~`/utilities` (`MoreToolsPage.tsx`) and `/pdf` (`PdfToolsPage.tsx`) use the polished two-column header + right-aligned `Related tool sections` card (`<aside>`). `/developer` (`DeveloperToolsPage.tsx`) still shows a bare inline paragraph below the grid. `/convert`, `/image`, `/qr`, and `/private` have no cross-link panel.~~
@@ -68,7 +67,7 @@ Mockups generated to illustrate the layout direction (illustrative text in mocku
 - **Zero-speed improvements:**
   - Add a simple text-only **in-page anchor jump bar** (`Organize · Edit · Pages · Security · OCR · Convert`) right below the header using `href="#group-..."` (zero JS needed).
   - Add `id="group-..."` + `scroll-mt-[72px]` on each group heading so sticky navbar height does not cover jumped headings.
-  - Use the upgraded `ToolGroupList` icon badges, group counts, and hover border/chevron states.
+  - Use the upgraded `ToolGroupList` icon badges and group counts.
   - Add the shared `<SiteFooter />`.
 
 ### `/convert` — Convert Files (`src/components/ConvertToolsPage.tsx`)
@@ -95,7 +94,7 @@ Mockups generated to illustrate the layout direction (illustrative text in mocku
   - *(Note for future cleanup, not changed now: `UtilitiesPage.tsx` actually renders `/qr`, while `MoreToolsPage.tsx` renders `/utilities`.)*
 
 ### `/utilities`, `/private`, `/developer`
-- **`/utilities` (`MoreToolsPage.tsx`):** Already the cleanest hub layout. Will automatically benefit from `ToolGroupList` hover/icon upgrades and `<SiteFooter />`.
+- **`/utilities` (`MoreToolsPage.tsx`):** Already the cleanest hub layout. Will automatically benefit from `ToolGroupList` icon upgrades and `<SiteFooter />`.
 - **`/developer` (`DeveloperToolsPage.tsx`):** Move the bottom inline cross-link into the top-right `Related tool sections` card (linking to `/utilities` and `/private`), add a short monospace-hint bar if helpful (e.g., `JSON · JWT · UUID · Timestamp · Base64 · CSV`), and add `<SiteFooter />`.
 - **`/private` (`PrivacyToolsPage.tsx`):** Add the top-right `Related tool sections` card (linking to `/developer` and `/pdf`), add a subtle calm trust strip (`Zero network requests · In-memory AES-256-GCM · No logs or history`), and add `<SiteFooter />`.
 
@@ -108,7 +107,7 @@ Mockups generated to illustrate the layout direction (illustrative text in mocku
 
 ## 4. Suggested Implementation Order (Low Risk, Zero Bloat)
 
-1. `tokens.css` + `ToolGroupList.tsx`: add `--color-border-hover`, working hover border + chevron nudge, subtle group icon badge, and group tool count.
+1. ~~`ToolGroupList.tsx`: add subtle group icon badge and group tool count.~~ *(Done)*
 2. ~~Shared `<SiteFooter />` rendered across all hubs + fix hardcoded `Privacy Tools` string in `HomePage.tsx`.~~ *(Done)*
 3. ~~Shared `<RelatedSectionsPanel />` applied to `/convert`, `/image`, `/qr`, `/developer`, `/private` (reusing the exact layout already on `/utilities` and `/pdf`).~~ *(Done — applied across all 7 hubs)*
 4. `HomePage.tsx`: add Quick Start tool titles, 7-tile category strip, and merge redundant privacy intro boxes.

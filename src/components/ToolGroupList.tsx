@@ -4,6 +4,7 @@ import { localizePath, useI18n } from '../i18n';
 import { getLocalizedGroupLabel, getLocalizedToolSummary } from '../lib/hubSeo';
 import type { ToolGroup, ToolRouteMeta } from '../routeMeta';
 import { isModifiedLinkClick } from '../routes';
+import { getToolCardIcon } from './toolIcons';
 
 export interface ToolGroupListProps {
   groups: readonly ToolGroup[];
@@ -51,36 +52,50 @@ export function ToolGroupList({
               }}
             >
               {label}
+              <span className="ml-1.5 tabular-nums opacity-75">· {items.length}</span>
             </Heading>
             <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
               {items.map((tool) => {
                 const summary = getLocalizedToolSummary(tool, locale);
                 const href = localizePath(tool.path, locale);
+                const Icon = getToolCardIcon(tool.path, tool.group);
                 return (
                   <a
                     key={tool.path}
                     href={href}
                     onClick={(e) => handleLinkClick(e, tool.path)}
-                    className="flex min-h-[78px] w-full items-center justify-between gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                    className="flex min-h-[78px] w-full items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
                     style={{
                       backgroundColor: 'var(--color-surface)',
                       borderColor: 'var(--color-border)',
                       outlineColor: 'var(--color-accent)',
                     }}
                   >
-                    <div className="min-w-0">
-                      <p
-                        className="font-semibold"
-                        style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
+                    <div className="flex min-w-0 flex-1 items-center gap-[var(--space-3)]">
+                      <span
+                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)]"
+                        style={{
+                          backgroundColor: 'var(--color-accent-soft)',
+                          color: 'var(--color-accent)',
+                        }}
+                        aria-hidden="true"
                       >
-                        {summary.title}
-                      </p>
-                      <p
-                        className="mt-1 leading-snug"
-                        style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                      >
-                        {summary.description}
-                      </p>
+                        <Icon size={16} strokeWidth={1.75} />
+                      </span>
+                      <div className="min-w-0">
+                        <p
+                          className="font-semibold"
+                          style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
+                        >
+                          {summary.title}
+                        </p>
+                        <p
+                          className="mt-1 leading-snug"
+                          style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                        >
+                          {summary.description}
+                        </p>
+                      </div>
                     </div>
                     <ChevronRight
                       size={18}
