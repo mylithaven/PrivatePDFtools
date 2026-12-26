@@ -1,18 +1,16 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
-import { AboutPage } from './components/AboutPage';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { GuideArticlePage } from './components/GuideArticlePage';
-import { GuidesPage } from './components/GuidesPage';
+import type { GuideArticlePageProps } from './components/GuideArticlePage';
+import type { GuidesPageProps } from './components/GuidesPage';
 import { HomePage } from './components/HomePage';
 import { Navbar, type NavItemId } from './components/Navbar';
 import { NotFoundPage } from './components/NotFoundPage';
 import { OfflineIndicator } from './components/OfflineIndicator';
-import { PrivacyPage } from './components/PrivacyPage';
 import { RelatedTools } from './components/RelatedTools';
 import { RouteFallback } from './components/RouteFallback';
 import { ToolInfoSection } from './components/ToolInfoSection';
-import { ToolSearchDialog } from './components/ToolSearchDialog';
-import { IMAGE_TOOL_CONTENT } from './features/image/imageToolContent';
+import type { ToolSearchDialogProps } from './components/ToolSearchDialog';
+import { hasLazyImageToolContent, loadImageToolContent } from './features/image/imageToolContent/loader';
 import { loadPdfToolContent, hasLazyPdfToolContent } from './features/pdf/pdfToolContent/loader';
 import type { ToolGuideContent } from './features/pdf/pdfToolContent/types';
 import { loadGuideByPath } from './guides/loadGuide';
@@ -26,6 +24,7 @@ import {
   type Locale,
 } from './i18n';
 import { useSeo } from './lib';
+import { lazyWithReload } from './lib/chunkReload';
 import { getRelatedTools, getToolSection } from './routeMeta';
 import {
   ConvertToolsPageLazy,
@@ -41,6 +40,22 @@ import {
   getSeoForPath,
   useHashRoute,
 } from './routes';
+
+const AboutPageLazy = lazyWithReload<Record<string, never>>(() =>
+  import('./components/AboutPage').then((m) => ({ default: m.AboutPage }))
+);
+const PrivacyPageLazy = lazyWithReload<Record<string, never>>(() =>
+  import('./components/PrivacyPage').then((m) => ({ default: m.PrivacyPage }))
+);
+const GuidesPageLazy = lazyWithReload<GuidesPageProps>(() =>
+  import('./components/GuidesPage').then((m) => ({ default: m.GuidesPage }))
+);
+const GuideArticlePageLazy = lazyWithReload<GuideArticlePageProps>(() =>
+  import('./components/GuideArticlePage').then((m) => ({ default: m.GuideArticlePage }))
+);
+const ToolSearchDialogLazy = lazyWithReload<ToolSearchDialogProps>(() =>
+  import('./components/ToolSearchDialog').then((m) => ({ default: m.ToolSearchDialog }))
+);
 
 export default function App() {
   const { path, navigate } = useHashRoute();
@@ -62,11 +77,19 @@ export default function App() {
 
   useEffect(() => {
     const toolPath = matchedTool?.path;
-    if (!toolPath || !hasLazyPdfToolContent(toolPath)) {
+    if (!toolPath) {
+      return;
+    }
+    const loader = hasLazyPdfToolContent(toolPath)
+      ? loadPdfToolContent
+      : hasLazyImageToolContent(toolPath)
+        ? loadImageToolContent
+        : undefined;
+    if (!loader) {
       return;
     }
     let active = true;
-    loadPdfToolContent(toolPath).then((content) => {
+    loader(toolPath).then((content) => {
       if (active) {
         setLoadedToolGuide({ path: toolPath, content });
       }
@@ -147,9 +170,7 @@ export default function App() {
       const ToolComponent = matchedTool.component;
       const backPath = getToolSection(matchedTool).path;
       const guide =
-        loadedToolGuide?.path === matchedTool.path
-          ? loadedToolGuide.content
-          : IMAGE_TOOL_CONTENT[matchedTool.path];
+        loadedToolGuide?.path === matchedTool.path ? loadedToolGuide.content : undefined;
       const relatedTools = getRelatedTools(matchedTool, 4);
       return (
         <>
@@ -193,7 +214,7 @@ export default function App() {
     }
 
     if (routePath === GUIDES_INDEX_PATH) {
-      return <GuidesPage onNavigate={navigateInLocale} />;
+      return <GuidesPageLazy onNavigate={navigateInLocale} />;
     }
 
     if (matchedGuideMeta) {
@@ -201,15 +222,15 @@ export default function App() {
       if (!entry) {
         return <RouteFallback />;
       }
-      return <GuideArticlePage guide={entry} onNavigate={navigateInLocale} />;
+      return <GuideArticlePageLazy guide={entry} onNavigate={navigateInLocale} />;
     }
 
     if (routePath === '/privacy') {
-      return <PrivacyPage />;
+      return <PrivacyPageLazy />;
     }
 
     if (routePath === '/about') {
-      return <AboutPage />;
+      return <AboutPageLazy />;
     }
 
     return <NotFoundPage path={path} onNavigate={navigateInLocale} />;
@@ -229,11 +250,17 @@ export default function App() {
             <Suspense fallback={<RouteFallback />}>{renderContent()}</Suspense>
           </ErrorBoundary>
         </main>
-        <ToolSearchDialog
-          open={searchOpen}
-          onClose={() => setSearchOpen(false)}
-          onNavigate={navigateInLocale}
-        />
+        {searchOpen && (
+          <ErrorBoundary resetKey="tool-search">
+            <Suspense fallback={null}>
+              <ToolSearchDialogLazy
+                open={searchOpen}
+                onClose={() => setSearchOpen(false)}
+                onNavigate={navigateInLocale}
+              />
+            </Suspense>
+          </ErrorBoundary>
+        )}
         <OfflineIndicator />
       </div>
     </I18nProvider>
