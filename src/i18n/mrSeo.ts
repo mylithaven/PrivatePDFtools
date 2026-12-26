@@ -108,7 +108,7 @@ export const mrSeo: Partial<Record<string, LocaleSeoEntry>> = {
     description:
       'शब्द, अक्षरं, वाक्ये मोजा, UPPER/lower/Title केस बदला, जास्त स्पेस काढा आणि फॉर्मची मर्यादा तपासा. सगळं काम थेट browser मध्ये.',
   },
-  '/utilities/json-formatter': {
+  '/developer/json-formatter': {
     title: 'JSON फॉरमॅट आणि तपासणी टूल | Private Toolkit',
     description:
       'JSON नीट फॉरमॅट करा, लहान (minify) करा आणि अचूक ओळ-स्तंभासह चूक तपासा. फक्त JSON.parse वापरून थेट browser मध्ये चालतं.',

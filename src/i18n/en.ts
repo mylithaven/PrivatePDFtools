@@ -103,6 +103,7 @@ export const en = {
   'footer.image': 'Image Tools',
   'footer.qr': 'QR Tools',
   'footer.more': 'More Tools',
+  'footer.developer': 'Developer Tools',
   'footer.guides': 'Guides',
   'footer.privacy': 'Privacy',
   'footer.about': 'About',

@@ -83,6 +83,8 @@ function getToolBadge(tool: ToolRouteMeta): string {
       return 'QR Tools';
     case 'utilities':
       return 'More Tools';
+    case 'developer':
+      return 'Developer Tools';
     case 'private':
       return 'Privacy Tools';
   }

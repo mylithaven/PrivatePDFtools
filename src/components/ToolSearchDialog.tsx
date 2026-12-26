@@ -225,9 +225,11 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
                                   ? 'QR Tools'
                                   : tool.category === 'utilities'
                                     ? 'More Tools'
-                                    : tool.category === 'private'
-                                      ? 'Privacy Tools'
-                                      : 'Image'}
+                                    : tool.category === 'developer'
+                                      ? 'Developer Tools'
+                                      : tool.category === 'private'
+                                        ? 'Privacy Tools'
+                                        : 'Image'}
                           </span>
                         </div>
                         <p

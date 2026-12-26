@@ -16,7 +16,7 @@ const BATCH_2_TOOL_PATHS = [
   '/image/editor',
   '/image/convert',
   '/utilities/word-counter',
-  '/utilities/json-formatter',
+  '/developer/json-formatter',
   '/utilities/age-calculator',
 ] as const;
 

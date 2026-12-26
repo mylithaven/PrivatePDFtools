@@ -1,6 +1,7 @@
 import { HREFLANG_CODES, localizePath, type Locale } from '../i18n/seo';
 import {
   CONVERT_GROUPS,
+  DEVELOPER_GROUPS,
   IMAGE_GROUPS,
   PDF_GROUPS,
   PRIVACY_TOOL_GROUPS,
@@ -12,7 +13,7 @@ import {
 } from '../routeMeta';
 import { HUB_TOOL_LABELS } from './hubToolLabels';
 
-export type HubPath = '/pdf' | '/convert' | '/image' | '/qr' | '/private' | '/utilities';
+export type HubPath = '/pdf' | '/convert' | '/image' | '/qr' | '/private' | '/utilities' | '/developer';
 
 export const HUB_PATHS: readonly HubPath[] = [
   '/pdf',
@@ -21,6 +22,7 @@ export const HUB_PATHS: readonly HubPath[] = [
   '/qr',
   '/private',
   '/utilities',
+  '/developer',
 ];
 
 export interface LocalizedHubContent {
@@ -31,6 +33,10 @@ export interface LocalizedHubContent {
   crossLinkLabel?: string;
   crossLinkPath?: HubPath;
   crossLinkAfter?: string;
+  secondaryCrossLinkBefore?: string;
+  secondaryCrossLinkLabel?: string;
+  secondaryCrossLinkPath?: HubPath;
+  secondaryCrossLinkAfter?: string;
 }
 
 const HUB_CONTENT_BY_LOCALE: Record<HubPath, Record<Locale, LocalizedHubContent>> = {
@@ -150,31 +156,75 @@ const HUB_CONTENT_BY_LOCALE: Record<HubPath, Record<Locale, LocalizedHubContent>
     en: {
       heading: 'More Tools',
       intro:
-        'Handle everyday text, data, archive, and developer tasks directly in your browser without creating accounts or uploading files. Pack and extract ZIP archives, count words, convert Base64, CSV, JSON, and Unix timestamps, calculate exact age, compare text diffs, decode JWTs, and generate UUIDs or ULIDs. Everything runs locally on your device so pasted notes and payloads stay private.',
+        'Handle everyday archive, text, and date tasks directly in your browser without creating accounts or uploading files. Pack and extract ZIP archives, count words and characters, calculate exact age on any cutoff date, and compare two texts side by side. Everything runs locally on your device so your notes and files stay private.',
       allToolsHeading: 'All utility tools',
-      crossLinkBefore: 'Looking for security utilities? Visit ',
-      crossLinkLabel: 'Privacy Tools',
-      crossLinkPath: '/private',
-      crossLinkAfter: ' for the local Password Generator and File Locker.',
+      crossLinkBefore: 'Looking for JSON, JWT, UUID, Timestamp, Base64, or CSV converters? Visit ',
+      crossLinkLabel: 'Developer Tools',
+      crossLinkPath: '/developer',
+      crossLinkAfter: '.',
+      secondaryCrossLinkBefore: 'Looking for security utilities? Visit ',
+      secondaryCrossLinkLabel: 'Privacy Tools',
+      secondaryCrossLinkPath: '/private',
+      secondaryCrossLinkAfter: ' for the local Password Generator and File Locker.',
     },
     hi: {
       heading: 'अन्य टूल्स',
       intro:
-        'बिना अकाउंट बनाए या file upload किए रोज़ के text, डेटा, ZIP और डेवलपर काम सीधे अपने browser में पूरे करें। ZIP बनाएँ या खोलें, शब्द गिनें, Base64, CSV, JSON और Unix timestamp कन्वर्ट करें, सटीक उम्र निकालें, text में अंतर जाँचें, JWT डिकोड करें और UUID या ULID बनाएँ। सारा काम आपके डिवाइस पर ही चलता है, इसलिए आपका पेस्ट किया हुआ डेटा निजी रहता है।',
+        'बिना अकाउंट बनाए या file upload किए रोज़ के ZIP, text और तारीख से जुड़े काम सीधे अपने browser में पूरे करें। ZIP बनाएँ या खोलें, शब्द और अक्षर गिनें, किसी भी तारीख तक सटीक उम्र निकालें और दो text की तुलना करें। सारा काम आपके डिवाइस पर ही चलता है, इसलिए आपके नोट्स और files निजी रहते हैं।',
       allToolsHeading: 'सभी अन्य टूल्स',
-      crossLinkBefore: 'सुरक्षा से जुड़े टूल्स चाहिए? पासवर्ड जनरेटर और file लॉकर के लिए ',
-      crossLinkLabel: 'प्राइवेसी टूल्स',
-      crossLinkPath: '/private',
+      crossLinkBefore: 'JSON, JWT, UUID, Timestamp, Base64 या CSV कन्वर्टर चाहिए? ',
+      crossLinkLabel: 'डेवलपर टूल्स',
+      crossLinkPath: '/developer',
       crossLinkAfter: ' देखें।',
+      secondaryCrossLinkBefore: 'सुरक्षा से जुड़े टूल्स चाहिए? पासवर्ड जनरेटर और file लॉकर के लिए ',
+      secondaryCrossLinkLabel: 'प्राइवेसी टूल्स',
+      secondaryCrossLinkPath: '/private',
+      secondaryCrossLinkAfter: ' देखें।',
     },
     mr: {
       heading: 'इतर टूल्स',
       intro:
-        'अकाउंट न बनवता किंवा file अपलोड न करता रोजची text, डेटा, ZIP आणि डेव्हलपर कामे थेट तुमच्या browser मध्ये पूर्ण करा. ZIP बनवा किंवा उघडा, शब्द मोजा, Base64, CSV, JSON आणि Unix timestamp बदला, अचूक वय काढा, text मधील फरक तपासा, JWT डिकोड करा आणि UUID किंवा ULID बनवा. सर्व काम तुमच्या डिव्हाइसवरच चालते, त्यामुळे पेस्ट केलेला डेटा खाजगी राहतो.',
+        'अकाउंट न बनवता किंवा file अपलोड न करता रोजची ZIP, text आणि तारखेशी संबंधित कामे थेट तुमच्या browser मध्ये पूर्ण करा. ZIP बनवा किंवा उघडा, शब्द आणि अक्षरं मोजा, कोणत्याही तारखेपर्यंत अचूक वय काढा आणि दोन text मधील फरक तपासा. सर्व काम तुमच्या डिव्हाइसवरच चालते, त्यामुळे तुमच्या नोट्स आणि files खाजगी राहतात.',
       allToolsHeading: 'सर्व इतर टूल्स',
-      crossLinkBefore: 'सुरक्षेची टूल्स हवी आहेत का? पासवर्ड जनरेटर आणि file लॉकरसाठी ',
-      crossLinkLabel: 'प्रायव्हसी टूल्स',
-      crossLinkPath: '/private',
+      crossLinkBefore: 'JSON, JWT, UUID, Timestamp, Base64 किंवा CSV कन्व्हर्टर हवे आहेत का? ',
+      crossLinkLabel: 'डेव्हलपर टूल्स',
+      crossLinkPath: '/developer',
+      crossLinkAfter: ' पहा.',
+      secondaryCrossLinkBefore: 'सुरक्षेची टूल्स हवी आहेत का? पासवर्ड जनरेटर आणि file लॉकरसाठी ',
+      secondaryCrossLinkLabel: 'प्रायव्हसी टूल्स',
+      secondaryCrossLinkPath: '/private',
+      secondaryCrossLinkAfter: ' पहा.',
+    },
+  },
+  '/developer': {
+    en: {
+      heading: 'Developer Tools',
+      intro:
+        'Inspect tokens, convert data formats, and generate IDs strictly inside your browser memory with zero network requests. Decode JWT headers and payloads (IST & UTC), generate bulk UUID v4 and sortable ULID values, convert Unix timestamps, encode or decode UTF-8 Base64, format and validate JSON, and convert between CSV and JSON. Nothing you paste is ever sent, logged, or saved.',
+      allToolsHeading: 'All developer tools',
+      crossLinkBefore: 'Looking for everyday ZIP, Word Counter, Age Calculator, or Diff tools? Visit ',
+      crossLinkLabel: 'More Tools',
+      crossLinkPath: '/utilities',
+      crossLinkAfter: '.',
+    },
+    hi: {
+      heading: 'डेवलपर टूल्स',
+      intro:
+        'बिना किसी नेटवर्क कॉल के सीधे अपनी browser मेमोरी में टोकन देखें, डेटा फ़ॉर्मेट बदलें और ID बनाएँ। JWT के header और payload डिकोड करें (IST और UTC), एक साथ कई UUID v4 और ULID बनाएँ, Unix timestamp कन्वर्ट करें, UTF-8 Base64 एनकोड/डिकोड करें, JSON फ़ॉर्मेट व जाँच करें और CSV ↔ JSON बदलें। आपका पेस्ट किया हुआ डेटा कभी भेजा, लॉग या सेव नहीं होता।',
+      allToolsHeading: 'सभी डेवलपर टूल्स',
+      crossLinkBefore: 'रोज़ के ZIP, वर्ड काउंटर, उम्र कैलकुलेटर या Diff टूल चाहिए? ',
+      crossLinkLabel: 'अन्य टूल्स',
+      crossLinkPath: '/utilities',
+      crossLinkAfter: ' देखें।',
+    },
+    mr: {
+      heading: 'डेव्हलपर टूल्स',
+      intro:
+        'कोणतीही नेटवर्क विनंती न करता पूर्णपणे तुमच्या browser मेमरीमध्ये टोकन पहा, डेटा फॉरमॅट बदला आणि ID बनवा. JWT चे header व payload डिकोड करा (IST आणि UTC), एकत्र अनेक UUID v4 व ULID बनवा, Unix timestamp बदला, UTF-8 Base64 एनकोड/डिकोड करा, JSON फॉरमॅट व तपासा आणि CSV ↔ JSON रूपांतर करा. पेस्ट केलेला डेटा कधीही पाठवला, लॉग किंवा सेव्ह केला जात नाही.',
+      allToolsHeading: 'सर्व डेव्हलपर टूल्स',
+      crossLinkBefore: 'रोजची ZIP, वर्ड काउंटर, वय मोजणी किंवा Diff टूल्स हवी आहेत का? ',
+      crossLinkLabel: 'इतर टूल्स',
+      crossLinkPath: '/utilities',
       crossLinkAfter: ' पहा.',
     },
   },
@@ -196,6 +246,7 @@ const GROUP_LABELS: Record<ToolGroup, Record<Locale, string>> = {
   Privacy: { en: 'Privacy', hi: 'प्राइवेसी', mr: 'प्रायव्हसी' },
   'QR Tools': { en: 'QR Tools', hi: 'QR टूल्स', mr: 'QR टूल्स' },
   Utilities: { en: 'Utilities', hi: 'उपयोगी टूल्स', mr: 'उपयुक्त टूल्स' },
+  'Developer Tools': { en: 'Developer Tools', hi: 'डेवलपर टूल्स', mr: 'डेव्हलपर टूल्स' },
   'Privacy Tools': { en: 'Privacy Tools', hi: 'प्राइवेसी टूल्स', mr: 'प्रायव्हसी टूल्स' },
 };
 
@@ -259,6 +310,8 @@ export function getHubGroups(hubPath: HubPath): readonly ToolGroup[] {
       return PRIVACY_TOOL_GROUPS;
     case '/utilities':
       return UTILITY_GROUPS;
+    case '/developer':
+      return DEVELOPER_GROUPS;
   }
 }
 
@@ -298,6 +351,7 @@ export function getHubToolSections(hubPath: HubPath, locale: Locale): HubToolSec
     '/qr': 'qr',
     '/private': 'private',
     '/utilities': 'utilities',
+    '/developer': 'developer',
   };
   const category = categoryMap[hubPath];
   const categoryTools = TOOL_ROUTE_META.filter((tool) => tool.category === category);

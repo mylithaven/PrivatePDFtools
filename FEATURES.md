@@ -62,11 +62,17 @@
 
 - **ZIP Create & Extract** (`/utilities/zip`): Pack multiple files into a downloadable ZIP archive or open an unencrypted `.zip` to list and download individual files using `JSZip`.
 - **Word & Character Counter** (`/utilities/word-counter`): Live counts for words, characters, sentences, paragraphs, lines, and reading time (Unicode/Devanagari aware), plus UPPER/lower/Title case conversion, extra-space cleanup, and common form-limit meters.
-- **Base64 Encoder & Decoder** (`/utilities/base64`): Encode and decode UTF-8 text (including Hindi, Marathi, and emoji) or files/images to Base64/data URIs and back, with URL-safe mode.
 - **Age Calculator** (`/utilities/age-calculator`): Exact age in years, months, and days on any cutoff date with leap-year handling and optional min/max age checks for exam or job forms.
-- **JSON Formatter & Validator** (`/utilities/json-formatter`): Format, minify, validate (using `JSON.parse` only, never `eval`), recursively sort keys, copy/download `.json`, and show exact error line and column.
-- **CSV ↔ JSON Converter** (`/utilities/csv-json`): Convert CSV/TSV to JSON and JSON to CSV locally with auto delimiter detection (comma, semicolon, tab, pipe), optional header/type parsing, nested object flattening, table preview, and `.json`/`.csv` download.
 - **Text Diff Checker** (`/utilities/diff-checker`): Line and inline word-level diff with ignore-case and ignore-whitespace toggles.
+
+## Developer Tools (`/developer`)
+
+- **Base64 Encoder & Decoder** (`/developer/base64`): Encode and decode UTF-8 text (including Hindi, Marathi, and emoji) or files/images to Base64/data URIs and back, with URL-safe mode.
+- **JSON Formatter & Validator** (`/developer/json-formatter`): Format, minify, validate (using `JSON.parse` only, never `eval`), recursively sort keys, copy/download `.json`, and show exact error line and column.
+- **CSV ↔ JSON Converter** (`/developer/csv-json`): Convert CSV/TSV to JSON and JSON to CSV locally with auto delimiter detection (comma, semicolon, tab, pipe), optional header/type parsing, nested object flattening, table preview, and `.json`/`.csv` download.
+- **JWT Decoder** (`/developer/jwt-decoder`): Decode JWT headers and payloads locally and read `exp`, `iat`, and `nbf` claims in IST and UTC (does not verify signatures).
+- **UUID / ULID Generator** (`/developer/uuid-ulid`): Generate 1 to 500 RFC 4122 UUID v4 or monotonically sortable ULID strings locally using `crypto.getRandomValues`.
+- **Timestamp Converter** (`/developer/timestamp-converter`): Convert Unix epoch seconds or milliseconds to readable dates and back across IST, UTC, and device time.
 
 ## Privacy Tools
 

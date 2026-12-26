@@ -93,14 +93,14 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/qr/barcode-generator': lazyWithReload(() => import('./features/utilities/BarcodeGeneratorTool')),
   '/utilities/zip': lazyWithReload(() => import('./features/utilities/ZipTool')),
   '/utilities/word-counter': lazyWithReload(() => import('./features/utilities/WordCounterTool')),
-  '/utilities/base64': lazyWithReload(() => import('./features/utilities/Base64Tool')),
   '/utilities/age-calculator': lazyWithReload(() => import('./features/utilities/AgeCalculatorTool')),
-  '/utilities/json-formatter': lazyWithReload(() => import('./features/utilities/JsonFormatterTool')),
-  '/utilities/csv-json': lazyWithReload(() => import('./features/utilities/CsvJsonTool')),
   '/utilities/diff-checker': lazyWithReload(() => import('./features/utilities/DiffCheckerTool')),
-  '/utilities/jwt-decoder': lazyWithReload(() => import('./features/utilities/JwtDecoderTool')),
-  '/utilities/uuid-ulid': lazyWithReload(() => import('./features/utilities/UuidUlidTool')),
-  '/utilities/timestamp-converter': lazyWithReload(() => import('./features/utilities/TimestampConverterTool')),
+  '/developer/base64': lazyWithReload(() => import('./features/utilities/Base64Tool')),
+  '/developer/json-formatter': lazyWithReload(() => import('./features/utilities/JsonFormatterTool')),
+  '/developer/csv-json': lazyWithReload(() => import('./features/utilities/CsvJsonTool')),
+  '/developer/jwt-decoder': lazyWithReload(() => import('./features/utilities/JwtDecoderTool')),
+  '/developer/uuid-ulid': lazyWithReload(() => import('./features/utilities/UuidUlidTool')),
+  '/developer/timestamp-converter': lazyWithReload(() => import('./features/utilities/TimestampConverterTool')),
   '/private/password-generator': lazyWithReload(() => import('./features/private/PasswordGeneratorTool')),
   '/private/sha256': lazyWithReload(() => import('./features/private/Sha256Tool')),
   '/private/clean-url': lazyWithReload(() => import('./features/private/CleanUrlTool')),
@@ -119,12 +119,19 @@ export const ConvertToolsPageLazy = lazyWithReload(() => import('./components/Co
 export const ImageToolsPageLazy = lazyWithReload(() => import('./features/image/ImageToolsPage'));
 export const UtilitiesPageLazy = lazyWithReload(() => import('./components/UtilitiesPage'));
 export const MoreToolsPageLazy = lazyWithReload(() => import('./components/MoreToolsPage'));
+export const DeveloperToolsPageLazy = lazyWithReload(() => import('./components/DeveloperToolsPage'));
 export const PrivacyToolsPageLazy = lazyWithReload(() => import('./components/PrivacyToolsPage'));
 
 const LEGACY_ROUTE_ALIASES: Record<string, string> = {
   '/utilities/qr-generator': '/qr/qr-generator',
   '/utilities/qr-code': '/qr/qr-generator',
   '/utilities/qr-reader': '/qr/qr-reader',
+  '/utilities/base64': '/developer/base64',
+  '/utilities/json-formatter': '/developer/json-formatter',
+  '/utilities/csv-json': '/developer/csv-json',
+  '/utilities/jwt-decoder': '/developer/jwt-decoder',
+  '/utilities/uuid-ulid': '/developer/uuid-ulid',
+  '/utilities/timestamp-converter': '/developer/timestamp-converter',
 };
 
 function resolveLegacyAlias(normalized: string): string {
@@ -157,6 +164,7 @@ function getTargetPathFromHash(hash: string): string | null {
     trimmed === '#image' ||
     trimmed === '#qr' ||
     trimmed === '#utilities' ||
+    trimmed === '#developer' ||
     trimmed === '#privacy' ||
     trimmed === '#about'
   ) {
@@ -178,6 +186,7 @@ export function getNavItemForPath(path: string): NavItemId | null {
   if (path === '/qr') return 'qr';
   if (path === '/private') return 'private';
   if (path === '/utilities') return 'utilities';
+  if (path === '/developer') return 'developer';
   if (path === '/privacy') return 'privacy';
   if (path === '/about') return 'about';
   const matched = findToolRoute(path);
@@ -200,6 +209,8 @@ export function getPathForNavItem(item: NavItemId): string {
       return '/private';
     case 'utilities':
       return '/utilities';
+    case 'developer':
+      return '/developer';
     case 'privacy':
       return '/privacy';
     case 'about':

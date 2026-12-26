@@ -530,7 +530,7 @@ export const HUB_TOOL_LABELS: Record<string, LocalizedToolSummaryPair> = {
       description: 'शब्द मोजा, केस बदला, जास्त स्पेस काढा आणि फॉर्मची मर्यादा तपासा.',
     },
   },
-  '/utilities/base64': {
+  '/developer/base64': {
     hi: {
       title: 'Base64 एनकोडर व डिकोडर',
       description: 'UTF-8 text, हिन्दी, मराठी या file को Base64 में बदलें और वापस पाएँ।',
@@ -550,7 +550,7 @@ export const HUB_TOOL_LABELS: Record<string, LocalizedToolSummaryPair> = {
       description: 'कोणत्याही तारखेपर्यंत वर्षे, महिने आणि दिवसांत अचूक वय काढा.',
     },
   },
-  '/utilities/json-formatter': {
+  '/developer/json-formatter': {
     hi: {
       title: 'JSON फ़ॉर्मेट और जाँच',
       description: 'केवल JSON.parse से JSON को फ़ॉर्मेट, minify और लाइन-कॉलम सहित जाँचें।',
@@ -560,7 +560,7 @@ export const HUB_TOOL_LABELS: Record<string, LocalizedToolSummaryPair> = {
       description: 'फक्त JSON.parse वापरून JSON फॉरमॅट, minify आणि ओळ-स्तंभासह तपासा.',
     },
   },
-  '/utilities/csv-json': {
+  '/developer/csv-json': {
     hi: {
       title: 'CSV ↔ JSON कन्वर्टर',
       description: 'टेबल प्रीव्यू और डाउनलोड के साथ CSV को JSON और JSON को CSV में बदलें।',
@@ -580,7 +580,7 @@ export const HUB_TOOL_LABELS: Record<string, LocalizedToolSummaryPair> = {
       description: 'दोन text ची तुलना करून जोडलेल्या व काढलेल्या ओळी आणि शब्द पहा.',
     },
   },
-  '/utilities/jwt-decoder': {
+  '/developer/jwt-decoder': {
     hi: {
       title: 'JWT डिकोडर',
       description: 'JWT के header/payload और exp, iat, nbf तारीख IST व UTC में देखें।',
@@ -590,7 +590,7 @@ export const HUB_TOOL_LABELS: Record<string, LocalizedToolSummaryPair> = {
       description: 'JWT चे header/payload आणि exp, iat, nbf तारखा IST व UTC मध्ये पहा.',
     },
   },
-  '/utilities/uuid-ulid': {
+  '/developer/uuid-ulid': {
     hi: {
       title: 'UUID / ULID जनरेटर',
       description: 'crypto.getRandomValues से एक साथ कई v4 UUID और ULID बनाएँ।',
@@ -600,7 +600,7 @@ export const HUB_TOOL_LABELS: Record<string, LocalizedToolSummaryPair> = {
       description: 'crypto.getRandomValues ने एकदम अनेक v4 UUID आणि ULID बनवा.',
     },
   },
-  '/utilities/timestamp-converter': {
+  '/developer/timestamp-converter': {
     hi: {
       title: 'Timestamp कन्वर्टर',
       description: 'Unix सेकंड या मिलीसेकंड को IST, UTC व लोकल तारीख में बदलें और वापस पाएँ।',

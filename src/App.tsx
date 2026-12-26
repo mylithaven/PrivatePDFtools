@@ -29,6 +29,7 @@ import { useSeo } from './lib';
 import { getRelatedTools, getToolSection } from './routeMeta';
 import {
   ConvertToolsPageLazy,
+  DeveloperToolsPageLazy,
   ImageToolsPageLazy,
   MoreToolsPageLazy,
   PdfToolsPageLazy,
@@ -181,6 +182,10 @@ export default function App() {
 
     if (routePath === '/utilities') {
       return <MoreToolsPageLazy onOpenTool={navigateInLocale} />;
+    }
+
+    if (routePath === '/developer') {
+      return <DeveloperToolsPageLazy onOpenTool={navigateInLocale} />;
     }
 
     if (routePath === '/private') {

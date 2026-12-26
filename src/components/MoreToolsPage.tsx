@@ -61,6 +61,28 @@ export function MoreToolsPage({ onOpenTool }: MoreToolsPageProps) {
           {hub.crossLinkAfter}
         </p>
       )}
+
+      {hub.secondaryCrossLinkPath && hub.secondaryCrossLinkLabel && (
+        <p
+          className="mt-[var(--space-2)] text-[var(--text-sm)]"
+          style={{ color: 'var(--color-text-muted)' }}
+        >
+          {hub.secondaryCrossLinkBefore}
+          <a
+            href={localizePath(hub.secondaryCrossLinkPath, locale)}
+            onClick={(e) => {
+              if (isModifiedLinkClick(e)) return;
+              e.preventDefault();
+              onOpenTool(hub.secondaryCrossLinkPath!);
+            }}
+            className="font-medium underline underline-offset-2"
+            style={{ color: 'var(--color-accent)' }}
+          >
+            {hub.secondaryCrossLinkLabel}
+          </a>
+          {hub.secondaryCrossLinkAfter}
+        </p>
+      )}
     </section>
   );
 }

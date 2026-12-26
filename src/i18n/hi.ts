@@ -106,6 +106,7 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   'footer.image': 'फ़ोटो टूल्स',
   'footer.qr': 'QR टूल्स',
   'footer.more': 'और टूल्स',
+  'footer.developer': 'डेवलपर टूल्स',
   'footer.guides': 'गाइड्स',
   'footer.privacy': 'प्राइवेसी',
   'footer.about': 'हमारे बारे में',

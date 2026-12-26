@@ -179,5 +179,10 @@ export function renderHubBodyHtml(hubPath: HubPath, locale: Locale): string {
       ? `<p class="prerender-article-p">${escapeHtml(content.crossLinkBefore ?? '')}<a href="${escapeHtml(localizePath(content.crossLinkPath, locale))}" class="prerender-article-link">${escapeHtml(content.crossLinkLabel)}</a>${escapeHtml(content.crossLinkAfter ?? '')}</p>`
       : '';
 
-  return `<nav aria-label="${escapeHtml(content.allToolsHeading)}" class="prerender-copy-stack">${sectionsHtml}${crossLinkHtml}</nav>`;
+  const secondaryCrossLinkHtml =
+    content.secondaryCrossLinkPath && content.secondaryCrossLinkLabel
+      ? `<p class="prerender-article-p">${escapeHtml(content.secondaryCrossLinkBefore ?? '')}<a href="${escapeHtml(localizePath(content.secondaryCrossLinkPath, locale))}" class="prerender-article-link">${escapeHtml(content.secondaryCrossLinkLabel)}</a>${escapeHtml(content.secondaryCrossLinkAfter ?? '')}</p>`
+      : '';
+
+  return `<nav aria-label="${escapeHtml(content.allToolsHeading)}" class="prerender-copy-stack">${sectionsHtml}${crossLinkHtml}${secondaryCrossLinkHtml}</nav>`;
 }

@@ -23,10 +23,10 @@ test('every tool in TOOL_ROUTE_META has localized Hindi and Marathi hub labels',
   }
 });
 
-test('all six hub pages emit 2-3 sentence intros, complete tool lists, and CollectionPage + ItemList JSON-LD in all locales', () => {
+test('all hub pages emit 2-3 sentence intros, complete tool lists, and CollectionPage + ItemList JSON-LD in all locales', () => {
   for (const hubPath of HUB_PATHS) {
     const tools = getHubTools(hubPath);
-    assert.ok(tools.length >= 5, `${hubPath} should list its tools`);
+    assert.ok(tools.length >= 4, `${hubPath} should list its tools`);
 
     for (const locale of LOCALES) {
       const content = getHubContent(hubPath, locale);

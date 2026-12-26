@@ -1,7 +1,7 @@
 export const SITE_URL = 'https://privatepdfs.ai.studio';
 
 export interface StaticPageSeoMeta {
-  path: '/' | '/pdf' | '/convert' | '/image' | '/qr' | '/utilities' | '/private' | '/guides' | '/privacy' | '/about';
+  path: '/' | '/pdf' | '/convert' | '/image' | '/qr' | '/utilities' | '/developer' | '/private' | '/guides' | '/privacy' | '/about';
   heading: string;
   seoTitle: string;
   seoDescription: string;
@@ -20,6 +20,7 @@ export type ToolGroup =
   | 'Privacy'
   | 'QR Tools'
   | 'Utilities'
+  | 'Developer Tools'
   | 'Privacy Tools';
 
 export const PDF_GROUPS: readonly ToolGroup[] = ['Organize', 'Edit', 'Secure', 'Optimize'];
@@ -27,6 +28,7 @@ export const CONVERT_GROUPS: readonly ToolGroup[] = ['To PDF', 'From PDF'];
 export const IMAGE_GROUPS: readonly ToolGroup[] = ['Compress & Resize', 'Convert', 'Edit', 'Privacy'];
 export const QR_GROUPS: readonly ToolGroup[] = ['QR Tools'];
 export const UTILITY_GROUPS: readonly ToolGroup[] = ['Utilities'];
+export const DEVELOPER_GROUPS: readonly ToolGroup[] = ['Developer Tools'];
 export const PRIVACY_TOOL_GROUPS: readonly ToolGroup[] = ['Privacy Tools'];
 
 export interface LocalizedToolPageMeta {
@@ -36,7 +38,7 @@ export interface LocalizedToolPageMeta {
 
 export interface ToolRouteMeta {
   path: string;
-  category: 'pdf' | 'image' | 'qr' | 'utilities' | 'private';
+  category: 'pdf' | 'image' | 'qr' | 'utilities' | 'developer' | 'private';
   group: ToolGroup;
   title: string;
   description: string;
@@ -50,5 +52,5 @@ export interface ToolRouteMeta {
 
 export interface ToolSectionInfo {
   label: string;
-  path: '/pdf' | '/convert' | '/image' | '/qr' | '/utilities' | '/private';
+  path: '/pdf' | '/convert' | '/image' | '/qr' | '/utilities' | '/developer' | '/private';
 }

@@ -51,9 +51,18 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
     heading: 'More Tools',
     seoTitle: 'More Tools – ZIP, Word Counter & Utilities | Private Toolkit',
     seoDescription:
-      'Create and extract ZIP archives, count words and characters, convert text case, and clean up extra spaces directly in your browser with no uploads.',
+      'Create and extract ZIP archives, count words and characters, calculate exact age, and compare text diffs directly in your browser with no uploads.',
     staticDescription:
-      'Everyday local utilities that run directly in browser memory—including ZIP creation/extraction and Word & Character Counter—with zero uploads or accounts.',
+      'Everyday local utilities that run directly in browser memory—including ZIP creation/extraction, Word & Character Counter, Age Calculator, and Text Diff Checker—with zero uploads or accounts.',
+  },
+  {
+    path: '/developer',
+    heading: 'Developer Tools',
+    seoTitle: 'Developer Tools – JSON, JWT & Base64 | Private Toolkit',
+    seoDescription:
+      'Local browser tools for developers: JWT Decoder, UUID/ULID Generator, Unix Timestamp Converter, Base64, JSON Formatter, and CSV ↔ JSON with zero uploads.',
+    staticDescription:
+      'Developer-focused utilities that run strictly in browser memory—including JWT Decoder, UUID / ULID Generator, Timestamp Converter, Base64 Encoder & Decoder, JSON Formatter & Validator, and CSV ↔ JSON Converter—with zero uploads or tracking.',
   },
   {
     path: '/private',

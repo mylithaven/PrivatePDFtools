@@ -151,7 +151,7 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
       ],
     },
   },
-  "/utilities/base64": {
+  "/developer/base64": {
     steps: [
       "Pick Text (UTF-8) to encode or decode text (English, Hindi, Marathi, or emoji), or switch to File / Image.",
       "Toggle URL-safe if you need - and _ instead of + and / without trailing = padding.",
@@ -251,7 +251,7 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
       ],
     },
   },
-  "/utilities/json-formatter": {
+  "/developer/json-formatter": {
     steps: [
       "Paste JSON into the input box to validate it live with JSON.parse.",
       "Choose an indent size (2 spaces, 4 spaces, or Tab) and optionally check Sort keys (A–Z).",
@@ -326,7 +326,7 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
       ],
     },
   },
-  "/utilities/csv-json": {
+  "/developer/csv-json": {
     steps: [
       "Choose CSV → JSON or JSON → CSV, then paste data or click Load file (or drop a .csv, .tsv, or .json file).",
       "Adjust delimiter detection, header row, number/boolean parsing, indent, or nested-object flattening options.",
@@ -376,7 +376,7 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
       },
     ],
   },
-  "/utilities/jwt-decoder": {
+  "/developer/jwt-decoder": {
     steps: [
       "Paste an encoded JWT (an optional “Bearer ” prefix is stripped automatically) or click Load demo token to preview the layout.",
       "Inspect the decoded Header and Payload JSON blocks and copy either one with a single click.",
@@ -401,7 +401,7 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
       },
     ],
   },
-  "/utilities/uuid-ulid": {
+  "/developer/uuid-ulid": {
     steps: [
       "Choose UUID v4 (36-character random RFC 4122 IDs) or ULID (26-character timestamp-prefixed sortable IDs).",
       "Pick how many IDs to generate (1 to 500) and toggle Uppercase or Without hyphens (UUID v4 only).",
@@ -426,7 +426,7 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
       },
     ],
   },
-  "/utilities/timestamp-converter": {
+  "/developer/timestamp-converter": {
     steps: [
       "Use the live clock card at the top to copy the current Unix timestamp in seconds or milliseconds, or pause it anytime.",
       "Under Timestamp → Date, enter a Unix timestamp (seconds, milliseconds, or auto-detect) to read IST, UTC, Device time, and ISO 8601.",

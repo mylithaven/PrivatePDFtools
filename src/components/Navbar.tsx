@@ -4,7 +4,7 @@ import { getPathForNavItem } from '../routes';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { localizePath, useI18n, type Locale, type TranslationKey } from '../i18n';
 
-export type NavItemId = 'home' | 'pdf' | 'convert' | 'image' | 'qr' | 'private' | 'utilities' | 'privacy' | 'about';
+export type NavItemId = 'home' | 'pdf' | 'convert' | 'image' | 'qr' | 'private' | 'utilities' | 'developer' | 'privacy' | 'about';
 
 export interface NavItem {
   id: NavItemId;

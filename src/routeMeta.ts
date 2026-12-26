@@ -8,6 +8,7 @@ import { CONVERT_TOOL_META } from './routeMeta/convert';
 import { IMAGE_TOOL_META } from './routeMeta/image';
 import { QR_TOOL_META } from './routeMeta/qr';
 import { UTILITY_TOOL_META } from './routeMeta/utilities';
+import { DEVELOPER_TOOL_META } from './routeMeta/developer';
 import { PRIVATE_TOOL_META } from './routeMeta/private';
 
 export {
@@ -17,6 +18,7 @@ export {
   IMAGE_GROUPS,
   QR_GROUPS,
   UTILITY_GROUPS,
+  DEVELOPER_GROUPS,
   PRIVACY_TOOL_GROUPS,
   type StaticPageSeoMeta,
   type ToolGroup,
@@ -35,6 +37,7 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   ...IMAGE_TOOL_META,
   ...QR_TOOL_META,
   ...UTILITY_TOOL_META,
+  ...DEVELOPER_TOOL_META,
   ...PRIVATE_TOOL_META,
 ];
 
@@ -51,6 +54,8 @@ export function getToolSection(tool: ToolRouteMeta): ToolSectionInfo {
       return { label: 'QR Tools', path: '/qr' };
     case 'utilities':
       return { label: 'More Tools', path: '/utilities' };
+    case 'developer':
+      return { label: 'Developer Tools', path: '/developer' };
     case 'private':
       return { label: 'Privacy Tools', path: '/private' };
   }

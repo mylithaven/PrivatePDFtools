@@ -108,7 +108,7 @@ export const hiSeo: Partial<Record<string, LocaleSeoEntry>> = {
     description:
       'शब्द, अक्षर, वाक्य गिनें, UPPER/lower/Title केस बदलें, फ़ालतू स्पेस हटाएँ और फ़ॉर्म की लिमिट जाँचें। पूरा काम सीधे browser में।',
   },
-  '/utilities/json-formatter': {
+  '/developer/json-formatter': {
     title: 'JSON फ़ॉर्मेट और जाँच टूल | Private Toolkit',
     description:
       'JSON को साफ़ फ़ॉर्मेट करें, छोटा (minify) करें और सही लाइन-कॉलम के साथ गलती जाँचें। केवल JSON.parse से सीधे browser में चले।',

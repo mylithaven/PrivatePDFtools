@@ -105,6 +105,7 @@ export const mr: Partial<Record<TranslationKey, string>> = {
   'footer.image': 'फोटो टूल्स',
   'footer.qr': 'QR टूल्स',
   'footer.more': 'आणखी टूल्स',
+  'footer.developer': 'डेव्हलपर टूल्स',
   'footer.guides': 'गाइड्स',
   'footer.privacy': 'प्रायव्हसी',
   'footer.about': 'आमच्याबद्दल',

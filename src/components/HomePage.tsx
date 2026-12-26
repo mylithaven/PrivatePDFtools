@@ -546,6 +546,14 @@ export function HomePage({ onNavigate, onSelectLocale }: HomePageProps) {
             {t('footer.more')}
           </a>
           <a
+            href={localHref('/developer')}
+            onClick={(e) => handleLinkClick(e, '/developer')}
+            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{ outlineColor: 'var(--color-accent)' }}
+          >
+            {t('footer.developer')}
+          </a>
+          <a
             href={localHref('/private')}
             onClick={(e) => handleLinkClick(e, '/private')}
             className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
