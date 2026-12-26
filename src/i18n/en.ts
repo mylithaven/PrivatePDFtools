@@ -502,6 +502,42 @@ export const en = {
   'upiQr.error.missingName': 'Enter the payee name.',
   'upiQr.error.invalidAmount':
     'Enter a positive amount with up to 2 decimal places (or leave it blank).',
+
+  // HEIC, AVIF & SVG Converter
+  'heicConverter.title': 'HEIC, AVIF & SVG to JPG/PNG',
+  'heicConverter.description':
+    'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG or PNG locally in your browser.',
+  'heicConverter.dropzone.choose': 'Choose HEIC, AVIF, or SVG files',
+  'heicConverter.dropzone.replace': 'Add or replace files',
+  'heicConverter.dropzone.hint': 'Select one or more .heic, .heif, .avif, or .svg files',
+  'heicConverter.qualityLabel': 'JPG quality',
+  'heicConverter.jpgTransparencyHint':
+    'Transparent areas in SVG, AVIF, or HEIC images are placed on a solid white background when saved as JPG.',
+  'heicConverter.decoderHint':
+    'Tries your browser’s built-in decoder first (0 KB on Safari). If unsupported, loads a local 1.4 MB libheif WebAssembly decoder from this site—never a CDN.',
+  'heicConverter.limitsHint':
+    'Limits: Primary still image only for Live Photos or multi-image HEIC files. Images above 50 MP show a warning and may use significant memory. EXIF/GPS metadata is stripped on export.',
+  'heicConverter.statusConvertingPrefix': 'Converting',
+  'heicConverter.statusConvertedPrefix': 'Converted',
+  'heicConverter.fileSingular': 'file',
+  'heicConverter.filePlural': 'files',
+  'heicConverter.of': 'of',
+  'heicConverter.to': 'to',
+  'heicConverter.failedSuffix': 'failed',
+  'heicConverter.errorFallback':
+    'Could not convert the selected file(s). Try another image.',
+  'heicConverter.actionConverting': 'Converting…',
+  'heicConverter.actionConvertPrefix': 'Convert',
+  'heicConverter.downloadPrefix': 'Download',
+  'heicConverter.zipBuilding': 'Building ZIP…',
+  'heicConverter.downloadAllPrefix': 'Download all',
+  'heicConverter.zipSuffix': '(ZIP)',
+  'heicConverter.previewAltPrefix': 'Preview of',
+  'heicConverter.decoder.libheifWasm': 'libheif WASM',
+  'heicConverter.decoder.imgElement': 'Browser image',
+  'heicConverter.decoder.native': 'Native decoder',
+  'heicConverter.privacyNote':
+    'All decoding and conversion runs strictly in your browser memory. SVGs load only inside a detached <img> element (never inserted into the page), and the optional HEIC decoder loads from this site—never a CDN.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

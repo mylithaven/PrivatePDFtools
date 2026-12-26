@@ -4,6 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import {
   checkFileSizeLimits,
   checkMegapixelLimit,
@@ -44,6 +45,7 @@ const FORMAT_OPTIONS: Array<{ id: HeicOutputFormat; label: string }> = [
 ];
 
 export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
+  const { t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [format, setFormat] = useState<HeicOutputFormat>('image/jpeg');
   const [quality, setQuality] = useState<number>(90);
@@ -95,7 +97,9 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
     clearResults();
     setStatus('processing');
     setProgress(5);
-    setStatusMessage(`Converting ${files.length} file${files.length === 1 ? '' : 's'}…`);
+    setStatusMessage(
+      `${t('heicConverter.statusConvertingPrefix')} ${files.length} ${files.length === 1 ? t('heicConverter.fileSingular') : t('heicConverter.filePlural')}…`
+    );
 
     const converted: ConvertedItem[] = [];
     const failed: FailedItem[] = [];
@@ -104,7 +108,9 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
       const file = files[i];
       const basePercent = Math.round((i / files.length) * 90);
       setProgress(Math.max(5, basePercent));
-      setStatusMessage(`Converting ${i + 1} of ${files.length}: ${file.name}`);
+      setStatusMessage(
+        `${t('heicConverter.statusConvertingPrefix')} ${i + 1} ${t('heicConverter.of')} ${files.length}: ${file.name}`
+      );
 
       try {
         const output = await convertWithHeicSupport(file, {
@@ -138,9 +144,7 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
 
     if (converted.length === 0) {
       setStatus('error');
-      setStatusMessage(
-        failed[0]?.message ?? 'Could not convert the selected file(s). Try another image.'
-      );
+      setStatusMessage(failed[0]?.message ?? t('heicConverter.errorFallback'));
       return;
     }
 
@@ -148,8 +152,8 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
     const targetLabel = format === 'image/jpeg' ? 'JPG' : 'PNG';
     setStatusMessage(
       failed.length > 0
-        ? `Converted ${converted.length} of ${files.length} to ${targetLabel} (${failed.length} failed)`
-        : `Converted ${converted.length} file${converted.length === 1 ? '' : 's'} to ${targetLabel}`
+        ? `${t('heicConverter.statusConvertedPrefix')} ${converted.length} ${t('heicConverter.of')} ${files.length} ${t('heicConverter.to')} ${targetLabel} (${failed.length} ${t('heicConverter.failedSuffix')})`
+        : `${t('heicConverter.statusConvertedPrefix')} ${converted.length} ${converted.length === 1 ? t('heicConverter.fileSingular') : t('heicConverter.filePlural')} ${t('heicConverter.to')} ${targetLabel}`
     );
   };
 
@@ -181,10 +185,10 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
 
   return (
     <ToolLayout
-      title="HEIC, AVIF & SVG to JPG/PNG"
-      description="Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG or PNG locally in your browser."
+      title={t('heicConverter.title')}
+      description={t('heicConverter.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={files.length > 0 || results.length > 0 ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -195,8 +199,12 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
             multiple
             disabled={isProcessing}
             showFileList={false}
-            label={files.length > 0 ? 'Add or replace files' : 'Choose HEIC, AVIF, or SVG files'}
-            hint="Select one or more .heic, .heif, .avif, or .svg files"
+            label={
+              files.length > 0
+                ? t('heicConverter.dropzone.replace')
+                : t('heicConverter.dropzone.choose')
+            }
+            hint={t('heicConverter.dropzone.hint')}
           />
 
           {sizeWarning && (
@@ -240,7 +248,7 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
                     type="button"
                     disabled={isProcessing}
                     onClick={() => handleRemoveFile(idx)}
-                    aria-label={`Remove ${file.name}`}
+                    aria-label={`${t('dropzone.removePrefix')}${file.name}`}
                     className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors hover:opacity-80 disabled:opacity-40"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
@@ -265,7 +273,7 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
               className="mb-2 text-[var(--text-xs)] font-semibold uppercase tracking-wide"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              Output format
+              {t('imageCompress.outputFormatLabel')}
             </legend>
             <div className="grid grid-cols-2 gap-2">
               {FORMAT_OPTIONS.map((opt) => {
@@ -298,7 +306,7 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
             <div className="space-y-2">
               <div className="flex items-center justify-between text-[var(--text-xs)]">
                 <label htmlFor="heic-quality" className="font-medium" style={{ color: 'var(--color-text)' }}>
-                  JPG quality
+                  {t('heicConverter.qualityLabel')}
                 </label>
                 <span className="tabular-nums font-semibold" style={{ color: 'var(--color-accent)' }}>
                   {quality}%
@@ -319,19 +327,19 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
                 className="w-full accent-[var(--color-accent)]"
               />
               <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                Transparent areas in SVG, AVIF, or HEIC images are placed on a solid white background when saved as JPG.
+                {t('heicConverter.jpgTransparencyHint')}
               </p>
             </div>
           )}
 
           {hasAnyHeic && (
             <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-              Tries your browser’s built-in decoder first (0 KB on Safari). If unsupported, loads a local 1.4 MB libheif WebAssembly decoder from this site—never a CDN.
+              {t('heicConverter.decoderHint')}
             </p>
           )}
 
           <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-            Limits: Primary still image only for Live Photos or multi-image HEIC files. Images above 50 MP show a warning and may use significant memory. EXIF/GPS metadata is stripped on export.
+            {t('heicConverter.limitsHint')}
           </p>
         </div>
       }
@@ -345,8 +353,10 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
             style={{ backgroundColor: 'var(--color-accent)' }}
           >
             {isProcessing
-              ? 'Converting…'
-              : `Convert ${files.length > 1 ? `${files.length} files ` : ''}to ${format === 'image/jpeg' ? 'JPG' : 'PNG'}`}
+              ? t('heicConverter.actionConverting')
+              : files.length > 1
+                ? `${t('heicConverter.actionConvertPrefix')} ${files.length} ${t('heicConverter.filePlural')} ${t('heicConverter.to')} ${format === 'image/jpeg' ? 'JPG' : 'PNG'}`
+                : `${t('heicConverter.actionConvertPrefix')} ${t('heicConverter.to')} ${format === 'image/jpeg' ? 'JPG' : 'PNG'}`}
           </button>
 
           <ProcessingStatus state={status} progress={progress} message={statusMessage} />
@@ -378,7 +388,7 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
               <DownloadButton
                 blob={results[0].blob}
                 filename={results[0].filename}
-                label={`Download ${results[0].filename}`}
+                label={`${t('heicConverter.downloadPrefix')} ${results[0].filename}`}
               />
             )}
 
@@ -395,7 +405,11 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
                 ) : (
                   <Download size={16} aria-hidden="true" />
                 )}
-                <span>{zipLoading ? 'Building ZIP…' : `Download all ${results.length} files (ZIP)`}</span>
+                <span>
+                  {zipLoading
+                    ? t('heicConverter.zipBuilding')
+                    : `${t('heicConverter.downloadAllPrefix')} ${results.length} ${t('heicConverter.filePlural')} ${t('heicConverter.zipSuffix')}`}
+                </span>
               </button>
             )}
 
@@ -419,7 +433,7 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
                     >
                       <img
                         src={item.previewUrl}
-                        alt={`Preview of ${item.filename}`}
+                        alt={`${t('heicConverter.previewAltPrefix')} ${item.filename}`}
                         className="max-h-full max-w-full object-contain"
                       />
                     </div>
@@ -430,10 +444,10 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
                       <p className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                         {item.width}×{item.height} · {formatFileSize(item.blob.size)} ·{' '}
                         {item.decoderUsed === 'libheif-wasm'
-                          ? 'libheif WASM'
+                          ? t('heicConverter.decoder.libheifWasm')
                           : item.decoderUsed === 'img-element'
-                            ? 'Browser image'
-                            : 'Native decoder'}
+                            ? t('heicConverter.decoder.imgElement')
+                            : t('heicConverter.decoder.native')}
                       </p>
                     </div>
                     {results.length > 1 && (
@@ -448,7 +462,7 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
                         }}
                       >
                         <Download size={13} aria-hidden="true" />
-                        <span>Download</span>
+                        <span>{t('downloadButton.label')}</span>
                       </button>
                     )}
                   </li>
@@ -475,7 +489,7 @@ export function HeicConverterTool({ onBack }: HeicConverterToolProps) {
           </div>
         ) : undefined
       }
-      privacyNote="All decoding and conversion runs strictly in your browser memory. SVGs load only inside a detached <img> element (never inserted into the page), and the optional HEIC decoder loads from this site—never a CDN."
+      privacyNote={t('heicConverter.privacyNote')}
     />
   );
 }

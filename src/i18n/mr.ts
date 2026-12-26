@@ -503,6 +503,41 @@ export const mr: Partial<Record<TranslationKey, string>> = {
   'upiQr.error.missingName': 'कृपया पैसे घेणाऱ्याचे नाव टाका.',
   'upiQr.error.invalidAmount':
     'कृपया योग्य रक्कम टाका (शून्यापेक्षा जास्त, जास्तीत जास्त 2 दशांश अंक), किंवा रिकामे ठेवा.',
+
+  // HEIC, AVIF & SVG Converter
+  'heicConverter.title': 'HEIC, AVIF आणि SVG ते JPG/PNG',
+  'heicConverter.description':
+    'iPhone HEIC/HEIF फोटो, AVIF इमेज आणि SVG ग्राफिक्स थेट तुमच्या browser मध्ये JPG किंवा PNG मध्ये बदला.',
+  'heicConverter.dropzone.choose': 'HEIC, AVIF किंवा SVG files निवडा',
+  'heicConverter.dropzone.replace': 'आणखी files जोडा किंवा बदला',
+  'heicConverter.dropzone.hint': 'एक किंवा जास्त .heic, .heif, .avif किंवा .svg files निवडा',
+  'heicConverter.qualityLabel': 'JPG क्वालिटी',
+  'heicConverter.jpgTransparencyHint':
+    'JPG म्हणून सेव्ह करताना SVG, AVIF किंवा HEIC मधील पारदर्शक (transparent) भाग पांढऱ्या बैकग्राउंडवर ठेवले जातात.',
+  'heicConverter.decoderHint':
+    'आधी तुमच्या browser चा बिल्ट-इन डिकोडर वापरला जातो (Safari वर 0 KB). सपोर्ट नसेल तर या साइटवरून 1.4 MB चा लोकल libheif WebAssembly डिकोडर लोड होतो — CDN वरून नाही.',
+  'heicConverter.limitsHint':
+    'मर्यादा: Live Photos किंवा मल्टी-इमेज HEIC files मध्ये फक्त मुख्य फोटो घेतला जातो. 50 MP पेक्षा मोठ्या फोटोसाठी इशारा दिसतो आणि जास्त मेमरी लागू शकते. सेव्ह करताना EXIF/GPS माहिती काढून टाकली जाते.',
+  'heicConverter.statusConvertingPrefix': 'बदलत आहे:',
+  'heicConverter.statusConvertedPrefix': 'बदलले:',
+  'heicConverter.fileSingular': 'file',
+  'heicConverter.filePlural': 'files',
+  'heicConverter.of': '/',
+  'heicConverter.to': '→',
+  'heicConverter.failedSuffix': 'अयशस्वी',
+  'heicConverter.errorFallback': 'निवडलेली file बदलता आली नाही. दुसरा फोटो वापरून पहा.',
+  'heicConverter.actionConverting': 'बदलत आहे…',
+  'heicConverter.actionConvertPrefix': 'बदला',
+  'heicConverter.downloadPrefix': 'डाउनलोड करा:',
+  'heicConverter.zipBuilding': 'ZIP बनवत आहे…',
+  'heicConverter.downloadAllPrefix': 'सर्व डाउनलोड करा:',
+  'heicConverter.zipSuffix': '(ZIP)',
+  'heicConverter.previewAltPrefix': 'प्रीव्ह्यू:',
+  'heicConverter.decoder.libheifWasm': 'libheif WASM',
+  'heicConverter.decoder.imgElement': 'browser इमेज',
+  'heicConverter.decoder.native': 'नेटिव्ह डिकोडर',
+  'heicConverter.privacyNote':
+    'सर्व डिकोडिंग आणि कन्व्हर्जन थेट तुमच्या browser मेमरीमध्ये चालते. SVG फक्त एका वेगळ्या <img> मध्ये लोड होते (पेजमध्ये जोडले जात नाही), आणि आवश्यक असल्यास HEIC डिकोडर याच साइटवरून लोड होतो — CDN वरून नाही.',
 };
 
 export { mrSeo } from './mrSeo';
