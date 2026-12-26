@@ -392,7 +392,7 @@ export const mr: Partial<Record<TranslationKey, string>> = {
   'imageCompress.dropzone.hint': 'एक किंवा जास्त फोटो निवडण्यासाठी टॅप करा किंवा ड्रॅग करून सोडा',
   'imageCompress.savedSuffix': 'कमी झाला',
   'imageCompress.largerSuffix': 'मोठा झाला',
-  'imageCompress.targetNotMetPrefix': 'मूळ आकारात शक्य असलेला सर्वात लहान साइज',
+  'imageCompress.targetNotMetPrefix': 'मूळ रेझोल्यूशनवर सर्वात लहान साइज एवढाच होऊ शकतो',
   'imageCompress.targetNotMetSuffix': 'WebP वापरून पहा किंवा फोटोचा आकार लहान करा.',
   'imageCompress.removePrefix': 'काढा:',
   'imageCompress.outputFormatLabel': 'नवीन फाइलचा फॉरमॅट',

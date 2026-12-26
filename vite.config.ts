@@ -713,9 +713,18 @@ self.addEventListener('activate', (event) => {
     },
     resolve: {
       dedupe: ['react', 'react-dom'],
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
+      alias: [
+        { find: '@', replacement: path.resolve(__dirname, '.') },
+        // Use the external-wasm build so Vite does not emit the unused 25.6 MB
+        // ort-wasm-simd-threaded.asyncify.wasm; background removal loads from /ort/.
+        {
+          find: /^onnxruntime-web\/webgpu$/,
+          replacement: path.resolve(
+            __dirname,
+            'node_modules/onnxruntime-web/dist/ort.webgpu.min.mjs'
+          ),
+        },
+      ],
     },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
