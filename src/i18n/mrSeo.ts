@@ -168,4 +168,19 @@ export const mrSeo: Partial<Record<string, LocaleSeoEntry>> = {
     description:
       'अनेक file एकत्र करून एक ZIP बनवा किंवा ZIP file मधील फाइल्स बाहेर काढा. कोणत्याही सर्व्हर अपलोडशिवाय थेट तुमच्या browser मध्ये.',
   },
+  '/guides/reduce-photo-size-to-50kb': {
+    title: 'फोटोचा साइज 50 KB पेक्षा कमी करा | Private Toolkit',
+    description:
+      'Online form साठी फोटोचा साइज 50 KB पेक्षा कमी कसा करावा — upload न करता थेट phone किंवा computer वर. सोप्या पायऱ्या आणि मर्यादा.',
+  },
+  '/guides/reduce-pdf-under-200kb': {
+    title: 'PDF चा साइज 200 KB पेक्षा कमी करा | Private Toolkit',
+    description:
+      'वैयक्तिक कागदपत्रे upload न करता browser मध्येच PDF चा साइज 200 KB पेक्षा कमी कसा करावा. सोप्या पायऱ्या आणि महत्त्वाच्या मर्यादा.',
+  },
+  '/guides/join-pdfs-for-job-application': {
+    title: 'नोकरी अर्जासाठी PDF कशा जोडाव्यात | Private Toolkit',
+    description:
+      'Resume, cover letter आणि प्रमाणपत्रे upload न करता phone किंवा computer वर एका PDF मध्ये कशी जोडायची. सोप्या पायऱ्या आणि टिप्स.',
+  },
 };

@@ -168,4 +168,19 @@ export const hiSeo: Partial<Record<string, LocaleSeoEntry>> = {
     description:
       'कई file को जोड़कर एक ZIP बनाएँ या किसी ZIP file से अंदर की फ़ाइलें निकालें। बिना server upload के सीधे आपके browser में।',
   },
+  '/guides/reduce-photo-size-to-50kb': {
+    title: 'फ़ोटो का साइज़ 50 KB से कम कैसे करें | Private Toolkit',
+    description:
+      'Online form के लिए फ़ोटो का साइज़ 50 KB से कम कैसे करें — बिना upload किए सीधे phone या computer पर। आसान चरण और ज़रूरी सीमाएँ।',
+  },
+  '/guides/reduce-pdf-under-200kb': {
+    title: 'PDF का साइज़ 200 KB से कम कैसे करें | Private Toolkit',
+    description:
+      'निजी दस्तावेज़ बिना upload किए अपने browser में ही PDF का साइज़ 200 KB से कम कैसे करें। आसान चरण और ज़रूरी सीमाएँ।',
+  },
+  '/guides/join-pdfs-for-job-application': {
+    title: 'जॉब एप्लिकेशन के लिए PDF कैसे जोड़ें | Private Toolkit',
+    description:
+      'Resume, cover letter और certificates को बिना upload किए phone या computer पर एक PDF में कैसे जोड़ें। आसान चरण और ज़रूरी बातें।',
+  },
 };

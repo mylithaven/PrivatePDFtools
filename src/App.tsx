@@ -65,7 +65,7 @@ export default function App() {
     content: ToolGuideContent | undefined;
   } | null>(null);
   const [loadedGuide, setLoadedGuide] = useState<{
-    path: string;
+    key: string;
     entry: GuideEntry | undefined;
   } | null>(null);
   const locale = getLocaleFromPath(path);
@@ -104,16 +104,17 @@ export default function App() {
     if (!guidePath) {
       return;
     }
+    const cacheKey = `${locale}:${guidePath}`;
     let active = true;
-    loadGuideByPath(guidePath).then((entry) => {
+    loadGuideByPath(guidePath, locale).then((entry) => {
       if (active) {
-        setLoadedGuide({ path: guidePath, entry });
+        setLoadedGuide({ key: cacheKey, entry });
       }
     });
     return () => {
       active = false;
     };
-  }, [matchedGuideMeta?.path]);
+  }, [matchedGuideMeta?.path, locale]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -218,7 +219,8 @@ export default function App() {
     }
 
     if (matchedGuideMeta) {
-      const entry = loadedGuide?.path === matchedGuideMeta.path ? loadedGuide.entry : undefined;
+      const cacheKey = `${locale}:${matchedGuideMeta.path}`;
+      const entry = loadedGuide?.key === cacheKey ? loadedGuide.entry : undefined;
       if (!entry) {
         return <RouteFallback />;
       }

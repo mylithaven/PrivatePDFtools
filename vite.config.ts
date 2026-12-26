@@ -21,6 +21,8 @@ import {
   buildGuideArticleJsonLd,
   buildGuideBreadcrumbJsonLd,
   buildGuidesIndexBreadcrumbJsonLd,
+  getLocalizedGuideEntry,
+  getLocalizedGuideMeta,
   splitGuideTextWithToolLinks,
   type GuideEntry,
 } from './src/guides/guideContent';
@@ -115,36 +117,48 @@ function renderPrerenderNavbar(locale: Locale): string {
   return `<header class="prerender-header"><div class="prerender-header-inner"><a href="${escapeHtml(localizePath('/', locale))}" class="prerender-brand"><img src="/favicon.ico" alt="" width="24" height="24" class="prerender-brand-icon" /><span>Private Toolkit</span></a><nav aria-label="Primary" class="prerender-nav">${linksHtml}</nav></div></header>`;
 }
 
-function renderGuidesIndexHtml(): string {
-  const items = GUIDE_ENTRIES.map(
-    (entry) =>
-      `<li><a href="${escapeHtml(entry.path)}" class="prerender-guide-card"><span class="prerender-guide-card-title">${escapeHtml(entry.title)}</span><span class="prerender-guide-card-summary">${escapeHtml(entry.summary)}</span></a></li>`
-  ).join('');
+function renderGuidesIndexHtml(locale: Locale = 'en'): string {
+  const ordered =
+    locale === 'en'
+      ? GUIDE_ENTRIES
+      : [
+          ...GUIDE_ENTRIES.filter((entry) => Boolean(locale === 'hi' ? entry.hi : entry.mr)),
+          ...GUIDE_ENTRIES.filter((entry) => !Boolean(locale === 'hi' ? entry.hi : entry.mr)),
+        ];
+  const items = ordered
+    .map((rawEntry) => {
+      const hasLocalized =
+        locale === 'en' || Boolean(locale === 'hi' ? rawEntry.hi : rawEntry.mr);
+      const entry = getLocalizedGuideMeta(rawEntry, locale);
+      const href = hasLocalized ? localizePath(entry.path, locale) : entry.path;
+      return `<li><a href="${escapeHtml(href)}" class="prerender-guide-card"><span class="prerender-guide-card-title">${escapeHtml(entry.title)}</span><span class="prerender-guide-card-summary">${escapeHtml(entry.summary)}</span></a></li>`;
+    })
+    .join('');
   return `<nav aria-label="Guides"><ul class="prerender-guides-grid">${items}</ul></nav>`;
 }
 
-function renderLinkedGuideText(text: string): string {
+function renderLinkedGuideText(text: string, locale: Locale = 'en'): string {
   return splitGuideTextWithToolLinks(text)
     .map((segment) =>
       segment.href
-        ? `<a href="${escapeHtml(segment.href)}" class="prerender-article-link">${escapeHtml(segment.text)}</a>`
+        ? `<a href="${escapeHtml(localizePath(segment.href, locale))}" class="prerender-article-link">${escapeHtml(segment.text)}</a>`
         : escapeHtml(segment.text)
     )
     .join('');
 }
 
-function renderGuideArticleHtml(entry: GuideEntry): string {
+function renderGuideArticleHtml(entry: GuideEntry, locale: Locale = 'en'): string {
   const sectionsHtml = entry.sections
     .map((section) => {
       const heading = section.heading
         ? `<h2 class="prerender-article-h2">${escapeHtml(section.heading)}</h2>`
         : '';
       const paragraphs = section.paragraphs
-        .map((p) => `<p class="prerender-article-p">${renderLinkedGuideText(p)}</p>`)
+        .map((p) => `<p class="prerender-article-p">${renderLinkedGuideText(p, locale)}</p>`)
         .join('');
       const bullets =
         section.bullets && section.bullets.length > 0
-          ? `<ul class="prerender-article-ul">${section.bullets.map((b) => `<li>${renderLinkedGuideText(b)}</li>`).join('')}</ul>`
+          ? `<ul class="prerender-article-ul">${section.bullets.map((b) => `<li>${renderLinkedGuideText(b, locale)}</li>`).join('')}</ul>`
           : '';
       return `<section class="prerender-article-section">${heading}${paragraphs}${bullets}</section>`;
     })
@@ -153,11 +167,17 @@ function renderGuideArticleHtml(entry: GuideEntry): string {
   const secondaryHtml =
     entry.secondaryLinks && entry.secondaryLinks.length > 0
       ? `<ul class="prerender-article-ul">${entry.secondaryLinks
-          .map((link) => `<li><a href="${escapeHtml(link.path)}" class="prerender-article-link">${escapeHtml(link.label)}</a></li>`)
+          .map(
+            (link) =>
+              `<li><a href="${escapeHtml(localizePath(link.path, locale))}" class="prerender-article-link">${escapeHtml(link.label)}</a></li>`
+          )
           .join('')}</ul>`
       : '';
 
-  return `<div class="prerender-article-body">${sectionsHtml}<p class="prerender-article-p"><a href="${escapeHtml(entry.toolPath)}" class="prerender-article-link">${escapeHtml(entry.toolLabel)}</a></p>${secondaryHtml}<p class="prerender-article-p"><a href="${GUIDES_INDEX_PATH}" class="prerender-article-link">All guides</a></p></div>`;
+  const allGuidesLabel =
+    locale === 'hi' ? 'सभी गाइड्स' : locale === 'mr' ? 'सर्व गाइड्स' : 'All guides';
+
+  return `<div class="prerender-article-body">${sectionsHtml}<p class="prerender-article-p"><a href="${escapeHtml(localizePath(entry.toolPath, locale))}" class="prerender-article-link">${escapeHtml(entry.toolLabel)}</a></p>${secondaryHtml}<p class="prerender-article-p"><a href="${escapeHtml(localizePath(GUIDES_INDEX_PATH, locale))}" class="prerender-article-link">${escapeHtml(allGuidesLabel)}</a></p></div>`;
 }
 
 function renderToolGuideHtml(guide?: ToolGuideContent, locale: Locale = 'en'): string {
@@ -479,7 +499,8 @@ export default defineConfig(() => {
               seoTitle: entry.seoTitle,
               seoDescription: entry.seoDescription,
               staticDescription: entry.summary,
-              bodyHtml: renderGuideArticleHtml(entry),
+              guideEntry: entry,
+              bodyHtml: renderGuideArticleHtml(entry, 'en'),
               jsonLd: [
                 buildGuideArticleJsonLd(SITE_URL, entry),
                 buildGuideBreadcrumbJsonLd(SITE_URL, entry),
@@ -550,16 +571,51 @@ export default defineConfig(() => {
                     };
                   })()
                 : undefined;
+              const guideLocalized =
+                base.path === GUIDES_INDEX_PATH && locale !== 'en'
+                  ? {
+                      heading: 'गाइड्स',
+                      staticDescription:
+                        locale === 'hi'
+                          ? 'अपने browser में PDF और फ़ोटो पर सुरक्षित काम करने के आसान और ईमानदार गाइड।'
+                          : 'तुमच्या browser मध्ये PDF आणि फोटोवर सुरक्षित काम करण्याचे सोपे आणि खरे गाइड.',
+                      bodyHtml: renderGuidesIndexHtml(locale),
+                    }
+                  : 'guideEntry' in base && base.guideEntry && locale !== 'en'
+                    ? (() => {
+                        const rawEntry = base.guideEntry as GuideEntry;
+                        const hasLocalized = Boolean(
+                          locale === 'hi' ? rawEntry.hi : rawEntry.mr
+                        );
+                        if (!hasLocalized) {
+                          return undefined;
+                        }
+                        const localizedEntry = getLocalizedGuideEntry(rawEntry, locale);
+                        const localizedGuidePath = localizePath(rawEntry.path, locale) as `/guides/${string}`;
+                        const jsonLdGuide = { ...localizedEntry, path: localizedGuidePath };
+                        return {
+                          heading: localizedEntry.title,
+                          staticDescription: localizedEntry.summary,
+                          bodyHtml: renderGuideArticleHtml(localizedEntry, locale),
+                          jsonLd: [
+                            buildGuideArticleJsonLd(SITE_URL, jsonLdGuide),
+                            buildGuideBreadcrumbJsonLd(SITE_URL, jsonLdGuide),
+                          ],
+                        };
+                      })()
+                    : undefined;
               return {
                 ...base,
                 basePath: base.path,
                 path: localizePath(base.path, locale),
                 locale,
                 heading:
+                  guideLocalized?.heading ??
                   hubLocalized?.heading ??
                   staticLocalized?.heading ??
                   (localizedOverride ? localizedOverride.heading : base.heading),
                 staticDescription:
+                  guideLocalized?.staticDescription ??
                   hubLocalized?.staticDescription ??
                   staticLocalized?.staticDescription ??
                   (localizedOverride ? localizedOverride.staticDescription : base.staticDescription),
@@ -585,6 +641,14 @@ export default defineConfig(() => {
                   ? {
                       bodyHtml: staticLocalized.bodyHtml,
                       ...(staticLocalized.jsonLd ? { jsonLd: staticLocalized.jsonLd } : {}),
+                    }
+                  : {}),
+                ...(guideLocalized
+                  ? {
+                      bodyHtml: guideLocalized.bodyHtml,
+                      ...('jsonLd' in guideLocalized && guideLocalized.jsonLd
+                        ? { jsonLd: guideLocalized.jsonLd }
+                        : {}),
                     }
                   : {}),
               };

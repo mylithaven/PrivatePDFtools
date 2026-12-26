@@ -9,6 +9,15 @@ export interface GuideLink {
   label: string;
 }
 
+export interface LocalizedGuideMeta {
+  title: string;
+  seoTitle: string;
+  seoDescription: string;
+  summary: string;
+  toolLabel: string;
+  keywords?: string[];
+}
+
 export interface GuideMeta {
   slug: string;
   path: `/guides/${string}`;
@@ -21,6 +30,8 @@ export interface GuideMeta {
   secondaryLinks?: GuideLink[];
   datePublished?: string;
   dateModified?: string;
+  hi?: LocalizedGuideMeta;
+  mr?: LocalizedGuideMeta;
 }
 
 export interface GuideEntry extends GuideMeta {

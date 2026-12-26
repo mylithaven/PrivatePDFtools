@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { IMAGE_TOOL_CONTENT } from '../features/image/imageToolContent';
 import { PDF_TOOL_CONTENT } from '../features/pdf/pdfToolContent';
+import { GUIDE_META_LIST } from '../guides/meta';
 import { SITE_URL, TOOL_ROUTE_META } from '../routeMeta';
 import { hiSeo } from './hiSeo';
 import { mrSeo } from './mrSeo';
@@ -59,7 +60,7 @@ test('all indexable localized tool routes have complete heading, intro, steps, p
   const routeMetaMap = new Map(TOOL_ROUTE_META.map((item) => [item.path, item]));
 
   for (const routePath of Object.keys(hiSeo)) {
-    if (staticPaths.has(routePath)) continue;
+    if (staticPaths.has(routePath) || routePath.startsWith('/guides/')) continue;
     assert.ok(mrSeo[routePath]?.title && mrSeo[routePath]?.description, `Missing mrSeo for ${routePath}`);
 
     const meta = routeMetaMap.get(routePath);
@@ -90,5 +91,37 @@ test('the translated Batch 2 and Batch 3 tool pages are indexable in hi/mr and e
       alternates.map((a) => a.hreflang),
       ['en-IN', 'hi-IN', 'mr-IN', 'x-default']
     );
+  }
+});
+
+test('the 3 translated Hindi and Marathi guides are indexable, emit hreflang alternates, and use Devanagari titles', () => {
+  const translatedGuidePaths = [
+    '/guides/reduce-photo-size-to-50kb',
+    '/guides/reduce-pdf-under-200kb',
+    '/guides/join-pdfs-for-job-application',
+  ] as const;
+
+  const devanagariPattern = /[\u0900-\u097F]/;
+
+  for (const routePath of translatedGuidePaths) {
+    assert.equal(isRouteIndexable(routePath, 'en'), true);
+    assert.equal(isRouteIndexable(routePath, 'hi'), true);
+    assert.equal(isRouteIndexable(routePath, 'mr'), true);
+
+    const alternates = buildHreflangAlternates(SITE_URL, routePath);
+    assert.deepEqual(
+      alternates.map((a) => a.hreflang),
+      ['en-IN', 'hi-IN', 'mr-IN', 'x-default']
+    );
+
+    const meta = GUIDE_META_LIST.find((g) => g.path === routePath);
+    assert.ok(meta, `Missing guide meta for ${routePath}`);
+    for (const loc of ['hi', 'mr'] as const) {
+      const localized = meta[loc];
+      assert.ok(localized, `Missing ${loc} guide meta for ${routePath}`);
+      assert.match(localized.title, devanagariPattern, `${loc} ${routePath} title must be Devanagari`);
+      assert.match(localized.seoTitle, devanagariPattern, `${loc} ${routePath} seoTitle must be Devanagari`);
+      assert.ok(localized.keywords && localized.keywords.length > 0, `${loc} ${routePath} should retain search keywords`);
+    }
   }
 });

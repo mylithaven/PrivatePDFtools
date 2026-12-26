@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import {
   GUIDE_META_LIST,
   GUIDES_INDEX_PATH,
+  getLocalizedGuideMeta,
   splitGuideTextWithToolLinks,
 } from '../guides/meta';
 import type { GuideEntry } from '../guides/types';
@@ -44,7 +45,39 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
       )
     );
 
-  const otherGuides = GUIDE_META_LIST.filter((item) => item.path !== guide.path).slice(0, 3);
+  const allOtherGuides = GUIDE_META_LIST.filter((item) => item.path !== guide.path);
+  const otherGuides = (
+    locale === 'en'
+      ? allOtherGuides
+      : [
+          ...allOtherGuides.filter((item) => Boolean(locale === 'hi' ? item.hi : item.mr)),
+          ...allOtherGuides.filter((item) => !Boolean(locale === 'hi' ? item.hi : item.mr)),
+        ]
+  )
+    .slice(0, 3)
+    .map((item) => getLocalizedGuideMeta(item, locale));
+
+  const labels =
+    locale === 'hi'
+      ? {
+          allGuides: 'सभी गाइड्स',
+          tryIt: 'इसे सीधे अपने browser में आज़माएँ',
+          related: 'संबंधित टूल्स:',
+          moreGuides: 'और गाइड्स',
+        }
+      : locale === 'mr'
+        ? {
+            allGuides: 'सर्व गाइड्स',
+            tryIt: 'हे थेट तुमच्या browser मध्ये वापरून पहा',
+            related: 'संबंधित टूल्स:',
+            moreGuides: 'इतर गाइड्स',
+          }
+        : {
+            allGuides: 'All guides',
+            tryIt: 'Try it directly in your browser',
+            related: 'Also related:',
+            moreGuides: 'More guides',
+          };
 
   return (
     <article className="mx-auto w-full max-w-3xl px-[var(--space-4)] py-[var(--space-8)] md:px-[var(--space-6)] md:py-[var(--space-12)]">
@@ -59,7 +92,7 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
         }}
       >
         <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
-        <span>All guides</span>
+        <span>{labels.allGuides}</span>
       </a>
 
       <header className="border-b pb-[var(--space-6)]" style={{ borderColor: 'var(--color-border)' }}>
@@ -132,14 +165,14 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
             className="font-semibold"
             style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
           >
-            Try it directly in your browser
+            {labels.tryIt}
           </p>
           {guide.secondaryLinks && guide.secondaryLinks.length > 0 && (
             <p
               className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1"
               style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
             >
-              <span>Also related:</span>
+              <span>{labels.related}</span>
               {guide.secondaryLinks.map((link) => (
                 <a
                   key={link.path}
@@ -172,7 +205,7 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
 
       {/* More guides */}
       <nav
-        aria-label="More guides"
+        aria-label={labels.moreGuides}
         className="mt-[var(--space-8)] border-t pt-[var(--space-6)]"
         style={{ borderColor: 'var(--color-border)' }}
       >
@@ -180,7 +213,7 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
           className="font-semibold tracking-tight"
           style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
         >
-          More guides
+          {labels.moreGuides}
         </h2>
         <ul className="mt-[var(--space-3)] grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-3">
           {otherGuides.map((item) => (

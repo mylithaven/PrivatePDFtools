@@ -20,6 +20,7 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 - Merge, split, extract pages
 - Delete, duplicate, rotate, reorder and reverse pages
 - Add blank pages, resize pages, crop pages
+- Compare two PDFs (text diff and side-by-side page preview)
 - Add watermarks and page numbers
 - Sign a PDF (draw your signature)
 - Redact (permanently hide) content
@@ -36,6 +37,7 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 
 **Image tools**
 - Compress, resize, convert, edit (crop, rotate, flip, brightness, contrast)
+- HEIC, AVIF and SVG to JPG/PNG
 - Blur or hide parts of an image
 - Add a watermark, make favicons
 - View and remove metadata (such as GPS location)
@@ -44,6 +46,28 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 
 **QR tools**
 - QR code generator and reader
+- UPI, Wi-Fi and Contact (vCard) QR generators
+- Barcode generator (Code 128 and EAN-13)
+
+**Utilities**
+- ZIP create and extract
+- Word and character counter
+- Age calculator
+- Text diff checker
+
+**Developer tools**
+- Base64 encoder and decoder
+- JSON formatter and validator
+- CSV ↔ JSON converter
+- JWT decoder (does not verify signatures)
+- UUID / ULID generator
+- Timestamp converter
+
+**Privacy tools**
+- Password generator
+- SHA-256 hash generator and verifier
+- Clean URL (remove tracking parameters)
+- Lock and unlock any file (AES-256-GCM)
 
 See [FEATURES.md](FEATURES.md) for details and known limits.
 

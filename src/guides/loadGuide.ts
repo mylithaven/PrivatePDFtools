@@ -1,4 +1,4 @@
-import { findGuideMetaByPath } from './meta';
+import { findGuideMetaByPath, getLocalizedGuideMeta } from './meta';
 import type { GuideEntry, GuideSection } from './types';
 
 type SectionLoader = () => Promise<GuideSection[]>;
@@ -32,21 +32,48 @@ const ARTICLE_LOADERS_BY_SLUG: Record<string, SectionLoader> = {
     import('./articles/create-and-scan-qr-codes-privately').then((m) => m.sections),
 };
 
+const LOCALIZED_ARTICLE_LOADERS_BY_SLUG: Record<'hi' | 'mr', Record<string, SectionLoader>> = {
+  hi: {
+    'reduce-photo-size-to-50kb': () =>
+      import('./articles/hi/reduce-photo-size-to-50kb').then((m) => m.sections),
+    'reduce-pdf-under-200kb': () =>
+      import('./articles/hi/reduce-pdf-under-200kb').then((m) => m.sections),
+    'join-pdfs-for-job-application': () =>
+      import('./articles/hi/join-pdfs-for-job-application').then((m) => m.sections),
+  },
+  mr: {
+    'reduce-photo-size-to-50kb': () =>
+      import('./articles/mr/reduce-photo-size-to-50kb').then((m) => m.sections),
+    'reduce-pdf-under-200kb': () =>
+      import('./articles/mr/reduce-pdf-under-200kb').then((m) => m.sections),
+    'join-pdfs-for-job-application': () =>
+      import('./articles/mr/join-pdfs-for-job-application').then((m) => m.sections),
+  },
+};
+
 const articleCache = new Map<string, Promise<GuideEntry | undefined>>();
 
-export function loadGuideByPath(path: string): Promise<GuideEntry | undefined> {
+export function loadGuideByPath(
+  path: string,
+  locale: 'en' | 'hi' | 'mr' = 'en'
+): Promise<GuideEntry | undefined> {
   const meta = findGuideMetaByPath(path);
   if (!meta) {
     return Promise.resolve(undefined);
   }
-  const loader = ARTICLE_LOADERS_BY_SLUG[meta.slug];
+  const localizedLoader =
+    locale !== 'en' ? LOCALIZED_ARTICLE_LOADERS_BY_SLUG[locale][meta.slug] : undefined;
+  const loader = localizedLoader ?? ARTICLE_LOADERS_BY_SLUG[meta.slug];
   if (!loader) {
     return Promise.resolve(undefined);
   }
-  let cached = articleCache.get(meta.slug);
+  const effectiveLocale = localizedLoader ? locale : 'en';
+  const cacheKey = `${effectiveLocale}:${meta.slug}`;
+  let cached = articleCache.get(cacheKey);
   if (!cached) {
-    cached = loader().then((sections) => ({ ...meta, sections }));
-    articleCache.set(meta.slug, cached);
+    const resolvedMeta = getLocalizedGuideMeta(meta, effectiveLocale);
+    cached = loader().then((sections) => ({ ...resolvedMeta, sections }));
+    articleCache.set(cacheKey, cached);
   }
   return cached;
 }

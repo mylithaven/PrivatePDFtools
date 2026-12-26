@@ -214,7 +214,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/image/editor",
         "label": "Crop & Edit Image"
       }
-    ]
+    ],
+    "hi": {
+      "title": "फ़ोटो का साइज़ 50 KB से कम कैसे करें",
+      "seoTitle": "फ़ोटो का साइज़ 50 KB से कम कैसे करें | Private Toolkit",
+      "seoDescription": "Online form के लिए फ़ोटो का साइज़ 50 KB से कम कैसे करें — बिना upload किए सीधे phone या computer पर। आसान चरण और ज़रूरी सीमाएँ।",
+      "summary": "तय फ़ाइल साइज़ (KB) विकल्प से अपने browser में ही passport photo या ID फ़ोटो को 50 KB से कम करें — कोई upload नहीं।",
+      "toolLabel": "Image Compress खोलें",
+      "keywords": [
+        "photo ka size 50 kb kaise kare",
+        "photo 50kb se kam kaise kare",
+        "passport photo compress 50kb",
+        "online form photo size kam kaise kare"
+      ]
+    },
+    "mr": {
+      "title": "फोटोचा साइज 50 KB पेक्षा कमी कसा करावा",
+      "seoTitle": "फोटोचा साइज 50 KB पेक्षा कमी करा | Private Toolkit",
+      "seoDescription": "Online form साठी फोटोचा साइज 50 KB पेक्षा कमी कसा करावा — upload न करता थेट phone किंवा computer वर. सोप्या पायऱ्या आणि मर्यादा.",
+      "summary": "ठरलेला फाइल साइज (KB) पर्याय वापरून तुमच्या browser मध्येच passport photo किंवा ID फोटो 50 KB पेक्षा कमी करा — upload न करता.",
+      "toolLabel": "Image Compress उघडा",
+      "keywords": [
+        "photo size 50 kb kasa karava",
+        "photo 50kb peksha kami kasa karava",
+        "online form photo size kami karava",
+        "passport photo 50kb marathi"
+      ]
+    }
   },
   {
     "slug": "reduce-pdf-under-200kb",
@@ -234,7 +260,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/pdf/delete-pages",
         "label": "Delete PDF Pages"
       }
-    ]
+    ],
+    "hi": {
+      "title": "PDF का साइज़ 200 KB से कम कैसे करें",
+      "seoTitle": "PDF का साइज़ 200 KB से कम कैसे करें | Private Toolkit",
+      "seoDescription": "निजी दस्तावेज़ बिना upload किए अपने browser में ही PDF का साइज़ 200 KB से कम कैसे करें। आसान चरण और ज़रूरी सीमाएँ।",
+      "summary": "Scanned marksheet, certificate या ID PDF को सख़्त upload limit के लिए अपने device पर ही छोटा करें — और जानें कि क्या बदलता है।",
+      "toolLabel": "Compress PDF खोलें",
+      "keywords": [
+        "pdf ka size 200 kb se kam kaise kare",
+        "pdf size kam kaise kare",
+        "pdf compress under 200kb",
+        "marksheet pdf chota kaise kare"
+      ]
+    },
+    "mr": {
+      "title": "PDF चा साइज 200 KB पेक्षा कमी कसा करावा",
+      "seoTitle": "PDF चा साइज 200 KB पेक्षा कमी करा | Private Toolkit",
+      "seoDescription": "वैयक्तिक कागदपत्रे upload न करता browser मध्येच PDF चा साइज 200 KB पेक्षा कमी कसा करावा. सोप्या पायऱ्या आणि महत्त्वाच्या मर्यादा.",
+      "summary": "Scanned गुणपत्रिका, प्रमाणपत्रे किंवा ID PDF चा साइज कडक upload limit साठी तुमच्याच device वर कमी करा — आणि काय बदलते ते जाणा.",
+      "toolLabel": "Compress PDF उघडा",
+      "keywords": [
+        "pdf size 200 kb peksha kami kasa karava",
+        "pdf lahan kasa karava",
+        "pdf compress 200kb marathi",
+        "marksheet pdf size kami kasa karava"
+      ]
+    }
   },
   {
     "slug": "join-pdfs-for-job-application",
@@ -258,7 +310,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/pdf/reorder",
         "label": "Reorder PDF Pages"
       }
-    ]
+    ],
+    "hi": {
+      "title": "जॉब एप्लिकेशन के लिए PDF कैसे जोड़ें",
+      "seoTitle": "जॉब एप्लिकेशन के लिए PDF कैसे जोड़ें | Private Toolkit",
+      "seoDescription": "Resume, cover letter और certificates को बिना upload किए phone या computer पर एक PDF में कैसे जोड़ें। आसान चरण और ज़रूरी बातें।",
+      "summary": "अपने browser की memory में ही resume, cover letter, marksheet और experience letters को एक साफ़ PDF में जोड़ें।",
+      "toolLabel": "Merge PDF खोलें",
+      "keywords": [
+        "job application ke liye pdf merge kaise kare",
+        "do pdf ko ek kaise kare",
+        "resume aur certificate pdf join kaise kare",
+        "ek pdf me sab document kaise lagaye"
+      ]
+    },
+    "mr": {
+      "title": "नोकरी अर्जासाठी PDF कशा जोडाव्यात",
+      "seoTitle": "नोकरी अर्जासाठी PDF कशा जोडाव्यात | Private Toolkit",
+      "seoDescription": "Resume, cover letter आणि प्रमाणपत्रे upload न करता phone किंवा computer वर एका PDF मध्ये कशी जोडायची. सोप्या पायऱ्या आणि टिप्स.",
+      "summary": "तुमच्या browser memory मध्येच resume, cover letter, गुणपत्रिका आणि अनुभव प्रमाणपत्रे एका व्यवस्थित PDF मध्ये जोडा.",
+      "toolLabel": "Merge PDF उघडा",
+      "keywords": [
+        "job application sathi pdf merge kase karave",
+        "don pdf ek kase karave",
+        "pdf jodaychya kashya",
+        "resume ani certificate ek pdf kase banvayche"
+      ]
+    }
   },
   {
     "slug": "resize-signature-image-exam-forms",
@@ -352,6 +430,24 @@ export const GUIDE_META_LIST: GuideMeta[] = [
 
 export function findGuideMetaByPath(path: string): GuideMeta | undefined {
   return GUIDE_META_LIST.find((guide) => guide.path === path);
+}
+
+export function getLocalizedGuideMeta(
+  guide: GuideMeta,
+  locale: 'en' | 'hi' | 'mr'
+): GuideMeta {
+  const localized = locale === 'hi' ? guide.hi : locale === 'mr' ? guide.mr : undefined;
+  if (!localized) {
+    return guide;
+  }
+  return {
+    ...guide,
+    title: localized.title,
+    seoTitle: localized.seoTitle,
+    seoDescription: localized.seoDescription,
+    summary: localized.summary,
+    toolLabel: localized.toolLabel,
+  };
 }
 
 export function buildGuidesIndexBreadcrumbJsonLd(siteUrl: string): Record<string, unknown> {
