@@ -482,4 +482,27 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     staticDescription:
       'Check or clear hidden document details stored inside a PDF such as author, title, subject, creator, and creation date. Processing stays completely on your device.',
   },
+  {
+    path: '/pdf/compare',
+    category: 'pdf',
+    group: 'Organize',
+    title: 'Compare PDFs',
+    description: 'Compare text between two PDFs page by page with side-by-side page previews.',
+    keywords: ['compare pdf', 'diff pdf', 'pdf difference', 'side by side', 'compare versions', 'added removed lines', 'contract diff'],
+    seoTitle: 'Compare Two PDFs Offline | Private Toolkit',
+    seoDescription:
+      'Compare two PDF files page by page in your browser with added and removed text highlights and side-by-side page previews. No uploads.',
+    staticDescription:
+      'Pick two PDFs to extract selectable text one page at a time, highlight added and removed lines, and inspect side-by-side page previews locally in your browser. Scanned PDFs without a text layer cannot be compared by text.',
+    hi: {
+      heading: 'दो PDF की तुलना करें (Compare PDFs)',
+      staticDescription:
+        'दो PDF चुनकर पेज दर पेज जोड़े और हटाए गए text को देखें और दोनों पेजों का साथ-साथ प्रीव्यू जांचें। स्कैन की गई बिना text layer वाली PDF की text तुलना नहीं हो सकती।',
+    },
+    mr: {
+      heading: 'दोन PDF ची तुलना करा (Compare PDFs)',
+      staticDescription:
+        'दोन PDF निवडून पान-दर-पान जोडलेला व काढलेला text पहा आणि दोन्ही पानांचा एकत्र प्रिव्ह्यू तपासा. text layer नसलेल्या स्कॅन PDF ची text तुलना होऊ शकत नाही.',
+    },
+  },
 ];

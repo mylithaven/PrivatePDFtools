@@ -178,6 +178,17 @@ export const EXTRA_TOOL_KEYWORDS: Record<string, string[]> = {
   '/image/compress': ['50kb', '50 kb', '100kb', '100 kb', 'passport photo', 'exam form', 'online form', 'target size'],
   '/pdf/compress': ['200kb', '200 kb', 'marksheet', 'certificate', 'aadhaar', 'pan', 'job portal', 'govt form'],
   '/pdf/merge': ['resume', 'cv', 'job application', 'certificates', 'marksheets'],
+  '/pdf/compare': [
+    'compare pdf',
+    'diff pdf',
+    'pdf diff',
+    'pdf difference',
+    'side by side',
+    'compare contracts',
+    'changes',
+    'added removed lines',
+    'compare versions',
+  ],
   '/image/resize': ['signature', 'exam form', 'passport size', 'pixels', '20kb', '20 kb'],
   '/image/heic-converter': [
     'heic',

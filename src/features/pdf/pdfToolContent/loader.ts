@@ -28,6 +28,7 @@ const GROUP_LOADERS_BY_PATH: Record<string, GroupLoader> = {
   '/pdf/editor': loadOrganize,
   '/pdf/page-tools': loadOrganize,
   '/pdf/crop': loadOrganize,
+  '/pdf/compare': loadOrganize,
   // Edit, sign & secure
   '/pdf/metadata': loadEditAndSecure,
   '/pdf/watermark': loadEditAndSecure,

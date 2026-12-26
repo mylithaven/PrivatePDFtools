@@ -476,4 +476,29 @@ export const ORGANIZE_PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
     ],
   },
+  "/pdf/compare": {
+    steps: [
+      "Choose PDF A (original) and PDF B (updated) from your device.",
+      "Optionally toggle Ignore case, Ignore extra whitespace, or Show changed pages only, then click Compare PDFs.",
+      "Switch between pages to inspect the side-by-side page previews and highlighted added or removed text lines.",
+    ],
+    privacyLines: [
+      "Text extraction and preview rendering run locally in your browser using pdf.js and the built-in diff helper.",
+      "Both PDFs stay strictly in browser memory and are never uploaded anywhere.",
+    ],
+    faqs: [
+      {
+        question: "Can I compare scanned PDFs?",
+        answer: "No. Scanned PDFs without an embedded text layer cannot be compared by text. Run OCR first to extract text, or use the side-by-side page previews to check them visually.",
+      },
+      {
+        question: "Is there a page limit for comparing large PDFs?",
+        answer: "Pages are extracted and rendered one at a time to keep memory usage low. Comparisons over 50 pages show a warning because very long documents can feel slow on phones.",
+      },
+      {
+        question: "Does it handle password-protected PDFs?",
+        answer: "Yes. If either PDF requires a password, you will be prompted to enter it locally in memory before text extraction continues.",
+      },
+    ],
+  },
 };

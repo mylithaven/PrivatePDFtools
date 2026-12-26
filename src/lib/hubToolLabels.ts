@@ -22,6 +22,16 @@ export const HUB_TOOL_LABELS: Record<string, LocalizedToolSummaryPair> = {
       description: 'दोन किंवा अधिक PDF file एका document मध्ये एकत्र करा.',
     },
   },
+  '/pdf/compare': {
+    hi: {
+      title: 'PDF तुलना करें',
+      description: 'दो PDF में पेज दर पेज text अंतर और साथ-साथ प्रीव्यू देखें।',
+    },
+    mr: {
+      title: 'PDF तुलना करा',
+      description: 'दोन PDF मधील पान-दर-पान text बदल आणि एकत्र प्रिव्ह्यू पहा.',
+    },
+  },
   '/pdf/split': {
     hi: {
       title: 'PDF स्प्लिट करें',
