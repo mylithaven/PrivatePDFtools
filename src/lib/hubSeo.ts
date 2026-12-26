@@ -50,6 +50,10 @@ const HUB_CONTENT_BY_LOCALE: Record<HubPath, Record<Locale, LocalizedHubContent>
       crossLinkLabel: 'Convert',
       crossLinkPath: '/convert',
       crossLinkAfter: '.',
+      secondaryCrossLinkBefore: 'Need a password generator, SHA-256 checksum, or AES file locker? Visit ',
+      secondaryCrossLinkLabel: 'Privacy Tools',
+      secondaryCrossLinkPath: '/private',
+      secondaryCrossLinkAfter: '.',
     },
     hi: {
       heading: 'PDF टूल्स',
@@ -60,6 +64,10 @@ const HUB_CONTENT_BY_LOCALE: Record<HubPath, Record<Locale, LocalizedHubContent>
       crossLinkLabel: 'कन्वर्ट',
       crossLinkPath: '/convert',
       crossLinkAfter: ' पेज पर भी मिलेंगे।',
+      secondaryCrossLinkBefore: 'पासवर्ड जनरेटर, SHA-256 चेकसम या AES file लॉकर चाहिए? ',
+      secondaryCrossLinkLabel: 'प्राइवेसी टूल्स',
+      secondaryCrossLinkPath: '/private',
+      secondaryCrossLinkAfter: ' देखें।',
     },
     mr: {
       heading: 'PDF टूल्स',
@@ -70,6 +78,10 @@ const HUB_CONTENT_BY_LOCALE: Record<HubPath, Record<Locale, LocalizedHubContent>
       crossLinkLabel: 'कन्व्हर्ट',
       crossLinkPath: '/convert',
       crossLinkAfter: ' पेजवरही उपलब्ध आहेत.',
+      secondaryCrossLinkBefore: 'पासवर्ड जनरेटर, SHA-256 चेकसम किंवा AES file लॉकर हवा आहे का? ',
+      secondaryCrossLinkLabel: 'प्रायव्हसी टूल्स',
+      secondaryCrossLinkPath: '/private',
+      secondaryCrossLinkAfter: ' पहा.',
     },
   },
   '/convert': {

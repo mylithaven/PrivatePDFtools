@@ -30,9 +30,9 @@ function getHubBadgeMeta(path: HubPath) {
     case '/private':
       return {
         Icon: Shield,
-        iconBoxClass: 'bg-[var(--color-success-soft)] text-[var(--color-success)]',
-        labelClass: 'text-[var(--color-success)]',
-        chevronClass: 'group-hover:text-[var(--color-success)]',
+        iconBoxClass: 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]',
+        labelClass: 'text-[var(--color-accent)]',
+        chevronClass: 'group-hover:text-[var(--color-accent)]',
       };
     case '/pdf':
       return {
@@ -121,7 +121,7 @@ export function RelatedSectionsPanel({ hub, onOpenTool }: RelatedSectionsPanelPr
   return (
     <aside
       aria-label={relatedSectionsLabel}
-      className="w-full shrink-0 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)] lg:w-[23rem]"
+      className="w-full overflow-hidden rounded-[var(--radius-lg)] border border-[var(--color-border)] bg-[var(--color-surface)]"
     >
       <div className="divide-y divide-[var(--color-border)]">
         {entries.map((entry) => {

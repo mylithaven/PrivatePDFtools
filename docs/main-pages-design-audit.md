@@ -38,7 +38,7 @@ Mockups generated to illustrate the layout direction (illustrative text in mocku
 ### D. Inconsistent "Related tool sections" panel — **Done**
 - **Current:** ~~`/utilities` (`MoreToolsPage.tsx`) and `/pdf` (`PdfToolsPage.tsx`) use the polished two-column header + right-aligned `Related tool sections` card (`<aside>`). `/developer` (`DeveloperToolsPage.tsx`) still shows a bare inline paragraph below the grid. `/convert`, `/image`, `/qr`, and `/private` have no cross-link panel.~~
 - **Fix applied:** Created shared `src/components/RelatedSectionsPanel.tsx`, added localized `en`/`hi`/`mr` cross-links in `src/lib/hubSeo.ts`, and adopted the consistent two-column header across all 7 hubs:
-  - `/pdf` → `/convert`
+  - `/pdf` → `/convert` and `/private`
   - `/convert` → `/pdf` and `/image`
   - `/image` → `/convert` and `/qr`
   - `/qr` → `/image` and `/utilities`
