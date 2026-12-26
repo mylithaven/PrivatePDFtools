@@ -226,6 +226,31 @@ export const OPTIMIZE_EDIT_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> 
       ],
     },
   },
+  '/image/heic-converter': {
+    steps: [
+      'Select one or more HEIC, HEIF, AVIF, or SVG files from your device.',
+      'Choose JPG or PNG output (adjust the quality slider for JPG; transparent areas turn white in JPG).',
+      'Convert locally in your browser and download each file or a single ZIP archive.',
+    ],
+    privacyLines: [
+      'All decoding and conversion stays strictly inside your browser memory with zero uploads.',
+      'If your browser lacks native HEIC support, a local 1.4 MB libheif WebAssembly decoder loads from this site—never from a CDN.',
+    ],
+    faqs: [
+      {
+        question: 'Why does Safari convert HEIC instantly without downloading a decoder?',
+        answer: 'iOS and macOS Safari include native HEIC decoding via createImageBitmap, so no extra download is needed. Other browsers lazily load the self-hosted libheif WebAssembly decoder only when needed.',
+      },
+      {
+        question: 'Is it safe to convert SVG files?',
+        answer: 'Yes. SVGs are loaded solely inside a detached <img> element and drawn to a canvas—SVG markup is never inserted into the page DOM.',
+      },
+      {
+        question: 'What happens to transparency and Live Photos?',
+        answer: 'When saving as JPG, transparent areas are filled with a solid white background. For Live Photos or multi-image HEIC containers, only the primary still image is converted. Images above 50 MP show a warning.',
+      },
+    ],
+  },
   '/image/editor': {
     steps: [
       'Open an image from your device to load the live Canvas preview.',

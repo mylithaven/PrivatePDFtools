@@ -14,6 +14,7 @@ const GROUP_LOADERS_BY_PATH: Record<string, GroupLoader> = {
   '/image/compress': loadOptimizeAndEdit,
   '/image/resize': loadOptimizeAndEdit,
   '/image/convert': loadOptimizeAndEdit,
+  '/image/heic-converter': loadOptimizeAndEdit,
   '/image/editor': loadOptimizeAndEdit,
   // Create & privacy
   '/image/watermark': loadCreateAndPrivacy,

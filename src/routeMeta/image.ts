@@ -71,6 +71,19 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     },
   },
   {
+    path: '/image/heic-converter',
+    category: 'image',
+    group: 'Convert',
+    title: 'HEIC, AVIF & SVG to JPG/PNG',
+    description: 'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG or PNG.',
+    keywords: ['heic to jpg', 'heic to png', 'heif', 'iphone photo', 'avif to jpg', 'avif to png', 'svg to png', 'svg to jpg', 'batch zip'],
+    seoTitle: 'HEIC, AVIF & SVG to JPG/PNG | Private Toolkit',
+    seoDescription:
+      'Convert iPhone HEIC/HEIF photos, AVIF images, and SVG graphics to JPG or PNG locally in your browser with batch ZIP export and zero uploads.',
+    staticDescription:
+      'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG or PNG right inside your browser. Uses native decoding first and a lazy-loaded local libheif WebAssembly fallback with zero uploads or CDNs.',
+  },
+  {
     path: '/image/editor',
     category: 'image',
     group: 'Edit',

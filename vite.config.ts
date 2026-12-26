@@ -367,6 +367,7 @@ function collectHashableDistFiles(dir: string, root: string): string[] {
       rel.endsWith('.map') ||
       rel.startsWith('models/') ||
       rel.startsWith('ort/') ||
+      rel.startsWith('heif/') ||
       rel.startsWith('assets/aistudio/')
     ) {
       continue;

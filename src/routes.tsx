@@ -73,6 +73,7 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/image/compress': lazyWithReload(() => import('./features/image/ImageCompressTool')),
   '/image/resize': lazyWithReload(() => import('./features/image/ImageResizeTool')),
   '/image/convert': lazyWithReload(() => import('./features/image/ImageConvertTool')),
+  '/image/heic-converter': lazyWithReload(() => import('./features/image/HeicConverterTool')),
   '/image/editor': lazyWithReload(() => import('./features/image/ImageEditorTool')),
   '/image/watermark': lazyWithReload(() => import('./features/image/ImageWatermarkTool')),
   '/image/favicon': lazyWithReload(() => import('./features/image/ImageFaviconTool')),

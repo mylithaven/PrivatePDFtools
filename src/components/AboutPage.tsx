@@ -200,6 +200,20 @@ export function AboutPage() {
               {t('about.contact.emailLinkText')}
             </a>
           </p>
+          <p
+            className="mt-[var(--space-2)] leading-relaxed"
+            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+          >
+            Third-party licenses:{' '}
+            <a
+              href="/THIRD_PARTY_LICENSES.md"
+              className="underline underline-offset-2 transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+            >
+              THIRD_PARTY_LICENSES.md
+            </a>{' '}
+            (includes LGPL-3.0 notices for libheif-js, libheif, and libde265)
+          </p>
         </section>
       </div>
     </article>

@@ -326,6 +326,16 @@ export const HUB_TOOL_LABELS: Record<string, LocalizedToolSummaryPair> = {
       description: 'JPG, PNG, WebP आणि BMP फोटो एकमेकांच्या फॉरमॅटमध्ये बदला.',
     },
   },
+  '/image/heic-converter': {
+    hi: {
+      title: 'HEIC, AVIF और SVG से JPG/PNG',
+      description: 'iPhone HEIC, AVIF और SVG फ़ाइलों को ब्राउज़र में ही JPG या PNG में बदलें।',
+    },
+    mr: {
+      title: 'HEIC, AVIF आणि SVG चे JPG/PNG',
+      description: 'iPhone HEIC, AVIF आणि SVG फाइल ब्राउझरमध्येच JPG किंवा PNG मध्ये बदला.',
+    },
+  },
   '/image/editor': {
     hi: {
       title: 'फ़ोटो क्रॉप और एडिट करें',

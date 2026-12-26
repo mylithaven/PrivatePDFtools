@@ -39,6 +39,7 @@
 - **Compress Image** (`/image/compress`): Single or batch compression to JPG or WebP via Web Worker (`OffscreenCanvas`, with main-thread fallback) using either a quality slider or target file size (binary search on quality), plus ZIP download for batches.
 - **Resize Image** (`/image/resize`): Resize by pixel dimensions (with aspect ratio lock), percentage, or presets (profile, social, thumbnail) to JPG, PNG, or WebP.
 - **Convert Image Format** (`/image/convert`): Convert between JPG, PNG, WebP, and 24-bit BMP, with transparency detection and a warning when alpha transparency will be flattened.
+- **HEIC, AVIF & SVG to JPG/PNG** (`/image/heic-converter`): Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG or PNG with quality slider, white background fill for JPG, batch ZIP export, and a warning above 50 MP. Uses native `createImageBitmap` first and lazily loads a self-hosted `libheif-js` WebAssembly decoder (`/heif/libheif.wasm`) when needed; SVGs load strictly via detached `<img>` elements.
 - **Crop & Edit Image** (`/image/editor`): Live preview crop (aspect presets and bounds), rotate, flip horizontal/vertical, and brightness, contrast, and grayscale adjustments.
 - **Watermark Image** (`/image/watermark`): Add a text or logo watermark with position, size, opacity, and batch ZIP export.
 - **Favicon Generator** (`/image/favicon`): Create 16, 32, 180, 192, and 512 px PNG favicons in a ZIP with an HTML snippet.
@@ -99,6 +100,7 @@
 - **Device memory limits:** Very large files, long PDFs, or high-DPI / high-megapixel images can fail or run slowly depending on browser and device RAM.
 - **OCR limits:** OCR supports **English (`eng`), Hindi (`hin`), and Marathi (`mar`)** via dedicated PDF and Image OCR tools; other languages are not supported yet. Accuracy depends on scan quality, contrast, and font clarity (especially for Devanagari matras and conjuncts). First use downloads the local worker, WASM cores, and that tool's language data from `/tesseract/` on the app host (~13–14 MB total offline cache per language; trained data is ~2.9 MB EN, ~1.4 MB HI, ~1.9 MB MR).
 - **Background removal limits:** Works best on people and portraits, downloads the local AI model and ONNX Runtime on first use, and may be slow on phones.
+- **HEIC/AVIF/SVG converter limits:** Live Photos and multi-image HEIC containers convert only the primary still image. Browsers without native HEIC support download the self-hosted 1.4 MB `libheif.wasm` decoder on first use (`libheif-js`, `libheif`, `libde265`: LGPL-3.0; see `THIRD_PARTY_LICENSES.md`). Images above 50 MP show a warning and may use significant memory.
 - **QR Code Reader browser support:** Relies on the browser's built-in `BarcodeDetector` API, which is not supported in every browser (for example, desktop Firefox).
 - **Barcode Generator limits:** Printed barcodes do not give you a registered retail product number (GS1), and scanning depends on print quality and contrast.
 - **ZIP limits:** Password-protected or encrypted ZIP archives are not supported.
