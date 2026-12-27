@@ -20,6 +20,7 @@ export const mrCommon: Partial<Record<TranslationKey, string>> = {
   'nav.openMenu': 'मेनू उघडा',
   'nav.closeMenu': 'मेनू बंद करा',
   'nav.language': 'भाषा',
+  'nav.skipToContent': 'मुख्य मजकुरावर जा',
 
   // Brand splash screen
   'splash.tagline': 'तुमच्या फाइल्स. तुमचा डिवाइस. तुमची प्रायव्हसी.',

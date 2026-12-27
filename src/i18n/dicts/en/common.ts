@@ -18,6 +18,7 @@ export const enCommon = {
   'nav.openMenu': 'Open navigation menu',
   'nav.closeMenu': 'Close navigation menu',
   'nav.language': 'Language',
+  'nav.skipToContent': 'Skip to main content',
 
   // Brand splash screen
   'splash.tagline': 'Your files. Your device. Your privacy.',

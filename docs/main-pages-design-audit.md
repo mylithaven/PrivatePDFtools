@@ -43,9 +43,8 @@ Mockups in `/docs/` (illustrative card subtitles in AI-rendered mockups are plac
   - `/developer` → `/utilities`, `/private`
   - `/private` → `/developer`, `/pdf`
 
-### E. Accessibility — Skip link (`src/App.tsx:251`, `src/components/Navbar.tsx`) — **Open**
-- **Current:** No `"Skip to main content"` link exists before `<header>`, and `<main className="flex-1">` has no `id="main"`.
-- **Zero-speed fix:** Add a localized `sr-only focus:not-sr-only` skip link targeting `#main` before `<header>` and set `id="main"` on `<main>`.
+### E. Accessibility — Skip link (`src/App.tsx:251`, `src/components/Navbar.tsx:50`) — **Done**
+- Added a localized `sr-only focus:not-sr-only` `"Skip to main content"` link (`nav.skipToContent` in `en`/`hi`/`mr`) before `<header>` and set `id="main" tabIndex={-1}` on `<main>`. Invisible during normal browsing; appears top-left only on keyboard Tab focus.
 
 ### F. Hub card grid breakpoint balance (`ToolGroupList.tsx:31–33`) — **Partial**
 - **Done on `/`:** `pairedOnDesktop` grids now use `sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2` (**0 empty slots at every breakpoint** on the homepage).
@@ -109,5 +108,5 @@ Mockups in `/docs/` (illustrative card subtitles in AI-rendered mockups are plac
 5. ~~Desktop nav inactive link hover feedback (`Navbar.tsx`).~~ *(Done)*
 6. **Next:** In-page anchor jump bar on `/pdf` (and optionally `/image`) with `id="group-..."` + `scroll-mt-[72px]` on `ToolGroupList.tsx` headings. *(Mockup: `./hub-jump-bars-and-info-strips.jpg`)*
 7. **Next:** Subtle one-line info strips on `/qr` and `/private` (localized in `en`/`hi`/`mr`). *(Mockup: `./hub-jump-bars-and-info-strips.jpg`)*
-8. **Small a11y/polish:** Add `"Skip to main content"` link + `id="main"` (`App.tsx`/`Navbar.tsx`); add subtle hover states on Navbar Search and mobile menu buttons; optional hairline divider on `/convert`.
+8. **Small polish:** ~~Add `"Skip to main content"` link + `id="main"` (`App.tsx`/`Navbar.tsx`)~~ *(Done)*; add subtle hover states on Navbar Search and mobile menu buttons; optional hairline divider on `/convert`.
 9. **Manual QA:** Check every updated page in English, Hindi, and Marathi at `320px`, `640px`, `768px`, `1024px`, `1280px`, and `1440px` in both light and dark themes.

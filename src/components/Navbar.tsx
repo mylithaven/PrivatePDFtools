@@ -46,7 +46,14 @@ export function Navbar({ activeItem, onSelect, onOpenSearch, onSelectLocale }: N
   };
 
   return (
-    <header
+    <>
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-[var(--radius-md)] focus:bg-[var(--color-accent)] focus:px-[var(--space-4)] focus:py-[var(--space-2)] focus:text-[var(--text-sm)] focus:font-medium focus:text-white focus:shadow-md focus:outline-2 focus:outline-offset-2 focus:outline-[var(--color-accent)]"
+      >
+        {t('nav.skipToContent')}
+      </a>
+      <header
       className="sticky top-0 z-40 border-b backdrop-blur-md"
       style={{
         backgroundColor: 'var(--color-surface-elevated)',
@@ -203,6 +210,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch, onSelectLocale }: N
           </div>
         </nav>
       )}
-    </header>
+      </header>
+    </>
   );
 }

@@ -20,6 +20,7 @@ export const hiCommon: Partial<Record<TranslationKey, string>> = {
   'nav.openMenu': 'मेन्यू खोलें',
   'nav.closeMenu': 'मेन्यू बंद करें',
   'nav.language': 'भाषा',
+  'nav.skipToContent': 'मुख्य सामग्री पर जाएँ',
 
   // Brand splash screen
   'splash.tagline': 'आपकी फ़ाइलें। आपका डिवाइस। आपकी प्राइवेसी।',

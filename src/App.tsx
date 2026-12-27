@@ -248,7 +248,7 @@ export default function App() {
           onOpenSearch={() => setSearchOpen(true)}
           onSelectLocale={handleSelectLocale}
         />
-        <main className="flex-1">
+        <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           <ErrorBoundary resetKey={routePath}>
             <Suspense fallback={<RouteFallback />}>{renderContent()}</Suspense>
           </ErrorBoundary>
