@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, Check, Copy, ShieldAlert, Trash2 } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
+import { localizeJwtError, localizeRelativeTime } from './devI18nHelpers';
 import { DEMO_JWT_TOKEN, decodeJwt } from './jwt/jwtDecoder';
 
 export interface JwtDecoderToolProps {
@@ -8,6 +10,7 @@ export interface JwtDecoderToolProps {
 }
 
 export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
+  const { t } = useI18n();
   const [token, setToken] = useState('');
   const [copiedTarget, setCopiedTarget] = useState<'header' | 'payload' | 'signature' | null>(null);
 
@@ -35,12 +38,12 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
 
   return (
     <ToolLayout
-      title="JWT Decoder"
-      description="Decode JWT header and payload locally in your browser and read exp, iat, and nbf claims in IST and UTC."
+      title={t('jwtDecoder.title')}
+      description={t('jwtDecoder.description')}
       onBack={onBack}
-      backLabel="More Tools"
+      backLabel={t('nav.more')}
       onReset={token ? handleReset : undefined}
-      privacyNote="Decoded strictly in your browser with zero network calls. Tokens are never logged, stored, or sent anywhere."
+      privacyNote={t('jwtDecoder.privacyNote')}
       dropzone={
         <div className="space-y-[var(--space-4)]">
           {/* Mandatory security & signature warning */}
@@ -61,12 +64,11 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
             />
             <div className="space-y-1">
               <p>
-                <strong>Signature is NOT verified.</strong> This tool only Base64URL-decodes the
-                header and payload—it does not check whether the token is authentic or untampered.
+                <strong>{t('jwtDecoder.warningSigBold')}</strong> {t('jwtDecoder.warningSigBody')}
               </p>
               <p>
-                <strong>Tokens are secrets.</strong> A JWT can grant access to accounts or APIs. Do
-                not share decoded tokens or paste live production tokens into untrusted sites.
+                <strong>{t('jwtDecoder.warningSecretBold')}</strong>{' '}
+                {t('jwtDecoder.warningSecretBody')}
               </p>
             </div>
           </div>
@@ -78,7 +80,7 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
                 className="text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Encoded JWT (optional &ldquo;Bearer &rdquo; prefix supported)
+                {t('jwtDecoder.inputLabel')}
               </label>
               <div className="flex items-center gap-[var(--space-2)]">
                 <button
@@ -91,7 +93,7 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
                     color: 'var(--color-text)',
                   }}
                 >
-                  Load demo token
+                  {t('jwtDecoder.loadDemo')}
                 </button>
                 {token && (
                   <button
@@ -105,7 +107,7 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
                     }}
                   >
                     <Trash2 size={13} aria-hidden="true" />
-                    <span>Clear</span>
+                    <span>{t('jwtDecoder.clear')}</span>
                   </button>
                 )}
               </div>
@@ -142,7 +144,7 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
               }}
             >
               <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>{decoded.error}</span>
+              <span>{localizeJwtError(decoded.error, t)}</span>
             </div>
           )}
         </div>
@@ -153,13 +155,12 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
             {/* Readable timestamps */}
             <div className="space-y-[var(--space-3)]">
               <h2 className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                Token timestamps (exp, iat, nbf)
+                {t('jwtDecoder.timestampsHeading')}
               </h2>
 
               {decoded.dates.length === 0 ? (
                 <p className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
-                  No numeric <code className="font-mono">exp</code>, <code className="font-mono">iat</code>, or{' '}
-                  <code className="font-mono">nbf</code> claims found in this payload.
+                  {t('jwtDecoder.noTimestamps')}
                 </p>
               ) : (
                 <div className="grid gap-[var(--space-3)]">
@@ -176,13 +177,14 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
                       : isFutureNbf
                         ? 'var(--color-warning)'
                         : 'var(--color-accent)';
+                    const rel = localizeRelativeTime(item.relative, t);
                     const badgeText = isExpired
-                      ? `Expired (${item.relative})`
+                      ? t('jwtDecoder.badge.expired').replace('{rel}', rel)
                       : isFutureNbf
-                        ? `Not valid yet (${item.relative})`
+                        ? t('jwtDecoder.badge.notValidYet').replace('{rel}', rel)
                         : item.claim === 'exp'
-                          ? `Not expired (${item.relative})`
-                          : item.relative;
+                          ? t('jwtDecoder.badge.notExpired').replace('{rel}', rel)
+                          : rel;
 
                     return (
                       <div
@@ -196,7 +198,7 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
                         <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
                           <div className="flex items-center gap-[var(--space-2)]">
                             <span className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                              {item.label}
+                              {t(`jwtDecoder.claim.${item.claim}`)}
                             </span>
                             <code
                               className="rounded px-1.5 py-0.5 font-mono text-[var(--text-xs)] tabular-nums"
@@ -244,7 +246,8 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center justify-between gap-[var(--space-2)]">
                 <h2 className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                  Header{decoded.algorithm ? ` (${decoded.algorithm})` : ''}
+                  {t('jwtDecoder.headerHeading')}
+                  {decoded.algorithm ? ` (${decoded.algorithm})` : ''}
                 </h2>
                 <button
                   type="button"
@@ -257,7 +260,9 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
                   }}
                 >
                   {copiedTarget === 'header' ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                  <span>{copiedTarget === 'header' ? 'Copied' : 'Copy JSON'}</span>
+                  <span>
+                    {copiedTarget === 'header' ? t('jwtDecoder.copied') : t('jwtDecoder.copyJson')}
+                  </span>
                 </button>
               </div>
               <pre
@@ -276,7 +281,7 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
             <div className="space-y-[var(--space-2)]">
               <div className="flex items-center justify-between gap-[var(--space-2)]">
                 <h2 className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                  Payload (Claims)
+                  {t('jwtDecoder.payloadHeading')}
                 </h2>
                 <button
                   type="button"
@@ -289,7 +294,9 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
                   }}
                 >
                   {copiedTarget === 'payload' ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                  <span>{copiedTarget === 'payload' ? 'Copied' : 'Copy JSON'}</span>
+                  <span>
+                    {copiedTarget === 'payload' ? t('jwtDecoder.copied') : t('jwtDecoder.copyJson')}
+                  </span>
                 </button>
               </div>
               <pre
@@ -316,10 +323,12 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
               <AlertTriangle size={14} className="mt-0.5 shrink-0" style={{ color: 'var(--color-warning)' }} aria-hidden="true" />
               <div className="min-w-0 flex-1 space-y-1">
                 <p>
-                  <strong style={{ color: 'var(--color-text)' }}>Signature (not verified):</strong>{' '}
+                  <strong style={{ color: 'var(--color-text)' }}>
+                    {t('jwtDecoder.sigLabel')}
+                  </strong>{' '}
                   {decoded.hasSignature
-                    ? `${decoded.signature.length} Base64URL characters present. Verify server-side before trusting any claim.`
-                    : 'No signature segment present (unsigned or 2-part token).'}
+                    ? t('jwtDecoder.sigPresent').replace('{count}', String(decoded.signature.length))
+                    : t('jwtDecoder.sigAbsent')}
                 </p>
                 {decoded.hasSignature && (
                   <p className="break-all font-mono">{decoded.signature}</p>

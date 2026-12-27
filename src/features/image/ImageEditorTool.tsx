@@ -3,6 +3,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { EditorPreview } from './editor/EditorPreview';
 import { EditorSettingsPanel } from './editor/EditorSettingsPanel';
@@ -13,6 +14,7 @@ export interface ImageEditorToolProps {
 }
 
 export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
+  const { t } = useI18n();
   const {
     files,
     file,
@@ -61,10 +63,10 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
 
   return (
     <ToolLayout
-      title="Image Editor"
-      description="Crop, rotate, flip, and adjust brightness, contrast, or grayscale with live preview."
+      title={t('imageEditor.title')}
+      description={t('imageEditor.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={file || result ? handleResetAll : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -75,8 +77,8 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace image' : 'Choose an image'}
-            hint="Tap to browse or drag and drop an image"
+            label={file ? t('imageEditor.dropzone.replace') : t('imageEditor.dropzone.choose')}
+            hint={t('imageEditor.dropzone.hint')}
           />
 
           {file && previewUrl && orientedW > 0 && orientedH > 0 && (
@@ -158,7 +160,7 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {isProcessing ? 'Saving…' : 'Save image'}
+            {isProcessing ? t('imageEditor.actionSaving') : t('imageEditor.actionSave')}
           </button>
         ) : undefined
       }
@@ -174,7 +176,11 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
                 >
                   {result.name} · {result.width}×{result.height} · {formatFileSize(result.newSize)}
                 </p>
-                <DownloadButton blob={result.blob} filename={result.name} label="Download image" />
+                <DownloadButton
+                  blob={result.blob}
+                  filename={result.name}
+                  label={t('imageEditor.download')}
+                />
               </div>
             )}
           </div>

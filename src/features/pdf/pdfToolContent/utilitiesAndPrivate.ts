@@ -175,6 +175,56 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
         answer: "No. Base64 is only a text representation of binary data, not encryption. It provides zero secrecy.",
       },
     ],
+    hi: {
+      steps: [
+        "text (English, हिन्दी, मराठी या इमोजी) को एनकोड या डिकोड करने के लिए Text (UTF-8) चुनें, या File / Image टैब पर जाएँ।",
+        "यदि + और / के बदले - और _ बिना अंतिम = चिह्न के चाहिए तो URL-safe चालू करें।",
+        "Base64 परिणाम कॉपी करें, दिशा उलटने के लिए Swap दबाएँ या डिकोड की गई file सीधे डाउनलोड करें।",
+      ],
+      privacyLines: [
+        "सारी एनकोडिंग और डिकोडिंग बिना किसी नेटवर्क कॉल के सीधे आपके browser की मेमोरी में होती है।",
+        "चेतावनी: Base64 एन्क्रिप्शन नहीं है — कोई भी इसे तुरंत डिकोड कर सकता है, इसलिए पासवर्ड या गोपनीय जानकारी छिपाने के लिए इसका उपयोग न करें।",
+      ],
+      faqs: [
+        {
+          question: "क्या यहाँ Base64 में हिन्दी और मराठी text सपोर्ट होता है?",
+          answer: "हाँ। text को TextEncoder और TextDecoder से UTF-8 बाइट्स में बदला जाता है, इसलिए देवनागरी अक्षर और इमोजी बिना बिगड़े सही बदलते हैं।",
+        },
+        {
+          question: "URL-safe Base64 क्या होता है?",
+          answer: "यह + की जगह -, / की जगह _ रखता है और आख़िर के = चिह्न हटा देता है ताकि text को लिंक (URL) या file के नाम में सुरक्षित रखा जा सके।",
+        },
+        {
+          question: "चेतावनी: क्या पासवर्ड या निजी दस्तावेज़ छिपाने के लिए Base64 सुरक्षित है?",
+          answer: "नहीं। Base64 बाइनरी डेटा को लिखने का एक तरीका मात्र है, एन्क्रिप्शन नहीं। इससे डेटा बिल्कुल भी गुप्त नहीं रहता।",
+        },
+      ],
+    },
+    mr: {
+      steps: [
+        "text (English, हिंदी, मराठी किंवा इमोजी) एनकोड किंवा डिकोड करण्यासाठी Text (UTF-8) निवडा, किंवा File / Image टॅब उघडा.",
+        "+ आणि / ऐवजी - आणि _ तसेच शेवटचे = चिन्ह काढायचे असल्यास URL-safe चालू करा.",
+        "Base64 निकाल कॉपी करा, दिशा बदलण्यासाठी Swap दाबा किंवा डिकोड केलेली file थेट डाउनलोड करा.",
+      ],
+      privacyLines: [
+        "सर्व एनकोडिंग आणि डिकोडिंग कोणत्याही नेटवर्क कॉलशिवाय थेट तुमच्या browser मेमरीमध्ये होते.",
+        "चेतावणी: Base64 हे एन्क्रिप्शन नाही — कोणीही ते लगेच डिकोड करू शकते, त्यामुळे पासवर्ड किंवा गुप्त माहिती लपवण्यासाठी याचा वापर करू नका.",
+      ],
+      faqs: [
+        {
+          question: "येथे Base64 मध्ये मराठी आणि हिंदी text चालते का?",
+          answer: "हो. text ला TextEncoder आणि TextDecoder ने UTF-8 बाइट्समध्ये रूपांतरित केले जाते, त्यामुळे देवनागरी अक्षरे आणि इमोजी अचूक बदलतात.",
+        },
+        {
+          question: "URL-safe Base64 म्हणजे काय?",
+          answer: "यात + ऐवजी -, / ऐवजी _ वापरले जाते आणि शेवटचे = काढले जाते, ज्यामुळे ही स्ट्रिंग URL किंवा file च्या नावात सुरक्षित वापरता येते.",
+        },
+        {
+          question: "चेतावणी: पासवर्ड किंवा खाजगी कागदपत्रांसाठी Base64 सुरक्षित आहे का?",
+          answer: "नाही. Base64 हे फक्त बायनरी डेटा दाखवण्याचे एक रूप आहे, एन्क्रिप्शन नाही. यात कोणतीही गोपनीयता नसते.",
+        },
+      ],
+    },
   },
   "/utilities/age-calculator": {
     steps: [
@@ -350,6 +400,56 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
         answer: "Yes. Auto-detect recognizes comma, semicolon, tab, and pipe delimiters outside quotes, or you can pick a delimiter manually.",
       },
     ],
+    hi: {
+      steps: [
+        "CSV → JSON या JSON → CSV चुनें, फिर डेटा पेस्ट करें या file चुनें (.csv, .tsv या .json file खींचकर छोड़ें)।",
+        "डिलिमिटर पहचान, हेडर रो, संख्या/बूलियन पार्सिंग, इन्डेंट या नेस्टेड ऑब्जेक्ट फ़्लैट करने के विकल्प बदलें।",
+        "Raw आउटपुट या टेबल प्रीव्यू देखें, फिर कॉपी करें, दिशा बदलें या .json / .csv डाउनलोड करें।",
+      ],
+      privacyLines: [
+        "CSV पढ़ना, डिलिमिटर पहचान, JSON पढ़ना (केवल JSON.parse से) और रूपांतरण सीधे आपके browser की मेमोरी में होता है।",
+        "कोई भी स्प्रेडशीट, तालिका रिकॉर्ड या JSON file न कहीं upload होती है, न लॉग और न सेव होती है।",
+      ],
+      faqs: [
+        {
+          question: "क्या पिन कोड, ID या फ़ोन नंबर के आगे लगे शून्य सुरक्षित रहते हैं?",
+          answer: "हाँ। Parse numbers & booleans चालू रहने पर भी 00123 जैसे आगे शून्य वाले मान और बहुत बड़ी पूर्णांक ID text ही रहती हैं ताकि अंक न खोएँ।",
+        },
+        {
+          question: "JSON से CSV बनाते समय नेस्टेड ऑब्जेक्ट कैसे बदलते हैं?",
+          answer: "Flatten nested objects चालू रखने पर अंदरूनी कुंजियाँ डॉट वाले कॉलम (जैसे user.name) बन जाती हैं और नेस्टेड ऐरे एक CSV सेल में सुरक्षित सेव होते हैं।",
+        },
+        {
+          question: "क्या इसमें सेमीकोलन या टैब से अलग की गई file खुलती हैं?",
+          answer: "हाँ। Auto-detect कोट्स के बाहर कॉमा, सेमीकोलन, टैब और पाइप पहचान लेता है, या आप खुद भी डिलिमिटर चुन सकते हैं।",
+        },
+      ],
+    },
+    mr: {
+      steps: [
+        "CSV → JSON किंवा JSON → CSV निवडा, नंतर डेटा पेस्ट करा किंवा file लोड करा (.csv, .tsv किंवा .json file ड्रॅग करून सोडा).",
+        "डिलिमिटर ओळख, हेडर ओळ, संख्या/बूलियन पार्सिंग, इन्डेंट किंवा नेस्टेड ऑब्जेक्ट फ्लॅटनिंग पर्याय बदला.",
+        "Raw आउटपुट किंवा टेबल प्रिव्ह्यू पहा, नंतर कॉपी करा, दिशा बदला किंवा .json / .csv डाउनलोड करा.",
+      ],
+      privacyLines: [
+        "CSV पार्सिंग, डिलिमिटर ओळख, JSON पार्सिंग (फक्त JSON.parse ने) आणि रूपांतरण थेट तुमच्या browser मेमरीमध्ये होते.",
+        "कोणतीही स्प्रेडशीट, टेबल माहिती किंवा JSON file अपलोड, लॉग किंवा सेव्ह केली जात नाही.",
+      ],
+      faqs: [
+        {
+          question: "पिन कोड, ID किंवा फोन नंबरच्या सुरुवातीचे शून्य टिकून राहतात का?",
+          answer: "हो. Parse numbers & booleans चालू असले तरी 00123 सारखी मूल्ये आणि खूप मोठे पूर्णांक ID मजकूर म्हणूनच राहतात जेणेकरून अंक हरवत नाहीत.",
+        },
+        {
+          question: "JSON मधून CSV करताना नेस्टेड ऑब्जेक्ट कसे बदलले जातात?",
+          answer: "Flatten nested objects चालू असताना आतल्या की डॉट-विभक्त कॉलम (जसे user.name) बनतात आणि नेस्टेड अ‍ॅरे एकाच CSV सेलमध्ये सुरक्षित सेव्ह होतात.",
+        },
+        {
+          question: "यात सेमीकोलन किंवा टॅबने वेगळ्या केलेल्या file उघडतात का?",
+          answer: "हो. Auto-detect कोट्सबाहेरील कॉमा, सेमीकोलन, टॅब आणि पाइप आपोआप ओळखते किंवा तुम्ही स्वतः डिलिमिटर निवडू शकता.",
+        },
+      ],
+    },
   },
   "/utilities/diff-checker": {
     steps: [
@@ -375,6 +475,56 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
         answer: "No. Original casing and spacing stay visible in the output; the toggles affect comparison only.",
       },
     ],
+    hi: {
+      steps: [
+        "मूल text और बदला हुआ text दोनों बॉक्स में पेस्ट करें (फ़ोन पर ऊपर-नीचे और बड़ी स्क्रीन पर साथ-साथ दिखेंगे)।",
+        "केवल असल सामग्री के बदलाव देखने के लिए Ignore case या Ignore whitespace चालू करें।",
+        "सारांश गिनती, जोड़ी/हटाई गई लाइनें और हाइलाइट किए गए बदले शब्द देखें।",
+      ],
+      privacyLines: [
+        "सारी तुलना हल्के इन-बिल्ट एल्गोरिदम से सीधे आपके browser की मेमोरी में होती है।",
+        "आपका text न कभी upload होता है, न सेव और न कहीं भेजा जाता है।",
+      ],
+      faqs: [
+        {
+          question: "क्या यह बदली हुई लाइन में अलग शब्दों को भी हाइलाइट करता है?",
+          answer: "हाँ। लगातार हटाई और जोड़ी गई लाइनों को मिलाकर शब्द-स्तर की तुलना की जाती है ताकि केवल बदले शब्द ही हाइलाइट हों।",
+        },
+        {
+          question: "बहुत बड़ा text पेस्ट करने पर क्या होता है?",
+          answer: "फ़ोन का browser अटकने से बचाने के लिए, बड़ी सामग्री होने पर टूल अपने-आप तेज़ लाइन-दर-लाइन तुलना मोड पर चला जाता है।",
+        },
+        {
+          question: "क्या ignore-case या whitespace विकल्प दिखने वाला text बदल देते हैं?",
+          answer: "नहीं। आउटपुट में असली अक्षर और स्पेस वैसे ही दिखते हैं; ये विकल्प केवल तुलना के नियम पर असर डालते हैं।",
+        },
+      ],
+    },
+    mr: {
+      steps: [
+        "मूळ text आणि बदललेले text दोन्ही बॉक्समध्ये पेस्ट करा (मोबाइलवर एकाखाली एक, मोठ्या स्क्रीनवर शेजारी-शेजारी दिसतात).",
+        "फक्त मजकुरातील खरे बदल पहायचे असल्यास Ignore case किंवा Ignore whitespace चालू करा.",
+        "सारांश मोजणी, जोडलेल्या/काढलेल्या ओळी आणि हायलाइट केलेले बदललेले शब्द पहा.",
+      ],
+      privacyLines: [
+        "सर्व तुलना हलक्या इन-बिल्ट अल्गोरिदमने थेट तुमच्या browser मेमरीमध्ये होतात.",
+        "तुमचे text कधीही अपलोड, सेव्ह किंवा कुठेही पाठवले जात नाही.",
+      ],
+      faqs: [
+        {
+          question: "बदललेल्या ओळींमधील वेगळे शब्दही हायलाइट होतात का?",
+          answer: "हो. सलग काढलेल्या व जोडलेल्या ओळींची जोडी लावून शब्द-स्तरीय तुलना केली जाते, ज्यामुळे फक्त बदललेले शब्द हायलाइट होतात.",
+        },
+        {
+          question: "खूप मोठे text पेस्ट केल्यावर काय होते?",
+          answer: "मोबाइल browser अडकू नये म्हणून मोठ्या इनपुटवर हा टूल आपोआप वेगवान ओळ-दर-ओळ तुलना पद्धत वापरतो.",
+        },
+        {
+          question: "ignore-case किंवा whitespace पर्यायांमुळे दिसणारा मजकूर बदलतो का?",
+          answer: "नाही. आउटपुटमध्ये मूळ अक्षरं आणि स्पेस जशीच्या तशी दिसतात; हे पर्याय फक्त तुलना करताना लागू होतात.",
+        },
+      ],
+    },
   },
   "/developer/jwt-decoder": {
     steps: [
@@ -400,6 +550,56 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
         answer: "Per the JWT specification (RFC 7519), NumericDate claims such as exp, iat, and nbf are Unix timestamps in seconds and are displayed here in both IST (UTC+5:30) and UTC.",
       },
     ],
+    hi: {
+      steps: [
+        "एनकोड किया JWT पेस्ट करें (“Bearer ” प्रिफ़िक्स अपने-आप हट जाता है) या लेआउट देखने के लिए डेमो टोकन लोड करें।",
+        "डिकोड हुए Header और Payload JSON ब्लॉक जाँचें और एक क्लिक से किसी को भी कॉपी करें।",
+        "exp (समाप्ति), iat (जारी समय) और nbf (मान्य होने का समय) को पढ़ने योग्य IST और UTC तारीख़ों में देखें।",
+      ],
+      privacyLines: [
+        "डिकोडिंग बिना नेटवर्क कॉल के Base64URL और JSON.parse से सीधे आपके browser में होती है।",
+        "चेतावनी: यह टूल सिग्नेचर की जाँच नहीं करता और टोकन गोपनीय होते हैं — लाइव प्रोडक्शन टोकन कहीं अनजान साइट पर पेस्ट न करें और डिकोड आउटपुट साझा न करें।",
+      ],
+      faqs: [
+        {
+          question: "चेतावनी: क्या यह JWT डिकोडर टोकन के सिग्नेचर की जाँच करता है?",
+          answer: "नहीं। यह केवल Base64URL हेडर और पेलोड डिकोड करता है। कोई भी बदला हुआ JWT बना सकता है, इसलिए सिग्नेचर हमेशा सर्वर पर ही असली कुंजी से जाँचें।",
+        },
+        {
+          question: "JWT टोकन को गोपनीय क्यों रखना चाहिए?",
+          answer: "Bearer JWT अक्सर लाइव सेशन कुंजी की तरह काम करते हैं जो समाप्ति तक अकाउंट या API का एक्सेस देते हैं। इन्हें स्क्रीनशॉट या चैट में कभी साझा न करें।",
+        },
+        {
+          question: "क्या exp, iat और nbf सेकंड में पढ़े जाते हैं या मिलीसेकंड में?",
+          answer: "JWT मानक (RFC 7519) के अनुसार exp, iat और nbf Unix टाइमस्टैम्प सेकंड में होते हैं और यहाँ IST (UTC+5:30) व UTC दोनों में दिखाए जाते हैं।",
+        },
+      ],
+    },
+    mr: {
+      steps: [
+        "एनकोड केलेला JWT पेस्ट करा (“Bearer ” भाग आपोआप काढला जातो) किंवा नमुना पाहण्यासाठी डेमो टोकन लोड करा.",
+        "डिकोड झालेले Header आणि Payload JSON ब्लॉक पहा आणि एका क्लिकने कॉपी करा.",
+        "exp (मुदत संपण्याची वेळ), iat (जारी वेळ) आणि nbf (लागू होण्याची वेळ) यांसाठी IST आणि UTC तारखा तपासा.",
+      ],
+      privacyLines: [
+        "डिकोडिंग कोणत्याही नेटवर्क कॉलशिवाय Base64URL आणि JSON.parse वापरून थेट तुमच्या browser मध्ये होते.",
+        "चेतावणी: हा टूल सिग्नेचर तपासत नाही आणि टोकन गुप्त असतात — लाइव्ह प्रोडक्शन टोकन अविश्वासू साइटवर पेस्ट करू नका आणि डिकोड केलेली माहिती शेअर करू नका.",
+      ],
+      faqs: [
+        {
+          question: "चेतावणी: हा JWT डिकोडर टोकनचे सिग्नेचर तपासतो का?",
+          answer: "नाही. हा फक्त Base64URL हेडर आणि पेलोड डिकोड करतो. कोणीही बनावट JWT तयार करू शकतो, त्यामुळे सिग्नेचर नेहमी सर्व्हरवरच अधिकृत की ने तपासा.",
+        },
+        {
+          question: "JWT टोकन गुप्त का ठेवावेत?",
+          answer: "Bearer JWT बहुधा लाइव्ह सेशन की म्हणून काम करतात आणि मुदत संपेपर्यंत अकाउंट किंवा API चा प्रवेश देतात. ते स्क्रीनशॉट किंवा चॅटमध्ये कधीही शेअर करू नका.",
+        },
+        {
+          question: "exp, iat आणि nbf हे सेकंदांत वाचले जातात की मिलीसेकंदांत?",
+          answer: "JWT मानक (RFC 7519) नुसार exp, iat आणि nbf हे सेकंदांमधील Unix टाइमस्टॅम्प असतात आणि इथे IST (UTC+5:30) व UTC दोन्हीत दिसतात.",
+        },
+      ],
+    },
   },
   "/developer/uuid-ulid": {
     steps: [
@@ -425,6 +625,56 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
         answer: "Yes. Both UUID v4 bytes and ULID random bits come directly from the browser’s Web Crypto API (crypto.getRandomValues).",
       },
     ],
+    hi: {
+      steps: [
+        "UUID v4 (36 अक्षरों की रैंडम RFC 4122 ID) या ULID (26 अक्षरों की टाइमस्टैम्प वाली क्रमबद्ध ID) चुनें।",
+        "कितनी ID बनानी हैं (1 से 500) वह चुनें और चाहें तो Uppercase या Without hyphens (केवल UUID v4) चालू करें।",
+        "नया बैच बनाने के लिए Generate दबाएँ, फिर एक-एक ID कॉपी करें या Copy all का उपयोग करें।",
+      ],
+      privacyLines: [
+        "हर ID crypto.getRandomValues से सीधे आपके browser की मेमोरी में बनती है (कभी Math.random() नहीं)।",
+        "कोई नेटवर्क कॉल नहीं होती और बनी हुई ID न कहीं सेव होती हैं, न लॉग की जाती हैं।",
+      ],
+      faqs: [
+        {
+          question: "UUID v4 के बजाय ULID कब चुनना चाहिए?",
+          answer: "UUID v4 पूरी तरह रैंडम होता है, जो टोकन और सामान्य प्राइमरी की के लिए अच्छा है। ULID में पहले 48-बिट मिलीसेकंड टाइमस्टैम्प होता है, इसलिए डेटाबेस और लॉग में ID बनने के समय से अपने-आप क्रम में रहती हैं।",
+        },
+        {
+          question: "एक ही मिलीसेकंड में बने कई ULID सही क्रम में कैसे रहते हैं?",
+          answer: "एक साथ कई ULID बनाते समय 80-बिट रैंडम हिस्से को मोनोटोनिक तरीके से बढ़ाया जाता है, जिससे हर अगली ID पिछली से बड़ी रहती है।",
+        },
+        {
+          question: "क्या यह जनरेटर सुरक्षित रैंडम नंबर का उपयोग करता है?",
+          answer: "हाँ। UUID v4 और ULID दोनों के रैंडम बिट्स सीधे browser के Web Crypto API (crypto.getRandomValues) से बनते हैं।",
+        },
+      ],
+    },
+    mr: {
+      steps: [
+        "UUID v4 (36 अक्षरांची रँडम RFC 4122 ID) किंवा ULID (26 अक्षरांची टाइमस्टॅम्पसह क्रमाने लावता येणारी ID) निवडा.",
+        "किती ID बनवायच्या (1 ते 500) ते ठरवा आणि हवं असल्यास Uppercase किंवा Without hyphens (फक्त UUID v4) चालू करा.",
+        "नवीन बॅचसाठी Generate दाबा, नंतर एक-एक ID किंवा Copy all ने सर्व एकत्र कॉपी करा.",
+      ],
+      privacyLines: [
+        "प्रत्येक ID ही crypto.getRandomValues ने थेट तुमच्या browser मेमरीमध्ये तयार होते (कधीही Math.random() नाही).",
+        "कोणताही नेटवर्क कॉल होत नाही आणि तयार झालेल्या ID कधीही सेव्ह किंवा लॉग केल्या जात नाहीत.",
+      ],
+      faqs: [
+        {
+          question: "UUID v4 ऐवजी ULID कधी निवडावा?",
+          answer: "UUID v4 पूर्णपणे रँडम असतो, त्यामुळे तो टोकन आणि सामान्य प्राइमरी की साठी उत्तम आहे. ULID मध्ये आधी 48-बिट मिलीसेकंद टाइमस्टॅम्प असतो, त्यामुळे डेटाबेस आणि लॉगमध्ये ID वेळेनुसार आपोआप क्रमाने राहतात.",
+        },
+        {
+          question: "एकाच मिलीसेकंदमध्ये तयार झालेले अनेक ULID क्रमाने कसे राहतात?",
+          answer: "अनेक ULID एकत्र बनवताना 80-बिट रँडम भागामध्ये मोनोटोनिक वाढ केली जाते, त्यामुळे प्रत्येक नवीन ID आधीच्यापेक्षा मोठी राहते.",
+        },
+        {
+          question: "हा जनरेटर सुरक्षित रँडम संख्या वापरतो का?",
+          answer: "हो. UUID v4 आणि ULID या दोघांचे रँडम बिट्स थेट browser च्या Web Crypto API (crypto.getRandomValues) मधून येतात.",
+        },
+      ],
+    },
   },
   "/developer/timestamp-converter": {
     steps: [
@@ -450,130 +700,55 @@ export const UTILITIES_PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = 
         answer: "Yes. Negative Unix timestamps (before 1970-01-01 UTC) and decimal seconds (such as 1735689600.5) are both supported.",
       },
     ],
-  },
-  "/private/password-generator": {
-    steps: [
-      "Choose Random password or Passphrase mode.",
-      "Adjust length or word count, toggle symbols/options, and click New to regenerate anytime.",
-      "Click Copy to place the result on your clipboard and paste it directly into your password manager or signup form.",
-    ],
-    privacyLines: [
-      "Passwords are made in browser memory using crypto.getRandomValues and are never saved, logged, or sent anywhere.",
-      "No browser storage, cookies, or network requests are used to hold generated passwords.",
-    ],
-    faqs: [
-      {
-        question: "Why use crypto.getRandomValues instead of Math.random()?",
-        answer: "crypto.getRandomValues provides cryptographically strong randomness from your operating system, using unbiased rejection sampling so every character or word is equally likely.",
-      },
-      {
-        question: "Should I choose a random password or a passphrase?",
-        answer: "Random passwords with 16+ characters are ideal for password managers. Passphrases (5+ words) are easier to type and remember for device logins or master passwords.",
-      },
-      {
-        question: "Are generated passwords stored anywhere when I close the tab?",
-        answer: "No. They live only in temporary page memory and disappear as soon as you refresh, close the tab, or generate a new one.",
-      },
-    ],
-  },
-  "/private/sha256": {
-    steps: [
-      "Choose File to hash one file, Text to hash UTF-8 text, or Compare two files to drop File A and File B side by side.",
-      "Copy the computed 64-character SHA-256 hash (toggle Uppercase if needed) and review exact byte sizes.",
-      "In single mode, paste an expected hash for Match / Does not match; in Compare two files mode, read Identical or Different immediately.",
-    ],
-    privacyLines: [
-      "Hashing runs strictly inside your browser memory using Web Crypto (crypto.subtle.digest).",
-      "No files, text, or hashes are uploaded, stored, or sent anywhere. A match is meaningful only if the expected hash came from a trusted source.",
-    ],
-    faqs: [
-      {
-        question: "Why does a large file sometimes fail on a phone?",
-        answer: "The browser reads the file into memory at once to pass it to crypto.subtle.digest. Very large files can hit memory limits on mobile devices.",
-      },
-      {
-        question: "Does Compare two files check filenames or only file contents?",
-        answer: "It compares exact file sizes and SHA-256 digests of the raw bytes. Two copies with different filenames still show Identical if every byte matches.",
-      },
-      {
-        question: "Can a SHA-256 match prove a file is safe on its own?",
-        answer: "Only if the expected hash came from a trusted source (for example, an official download page over HTTPS). Comparing against an untrusted hash proves nothing.",
-      },
-    ],
-  },
-  "/private/clean-url": {
-    steps: [
-      "Paste any link into the box—it is parsed purely as text in your browser.",
-      "Review the Removed and Kept lists, and check Keep next to any tracking parameter you want to preserve.",
-      "Click Copy to copy the cleaned link without ever opening or fetching it.",
-    ],
-    privacyLines: [
-      "Everything runs strictly as text parsing in browser memory—this tool never opens, previews, or fetches the link.",
-      "Shortened links (like bit.ly) cannot be unwrapped without a network request, so they are not supported.",
-    ],
-    faqs: [
-      {
-        question: "Which tracking parameters are removed?",
-        answer: "All utm_* parameters plus common click and campaign trackers such as fbclid, gclid, gclsrc, dclid, gbraid, wbraid, msclkid, igshid, igsh, mc_cid, mc_eid, yclid, ttclid, twclid, li_fat_id, si, srsltid, and similar tags.",
-      },
-      {
-        question: "Why are shortened links like bit.ly not unwrapped?",
-        answer: "Unwrapping a short link requires contacting the shortening service over the network, which breaks our no-network-request privacy model.",
-      },
-      {
-        question: "What if removing a parameter breaks a link?",
-        answer: "Use the Keep checkbox beside any removed parameter to immediately restore it in the cleaned URL.",
-      },
-    ],
-  },
-  "/private/lock-file": {
-    steps: [
-      "Choose File (for any document, image, or archive) or Text (to encrypt and decrypt pasted messages as copyable text).",
-      "For files, pick a file and password to download a .locked file or unlock one back to its original name and type.",
-      "For text, choose Encrypt text or Decrypt text, paste your text and passphrase, and copy the resulting PTLOCKTXT1: message or decrypted text.",
-    ],
-    privacyLines: [
-      "Encryption and decryption run strictly in browser memory using Web Crypto AES-256-GCM with 600,000 PBKDF2-SHA256 iterations and random salt and IV per encryption.",
-      "If you forget the passphrase, nothing can recover it. Neither your data nor your passphrase is ever stored or sent.",
-    ],
-    faqs: [
-      {
-        question: "What file types and text can I lock with this tool?",
-        answer: "Any file type works—including Word (.docx), Excel (.xlsx), PowerPoint, PDF, JPG/PNG photos, ZIP archives, and JSON—saved as a .locked file. Text mode encrypts pasted UTF-8 text into a copyable PTLOCKTXT1: string that you can paste back here to decrypt.",
-      },
-      {
-        question: "How is this different from Lock PDF under PDF Tools?",
-        answer: "Lock PDF creates a standard password-protected PDF that opens directly in Adobe Reader, Chrome, or Preview. This tool encrypts any file format or pasted text with AES-256-GCM and 600,000 PBKDF2-SHA256 iterations.",
-      },
-      {
-        question: "Can a forgotten passphrase be recovered?",
-        answer: "No. If you forget the passphrase, nothing can recover it. Save your passphrase safely before closing the tab.",
-      },
-    ],
-  },
-  "/private/email-header": {
-    steps: [
-      "Open a saved .eml file from your device or paste the raw email headers directly into the text box.",
-      "Check From, Reply-To, and Return-Path (with a warning if the Reply-To domain differs from From) alongside the recorded SPF, DKIM, and DMARC results.",
-      "Trace the Received hops from Hop 1 (earliest recorded server) to the final hop closest to the inbox, including IPs, timestamps (IST & UTC), and hop delays.",
-    ],
-    privacyLines: [
-      "Headers are parsed strictly inside your browser memory with zero network or DNS lookups.",
-      "This tool cannot verify SPF, DKIM, or DMARC signatures itself—it only displays what receiving mail servers recorded in Authentication-Results.",
-    ],
-    faqs: [
-      {
-        question: "Can this analyzer verify SPF, DKIM, or DMARC signatures?",
-        answer: "No. Cryptographic DKIM verification and live SPF/DMARC policy checks require DNS lookups and the exact raw body bytes. This tool only displays results already recorded inside Authentication-Results headers.",
-      },
-      {
-        question: "Can headers inside an email be forged?",
-        answer: "Yes. Earlier Received lines and Authentication-Results entries added by untrusted relays can be spoofed. Trust only the headers stamped by your own receiving mail provider (typically near the top).",
-      },
-      {
-        question: "Why are Received hops shown in reverse order?",
-        answer: "Mail servers prepend each new Received header at the top of the message. Reversing them puts Hop 1 (earliest sender) first so delivery flows chronologically down the list.",
-      },
-    ],
+    hi: {
+      steps: [
+        "ऊपर वाले लाइव घड़ी कार्ड से अभी का Unix टाइमस्टैम्प सेकंड या मिलीसेकंड में कॉपी करें या घड़ी रोकें।",
+        "Timestamp → Date में सेकंड, मिलीसेकंड या auto-detect चुनकर IST, UTC, डिवाइस समय और ISO 8601 देखें।",
+        "Date → Timestamp में IST, UTC या डिवाइस समय चुनें और YYYY-MM-DDTHH:mm:ss डालकर सही सेकंड व मिलीसेकंड पाएँ।",
+      ],
+      privacyLines: [
+        "सारे टाइमस्टैम्प और टाइम ज़ोन रूपांतरण browser के इन-बिल्ट Date और Intl.DateTimeFormat API से होते हैं।",
+        "कोई नेटवर्क कॉल नहीं होती और डाली गई तारीख़ या टाइमस्टैम्प कहीं सेव नहीं होते।",
+      ],
+      faqs: [
+        {
+          question: "Auto मोड सेकंड और मिलीसेकंड में अंतर कैसे पहचानता है?",
+          answer: "100,000,000,000 (1e11) या उससे बड़ी संख्या मिलीसेकंड मानी जाती है (मार्च 1973 के बाद की तारीख़ें); छोटी संख्या सेकंड मानी जाती है। आप चाहें तो खुद भी चुन सकते हैं।",
+        },
+        {
+          question: "IST की गणना कैसे होती है?",
+          answer: "भारतीय मानक समय (Asia/Kolkata) पूरे साल स्थिर UTC+05:30 पर रहता है और इसमें डेलाइट सेविंग बदलाव नहीं होता।",
+        },
+        {
+          question: "क्या 1970 से पहले के नेगेटिव टाइमस्टैम्प और दशमलव सेकंड चलते हैं?",
+          answer: "हाँ। 1970-01-01 UTC से पहले के नेगेटिव Unix टाइमस्टैम्प और दशमलव सेकंड (जैसे 1735689600.5) दोनों सपोर्टेड हैं।",
+        },
+      ],
+    },
+    mr: {
+      steps: [
+        "वरच्या लाइव्ह घड्याळ कार्डवरून सध्याचा Unix टाइमस्टॅम्प सेकंद किंवा मिलीसेकंदमध्ये कॉपी करा किंवा घड्याळ थांबवा.",
+        "Timestamp → Date मध्ये सेकंद, मिलीसेकंद किंवा auto-detect वापरून IST, UTC, डिवाइस वेळ आणि ISO 8601 पहा.",
+        "Date → Timestamp मध्ये IST, UTC किंवा डिवाइस वेळ निवडा आणि YYYY-MM-DDTHH:mm:ss टाकून अचूक सेकंद व मिलीसेकंद मिळवा.",
+      ],
+      privacyLines: [
+        "सर्व टाइमस्टॅम्प आणि टाइम झोन रूपांतरणे browser च्या Date आणि Intl.DateTimeFormat API ने थेट इथेच होतात.",
+        "कोणताही नेटवर्क कॉल होत नाही आणि टाकलेल्या तारखा किंवा टाइमस्टॅम्प कुठेही सेव्ह केले जात नाहीत.",
+      ],
+      faqs: [
+        {
+          question: "Auto मोड सेकंद आणि मिलीसेकंद कसे ओळखतो?",
+          answer: "100,000,000,000 (1e11) किंवा त्यापेक्षा मोठ्या संख्या मिलीसेकंद मानल्या जातात (मार्च 1973 नंतरच्या तारखा); लहान संख्या सेकंद मानल्या जातात. तुम्ही स्वतःही निवडू शकता.",
+        },
+        {
+          question: "IST कसा मोजला जातो?",
+          answer: "भारतीय प्रमाणवेळ (Asia/Kolkata) वर्षभर स्थिर UTC+05:30 असते आणि त्यात डेलाइट सेविंग बदल होत नाही.",
+        },
+        {
+          question: "1970 आधीचे निगेटिव्ह टाइमस्टॅम्प आणि दशांश सेकंद चालतात का?",
+          answer: "हो. 1970-01-01 UTC पूर्वीचे निगेटिव्ह Unix टाइमस्टॅम्प आणि दशांश सेकंद (जसे 1735689600.5) दोन्ही सपोर्टेड आहेत.",
+        },
+      ],
+    },
   },
 };

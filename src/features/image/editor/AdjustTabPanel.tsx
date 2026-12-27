@@ -1,3 +1,5 @@
+import { useI18n } from '../../../i18n';
+
 export interface AdjustTabPanelProps {
   brightness: number;
   contrast: number;
@@ -17,6 +19,7 @@ export function AdjustTabPanel({
   onContrastChange,
   onToggleGrayscale,
 }: AdjustTabPanelProps) {
+  const { t } = useI18n();
   return (
     <div className="space-y-[var(--space-4)]">
       <div className="space-y-1">
@@ -26,7 +29,7 @@ export function AdjustTabPanel({
             className="font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            Brightness
+            {t('imageEditor.adjust.brightness')}
           </label>
           <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
             {brightness}%
@@ -51,7 +54,7 @@ export function AdjustTabPanel({
             className="font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            Contrast
+            {t('imageEditor.adjust.contrast')}
           </label>
           <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
             {contrast}%
@@ -82,7 +85,7 @@ export function AdjustTabPanel({
           outlineColor: 'var(--color-accent)',
         }}
       >
-        {grayscale ? 'Grayscale: On' : 'Grayscale: Off'}
+        {grayscale ? t('imageEditor.adjust.grayscaleOn') : t('imageEditor.adjust.grayscaleOff')}
       </button>
     </div>
   );

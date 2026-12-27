@@ -1,9 +1,10 @@
 import { Check, Code2, Copy, Table2 } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
+import { useI18n } from '../../i18n';
 import {
   PREVIEW_ROW_LIMIT,
-  formatDelimiterLabel,
   type ConversionResult,
+  type CsvDelimiter,
 } from '../../lib/csvJson';
 import { formatFileSize } from '../../lib/format';
 
@@ -30,6 +31,20 @@ export function CsvJsonOutputPanel({
   outputBlob,
   downloadFilename,
 }: CsvJsonOutputPanelProps) {
+  const { t } = useI18n();
+  const delimiterLabel = (delim: CsvDelimiter) => {
+    switch (delim) {
+      case ',':
+        return t('csvJson.opt.delimComma');
+      case ';':
+        return t('csvJson.opt.delimSemicolon');
+      case '\t':
+        return t('csvJson.opt.delimTab');
+      case '|':
+        return t('csvJson.opt.delimPipe');
+    }
+  };
+
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -38,22 +53,29 @@ export function CsvJsonOutputPanel({
             className="text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            {direction === 'csv-to-json' ? 'JSON output' : 'CSV output'}
+            {direction === 'csv-to-json' ? t('csvJson.outputLabelJson') : t('csvJson.outputLabelCsv')}
           </p>
           <p
             className="text-[var(--text-xs)] tabular-nums"
             style={{ color: 'var(--color-text-muted)' }}
           >
-            {result.rowCount.toLocaleString()} row{result.rowCount === 1 ? '' : 's'} ·{' '}
-            {result.columnCount.toLocaleString()} column{result.columnCount === 1 ? '' : 's'} ·{' '}
-            {formatDelimiterLabel(result.delimiterUsed)} · {formatFileSize(outputBytes)}
+            {t(result.rowCount === 1 ? 'csvJson.rowOne' : 'csvJson.rowMany').replace(
+              '{count}',
+              result.rowCount.toLocaleString()
+            )}{' '}
+            ·{' '}
+            {t(result.columnCount === 1 ? 'csvJson.colOne' : 'csvJson.colMany').replace(
+              '{count}',
+              result.columnCount.toLocaleString()
+            )}{' '}
+            · {delimiterLabel(result.delimiterUsed)} · {formatFileSize(outputBytes)}
           </p>
         </div>
 
         {result.headers.length > 0 && (
           <div
             role="group"
-            aria-label="Output view"
+            aria-label={t('csvJson.viewAriaLabel')}
             className="inline-grid grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -73,7 +95,7 @@ export function CsvJsonOutputPanel({
               }}
             >
               <Code2 size={14} aria-hidden="true" />
-              <span>Raw</span>
+              <span>{t('csvJson.view.raw')}</span>
             </button>
             <button
               type="button"
@@ -88,7 +110,7 @@ export function CsvJsonOutputPanel({
               }}
             >
               <Table2 size={14} aria-hidden="true" />
-              <span>Table</span>
+              <span>{t('csvJson.view.table')}</span>
             </button>
           </div>
         )}
@@ -127,7 +149,7 @@ export function CsvJsonOutputPanel({
                     className="px-3 py-3"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
-                    Header only — no data rows.
+                    {t('csvJson.tableEmpty')}
                   </td>
                 </tr>
               ) : (
@@ -160,18 +182,20 @@ export function CsvJsonOutputPanel({
                 color: 'var(--color-text-muted)',
               }}
             >
-              Showing first {PREVIEW_ROW_LIMIT} of {result.rowCount.toLocaleString()} rows.
+              {t('csvJson.tableTruncated')
+                .replace('{limit}', String(PREVIEW_ROW_LIMIT))
+                .replace('{total}', result.rowCount.toLocaleString())}
             </p>
           )}
         </div>
       ) : (
         <textarea
           id="csv-json-output"
-          aria-label="Converted output"
+          aria-label={t('csvJson.outputAriaLabel')}
           readOnly
           rows={8}
           value={result.output}
-          placeholder="Converted output will appear here…"
+          placeholder={t('csvJson.outputPlaceholder')}
           className="w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-4)] font-mono text-[var(--text-xs)] leading-relaxed sm:text-[var(--text-sm)]"
           style={{
             backgroundColor: 'var(--color-bg)',
@@ -198,12 +222,12 @@ export function CsvJsonOutputPanel({
           ) : (
             <Copy size={15} aria-hidden="true" />
           )}
-          <span>{copied ? 'Copied' : 'Copy'}</span>
+          <span>{copied ? t('csvJson.copied') : t('csvJson.copy')}</span>
         </button>
         <DownloadButton
           blob={outputBlob}
           filename={downloadFilename}
-          label={direction === 'csv-to-json' ? 'Download .json' : 'Download .csv'}
+          label={direction === 'csv-to-json' ? t('csvJson.downloadJson') : t('csvJson.downloadCsv')}
           showSize
         />
       </div>

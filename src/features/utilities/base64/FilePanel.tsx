@@ -1,6 +1,7 @@
 import { AlertCircle, AlertTriangle, Check, Copy } from 'lucide-react';
 import { DownloadButton } from '../../../components/DownloadButton';
 import { FileDropzone } from '../../../components/FileDropzone';
+import { useI18n } from '../../../i18n';
 import { formatFileSize } from '../../../lib/format';
 import type { DecodedFileResult, FileDirection } from './useBase64State';
 
@@ -57,11 +58,12 @@ export function FilePanel({
   decodedFile,
   decodedImageUrl,
 }: FilePanelProps) {
+  const { t } = useI18n();
   return (
     <div className="space-y-[var(--space-4)]">
       <div
         role="group"
-        aria-label="File conversion direction"
+        aria-label={t('base64.file.directionAriaLabel')}
         className="inline-grid grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
         style={{
           backgroundColor: 'var(--color-bg)',
@@ -70,8 +72,8 @@ export function FilePanel({
       >
         {(
           [
-            { id: 'to-base64', label: 'File to Base64' },
-            { id: 'to-file', label: 'Base64 to File' },
+            { id: 'to-base64', label: t('base64.file.toBase64') },
+            { id: 'to-file', label: t('base64.file.toFile') },
           ] as const
         ).map((opt) => {
           const active = fileDirection === opt.id;
@@ -106,17 +108,15 @@ export function FilePanel({
             }}
           >
             <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-            <p className="leading-snug">
-              Base64 output is about 33% larger than the original file. Large files may be slow on phones.
-            </p>
+            <p className="leading-snug">{t('base64.file.sizeWarning')}</p>
           </div>
 
           <FileDropzone
             files={files}
             onFilesChange={onFilesChange}
             multiple={false}
-            label="Choose any file or image"
-            hint="Converted to Base64 locally in browser memory"
+            label={t('base64.file.dropzoneLabel')}
+            hint={t('base64.file.dropzoneHint')}
           />
 
           <div className="flex flex-wrap items-center gap-4">
@@ -130,7 +130,7 @@ export function FilePanel({
                 onChange={(e) => onIncludeDataUriChange(e.target.checked)}
                 className="h-4 w-4 accent-[var(--color-accent)]"
               />
-              <span>Include data: URI prefix</span>
+              <span>{t('base64.file.includeDataUri')}</span>
             </label>
             <label
               className="flex cursor-pointer items-center gap-2 text-[var(--text-xs)] font-medium"
@@ -142,7 +142,7 @@ export function FilePanel({
                 onChange={(e) => onFileUrlSafeChange(e.target.checked)}
                 className="h-4 w-4 accent-[var(--color-accent)]"
               />
-              <span>URL-safe (- _ without =)</span>
+              <span>{t('base64.file.urlSafe')}</span>
             </label>
           </div>
 
@@ -156,7 +156,7 @@ export function FilePanel({
             >
               <img
                 src={selectedImageUrl}
-                alt={selectedFile?.name ?? 'Selected image preview'}
+                alt={selectedFile?.name ?? t('base64.file.previewAlt')}
                 className="h-16 w-16 rounded border object-contain"
                 style={{ borderColor: 'var(--color-border)' }}
               />
@@ -192,14 +192,14 @@ export function FilePanel({
                   className="text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Base64 output
+                  {t('base64.file.outputLabel')}
                 </label>
                 {fileBase64 && (
                   <span
                     className="text-[var(--text-xs)] tabular-nums"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
-                    {fileBase64.length.toLocaleString()} chars
+                    {t('base64.text.countChars').replace('{count}', fileBase64.length.toLocaleString())}
                   </span>
                 )}
               </div>
@@ -207,7 +207,7 @@ export function FilePanel({
                 id="b64-file-output"
                 readOnly
                 rows={6}
-                value={fileEncoding ? 'Encoding…' : fileBase64}
+                value={fileEncoding ? t('base64.file.encoding') : fileBase64}
                 className="w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-3)] font-mono text-[var(--text-xs)] break-all"
                 style={{
                   backgroundColor: 'var(--color-bg)',
@@ -232,12 +232,12 @@ export function FilePanel({
                   ) : (
                     <Copy size={15} aria-hidden="true" />
                   )}
-                  <span>{fileCopied ? 'Copied' : 'Copy'}</span>
+                  <span>{fileCopied ? t('base64.file.copied') : t('base64.file.copy')}</span>
                 </button>
                 <DownloadButton
                   blob={encodedTextBlob}
                   filename={`${selectedFile?.name ?? 'encoded'}.b64.txt`}
-                  label="Download .txt"
+                  label={t('base64.file.downloadTxt')}
                   showSize
                 />
               </div>
@@ -252,14 +252,14 @@ export function FilePanel({
               className="block text-[var(--text-sm)] font-medium"
               style={{ color: 'var(--color-text)' }}
             >
-              Paste Base64 or data: URI
+              {t('base64.file.pasteLabel')}
             </label>
             <textarea
               id="b64-to-file-input"
               rows={6}
               value={decodeFileInput}
               onChange={(e) => onDecodeFileInputChange(e.target.value)}
-              placeholder="Paste raw Base64 (standard or URL-safe) or a data:image/png;base64,… URI"
+              placeholder={t('base64.file.pastePlaceholder')}
               className="w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-3)] font-mono text-[var(--text-xs)] break-all focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: 'var(--color-surface)',
@@ -277,7 +277,7 @@ export function FilePanel({
                 className="block text-[var(--text-xs)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Filename (optional)
+                {t('base64.file.filenameLabel')}
               </label>
               <input
                 id="b64-filename"
@@ -299,7 +299,7 @@ export function FilePanel({
                 className="block text-[var(--text-xs)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                MIME type (optional)
+                {t('base64.file.mimeLabel')}
               </label>
               <input
                 id="b64-mime"
@@ -342,7 +342,7 @@ export function FilePanel({
               {decodedImageUrl && (
                 <img
                   src={decodedImageUrl}
-                  alt="Decoded image preview"
+                  alt={t('base64.file.decodedPreviewAlt')}
                   className="max-h-56 rounded border object-contain"
                   style={{ borderColor: 'var(--color-border)' }}
                 />
@@ -357,7 +357,7 @@ export function FilePanel({
                 <DownloadButton
                   blob={decodedFile.blob}
                   filename={decodedFile.filename}
-                  label="Download file"
+                  label={t('base64.file.downloadFile')}
                   showSize
                 />
               </div>

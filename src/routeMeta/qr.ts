@@ -36,6 +36,16 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
       'Read and decode QR codes locally from an image upload or your camera using the built-in browser BarcodeDetector API. Zero uploads.',
     staticDescription:
       'Scan QR codes from uploaded images or your camera right inside your browser using BarcodeDetector where supported. Images and camera frames never leave your device.',
+    hi: {
+      heading: 'QR कोड रीडर (फ़ोटो व कैमरे से स्कैन)',
+      staticDescription:
+        'सपोर्ट करने वाले browser में BarcodeDetector की मदद से फ़ोटो या डिवाइस कैमरे से QR कोड सीधे यहीं स्कैन करें। आपकी तस्वीर और कैमरा वीडियो कभी डिवाइस से बाहर नहीं जाते।',
+    },
+    mr: {
+      heading: 'QR कोड रीडर (फोटो व कॅमेऱ्याने स्कॅन)',
+      staticDescription:
+        'सपोर्ट असलेल्या browser मध्ये BarcodeDetector च्या मदतीने फोटोतून किंवा डिवाइस कॅमेऱ्याने QR कोड थेट इथेच स्कॅन करा. तुमचे फोटो किंवा कॅमेरा व्हिडिओ कधीही डिवाइसच्या बाहेर जात नाहीत.',
+    },
   },
   {
     path: '/qr/upi-qr',
@@ -72,6 +82,16 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
       'Generate a downloadable PNG Wi-Fi QR code (WPA/WPA2/WPA3, WEP, or open network) locally in your browser. Your Wi-Fi password never leaves your device.',
     staticDescription:
       'Create a scannable Wi-Fi QR code from your network name (SSID), security type, and password locally inside your browser so guests can connect quickly without uploading your password.',
+    hi: {
+      heading: 'Wi-Fi QR कोड बनाएँ',
+      staticDescription:
+        'अपने नेटवर्क के नाम (SSID), सुरक्षा प्रकार और पासवर्ड से सीधे browser में Wi-Fi QR कोड बनाएँ ताकि मेहमान पासवर्ड टाइप किए बिना जुड़ सकें। आपका पासवर्ड कहीं upload नहीं होता।',
+    },
+    mr: {
+      heading: 'Wi-Fi QR कोड बनवा',
+      staticDescription:
+        'तुमच्या नेटवर्कचे नाव (SSID), सुरक्षा प्रकार आणि पासवर्डवरून थेट browser मध्ये Wi-Fi QR कोड बनवा, जेणेकरून पाहुणे पासवर्ड टाइप न करता जोडू शकतील. तुमचा पासवर्ड अपलोड होत नाही.',
+    },
   },
   {
     path: '/qr/contact-qr',
@@ -85,6 +105,16 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
       'Create a standard vCard 3.0 contact QR code (PNG) with name, phone, email, and address directly in your browser. No uploads or tracking redirects.',
     staticDescription:
       'Generate a scannable vCard 3.0 contact QR code containing name, phone number, email address, and postal address entirely in your browser with zero uploads.',
+    hi: {
+      heading: 'कॉन्टैक्ट QR कोड बनाएँ (vCard)',
+      staticDescription:
+        'नाम, फ़ोन नंबर, ईमेल और पते वाला मानक vCard 3.0 कॉन्टैक्ट QR कोड सीधे अपने browser में बनाएँ। आपका कोई भी विवरण इंटरनेट पर नहीं भेजा जाता।',
+    },
+    mr: {
+      heading: 'कॉन्टॅक्ट QR कोड बनवा (vCard)',
+      staticDescription:
+        'नाव, फोन नंबर, ईमेल आणि पत्ता असलेला प्रमाणित vCard 3.0 कॉन्टॅक्ट QR कोड थेट तुमच्या browser मध्ये बनवा. तुमची कोणतीही माहिती इंटरनेटवर पाठवली जात नाही.',
+    },
   },
   {
     path: '/qr/barcode-generator',
@@ -98,5 +128,15 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
       'Generate Code 128 and EAN-13 barcodes locally with check-digit validation and PNG/SVG download. Does not provide a registered GS1 product number.',
     staticDescription:
       'Create Code 128 and EAN-13 barcodes directly in browser memory using JsBarcode and download as crisp PNG or SVG. Note: a printed barcode does not grant a registered retail GS1 product number, and scanning depends on print quality.',
+    hi: {
+      heading: 'बारकोड जनरेटर (Code 128 और EAN-13)',
+      staticDescription:
+        'सीधे browser की मेमोरी में JsBarcode से Code 128 और EAN-13 बारकोड बनाएँ और PNG या SVG में डाउनलोड करें। ध्यान रहे: यहाँ बने बारकोड से पंजीकृत GS1 प्रोडक्ट नंबर नहीं मिलता और स्कैनिंग प्रिंट क्वालिटी पर निर्भर करती है।',
+    },
+    mr: {
+      heading: 'बारकोड जनरेटर (Code 128 आणि EAN-13)',
+      staticDescription:
+        'थेट browser मेमरीमध्ये JsBarcode वापरून Code 128 आणि EAN-13 बारकोड बनवा आणि PNG किंवा SVG मध्ये डाउनलोड करा. लक्षात ठेवा: इथे बनवलेल्या बारकोडमुळे नोंदणीकृत GS1 उत्पादन क्रमांक मिळत नाही आणि स्कॅनिंग प्रिंट क्वालिटीवर अवलंबून असते.',
+    },
   },
 ];

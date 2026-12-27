@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { type ProcessingState } from '../../../components/ProcessingStatus';
+import { useI18n } from '../../../i18n';
 import { getFriendlyErrorMessage, isPasswordRequiredError } from '../../../lib';
 import { getBaseName } from '../../../lib/fileNames';
 import {
@@ -12,6 +13,7 @@ import {
 import { computePlacedSignatureBounds, createSignItemId } from './signatureStrokes';
 
 export function useSignPdfState() {
+  const { t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [pdfPassword, setPdfPassword] = useState<string | undefined>(undefined);
   const [needsPassword, setNeedsPassword] = useState(false);
@@ -164,7 +166,7 @@ export function useSignPdfState() {
     clearResult();
     setStatus('processing');
     setProgress(5);
-    setStatusMessage('Preparing signed PDF…');
+    setStatusMessage(t('signPdf.statusPreparing'));
 
     try {
       const output = await applySignatureToPdf(
@@ -185,7 +187,7 @@ export function useSignPdfState() {
       setProgress(0);
       setStatusMessage(getFriendlyErrorMessage(err));
     }
-  }, [file, items, isSaving, clearResult, pdfPassword, outputFilename]);
+  }, [file, items, isSaving, clearResult, pdfPassword, outputFilename, t]);
 
   const handleReset = useCallback(() => {
     setFiles([]);

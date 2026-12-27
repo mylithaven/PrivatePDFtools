@@ -294,7 +294,8 @@ export function renderIdCardSheetCanvas(
   frontImg: HTMLImageElement | null,
   backImg: HTMLImageElement | null,
   options: IdCardMergerOptions,
-  dpi: number = ID_SHEET_DPI
+  dpi: number = ID_SHEET_DPI,
+  slotLabels: { front: string; back: string } = { front: 'Front side', back: 'Back side' }
 ): IdCardSheetLayout {
   const layout = computeIdCardSheetLayout(
     options,
@@ -328,7 +329,8 @@ export function renderIdCardSheetCanvas(
     const rect = slotInfo.imageRect;
 
     if (!img || !rect) {
-      drawPlaceholderSlot(ctx, slotInfo.slot, `${slotInfo.label} side`, mmToPx);
+      const placeholderLabel = i === 0 ? slotLabels.front : slotLabels.back;
+      drawPlaceholderSlot(ctx, slotInfo.slot, placeholderLabel, mmToPx);
       continue;
     }
 

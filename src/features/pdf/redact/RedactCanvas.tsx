@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight, Eraser, Loader2, Trash2, Undo2 } from 'lucide-react';
 import { useRegionDrawing } from '../../../components/regionEditor/useRegionDrawing';
+import { useI18n } from '../../../i18n';
 import type { RedactionBox, RenderedRedactPage } from '../../../services/redactPdfService';
 import { MIN_BOX_FRAC, createBoxId } from './redactGeometry';
 
@@ -36,6 +37,7 @@ export function RedactCanvas({
   onClearPage,
   onPageChange,
 }: RedactCanvasProps) {
+  const { t } = useI18n();
   const {
     stageRef,
     draftRect,
@@ -76,7 +78,7 @@ export function RedactCanvas({
             }}
           >
             <Undo2 size={13} strokeWidth={1.75} aria-hidden="true" />
-            <span>Undo box</span>
+            <span>{t('redactPdf.undoBox')}</span>
           </button>
 
           <button
@@ -91,7 +93,7 @@ export function RedactCanvas({
             }}
           >
             <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
-            <span>Remove selected</span>
+            <span>{t('redactPdf.removeSelected')}</span>
           </button>
 
           <button
@@ -106,7 +108,7 @@ export function RedactCanvas({
             }}
           >
             <Eraser size={13} strokeWidth={1.75} aria-hidden="true" />
-            <span>Clear page</span>
+            <span>{t('redactPdf.clearPage')}</span>
           </button>
         </div>
 
@@ -114,7 +116,7 @@ export function RedactCanvas({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              aria-label="Previous page"
+              aria-label={t('redactPdf.prevPageAria')}
               disabled={currentPage <= 1 || pageLoading}
               onClick={() => onPageChange(currentPage - 1)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
@@ -130,11 +132,13 @@ export function RedactCanvas({
               className="min-w-[82px] text-center tabular-nums text-[var(--text-xs)] font-medium"
               style={{ color: 'var(--color-text)' }}
             >
-              Page {currentPage} / {totalPages}
+              {t('redactPdf.pageIndicator')
+                .replace('{current}', String(currentPage))
+                .replace('{total}', String(totalPages))}
             </span>
             <button
               type="button"
-              aria-label="Next page"
+              aria-label={t('redactPdf.nextPageAria')}
               disabled={currentPage >= totalPages || pageLoading}
               onClick={() => onPageChange(currentPage + 1)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
@@ -151,7 +155,7 @@ export function RedactCanvas({
       </div>
 
       <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-        Drag on the page to draw a solid black redaction box. Drag an existing box to move it.
+        {t('redactPdf.canvasHint')}
       </p>
 
       {/* Interactive page stage */}
@@ -168,13 +172,13 @@ export function RedactCanvas({
             style={{ color: 'var(--color-text-muted)' }}
           >
             <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-            <span>Rendering page…</span>
+            <span>{t('redactPdf.renderingPage')}</span>
           </div>
         ) : pagePreview ? (
           <div
             ref={stageRef}
             role="application"
-            aria-label={`Draw redaction boxes on page ${currentPage}`}
+            aria-label={t('redactPdf.stageAria').replace('{page}', String(currentPage))}
             onPointerDown={handleStagePointerDown}
             onPointerMove={handleStagePointerMove}
             onPointerUp={handleStagePointerUp}
@@ -183,7 +187,7 @@ export function RedactCanvas({
           >
             <img
               src={pagePreview.dataUrl}
-              alt={`PDF page ${currentPage} preview`}
+              alt={t('redactPdf.pagePreviewAlt').replace('{page}', String(currentPage))}
               draggable={false}
               className="pointer-events-none block h-auto w-full select-none"
             />
@@ -194,7 +198,7 @@ export function RedactCanvas({
                 <div
                   key={box.id}
                   role="group"
-                  aria-label="Redaction box"
+                  aria-label={t('redactPdf.boxAria')}
                   onPointerDown={(e) => handleBoxPointerDown(e, box)}
                   className="absolute cursor-move touch-none bg-black"
                   style={{

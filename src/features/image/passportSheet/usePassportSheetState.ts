@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
+import { useI18n } from '../../../i18n';
 import { getFriendlyErrorMessage } from '../../../lib';
 import { decodeImageFile } from '../../../services/imageService';
 import {
@@ -23,6 +24,7 @@ const DEFAULT_CROP: PassportCropState = {
 };
 
 export function usePassportSheetState() {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [loadedFile, setLoadedFile] = useState<File | null>(null);
   const [sourceImg, setSourceImg] = useState<HTMLImageElement | null>(null);
@@ -92,7 +94,7 @@ export function usePassportSheetState() {
         setCrop(DEFAULT_CROP);
       } catch (err) {
         if (loadSeqRef.current !== currentSeq) return;
-        setLoadError(getFriendlyErrorMessage(err));
+        setLoadError(getFriendlyErrorMessage(err, locale));
         setFiles([]);
       } finally {
         if (loadSeqRef.current === currentSeq) {
@@ -100,7 +102,7 @@ export function usePassportSheetState() {
         }
       }
     },
-    [clearResult]
+    [clearResult, locale]
   );
 
   const photoSizeMm = useMemo(
@@ -151,7 +153,7 @@ export function usePassportSheetState() {
     if (!loadedFile || !sourceImg) return;
     setStatus('processing');
     setProgress(5);
-    setStatusMessage('Preparing 300 DPI sheet…');
+    setStatusMessage(t('passportSheet.preparingStatus'));
     setResult(null);
 
     try {
@@ -169,8 +171,8 @@ export function usePassportSheetState() {
       setProgress(100);
       setStatusMessage(
         output.format === 'pdf'
-          ? '300 DPI print-ready PDF generated. Download it below.'
-          : '300 DPI PNG sheet generated. Download it below.'
+          ? t('passportSheet.donePdf')
+          : t('passportSheet.donePng')
       );
 
       const url = URL.createObjectURL(output.blob);
@@ -188,9 +190,9 @@ export function usePassportSheetState() {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
-  }, [loadedFile, options, sourceImg]);
+  }, [loadedFile, locale, options, sourceImg, t]);
 
   const isProcessing = status === 'processing';
   const canGenerate = Boolean(loadedFile && sourceImg && !isProcessing && !loadingImage);

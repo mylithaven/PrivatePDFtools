@@ -82,6 +82,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Convert iPhone HEIC/HEIF photos, AVIF images, and SVG graphics to JPG or PNG locally in your browser with batch ZIP export and zero uploads.',
     staticDescription:
       'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG or PNG right inside your browser. Uses native decoding first and a lazy-loaded local libheif WebAssembly fallback with zero uploads or CDNs.',
+    hi: {
+      heading: 'HEIC, AVIF और SVG से JPG/PNG',
+      staticDescription:
+        'iPhone HEIC/HEIF फ़ोटो, AVIF इमेज और SVG ग्राफ़िक्स को सीधे अपने browser में JPG या PNG में बदलें। पहले browser का बिल्ट-इन डिकोडर उपयोग होता है और ज़रूरत पड़ने पर इसी साइट से लोकल libheif WebAssembly डिकोडर लोड होता है — बिना upload या CDN के।',
+    },
+    mr: {
+      heading: 'HEIC, AVIF आणि SVG ते JPG/PNG',
+      staticDescription:
+        'iPhone HEIC/HEIF फोटो, AVIF इमेज आणि SVG ग्राफिक्स थेट तुमच्या browser मध्ये JPG किंवा PNG मध्ये बदला. आधी browser चा बिल्ट-इन डिकोडर वापरला जातो आणि गरज असल्यास याच साइटवरून लोकल libheif WebAssembly डिकोडर लोड होतो — अपलोड किंवा CDN शिवाय.',
+    },
   },
   {
     path: '/image/editor',
@@ -118,6 +128,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Add text or logo watermarks to single or batch images with custom position, size, opacity, and rotation. Export one file or a ZIP locally.',
     staticDescription:
       'Stamp a text or logo watermark across one or multiple photos with 9-point placement, tiling, size, opacity, and rotation controls. Batch exports bundle into a ZIP right inside your browser.',
+    hi: {
+      heading: 'फ़ोटो पर वॉटरमार्क लगाएँ (Text व लोगो)',
+      staticDescription:
+        'एक या कई फ़ोटो पर text या लोगो वॉटरमार्क लगाएँ, 9 जगहों या टाइल पैटर्न में सेट करें, और साइज़, पारदर्शिता व घुमाव बदलें। कई फ़ोटो एक साथ ZIP में सेव होती हैं।',
+    },
+    mr: {
+      heading: 'फोटोवर वॉटरमार्क लावा (Text व लोगो)',
+      staticDescription:
+        'एक किंवा अनेक फोटोवर text किंवा लोगो वॉटरमार्क लावा, 9 जागा किंवा टाइल पॅटर्नमध्ये बसवा, आणि आकार, पारदर्शकता व कोन बदला. अनेक फोटो एकत्र ZIP मध्ये सेव्ह होतात.',
+    },
   },
   {
     path: '/image/favicon',
@@ -131,6 +151,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Generate crisp 16, 32, 180, 192, and 512 px PNG favicons from a single image packaged in a ZIP archive with a copyable HTML link snippet. Zero uploads.',
     staticDescription:
       'Turn one logo or image into standard 16×16, 32×32, 180×180, 192×192, and 512×512 PNG icons bundled in a ZIP alongside a short HTML snippet to paste into your site head.',
+    hi: {
+      heading: 'फ़ेविकॉन जनरेटर (Favicon Generator)',
+      staticDescription:
+        'एक लोगो या फ़ोटो से 16×16, 32×32, 180×180, 192×192 और 512×512 px के PNG आइकॉन बनाएँ। सभी आइकॉन एक ZIP में डाउनलोड होते हैं और साथ में वेबसाइट के head टैग में पेस्ट करने के लिए छोटा HTML कोड भी मिलता है।',
+    },
+    mr: {
+      heading: 'फेव्हिकॉन जनरेटर (Favicon Generator)',
+      staticDescription:
+        'एका लोगो किंवा फोटोतून 16×16, 32×32, 180×180, 192×192 आणि 512×512 px चे PNG आयकॉन बनवा. सर्व आयकॉन एका ZIP मध्ये डाउनलोड होतात आणि वेबसाइटच्या head भागात पेस्ट करण्यासाठी छोटा HTML कोडही मिळतो.',
+    },
   },
   {
     path: '/image/id-card-merger',
@@ -153,6 +183,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Place front and back photos of Aadhaar, licence, or voter ID on one A4 page (stacked or side by side) at actual card size with optional purpose text.',
     staticDescription:
       'Place the front and back photos of an ID card (Aadhaar, driving licence, voter ID, or PAN) onto a single A4 page—stacked or side by side—at actual 85.6 × 54 mm card size or fitted to page, with margins and an optional purpose line. Download locally as PDF or PNG.',
+    hi: {
+      heading: 'ID कार्ड मर्जर (आगे-पीछे एक A4 पेज पर)',
+      staticDescription:
+        'Aadhaar, ड्राइविंग लाइसेंस, वोटर ID या PAN कार्ड के आगे और पीछे की फ़ोटो एक ही A4 पेज पर ऊपर-नीचे या अगल-बगल सजाएँ — असली 85.6 × 54 mm साइज़ या फ़िट टू पेज में, तारीख व कारण लिखकर PDF या PNG डाउनलोड करें।',
+    },
+    mr: {
+      heading: 'ID कार्ड मर्जर (दोन्ही बाजू एका A4 पानावर)',
+      staticDescription:
+        'Aadhaar, ड्रायव्हिंग लायसन्स, मतदान कार्ड किंवा PAN कार्डची पुढची आणि मागची बाजू एकाच A4 पानावर वर-खाली किंवा शेजारी-शेजारी लावा — मूळ 85.6 × 54 mm आकारात किंवा पानानुसार फिट करून कारण-तारीख लिहून PDF किंवा PNG डाउनलोड करा.',
+    },
   },
   {
     path: '/image/passport-photo-sheet',
@@ -176,6 +216,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Crop a portrait to 35×45 mm, 2×2 inch, or custom size and arrange 6, 8, or 12 copies on a 300 DPI 4×6 inch or A4 sheet with optional cut guides.',
     staticDescription:
       'Crop and position one photo inside a passport frame (35×45 mm, 2×2 inch, 35×35 mm, 25×35 mm, or custom mm) and fill a 4×6 inch or A4 sheet with 6, 8, or 12 copies at 300 DPI with optional cut guides. Download as PDF or PNG. Check the size your form requires.',
+    hi: {
+      heading: 'पासपोर्ट फ़ोटो शीट (300 DPI प्रिंट शीट)',
+      staticDescription:
+        'एक फ़ोटो को पासपोर्ट फ़्रेम (35×45 mm, 2×2 inch, 35×35 mm, 25×35 mm या कस्टम mm) में क्रॉप करें और 300 DPI पर 4×6 या A4 शीट में 6, 8 या 12 कॉपी कट गाइड के साथ PDF या PNG में सेव करें। अपने फ़ॉर्म का सही साइज़ ज़रूर जाँचें।',
+    },
+    mr: {
+      heading: 'पासपोर्ट फोटो शीट (300 DPI प्रिंट शीट)',
+      staticDescription:
+        'एक फोटो पासपोर्ट फ्रेममध्ये (35×45 mm, 2×2 inch, 35×35 mm, 25×35 mm किंवा कस्टम mm) क्रॉप करा आणि 300 DPI वर 4×6 किंवा A4 शीटवर 6, 8 किंवा 12 प्रती कट गाइडसह PDF किंवा PNG मध्ये सेव्ह करा. तुमच्या फॉर्मसाठी लागणारा अचूक आकार नक्की तपासा.',
+    },
   },
   {
     path: '/image/screenshot-splitter',
@@ -198,6 +248,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Split a tall screenshot or wide image into equal tiles by number of parts or pixel height. Download locally as a ZIP of PNG/JPG images or a multi-page A4 PDF.',
     staticDescription:
       'Split tall scrolling screenshots or wide panoramic images into equal vertical or horizontal tiles by number of parts or exact pixel height/width. Download locally as a ZIP archive of PNG/JPG images or a multi-page A4 PDF with zero uploads.',
+    hi: {
+      heading: 'स्क्रीनशॉट स्प्लिटर (बराबर हिस्से काटें)',
+      staticDescription:
+        'लंबे स्क्रॉलिंग स्क्रीनशॉट या चौड़ी फ़ोटो को बराबर हिस्सों की संख्या या तय पिक्सल ऊँचाई/चौड़ाई से अलग-अलग टुकड़ों में काटें। सीधे browser से PNG/JPG फ़ोटो का ZIP या मल्टी-पेज A4 PDF डाउनलोड करें।',
+    },
+    mr: {
+      heading: 'स्क्रीनशॉट स्प्लिटर (समान भाग कापा)',
+      staticDescription:
+        'लांब स्क्रॉलिंग स्क्रीनशॉट किंवा रुंद फोटोचे ठराविक भाग किंवा पिक्सेल उंची/रुंदीनुसार समान तुकडे करा. थेट browser मधूनच PNG/JPG फोटोचा ZIP किंवा मल्टी-पेज A4 PDF डाउनलोड करा.',
+    },
   },
   {
     path: '/image/remove-background',
@@ -312,6 +372,16 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Extract Hindi (हिन्दी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
     staticDescription:
       'Extract Hindi (हिन्दी / Devanagari) text from photos, scanned pages, and screenshots right inside your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+    hi: {
+      heading: 'हिंदी फ़ोटो से text निकालें (OCR)',
+      staticDescription:
+        'फ़ोटो, स्कैन किए गए पेज और स्क्रीनशॉट से हिंदी (हिन्दी / देवनागरी) text सीधे अपने browser में निकालें। text को कॉपी करें या .txt file के रूप में सेव करें — बिना किसी सर्वर या CDN कॉल के।',
+    },
+    mr: {
+      heading: 'हिंदी फोटोमधून text काढा (OCR)',
+      staticDescription:
+        'फोटो, स्कॅन केलेली पाने आणि स्क्रीनशॉटमधून हिंदी (हिन्दी / देवनागरी) text थेट तुमच्या browser मध्ये वाचा. text कॉपी करा किंवा .txt file सेव्ह करा — कोणत्याही सर्व्हर किंवा CDN कॉलशिवाय.',
+    },
   },
   {
     path: '/image/marathi-ocr',
@@ -334,5 +404,15 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'Extract Marathi (मराठी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
     staticDescription:
       'Extract Marathi (मराठी / Devanagari) text from photos, scanned pages, and screenshots right inside your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+    hi: {
+      heading: 'मराठी फ़ोटो से text निकालें (OCR)',
+      staticDescription:
+        'फ़ोटो, स्कैन किए गए पेज और स्क्रीनशॉट से मराठी (देवनागरी) text सीधे अपने browser में निकालें। text को कॉपी करें या .txt file के रूप में सेव करें — बिना किसी सर्वर या CDN कॉल के।',
+    },
+    mr: {
+      heading: 'मराठी फोटोमधून text काढा (OCR)',
+      staticDescription:
+        'फोटो, स्कॅन केलेली पाने आणि स्क्रीनशॉटमधून मराठी (देवनागरी) text थेट तुमच्या browser मध्ये वाचा. text कॉपी करा किंवा .txt file सेव्ह करा — कोणत्याही सर्व्हर किंवा CDN कॉलशिवाय.',
+    },
   },
 ];

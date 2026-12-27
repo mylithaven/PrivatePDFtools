@@ -1,4 +1,5 @@
 import { Check, Copy, Eye, EyeOff, KeyRound } from 'lucide-react';
+import { useI18n } from '../../i18n';
 
 export type LockFileMode = 'lock' | 'unlock';
 
@@ -38,6 +39,8 @@ export function LockFileFields({
   onOutputFilenameChange,
   disabled,
 }: LockFileFieldsProps) {
+  const { t } = useI18n();
+
   if (mode === 'unlock') {
     return (
       <div className="space-y-1.5">
@@ -46,7 +49,7 @@ export function LockFileFields({
           className="block text-[var(--text-sm)] font-medium"
           style={{ color: 'var(--color-text)' }}
         >
-          File password
+          {t('lockFile.fields.filePassword')}
         </label>
         <div className="relative flex items-center">
           <input
@@ -57,7 +60,7 @@ export function LockFileFields({
             autoComplete="off"
             spellCheck={false}
             onChange={(e) => onPasswordChange(e.target.value)}
-            placeholder="Enter password used to lock this file"
+            placeholder={t('lockFile.fields.unlockPlaceholder')}
             className="min-h-[44px] w-full rounded-[var(--radius-md)] border py-2 pr-11 pl-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -69,7 +72,9 @@ export function LockFileFields({
           <button
             type="button"
             onClick={onToggleShowPassword}
-            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            aria-label={
+              showPassword ? t('lockFile.fields.hidePassword') : t('lockFile.fields.showPassword')
+            }
             className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
           >
@@ -81,7 +86,7 @@ export function LockFileFields({
           </button>
         </div>
         <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-          Restores the original filename and file type once unlocked.
+          {t('lockFile.fields.unlockHint')}
         </p>
       </div>
     );
@@ -91,7 +96,7 @@ export function LockFileFields({
     <div className="space-y-[var(--space-4)]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-          Encryption password
+          {t('lockFile.fields.encryptionPassword')}
         </span>
         <div className="flex items-center gap-2">
           {password && (
@@ -107,7 +112,7 @@ export function LockFileFields({
               }}
             >
               {passwordCopied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-              <span>{passwordCopied ? 'Copied' : 'Copy password'}</span>
+              <span>{passwordCopied ? t('lockFile.fields.copied') : t('lockFile.fields.copyPassword')}</span>
             </button>
           )}
           <button
@@ -122,7 +127,7 @@ export function LockFileFields({
             }}
           >
             <KeyRound size={13} aria-hidden="true" />
-            <span>Generate strong</span>
+            <span>{t('lockFile.fields.generateStrong')}</span>
           </button>
         </div>
       </div>
@@ -134,7 +139,7 @@ export function LockFileFields({
             className="block text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            Password
+            {t('lockFile.fields.password')}
           </label>
           <div className="relative flex items-center">
             <input
@@ -145,7 +150,7 @@ export function LockFileFields({
               autoComplete="new-password"
               spellCheck={false}
               onChange={(e) => onPasswordChange(e.target.value)}
-              placeholder="Enter password to lock file"
+              placeholder={t('lockFile.fields.lockPlaceholder')}
               className="min-h-[44px] w-full rounded-[var(--radius-md)] border py-2 pr-11 pl-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
               style={{
                 backgroundColor: 'var(--color-bg)',
@@ -157,7 +162,9 @@ export function LockFileFields({
             <button
               type="button"
               onClick={onToggleShowPassword}
-              aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}
+              aria-label={
+                showPassword ? t('lockFile.fields.hidePasswords') : t('lockFile.fields.showPasswords')
+              }
               className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
             >
@@ -176,7 +183,7 @@ export function LockFileFields({
             className="block text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            Confirm password
+            {t('lockFile.fields.confirmPassword')}
           </label>
           <input
             id="lock-file-confirm"
@@ -186,7 +193,7 @@ export function LockFileFields({
             autoComplete="new-password"
             spellCheck={false}
             onChange={(e) => onConfirmPasswordChange(e.target.value)}
-            placeholder="Re-enter password"
+            placeholder={t('lockFile.fields.confirmPlaceholder')}
             className={INPUT_CLASS}
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -197,7 +204,7 @@ export function LockFileFields({
           />
           {passwordMismatch && (
             <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-error)' }}>
-              Passwords do not match.
+              {t('lockFile.fields.passwordsMismatch')}
             </p>
           )}
         </div>
@@ -209,7 +216,7 @@ export function LockFileFields({
           className="block text-[var(--text-sm)] font-medium"
           style={{ color: 'var(--color-text)' }}
         >
-          Output filename
+          {t('lockFile.fields.outputFilename')}
         </label>
         <input
           id="lock-file-output-name"
@@ -217,7 +224,7 @@ export function LockFileFields({
           value={outputFilename}
           disabled={disabled}
           onChange={(e) => onOutputFilenameChange(e.target.value)}
-          placeholder="document.docx.locked"
+          placeholder={t('lockFile.fields.outputPlaceholder')}
           className={INPUT_CLASS}
           style={{
             backgroundColor: 'var(--color-bg)',
@@ -227,7 +234,7 @@ export function LockFileFields({
           }}
         />
         <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-          Save your password before locking—lost passwords cannot be recovered.
+          {t('lockFile.fields.saveWarning')}
         </p>
       </div>
     </div>

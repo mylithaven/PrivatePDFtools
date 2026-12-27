@@ -4,6 +4,7 @@ import { DownloadButton } from '../../../components/DownloadButton';
 import { FileDropzone } from '../../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../../components/ProcessingStatus';
 import { ToolLayout } from '../../../components/ToolLayout';
+import { useI18n } from '../../../i18n';
 import { formatFileSize, getFriendlyErrorMessage } from '../../../lib';
 import {
   MAX_SPLIT_PARTS,
@@ -36,6 +37,7 @@ interface LoadedImageState {
 }
 
 export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolViewProps) {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [loaded, setLoaded] = useState<LoadedImageState | null>(null);
   const [direction, setDirection] = useState<SplitDirection>('vertical');
@@ -115,7 +117,7 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
       if (selectionIdRef.current !== currentId) return;
       setLoaded(null);
       setStatus('error');
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -148,7 +150,9 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
     setStatus('processing');
     setProgress(5);
     setStatusMessage(
-      outputFormat === 'zip' ? 'Preparing tile images…' : 'Preparing multi-page A4 PDF…'
+      outputFormat === 'zip'
+        ? t('screenshotSplitter.preparingZip')
+        : t('screenshotSplitter.preparingPdf')
     );
 
     try {
@@ -179,7 +183,7 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -194,14 +198,30 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
     clearResult();
   };
 
-  const axisLabel = direction === 'vertical' ? 'height' : 'width';
+  const axisLabel =
+    direction === 'vertical'
+      ? t('screenshotSplitter.axisHeight')
+      : t('screenshotSplitter.axisWidth');
+
+  const localizedWarning = useMemo(() => {
+    if (!splitCalc.warning || !loaded) return null;
+    if (splitMode === 'parts') {
+      return t('screenshotSplitter.warningMaxParts').replace('{max}', String(MAX_SPLIT_PARTS));
+    }
+    const primaryDim = direction === 'vertical' ? loaded.height : loaded.width;
+    const effectiveSize = Math.max(MIN_TILE_SIZE_PX, Math.ceil(primaryDim / MAX_SPLIT_PARTS));
+    return t('screenshotSplitter.warningAdjusted')
+      .replace('{axis}', axisLabel)
+      .replace('{size}', String(effectiveSize))
+      .replace('{max}', String(MAX_SPLIT_PARTS));
+  }, [axisLabel, direction, loaded, splitCalc.warning, splitMode, t]);
 
   return (
     <ToolLayout
-      title="Screenshot Splitter"
-      description="Split a tall screenshot or wide image into equal tiles by number of parts or pixel height/width. Download as a ZIP of images or a multi-page A4 PDF."
+      title={t('screenshotSplitter.title')}
+      description={t('screenshotSplitter.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={loaded || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -221,9 +241,10 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
               aria-hidden="true"
             />
             <p className="leading-snug">
-              Slicing, ZIP packaging, and A4 PDF assembly run strictly inside your browser using{' '}
-              <strong>Canvas</strong>, <strong>JSZip</strong>, and <strong>pdf-lib</strong>. No
-              screenshots leave your device.
+              {t('screenshotSplitter.privacyBeforeStrong')}{' '}
+              <strong>Canvas</strong>, <strong>JSZip</strong>{' '}
+              {t('screenshotSplitter.privacyAnd')} <strong>pdf-lib</strong>.{' '}
+              {t('screenshotSplitter.privacyAfterStrong')}
             </p>
           </div>
 
@@ -234,8 +255,12 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={loaded ? 'Replace screenshot or image' : 'Choose a tall screenshot or wide image'}
-            hint="PNG, JPG, or WebP · Sliced locally with Canvas and pdf-lib"
+            label={
+              loaded
+                ? t('screenshotSplitter.dropzone.replace')
+                : t('screenshotSplitter.dropzone.choose')
+            }
+            hint={t('screenshotSplitter.dropzone.hint')}
           />
 
           {loaded && (
@@ -245,7 +270,7 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
               imageHeight={loaded.height}
               direction={direction}
               tiles={splitCalc.tiles}
-              warning={splitCalc.warning}
+              warning={localizedWarning}
             />
           )}
         </div>
@@ -256,18 +281,18 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
             <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
               <div className="space-y-1.5">
                 <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                  Split direction
+                  {t('screenshotSplitter.directionLabel')}
                 </span>
                 <div
                   role="tablist"
-                  aria-label="Split direction"
+                  aria-label={t('screenshotSplitter.directionAria')}
                   className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
                   style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
                 >
                   {(
                     [
-                      { id: 'vertical', label: 'Vertical' },
-                      { id: 'horizontal', label: 'Horizontal' },
+                      { id: 'vertical', label: t('screenshotSplitter.dir.vertical') },
+                      { id: 'horizontal', label: t('screenshotSplitter.dir.horizontal') },
                     ] as const
                   ).map((opt) => {
                     const active = direction === opt.id;
@@ -295,18 +320,21 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
 
               <div className="space-y-1.5">
                 <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                  Split by
+                  {t('screenshotSplitter.methodLabel')}
                 </span>
                 <div
                   role="tablist"
-                  aria-label="Split method"
+                  aria-label={t('screenshotSplitter.methodAria')}
                   className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
                   style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
                 >
                   {(
                     [
-                      { id: 'parts', label: 'Equal parts' },
-                      { id: 'size', label: `Tile ${axisLabel}` },
+                      { id: 'parts', label: t('screenshotSplitter.method.parts') },
+                      {
+                        id: 'size',
+                        label: t('screenshotSplitter.method.tileSize').replace('{axis}', axisLabel),
+                      },
                     ] as const
                   ).map((opt) => {
                     const active = splitMode === opt.id;
@@ -344,7 +372,7 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
                     className="text-[var(--text-sm)] font-medium"
                     style={{ color: 'var(--color-text)' }}
                   >
-                    Number of parts
+                    {t('screenshotSplitter.partsCountLabel')}
                   </label>
                   <input
                     id="splitter-parts-input"
@@ -370,7 +398,7 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
                 </div>
                 <input
                   type="range"
-                  aria-label="Number of parts slider"
+                  aria-label={t('screenshotSplitter.partsSliderAria')}
                   min={MIN_SPLIT_PARTS}
                   max={20}
                   value={Math.min(20, parts)}
@@ -390,7 +418,7 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
                     className="text-[var(--text-sm)] font-medium"
                     style={{ color: 'var(--color-text)' }}
                   >
-                    Tile {axisLabel} (pixels)
+                    {t('screenshotSplitter.tileSizeLabel').replace('{axis}', axisLabel)}
                   </label>
                   <input
                     id="splitter-size-input"
@@ -417,7 +445,7 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
                 </div>
                 <input
                   type="range"
-                  aria-label={`Tile ${axisLabel} slider`}
+                  aria-label={t('screenshotSplitter.tileSizeSliderAria').replace('{axis}', axisLabel)}
                   min={Math.max(MIN_TILE_SIZE_PX, Math.ceil(primaryMaxPx / MAX_SPLIT_PARTS))}
                   max={primaryMaxPx}
                   step={10}
@@ -430,7 +458,7 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
                   className="w-full accent-[var(--color-accent)]"
                 />
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  Last tile holds any remaining pixels if the image {axisLabel} does not divide evenly.
+                  {t('screenshotSplitter.remainderHint').replace('{axis}', axisLabel)}
                 </p>
               </div>
             )}
@@ -438,18 +466,18 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
             <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
               <div className="space-y-1.5">
                 <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                  Download as
+                  {t('screenshotSplitter.downloadAsLabel')}
                 </span>
                 <div
                   role="tablist"
-                  aria-label="Output format"
+                  aria-label={t('screenshotSplitter.outputFormatAria')}
                   className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
                   style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
                 >
                   {(
                     [
-                      { id: 'zip', label: 'ZIP images', Icon: FileArchive },
-                      { id: 'pdf', label: 'A4 PDF', Icon: FileText },
+                      { id: 'zip', label: t('screenshotSplitter.output.zip'), Icon: FileArchive },
+                      { id: 'pdf', label: t('screenshotSplitter.output.pdf'), Icon: FileText },
                     ] as const
                   ).map(({ id, label, Icon }) => {
                     const active = outputFormat === id;
@@ -481,18 +509,18 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
 
               <div className="space-y-1.5">
                 <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                  Tile image quality
+                  {t('screenshotSplitter.tileQualityLabel')}
                 </span>
                 <div
                   role="tablist"
-                  aria-label="Tile image format"
+                  aria-label={t('screenshotSplitter.tileFormatAria')}
                   className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
                   style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
                 >
                   {(
                     [
-                      { id: 'png', label: 'PNG (crisp)' },
-                      { id: 'jpeg', label: 'JPG (smaller)' },
+                      { id: 'png', label: t('screenshotSplitter.tileFormat.png') },
+                      { id: 'jpeg', label: t('screenshotSplitter.tileFormat.jpg') },
                     ] as const
                   ).map((opt) => {
                     const active = imageFormat === opt.id;
@@ -530,7 +558,7 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
                     className="block text-[var(--text-sm)] font-medium"
                     style={{ color: 'var(--color-text)' }}
                   >
-                    A4 page orientation
+                    {t('screenshotSplitter.pdfOrientationLabel')}
                   </label>
                   <select
                     id="splitter-pdf-orientation"
@@ -547,9 +575,9 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
                       color: 'var(--color-text)',
                     }}
                   >
-                    <option value="auto">Auto (match tile shape)</option>
-                    <option value="portrait">Portrait (210 × 297 mm)</option>
-                    <option value="landscape">Landscape (297 × 210 mm)</option>
+                    <option value="auto">{t('screenshotSplitter.orientation.auto')}</option>
+                    <option value="portrait">{t('screenshotSplitter.orientation.portrait')}</option>
+                    <option value="landscape">{t('screenshotSplitter.orientation.landscape')}</option>
                   </select>
                 </div>
 
@@ -560,7 +588,7 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
                       className="text-[var(--text-sm)] font-medium"
                       style={{ color: 'var(--color-text)' }}
                     >
-                      Page margin
+                      {t('screenshotSplitter.pdfMarginLabel')}
                     </label>
                     <span className="text-[var(--text-xs)] tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                       {pdfMarginMm} mm
@@ -601,10 +629,16 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
           <Scissors size={16} strokeWidth={1.75} aria-hidden="true" />
           <span>
             {isProcessing
-              ? 'Splitting…'
+              ? t('screenshotSplitter.actionBusy')
               : outputFormat === 'zip'
-                ? `Split into ${splitCalc.tiles.length || 0} images (ZIP)`
-                : `Split into ${splitCalc.tiles.length || 0}-page A4 PDF`}
+                ? t('screenshotSplitter.actionZip').replace(
+                    '{count}',
+                    String(splitCalc.tiles.length || 0)
+                  )
+                : t('screenshotSplitter.actionPdf').replace(
+                    '{count}',
+                    String(splitCalc.tiles.length || 0)
+                  )}
           </span>
         </button>
       }
@@ -619,13 +653,20 @@ export function ScreenshotSplitterToolView({ onBack }: ScreenshotSplitterToolVie
                     {downloadName} · {formatFileSize(downloadBlob.size)}
                   </p>
                   <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                    {downloadTileCount} tiles exported locally in your browser.
+                    {t('screenshotSplitter.exportedSummary').replace(
+                      '{count}',
+                      String(downloadTileCount)
+                    )}
                   </p>
                 </div>
                 <DownloadButton
                   blob={downloadBlob}
                   filename={downloadName}
-                  label={outputFormat === 'zip' ? 'Download ZIP of images' : 'Download A4 PDF'}
+                  label={
+                    outputFormat === 'zip'
+                      ? t('screenshotSplitter.downloadZip')
+                      : t('screenshotSplitter.downloadPdf')
+                  }
                 />
               </div>
             )}

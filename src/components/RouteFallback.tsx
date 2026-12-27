@@ -1,6 +1,9 @@
 import { Loader2 } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 export function RouteFallback() {
+  const { t } = useI18n();
+
   return (
     <div
       role="status"
@@ -9,7 +12,7 @@ export function RouteFallback() {
       style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
     >
       <Loader2 size={16} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-      <span>Loading tool…</span>
+      <span>{t('routeFallback.loading')}</span>
     </div>
   );
 }

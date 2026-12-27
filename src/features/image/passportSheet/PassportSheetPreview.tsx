@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { useI18n } from '../../../i18n';
 import {
   renderPassportSheetCanvas,
   type PassportSheetLayout,
@@ -17,6 +18,7 @@ export function PassportSheetPreview({
   options,
   layoutPreview,
 }: PassportSheetPreviewProps) {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -27,12 +29,28 @@ export function PassportSheetPreview({
   }, [options, sourceImg]);
 
   const isLandscape = layoutPreview.orientation === 'landscape';
+  const sheetLabel = t(
+    options.sheetId === '4x6in' ? 'passportSheet.sheet.4x6inLabel' : 'passportSheet.sheet.a4Label'
+  );
+  const localizedWarning = layoutPreview.warning
+    ? layoutPreview.maxFitCopies === 0
+      ? t('passportSheet.warningTooLarge')
+          .replace('{w}', String(options.photoWidthMm))
+          .replace('{h}', String(options.photoHeightMm))
+          .replace('{sheet}', sheetLabel)
+      : t('passportSheet.warningOverflow')
+          .replace('{w}', String(options.photoWidthMm))
+          .replace('{h}', String(options.photoHeightMm))
+          .replace('{sheet}', sheetLabel)
+          .replace('{max}', String(layoutPreview.maxFitCopies))
+          .replaceAll('{requested}', String(options.copies))
+    : null;
 
   return (
     <div className="space-y-[var(--space-3)]">
       <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
         <p className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-          3. Live sheet preview ({layoutPreview.placedCopies} copies)
+          {t('passportSheet.previewHeading').replace('{count}', String(layoutPreview.placedCopies))}
         </p>
         <p className="text-[var(--text-xs)] tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
           {layoutPreview.sheetWidthMm.toFixed(1)} × {layoutPreview.sheetHeightMm.toFixed(1)} mm ·{' '}
@@ -50,7 +68,7 @@ export function PassportSheetPreview({
       >
         <canvas
           ref={canvasRef}
-          aria-label="Preview of passport photo sheet layout"
+          aria-label={t('passportSheet.previewCanvasAria')}
           className={`h-auto rounded-[var(--radius-sm)] border shadow-sm ${
             isLandscape ? 'w-full max-w-[500px]' : 'w-full max-w-[320px]'
           }`}
@@ -61,7 +79,7 @@ export function PassportSheetPreview({
         />
       </div>
 
-      {layoutPreview.warning && (
+      {localizedWarning && (
         <div
           role="status"
           className="flex items-start gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-xs)]"
@@ -77,7 +95,7 @@ export function PassportSheetPreview({
             style={{ color: 'var(--color-warning)' }}
             aria-hidden="true"
           />
-          <p className="leading-snug">{layoutPreview.warning}</p>
+          <p className="leading-snug">{localizedWarning}</p>
         </div>
       )}
     </div>

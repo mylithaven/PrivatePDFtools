@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, Check, Clock, Copy, Pause, Play } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
+import { localizeRelativeTime, localizeTimestampError } from './devI18nHelpers';
 import {
   IST_TIME_ZONE,
   formatDateTimeInputValue,
@@ -19,6 +21,7 @@ export interface TimestampConverterToolProps {
 }
 
 export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) {
+  const { t } = useI18n();
   const deviceTz = useMemo(() => getDeviceTimeZone(), []);
   const [nowMs, setNowMs] = useState<number>(() => Date.now());
   const [clockPaused, setClockPaused] = useState<boolean>(false);
@@ -75,7 +78,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
     <button
       type="button"
       onClick={() => void copyValue(id, value)}
-      aria-label={`Copy ${value}`}
+      aria-label={t('timestamp.copyAria').replace('{value}', value)}
       className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border px-2 text-[var(--text-xs)] transition-colors hover:border-[var(--color-accent)]"
       style={{
         backgroundColor: 'var(--color-surface)',
@@ -84,17 +87,17 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
       }}
     >
       {copiedKey === id ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
-      <span>{copiedKey === id ? 'Copied' : 'Copy'}</span>
+      <span>{copiedKey === id ? t('timestamp.copied') : t('timestamp.copy')}</span>
     </button>
   );
 
   return (
     <ToolLayout
-      title="Timestamp Converter"
-      description="Convert Unix timestamps (seconds or milliseconds) to dates and back across IST, UTC, and your device time zone."
+      title={t('timestamp.title')}
+      description={t('timestamp.description')}
       onBack={onBack}
-      backLabel="More Tools"
-      privacyNote="All date and time zone conversions run locally in your browser using Intl.DateTimeFormat. Zero network calls."
+      backLabel={t('nav.more')}
+      privacyNote={t('timestamp.privacyNote')}
       dropzone={
         <div
           className="space-y-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
@@ -107,7 +110,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
             <div className="flex items-center gap-2">
               <Clock size={16} style={{ color: 'var(--color-accent)' }} aria-hidden="true" />
               <span className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                Current time
+                {t('timestamp.currentTime')}
               </span>
             </div>
             <div className="flex items-center gap-[var(--space-2)]">
@@ -121,7 +124,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
                   color: 'var(--color-text)',
                 }}
               >
-                Use now
+                {t('timestamp.useNow')}
               </button>
               <button
                 type="button"
@@ -134,7 +137,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
                 }}
               >
                 {clockPaused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
-                <span>{clockPaused ? 'Resume' : 'Pause'}</span>
+                <span>{clockPaused ? t('timestamp.resume') : t('timestamp.pause')}</span>
               </button>
             </div>
           </div>
@@ -146,7 +149,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
             >
               <div className="min-w-0">
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  Unix seconds
+                  {t('timestamp.unixSeconds')}
                 </p>
                 <p className="font-mono text-[var(--text-sm)] font-medium tabular-nums" style={{ color: 'var(--color-text)' }}>
                   {nowSec}
@@ -161,7 +164,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
             >
               <div className="min-w-0">
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  Unix milliseconds
+                  {t('timestamp.unixMilliseconds')}
                 </p>
                 <p className="font-mono text-[var(--text-sm)] font-medium tabular-nums" style={{ color: 'var(--color-text)' }}>
                   {nowMs}
@@ -172,7 +175,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
           </div>
 
           <p className="text-[var(--text-xs)] tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-            IST: {formatIsoLikeInZone(nowDate, IST_TIME_ZONE)} · UTC: {formatIsoLikeInZone(nowDate, 'UTC')} · Device ({deviceTz}):{' '}
+            IST: {formatIsoLikeInZone(nowDate, IST_TIME_ZONE)} · UTC: {formatIsoLikeInZone(nowDate, 'UTC')} · {t('timestamp.deviceLabel')} ({deviceTz}):{' '}
             {formatIsoLikeInZone(nowDate, deviceTz === 'Local' ? 'UTC' : deviceTz)}
           </p>
         </div>
@@ -183,9 +186,9 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
           <section className="space-y-[var(--space-3)]" aria-labelledby="ts-to-date-heading">
             <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
               <h2 id="ts-to-date-heading" className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                1. Timestamp → Date
+                {t('timestamp.tsToDateHeading')}
               </h2>
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1">
                 {(['auto', 'seconds', 'milliseconds'] as const).map((unit) => {
                   const active = tsUnit === unit;
                   return (
@@ -193,14 +196,14 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
                       key={unit}
                       type="button"
                       onClick={() => setTsUnit(unit)}
-                      className="min-h-[32px] rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium capitalize transition-colors"
+                      className="min-h-[32px] rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium transition-colors"
                       style={{
                         backgroundColor: active ? 'var(--color-accent-soft)' : 'var(--color-bg)',
                         borderColor: active ? 'var(--color-accent)' : 'var(--color-border)',
                         color: active ? 'var(--color-accent)' : 'var(--color-text)',
                       }}
                     >
-                      {unit}
+                      {t(`timestamp.unit.${unit}`)}
                     </button>
                   );
                 })}
@@ -212,8 +215,8 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
               inputMode="decimal"
               value={tsInput}
               onChange={(e) => setTsInput(e.target.value)}
-              placeholder="e.g. 1735689600 or 1735689600000"
-              aria-label="Unix timestamp input"
+              placeholder={t('timestamp.tsInputPlaceholder')}
+              aria-label={t('timestamp.tsInputAria')}
               className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] font-mono text-[var(--text-sm)] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: 'var(--color-bg)',
@@ -234,30 +237,31 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
                 }}
               >
                 <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>{tsResult.error}</span>
+                <span>{localizeTimestampError(tsResult.error, t)}</span>
               </div>
             ) : (
               <div className="space-y-[var(--space-2)]">
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  Interpreted as <strong>{tsResult.value.detectedUnit}</strong> ·{' '}
-                  {formatRelativeTime(tsResult.value.ms, nowMs)}
+                  {t('timestamp.interpretedAs')}{' '}
+                  <strong>{t(`timestamp.unit.${tsResult.value.detectedUnit}`)}</strong> ·{' '}
+                  {localizeRelativeTime(formatRelativeTime(tsResult.value.ms, nowMs), t)}
                 </p>
 
                 <div className="grid gap-[var(--space-2)]">
                   {[
                     {
                       id: 'ts-ist',
-                      label: 'IST (Asia/Kolkata, UTC+5:30)',
+                      label: t('timestamp.rowIst'),
                       value: `${formatReadableDateTime(tsResult.value.date, IST_TIME_ZONE)} IST`,
                     },
                     {
                       id: 'ts-utc',
-                      label: 'UTC',
+                      label: t('timestamp.rowUtc'),
                       value: `${formatReadableDateTime(tsResult.value.date, 'UTC')} UTC`,
                     },
                     {
                       id: 'ts-device',
-                      label: `Device (${deviceTz})`,
+                      label: t('timestamp.rowDevice').replace('{tz}', deviceTz),
                       value: formatReadableDateTime(
                         tsResult.value.date,
                         deviceTz === 'Local' ? 'UTC' : deviceTz
@@ -265,7 +269,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
                     },
                     {
                       id: 'ts-iso',
-                      label: 'ISO 8601 (UTC)',
+                      label: t('timestamp.rowIso'),
                       value: tsResult.value.date.toISOString(),
                     },
                   ].map((row) => (
@@ -296,14 +300,14 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
           <section className="space-y-[var(--space-3)]" aria-labelledby="date-to-ts-heading">
             <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
               <h2 id="date-to-ts-heading" className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                2. Date → Timestamp
+                {t('timestamp.dateToTsHeading')}
               </h2>
-              <div className="flex items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1">
                 {(
                   [
-                    { id: 'ist', label: 'IST' },
-                    { id: 'utc', label: 'UTC' },
-                    { id: 'local', label: 'Device' },
+                    { id: 'ist', label: t('timestamp.zone.ist') },
+                    { id: 'utc', label: t('timestamp.zone.utc') },
+                    { id: 'local', label: t('timestamp.zone.device') },
                   ] as const
                 ).map((opt) => {
                   const active = dateZone === opt.id;
@@ -331,7 +335,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
               value={dateInput}
               onChange={(e) => setDateInput(e.target.value)}
               placeholder="YYYY-MM-DDTHH:mm:ss"
-              aria-label="Date and time input"
+              aria-label={t('timestamp.dateInputAria')}
               className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] font-mono text-[var(--text-sm)] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: 'var(--color-bg)',
@@ -352,7 +356,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
                 }}
               >
                 <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>{dateResult.error}</span>
+                <span>{localizeTimestampError(dateResult.error, t)}</span>
               </div>
             ) : (
               <div className="grid gap-[var(--space-2)] sm:grid-cols-2">
@@ -362,7 +366,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
                 >
                   <div className="min-w-0">
                     <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                      Seconds
+                      {t('timestamp.secondsLabel')}
                     </p>
                     <p className="font-mono text-[var(--text-sm)] font-medium tabular-nums" style={{ color: 'var(--color-text)' }}>
                       {Math.floor(dateResult.ms / 1000)}
@@ -377,7 +381,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
                 >
                   <div className="min-w-0">
                     <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                      Milliseconds
+                      {t('timestamp.millisecondsLabel')}
                     </p>
                     <p className="font-mono text-[var(--text-sm)] font-medium tabular-nums" style={{ color: 'var(--color-text)' }}>
                       {dateResult.ms}
@@ -401,7 +405,7 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
                     UTC: {formatReadableDateTime(dateResult.date, 'UTC')} UTC
                   </p>
                   <p className="mt-0.5 font-mono tabular-nums">
-                    Device ({deviceTz}):{' '}
+                    {t('timestamp.deviceLabel')} ({deviceTz}):{' '}
                     {formatReadableDateTime(dateResult.date, deviceTz === 'Local' ? 'UTC' : deviceTz)}
                   </p>
                 </div>

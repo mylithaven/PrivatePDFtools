@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 
 export interface QrReaderToolProps {
   onBack: () => void;
@@ -47,6 +48,7 @@ function getSafeHttpUrl(raw: string): string | null {
 }
 
 export function QrReaderTool({ onBack }: QrReaderToolProps) {
+  const { t, locale } = useI18n();
   const [detectorSupported, setDetectorSupported] = useState<boolean | null>(null);
   const [scanFiles, setScanFiles] = useState<File[]>([]);
   const [scanError, setScanError] = useState<string | null>(null);
@@ -121,11 +123,11 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
     if (selected.length === 0) return;
     const ctor = getBarcodeDetectorCtor();
     if (!ctor) {
-      setScanError('Your browser does not support built-in QR code detection (BarcodeDetector).');
+      setScanError(t('qrReader.error.unsupported'));
       return;
     }
 
-    setScanStatus('Scanning image…');
+    setScanStatus(t('qrReader.image.scanning'));
     try {
       const bitmap = await createImageBitmap(selected[0]);
       try {
@@ -135,7 +137,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
           new Set(found.map((item) => item.rawValue.trim()).filter(Boolean))
         );
         if (values.length === 0) {
-          setScanError('No QR code was found in this image. Try a clearer, well-lit image.');
+          setScanError(t('qrReader.error.noQrFound'));
         } else {
           setDecodedResults(values);
         }
@@ -143,7 +145,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
         bitmap.close();
       }
     } catch {
-      setScanError('Could not scan this image. Please try a JPG, PNG, or WebP photo.');
+      setScanError(t('qrReader.error.imageScanFailed'));
     } finally {
       setScanStatus(null);
     }
@@ -152,18 +154,18 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
   const startCamera = async () => {
     const ctor = getBarcodeDetectorCtor();
     if (!ctor) {
-      setScanError('Your browser does not support built-in QR code detection (BarcodeDetector).');
+      setScanError(t('qrReader.error.unsupported'));
       return;
     }
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-      setScanError('Camera access is not available in this browser or context.');
+      setScanError(t('qrReader.error.cameraUnavailable'));
       return;
     }
 
     setScanError(null);
     setDecodedResults([]);
     setCopiedIndex(null);
-    setScanStatus('Starting camera…');
+    setScanStatus(t('qrReader.camera.starting'));
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -172,7 +174,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
       });
       streamRef.current = stream;
       setCameraActive(true);
-      setScanStatus('Point your camera at a QR code…');
+      setScanStatus(t('qrReader.camera.point'));
 
       const video = videoRef.current;
       if (video) {
@@ -192,7 +194,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
             );
             if (values.length > 0) {
               setDecodedResults(values);
-              setScanStatus('QR code detected.');
+              setScanStatus(t('qrReader.camera.detected'));
               stopCamera();
               return;
             }
@@ -211,7 +213,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
     } catch {
       stopCamera();
       setScanStatus(null);
-      setScanError('Could not access the camera. Allow camera permission or upload an image instead.');
+      setScanError(t('qrReader.error.cameraDenied'));
     }
   };
 
@@ -245,12 +247,14 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
     scanFiles.length > 0 || decodedResults.length > 0 || cameraActive || scanError
   );
 
+  const generatorHref = locale === 'en' ? '/qr/qr-generator' : `/${locale}/qr/qr-generator`;
+
   return (
     <ToolLayout
-      title="QR Code Reader"
-      description="Scan and decode QR codes from an uploaded image or your camera using your browser’s built-in BarcodeDetector—no uploads."
+      title={t('qrReader.title')}
+      description={t('qrReader.description')}
       onBack={onBack}
-      backLabel="QR Tools"
+      backLabel={t('nav.qr')}
       onReset={hasResettableState ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -266,12 +270,13 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
             >
               <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p className="leading-snug">
-                This browser does not support the built-in <strong>BarcodeDetector</strong> API for local QR scanning. Try Chrome, Edge, or a supported mobile browser. To create QR codes instead, open{' '}
+                {t('qrReader.unsupportedBeforeCode')} <strong>BarcodeDetector</strong>{' '}
+                {t('qrReader.unsupportedAfterCode')}{' '}
                 <a
-                  href="/qr/qr-generator"
+                  href={generatorHref}
                   className="font-medium underline underline-offset-2"
                 >
-                  QR Code Generator
+                  {t('qrReader.generatorLink')}
                 </a>
                 .
               </p>
@@ -295,13 +300,13 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
                   aria-hidden="true"
                 />
                 <p className="leading-snug">
-                  Scans QR codes locally using your browser’s built-in BarcodeDetector. Camera frames and uploaded images never leave your device. Need to make one? Open{' '}
+                  {t('qrReader.infoNote')}{' '}
                   <a
-                    href="/qr/qr-generator"
+                    href={generatorHref}
                     className="font-medium underline underline-offset-2"
                     style={{ color: 'var(--color-accent)' }}
                   >
-                    QR Code Generator
+                    {t('qrReader.generatorLink')}
                   </a>
                   .
                 </p>
@@ -314,8 +319,12 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
                   accept="image/*"
                   multiple={false}
                   showFileList={false}
-                  label={scanFiles.length > 0 ? 'Scan another image' : 'Upload an image with a QR code'}
-                  hint="Tap to browse or drop a JPG, PNG, or WebP screenshot"
+                  label={
+                    scanFiles.length > 0
+                      ? t('qrReader.dropzone.replace')
+                      : t('qrReader.dropzone.choose')
+                  }
+                  hint={t('qrReader.dropzone.hint')}
                 />
 
                 <div
@@ -350,12 +359,12 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
                     {cameraActive ? (
                       <>
                         <CameraOff size={16} strokeWidth={1.75} aria-hidden="true" />
-                        <span>Stop camera</span>
+                        <span>{t('qrReader.camera.stop')}</span>
                       </>
                     ) : (
                       <>
                         <Camera size={16} strokeWidth={1.75} aria-hidden="true" />
-                        <span>Scan with camera</span>
+                        <span>{t('qrReader.camera.scan')}</span>
                       </>
                     )}
                   </button>
@@ -388,7 +397,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
           {decodedResults.length > 0 && (
             <div className="space-y-[var(--space-2)]">
               <p className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                Decoded QR content
+                {t('qrReader.resultsHeading')}
               </p>
               {decodedResults.map((value, idx) => {
                 const safeUrl = getSafeHttpUrl(value);
@@ -422,12 +431,12 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
                         {isCopied ? (
                           <>
                             <Check size={14} strokeWidth={1.75} aria-hidden="true" />
-                            <span>Copied</span>
+                            <span>{t('qrReader.copied')}</span>
                           </>
                         ) : (
                           <>
                             <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
-                            <span>Copy</span>
+                            <span>{t('qrReader.copy')}</span>
                           </>
                         )}
                       </button>
@@ -442,7 +451,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
                             color: '#ffffff',
                           }}
                         >
-                          <span>Open link</span>
+                          <span>{t('qrReader.openLink')}</span>
                           <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
                         </a>
                       )}

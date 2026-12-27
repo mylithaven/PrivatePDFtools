@@ -1,5 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { Trash2 } from 'lucide-react';
+import { useI18n } from '../../../i18n';
 import type { SignOverlayItem } from '../../../services/signPdfService';
 
 export interface PlacementSettingsPanelProps {
@@ -29,6 +30,8 @@ export function PlacementSettingsPanel({
   onOutputFilenameChange,
   onMutate,
 }: PlacementSettingsPanelProps) {
+  const { t } = useI18n();
+
   return (
     <>
       {/* Selected item quick controls */}
@@ -42,11 +45,17 @@ export function PlacementSettingsPanel({
         >
           <div className="flex flex-wrap items-center gap-[var(--space-3)]">
             <span className="text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-text)' }}>
-              Selected: {selectedItem.kind === 'signature' ? 'Signature' : selectedItem.kind === 'date' ? 'Date' : 'Text'} (p. {selectedItem.pageNumber})
+              {t('signPdf.selectedPrefix')}{' '}
+              {selectedItem.kind === 'signature'
+                ? t('signPdf.kindSignature')
+                : selectedItem.kind === 'date'
+                  ? t('signPdf.kindDate')
+                  : t('signPdf.kindText')}{' '}
+              ({t('signPdf.pageShort')} {selectedItem.pageNumber})
             </span>
             {selectedItem.kind === 'signature' ? (
               <label className="flex items-center gap-2 text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                <span>Width</span>
+                <span>{t('signPdf.widthLabel')}</span>
                 <input
                   type="range"
                   min={8}
@@ -72,7 +81,7 @@ export function PlacementSettingsPanel({
               </label>
             ) : (
               <label className="flex items-center gap-2 text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                <span>Size</span>
+                <span>{t('signPdf.sizeLabel')}</span>
                 <input
                   type="range"
                   min={8}
@@ -111,7 +120,7 @@ export function PlacementSettingsPanel({
             }}
           >
             <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
-            <span>Remove</span>
+            <span>{t('signPdf.remove')}</span>
           </button>
         </div>
       )}
@@ -123,7 +132,7 @@ export function PlacementSettingsPanel({
             const active = it.id === selectedId;
             const label =
               it.kind === 'signature'
-                ? 'Signature'
+                ? t('signPdf.kindSignature')
                 : it.text.length > 18
                   ? `${it.text.slice(0, 18)}…`
                   : it.text;
@@ -145,7 +154,10 @@ export function PlacementSettingsPanel({
                 }}
               >
                 <span>{label}</span>
-                <span style={{ color: 'var(--color-text-muted)' }}>p.{it.pageNumber}</span>
+                <span style={{ color: 'var(--color-text-muted)' }}>
+                  {t('signPdf.pageShort')}
+                  {it.pageNumber}
+                </span>
               </button>
             );
           })}
@@ -158,7 +170,7 @@ export function PlacementSettingsPanel({
           className="block text-[var(--text-sm)] font-medium"
           style={{ color: 'var(--color-text)' }}
         >
-          Output filename
+          {t('signPdf.outputFilenameLabel')}
         </label>
         <input
           id="sign-pdf-filename"

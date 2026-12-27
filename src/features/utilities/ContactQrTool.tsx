@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { QrCodeCanvasPanel } from './QrCodeCanvasPanel';
 import { buildContactPayload } from './qrPayloads';
 
@@ -8,6 +9,7 @@ export interface ContactQrToolProps {
 }
 
 export function ContactQrTool({ onBack }: ContactQrToolProps) {
+  const { t } = useI18n();
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -18,6 +20,11 @@ export function ContactQrTool({ onBack }: ContactQrToolProps) {
     () => buildContactPayload({ name, phone, email, address }),
     [name, phone, email, address]
   );
+
+  const localizedError =
+    error === 'Enter a full name for the contact card.'
+      ? t('contactQr.error.missingName')
+      : error;
 
   const hasInput = Boolean(name || phone || email || address);
 
@@ -31,16 +38,16 @@ export function ContactQrTool({ onBack }: ContactQrToolProps) {
 
   return (
     <ToolLayout
-      title="Contact QR Code Generator (vCard)"
-      description="Create a scannable vCard contact QR code with name, phone, email, and address—generated locally in your browser with no uploads."
+      title={t('contactQr.title')}
+      description={t('contactQr.description')}
       onBack={onBack}
-      backLabel="QR Tools"
+      backLabel={t('nav.qr')}
       onReset={hasInput ? handleReset : undefined}
       dropzone={
         <QrCodeCanvasPanel
           payload={payload}
-          validationError={error}
-          emptyMessage="Enter a full name and contact details to preview your vCard QR code."
+          validationError={localizedError}
+          emptyMessage={t('contactQr.emptyMessage')}
           defaultFilename="contact-qr-code"
           idPrefix="contact-qr"
           resetToken={resetToken}
@@ -50,7 +57,7 @@ export function ContactQrTool({ onBack }: ContactQrToolProps) {
               className="max-w-[260px] text-center text-[var(--text-xs)] leading-snug"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              Uses standard vCard 3.0 format supported by Android and iPhone camera apps.
+              {t('contactQr.previewNote')}
             </p>
           }
         >
@@ -61,14 +68,14 @@ export function ContactQrTool({ onBack }: ContactQrToolProps) {
                 className="block text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Full name
+                {t('contactQr.nameLabel')}
               </label>
               <input
                 id="contact-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Aarav Sharma"
+                placeholder={t('contactQr.namePlaceholder')}
                 className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   backgroundColor: 'var(--color-surface)',
@@ -86,14 +93,14 @@ export function ContactQrTool({ onBack }: ContactQrToolProps) {
                   className="block text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Phone (optional)
+                  {t('contactQr.phoneLabel')}
                 </label>
                 <input
                   id="contact-phone"
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98765 43210"
+                  placeholder={t('contactQr.phonePlaceholder')}
                   className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{
                     backgroundColor: 'var(--color-surface)',
@@ -110,14 +117,14 @@ export function ContactQrTool({ onBack }: ContactQrToolProps) {
                   className="block text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Email (optional)
+                  {t('contactQr.emailLabel')}
                 </label>
                 <input
                   id="contact-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@example.com"
+                  placeholder={t('contactQr.emailPlaceholder')}
                   className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{
                     backgroundColor: 'var(--color-surface)',
@@ -135,14 +142,14 @@ export function ContactQrTool({ onBack }: ContactQrToolProps) {
                 className="block text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Address (optional)
+                {t('contactQr.addressLabel')}
               </label>
               <textarea
                 id="contact-address"
                 rows={2}
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Street, city, state, PIN code"
+                placeholder={t('contactQr.addressPlaceholder')}
                 className="w-full resize-y rounded-[var(--radius-md)] border p-[var(--space-3)] text-[var(--text-sm)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   backgroundColor: 'var(--color-surface)',
@@ -153,14 +160,14 @@ export function ContactQrTool({ onBack }: ContactQrToolProps) {
               />
             </div>
 
-            {error && (
+            {localizedError && (
               <p className="text-[var(--text-xs)]" style={{ color: '#b45309' }}>
-                {error}
+                {localizedError}
               </p>
             )}
 
             <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-              Your contact details are encoded only in your browser and never sent anywhere.
+              {t('contactQr.privacyNote')}
             </p>
           </div>
         </QrCodeCanvasPanel>

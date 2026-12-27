@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import {
   clearPdfMetadata,
@@ -13,14 +14,24 @@ import {
   type PdfMetadataInfo,
 } from '../../services/pdfService';
 
-const METADATA_FIELDS: Array<{ id: ClearableMetadataField; label: string }> = [
-  { id: 'title', label: 'Title' },
-  { id: 'author', label: 'Author' },
-  { id: 'subject', label: 'Subject' },
-  { id: 'creator', label: 'Creator' },
-  { id: 'producer', label: 'Producer' },
-  { id: 'creationDate', label: 'Created date' },
-  { id: 'modificationDate', label: 'Modified date' },
+const METADATA_FIELDS: Array<{
+  id: ClearableMetadataField;
+  labelKey:
+    | 'pdfMetadata.field.title'
+    | 'pdfMetadata.field.author'
+    | 'pdfMetadata.field.subject'
+    | 'pdfMetadata.field.creator'
+    | 'pdfMetadata.field.producer'
+    | 'pdfMetadata.field.creationDate'
+    | 'pdfMetadata.field.modificationDate';
+}> = [
+  { id: 'title', labelKey: 'pdfMetadata.field.title' },
+  { id: 'author', labelKey: 'pdfMetadata.field.author' },
+  { id: 'subject', labelKey: 'pdfMetadata.field.subject' },
+  { id: 'creator', labelKey: 'pdfMetadata.field.creator' },
+  { id: 'producer', labelKey: 'pdfMetadata.field.producer' },
+  { id: 'creationDate', labelKey: 'pdfMetadata.field.creationDate' },
+  { id: 'modificationDate', labelKey: 'pdfMetadata.field.modificationDate' },
 ];
 
 export interface PdfMetadataToolProps {
@@ -28,6 +39,7 @@ export interface PdfMetadataToolProps {
 }
 
 export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [metadata, setMetadata] = useState<PdfMetadataInfo | null>(null);
   const [metaLoading, setMetaLoading] = useState(false);
@@ -70,7 +82,7 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
         setMetaLoading(false);
       })
       .catch((err) => {
-        const message = getFriendlyErrorMessage(err);
+        const message = getFriendlyErrorMessage(err, locale);
         if (isPasswordRequiredError(err)) {
           setNeedsPassword(true);
           setPasswordError(password ? message : null);
@@ -133,7 +145,7 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(5);
-    setStatusMessage('Preparing PDF…');
+    setStatusMessage(t('pdfMetadata.statusPreparing'));
 
     try {
       const output = await clearPdfMetadata(
@@ -151,7 +163,7 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -171,10 +183,10 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
 
   return (
     <ToolLayout
-      title="PDF Metadata"
-      description="Inspect document info fields in a PDF, clear the ones you select, and download a cleaned copy."
+      title={t('pdfMetadata.title')}
+      description={t('pdfMetadata.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -185,12 +197,12 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={file ? t('pdfMetadata.dropzone.replace') : t('pdfMetadata.dropzone.choose')}
+            hint={t('pdfMetadata.dropzone.hint')}
           />
 
           {metaLoading && !needsPassword && (
-            <ProcessingStatus state="processing" message="Reading PDF metadata…" />
+            <ProcessingStatus state="processing" message={t('pdfMetadata.statusReading')} />
           )}
 
           {metaError && <ProcessingStatus state="error" message={metaError} />}
@@ -200,7 +212,7 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
               fileName={file.name}
               error={passwordError}
               busy={metaLoading}
-              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              note={t('pdfMetadata.passwordNote')}
               onSubmit={(pwd) => loadMetadata(file, pwd)}
             />
           )}
@@ -221,8 +233,8 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                 >
-                  {formatFileSize(file.size)} · {metadata.pageCount} page
-                  {metadata.pageCount === 1 ? '' : 's'}
+                  {formatFileSize(file.size)} · {metadata.pageCount}{' '}
+                  {t(metadata.pageCount === 1 ? 'pdfMetadata.pageSingular' : 'pdfMetadata.pagePlural')}
                 </p>
               </div>
               <div className="flex items-center gap-[var(--space-2)]">
@@ -233,7 +245,7 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
                   className="min-h-[36px] rounded-[var(--radius-sm)] px-2 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                   style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
                 >
-                  Select all
+                  {t('pdfMetadata.selectAll')}
                 </button>
                 <button
                   type="button"
@@ -242,7 +254,7 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
                   className="min-h-[36px] rounded-[var(--radius-sm)] px-2 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                   style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
                 >
-                  None
+                  {t('pdfMetadata.none')}
                 </button>
               </div>
             </div>
@@ -287,7 +299,7 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
                           className="font-medium"
                           style={{ color: 'var(--color-text)', fontSize: 'var(--text-xs)' }}
                         >
-                          {field.label}
+                          {t(field.labelKey)}
                         </p>
                         <p
                           className="truncate tabular-nums"
@@ -296,7 +308,7 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
                             fontSize: 'var(--text-sm)',
                           }}
                         >
-                          {value ?? 'Not set'}
+                          {value ?? t('pdfMetadata.notSet')}
                         </p>
                       </div>
                     </button>
@@ -316,7 +328,7 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
             >
               <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p className="leading-snug">
-                Clearing fields removes standard document info entries, but some metadata can remain in the PDF file structure (such as embedded XMP streams, incremental updates, or page content).
+                {t('pdfMetadata.warning')}
               </p>
             </div>
           </div>
@@ -337,10 +349,13 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
             }}
           >
             {isProcessing
-              ? 'Clearing…'
+              ? t('pdfMetadata.actionClearing')
               : selectedFields.size === 0
-                ? 'Select fields to clear'
-                : `Clear ${selectedFields.size} field${selectedFields.size === 1 ? '' : 's'}`}
+                ? t('pdfMetadata.actionSelectFirst')
+                : t(selectedFields.size === 1 ? 'pdfMetadata.actionClearOne' : 'pdfMetadata.actionClearMany').replace(
+                    '{count}',
+                    String(selectedFields.size)
+                  )}
           </button>
         ) : undefined
       }
@@ -356,7 +371,7 @@ export function PdfMetadataTool({ onBack }: PdfMetadataToolProps) {
                 >
                   {downloadName} · {formatFileSize(downloadBlob.size)}
                 </p>
-                <DownloadButton blob={downloadBlob} filename={downloadName} label="Download PDF" />
+                <DownloadButton blob={downloadBlob} filename={downloadName} label={t('pdfMetadata.downloadPdf')} />
               </div>
             )}
           </div>

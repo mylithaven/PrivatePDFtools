@@ -4,6 +4,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import {
   ToolkitError,
   checkFileSizeLimits,
@@ -37,6 +38,7 @@ function renderTokens(tokens: DiffToken[], highlightColor: string): ReactNode {
 }
 
 export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
+  const { t, locale } = useI18n();
   const [leftFiles, setLeftFiles] = useState<File[]>([]);
   const [rightFiles, setRightFiles] = useState<File[]>([]);
   const [leftPassword, setLeftPassword] = useState<string | undefined>(undefined);
@@ -152,7 +154,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
     clearComparison();
     setStatus('processing');
     setProgress(4);
-    setStatusMessage('Preparing PDF comparison…');
+    setStatusMessage(t('comparePdfs.statusPreparing'));
 
     try {
       const result = await extractAndComparePdfs(leftFile, rightFile, {
@@ -170,13 +172,19 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
       setProgress(100);
       setStatus('success');
       setStatusMessage(
-        `Compared ${result.comparison.maxPageCount} page${result.comparison.maxPageCount === 1 ? '' : 's'} — ${result.comparison.changedPages} changed`
+        t(
+          result.comparison.maxPageCount === 1
+            ? 'comparePdfs.statusComparedOne'
+            : 'comparePdfs.statusComparedMany'
+        )
+          .replace('{total}', String(result.comparison.maxPageCount))
+          .replace('{changed}', String(result.comparison.changedPages))
       );
     } catch (err) {
       if (err instanceof PdfCompareSideError) {
         setPasswordTarget(err.side);
         setPasswordError(
-          err.toolkitError.code === 'WRONG_PASSWORD' ? 'Incorrect password. Please try again.' : null
+          err.toolkitError.code === 'WRONG_PASSWORD' ? t('error.wrongPassword') : null
         );
         setStatus('idle');
         setProgress(0);
@@ -185,7 +193,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
       }
       if (err instanceof ToolkitError && (err.code === 'ENCRYPTED_PDF' || err.code === 'WRONG_PASSWORD')) {
         setPasswordTarget(pwLeft && !pwRight ? 'right' : 'left');
-        setPasswordError(err.code === 'WRONG_PASSWORD' ? 'Incorrect password. Please try again.' : null);
+        setPasswordError(err.code === 'WRONG_PASSWORD' ? t('error.wrongPassword') : null);
         setStatus('idle');
         setProgress(0);
         setStatusMessage('');
@@ -193,7 +201,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
       }
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -211,17 +219,17 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
 
   return (
     <ToolLayout
-      title="Compare PDFs"
-      description="Compare two PDFs page by page in your browser with line-by-line text differences and side-by-side page previews."
+      title={t('comparePdfs.title')}
+      description={t('comparePdfs.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={leftFile || rightFile || comparison ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
           <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2">
             <div className="space-y-1.5">
               <p className="text-[var(--text-xs)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                PDF A (Original)
+                {t('comparePdfs.pdfALabel')}
               </p>
               <FileDropzone
                 files={leftFiles}
@@ -234,14 +242,14 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
                 multiple={false}
                 disabled={isProcessing}
                 showFileList={false}
-                label={leftFile ? leftFile.name : 'Choose original PDF'}
-                hint={leftFile ? formatFileSize(leftFile.size) : 'First PDF to compare'}
+                label={leftFile ? leftFile.name : t('comparePdfs.chooseOriginal')}
+                hint={leftFile ? formatFileSize(leftFile.size) : t('comparePdfs.hintOriginal')}
               />
             </div>
 
             <div className="space-y-1.5">
               <p className="text-[var(--text-xs)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                PDF B (Updated)
+                {t('comparePdfs.pdfBLabel')}
               </p>
               <FileDropzone
                 files={rightFiles}
@@ -254,8 +262,8 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
                 multiple={false}
                 disabled={isProcessing}
                 showFileList={false}
-                label={rightFile ? rightFile.name : 'Choose updated PDF'}
-                hint={rightFile ? formatFileSize(rightFile.size) : 'Second PDF to compare'}
+                label={rightFile ? rightFile.name : t('comparePdfs.chooseUpdated')}
+                hint={rightFile ? formatFileSize(rightFile.size) : t('comparePdfs.hintUpdated')}
               />
             </div>
           </div>
@@ -270,7 +278,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
           >
             <Info size={14} className="mt-0.5 shrink-0" style={{ color: 'var(--color-accent)' }} aria-hidden="true" />
             <span>
-              Text comparison requires selectable text. Scanned PDFs without a text layer cannot be compared by text—use OCR first or compare the side-by-side page previews visually.
+              {t('comparePdfs.scannedInfo')}
             </span>
           </div>
 
@@ -318,7 +326,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
         >
           <label className="inline-flex cursor-pointer items-center gap-2">
             <input type="checkbox" checked={ignoreCase} onChange={(e) => setIgnoreCase(e.target.checked)} />
-            <span>Ignore case</span>
+            <span>{t('comparePdfs.ignoreCase')}</span>
           </label>
           <label className="inline-flex cursor-pointer items-center gap-2">
             <input
@@ -326,11 +334,11 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
               checked={ignoreWhitespace}
               onChange={(e) => setIgnoreWhitespace(e.target.checked)}
             />
-            <span>Ignore extra whitespace</span>
+            <span>{t('comparePdfs.ignoreWhitespace')}</span>
           </label>
           <label className="inline-flex cursor-pointer items-center gap-2">
             <input type="checkbox" checked={changedOnly} onChange={(e) => setChangedOnly(e.target.checked)} />
-            <span>Show changed pages only</span>
+            <span>{t('comparePdfs.changedOnly')}</span>
           </label>
         </div>
       }
@@ -343,7 +351,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
             className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-md)] px-5 text-[var(--text-sm)] font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
             style={{ backgroundColor: 'var(--color-accent)' }}
           >
-            {isProcessing ? 'Comparing PDFs…' : 'Compare PDFs'}
+            {isProcessing ? t('comparePdfs.actionComparing') : t('comparePdfs.actionCompare')}
           </button>
           <ProcessingStatus state={status} progress={progress} message={statusMessage} />
         </div>
@@ -363,7 +371,9 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
               >
                 <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span>
-                  This comparison has {comparison.maxPageCount} pages (over {PDF_COMPARE_PAGE_WARNING} pages). Pages are processed one at a time, but very long PDFs may still feel slow on phones.
+                  {t('comparePdfs.largeWarning')
+                    .replace('{count}', String(comparison.maxPageCount))
+                    .replace('{limit}', String(PDF_COMPARE_PAGE_WARNING))}
                 </span>
               </div>
             )}
@@ -381,8 +391,8 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
                 <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <span>
                   {!comparison.leftHasText && !comparison.rightHasText
-                    ? 'Neither PDF has an extractable text layer (likely scanned). Scanned PDFs without a text layer cannot be compared by text—use OCR first or inspect the side-by-side previews below.'
-                    : 'One of the PDFs has no extractable text layer (likely scanned). Run OCR first for text comparison, or compare the page previews visually.'}
+                    ? t('comparePdfs.noTextBothWarning')
+                    : t('comparePdfs.noTextOneWarning')}
                 </span>
               </div>
             )}
@@ -397,16 +407,22 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
             >
               <div className="flex flex-wrap items-center gap-3 tabular-nums">
                 <span style={{ color: 'var(--color-text)' }}>
-                  <strong>{comparison.changedPages}</strong> / {comparison.maxPageCount} pages changed
+                  {t('comparePdfs.summaryChanged')
+                    .replace('{changed}', String(comparison.changedPages))
+                    .replace('{total}', String(comparison.maxPageCount))}
                 </span>
-                <span style={{ color: 'var(--color-success)' }}>+{comparison.totalAdded} added</span>
-                <span style={{ color: 'var(--color-error)' }}>−{comparison.totalRemoved} removed</span>
+                <span style={{ color: 'var(--color-success)' }}>
+                  {t('comparePdfs.summaryAdded').replace('{count}', String(comparison.totalAdded))}
+                </span>
+                <span style={{ color: 'var(--color-error)' }}>
+                  {t('comparePdfs.summaryRemoved').replace('{count}', String(comparison.totalRemoved))}
+                </span>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  aria-label="Previous page"
+                  aria-label={t('comparePdfs.prevPageAria')}
                   disabled={currentIdx <= 0}
                   onClick={() => {
                     if (currentIdx > 0) setActivePage(visiblePages[currentIdx - 1].pageNumber);
@@ -417,7 +433,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
                   <ChevronLeft size={15} aria-hidden="true" />
                 </button>
                 <select
-                  aria-label="Select page to inspect"
+                  aria-label={t('comparePdfs.selectPageAria')}
                   value={currentPageDiff.pageNumber}
                   onChange={(e) => setActivePage(Number(e.target.value))}
                   className="h-8 rounded-[var(--radius-sm)] border px-2 text-[var(--text-xs)]"
@@ -429,13 +445,16 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
                 >
                   {(visiblePages.length > 0 ? visiblePages : comparison.pages).map((p) => (
                     <option key={p.pageNumber} value={p.pageNumber}>
-                      Page {p.pageNumber} {p.hasChanges ? '(changed)' : '(same)'}
+                      {t(p.hasChanges ? 'comparePdfs.pageOptionChanged' : 'comparePdfs.pageOptionSame').replace(
+                        '{page}',
+                        String(p.pageNumber)
+                      )}
                     </option>
                   ))}
                 </select>
                 <button
                   type="button"
-                  aria-label="Next page"
+                  aria-label={t('comparePdfs.nextPageAria')}
                   disabled={currentIdx < 0 || currentIdx >= visiblePages.length - 1}
                   onClick={() => {
                     if (currentIdx >= 0 && currentIdx < visiblePages.length - 1) {
@@ -453,8 +472,16 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
             {/* Side-by-side page preview */}
             <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2">
               {[
-                { label: `PDF A · Page ${currentPageDiff.pageNumber}`, url: leftPreviewUrl, exists: currentPageDiff.hasLeftPage },
-                { label: `PDF B · Page ${currentPageDiff.pageNumber}`, url: rightPreviewUrl, exists: currentPageDiff.hasRightPage },
+                {
+                  label: t('comparePdfs.paneALabel').replace('{page}', String(currentPageDiff.pageNumber)),
+                  url: leftPreviewUrl,
+                  exists: currentPageDiff.hasLeftPage,
+                },
+                {
+                  label: t('comparePdfs.paneBLabel').replace('{page}', String(currentPageDiff.pageNumber)),
+                  url: rightPreviewUrl,
+                  exists: currentPageDiff.hasRightPage,
+                },
               ].map((pane) => (
                 <div
                   key={pane.label}
@@ -473,7 +500,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
                   >
                     {!pane.exists ? (
                       <span className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                        No page {currentPageDiff.pageNumber} in this PDF
+                        {t('comparePdfs.missingPage').replace('{page}', String(currentPageDiff.pageNumber))}
                       </span>
                     ) : pane.url ? (
                       <img
@@ -483,7 +510,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
                       />
                     ) : (
                       <span className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                        {previewBusy ? 'Rendering page…' : 'Preview unavailable'}
+                        {previewBusy ? t('comparePdfs.renderingPage') : t('comparePdfs.previewUnavailable')}
                       </span>
                     )}
                   </div>
@@ -504,7 +531,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
                 style={{ borderColor: 'var(--color-border)', color: 'var(--color-text-muted)' }}
               >
                 <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
-                  Text diff — Page {currentPageDiff.pageNumber}
+                  {t('comparePdfs.diffHeading').replace('{page}', String(currentPageDiff.pageNumber))}
                 </span>
                 <span className="tabular-nums">
                   +{currentPageDiff.diff.added} / −{currentPageDiff.diff.removed}
@@ -513,7 +540,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
 
               {!currentPageDiff.hasChanges ? (
                 <p className="p-[var(--space-4)] text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  No text differences found on page {currentPageDiff.pageNumber}.
+                  {t('comparePdfs.noDiff').replace('{page}', String(currentPageDiff.pageNumber))}
                 </p>
               ) : (
                 <div className="max-h-[420px] overflow-auto font-mono text-[12px] leading-relaxed">
@@ -554,7 +581,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
           </div>
         ) : undefined
       }
-      privacyNote="Both PDFs are parsed and rendered strictly in your browser memory using pdf.js and the local diff helper. Nothing is uploaded anywhere."
+      privacyNote={t('comparePdfs.privacyNote')}
     />
   );
 }

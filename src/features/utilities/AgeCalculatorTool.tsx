@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, XCircle } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 
 export interface AgeCalculatorToolProps {
   onBack: () => void;
@@ -102,6 +103,7 @@ export function calculateAge(dob: CalendarDate, asOn: CalendarDate): AgeResult |
 }
 
 export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
+  const { t } = useI18n();
   const [dobInput, setDobInput] = useState('');
   const [asOnInput, setAsOnInput] = useState(() => getTodayIso());
   const [minAgeInput, setMinAgeInput] = useState('');
@@ -112,13 +114,13 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
 
   const error = useMemo(() => {
     if (!dobInput || !asOnInput) return null;
-    if (!dobDate) return 'Please enter a valid date of birth.';
-    if (!asOnDate) return 'Please enter a valid “Age as on” date.';
+    if (!dobDate) return t('ageCalc.error.invalidDob');
+    if (!asOnDate) return t('ageCalc.error.invalidAsOn');
     if (toUtcDays(asOnDate) < toUtcDays(dobDate)) {
-      return '“Age as on” date must be on or after the date of birth.';
+      return t('ageCalc.error.asOnBeforeDob');
     }
     return null;
-  }, [dobInput, asOnInput, dobDate, asOnDate]);
+  }, [dobInput, asOnInput, dobDate, asOnDate, t]);
 
   const result = useMemo(() => {
     if (!dobDate || !asOnDate || error) return null;
@@ -136,13 +138,13 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
     ) {
       return {
         status: 'invalid' as const,
-        message: 'Enter valid non-negative years for minimum and maximum age.',
+        message: t('ageCalc.eligibility.invalidYears'),
       };
     }
     if (minVal !== null && maxVal !== null && minVal > maxVal) {
       return {
         status: 'invalid' as const,
-        message: 'Minimum age cannot be greater than maximum age.',
+        message: t('ageCalc.eligibility.minGreaterThanMax'),
       };
     }
 
@@ -155,20 +157,20 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
     if (belowMin) {
       return {
         status: 'fail' as const,
-        message: `Below minimum age (${minVal} years).`,
+        message: t('ageCalc.eligibility.belowMin').replace('{years}', String(minVal)),
       };
     }
     if (aboveMax) {
       return {
         status: 'fail' as const,
-        message: `Above maximum age (${maxVal} years).`,
+        message: t('ageCalc.eligibility.aboveMax').replace('{years}', String(maxVal)),
       };
     }
     return {
       status: 'pass' as const,
-      message: 'Meets the entered age limit.',
+      message: t('ageCalc.eligibility.pass'),
     };
-  }, [result, minAgeInput, maxAgeInput]);
+  }, [result, minAgeInput, maxAgeInput, t]);
 
   const handleReset = () => {
     setDobInput('');
@@ -179,10 +181,10 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
 
   return (
     <ToolLayout
-      title="Age Calculator"
-      description="Calculate exact age in years, months, and days on any cutoff date, with optional minimum and maximum age checks for exam or job forms."
+      title={t('ageCalc.title')}
+      description={t('ageCalc.description')}
       onBack={onBack}
-      backLabel="More Tools"
+      backLabel={t('nav.more')}
       onReset={dobInput || minAgeInput || maxAgeInput ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
@@ -200,7 +202,7 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
                 className="block text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Date of birth
+                {t('ageCalc.dobLabel')}
               </label>
               <input
                 id="age-dob"
@@ -224,7 +226,7 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
                   className="block text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Age as on
+                  {t('ageCalc.asOnLabel')}
                 </label>
                 <button
                   type="button"
@@ -232,7 +234,7 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
                   className="text-[var(--text-xs)] font-medium underline underline-offset-2"
                   style={{ color: 'var(--color-accent)' }}
                 >
-                  Today
+                  {t('ageCalc.today')}
                 </button>
               </div>
               <input
@@ -263,7 +265,7 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
               className="text-[var(--text-sm)] font-semibold"
               style={{ color: 'var(--color-text)' }}
             >
-              Optional exam / job age check (in years)
+              {t('ageCalc.eligibilityHeading')}
             </h2>
             <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
               <div className="space-y-1">
@@ -272,7 +274,7 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
                   className="block text-[var(--text-xs)] font-medium"
                   style={{ color: 'var(--color-text-muted)' }}
                 >
-                  Minimum age (years)
+                  {t('ageCalc.minAgeLabel')}
                 </label>
                 <input
                   id="age-min"
@@ -283,7 +285,7 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
                   inputMode="numeric"
                   value={minAgeInput}
                   onChange={(e) => setMinAgeInput(e.target.value)}
-                  placeholder="e.g. 18"
+                  placeholder={t('ageCalc.minAgePlaceholder')}
                   className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)] tabular-nums"
                   style={{
                     backgroundColor: 'var(--color-bg)',
@@ -298,7 +300,7 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
                   className="block text-[var(--text-xs)] font-medium"
                   style={{ color: 'var(--color-text-muted)' }}
                 >
-                  Maximum age (years)
+                  {t('ageCalc.maxAgeLabel')}
                 </label>
                 <input
                   id="age-max"
@@ -309,7 +311,7 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
                   inputMode="numeric"
                   value={maxAgeInput}
                   onChange={(e) => setMaxAgeInput(e.target.value)}
-                  placeholder="e.g. 30"
+                  placeholder={t('ageCalc.maxAgePlaceholder')}
                   className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)] tabular-nums"
                   style={{
                     backgroundColor: 'var(--color-bg)',
@@ -347,9 +349,9 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
             >
               <div className="grid grid-cols-3 gap-[var(--space-3)] text-center">
                 {[
-                  { label: 'Years', value: result.years },
-                  { label: 'Months', value: result.months },
-                  { label: 'Days', value: result.days },
+                  { label: t('ageCalc.result.years'), value: result.years },
+                  { label: t('ageCalc.result.months'), value: result.months },
+                  { label: t('ageCalc.result.days'), value: result.days },
                 ].map((item) => (
                   <div
                     key={item.label}
@@ -379,11 +381,20 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
                 className="flex flex-wrap gap-x-5 gap-y-1 text-[var(--text-xs)] tabular-nums"
                 style={{ color: 'var(--color-text-muted)' }}
               >
-                <span>Total months: {result.totalMonths.toLocaleString()}</span>
                 <span>
-                  Total weeks: {result.totalWeeks.toLocaleString()} weeks, {result.remainingDaysAfterWeeks} day{result.remainingDaysAfterWeeks === 1 ? '' : 's'}
+                  {t('ageCalc.totalMonths').replace('{count}', result.totalMonths.toLocaleString())}
                 </span>
-                <span>Total days: {result.totalDays.toLocaleString()}</span>
+                <span>
+                  {(result.remainingDaysAfterWeeks === 1
+                    ? t('ageCalc.totalWeeksOne')
+                    : t('ageCalc.totalWeeksMany')
+                  )
+                    .replace('{weeks}', result.totalWeeks.toLocaleString())
+                    .replace('{days}', String(result.remainingDaysAfterWeeks))}
+                </span>
+                <span>
+                  {t('ageCalc.totalDays').replace('{count}', result.totalDays.toLocaleString())}
+                </span>
               </div>
 
               {result.isLeapDayBirth && (
@@ -395,7 +406,7 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
                     color: 'var(--color-text-muted)',
                   }}
                 >
-                  Leap-year date of birth (29 February) detected. Month and day differences use exact calendar days for each month and year.
+                  {t('ageCalc.leapDayNotice')}
                 </p>
               )}
 
@@ -449,7 +460,7 @@ export function AgeCalculatorTool({ onBack }: AgeCalculatorToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              <strong>Always check the official notification.</strong> Rules for cutoff dates, leap-day birthdays, and category age relaxations vary by exam or employer.
+              <strong>{t('ageCalc.disclaimerTitle')}</strong> {t('ageCalc.disclaimerBody')}
             </p>
           </div>
         </div>

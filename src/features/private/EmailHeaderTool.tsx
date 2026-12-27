@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n, type TranslationKey } from '../../i18n';
 import {
   SAMPLE_EMAIL_HEADERS,
   analyzeEmailHeaders,
@@ -32,7 +33,11 @@ function getAuthBadgeColors(result: string): { bg: string; color: string } {
   return { bg: 'var(--color-surface)', color: 'var(--color-text-muted)' };
 }
 
-function renderMechanismCard(label: string, items: AuthMechanismResult[]) {
+function renderMechanismCard(
+  label: string,
+  items: AuthMechanismResult[],
+  t: (key: TranslationKey) => string
+) {
   const primary = items[0] ?? null;
   const colors = primary ? getAuthBadgeColors(primary.result) : getAuthBadgeColors('none');
 
@@ -52,13 +57,13 @@ function renderMechanismCard(label: string, items: AuthMechanismResult[]) {
           className="rounded-[var(--radius-sm)] px-2 py-0.5 font-mono text-[var(--text-xs)] font-semibold uppercase"
           style={{ backgroundColor: colors.bg, color: colors.color }}
         >
-          {primary ? primary.result : 'not found'}
+          {primary ? primary.result : t('emailHeader.authNotFound')}
         </span>
       </div>
 
       {items.length === 0 ? (
         <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-          No recorded {label} entry in Authentication-Results.
+          {t('emailHeader.authNoEntry').replace('{label}', label)}
         </p>
       ) : (
         <div className="space-y-1.5">
@@ -67,7 +72,8 @@ function renderMechanismCard(label: string, items: AuthMechanismResult[]) {
             return (
               <div key={`${item.mechanism}-${idx}`} className="space-y-0.5 text-[var(--text-xs)]">
                 <p style={{ color: 'var(--color-text-muted)' }}>
-                  Recorded by <strong style={{ color: 'var(--color-text)' }}>{item.authServId}</strong>
+                  {t('emailHeader.authRecordedBy')}{' '}
+                  <strong style={{ color: 'var(--color-text)' }}>{item.authServId}</strong>
                   {items.length > 1 && (
                     <span
                       className="ml-1.5 rounded px-1.5 py-0.5 font-mono font-medium uppercase"
@@ -92,6 +98,7 @@ function renderMechanismCard(label: string, items: AuthMechanismResult[]) {
 }
 
 export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
+  const { t } = useI18n();
   const [rawInput, setRawInput] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
@@ -116,7 +123,7 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
       const text = await slice.text();
       setRawInput(text);
     } catch {
-      setFileError('Could not read that .eml file.');
+      setFileError(t('emailHeader.error.readEml'));
     }
   };
 
@@ -128,12 +135,12 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
 
   return (
     <ToolLayout
-      title="Email Header Analyzer"
-      description="Paste email headers or open a .eml file locally to inspect Received hops in order, sender fields, and recorded SPF/DKIM/DMARC results."
+      title={t('emailHeader.title')}
+      description={t('emailHeader.description')}
       onBack={onBack}
-      backLabel="Privacy Tools"
+      backLabel={t('private.backLabel')}
       onReset={rawInput || files.length > 0 ? handleReset : undefined}
-      privacyNote="Parsed strictly inside your browser memory with zero network or DNS calls. Emails are never uploaded or stored."
+      privacyNote={t('emailHeader.privacyNote')}
       dropzone={
         <div className="space-y-[var(--space-4)]">
           {/* Mandatory verification disclaimer */}
@@ -153,11 +160,10 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
               aria-hidden="true"
             />
             <p>
-              <strong>Cannot verify signatures itself.</strong> This tool only displays SPF, DKIM,
-              and DMARC results <em>as recorded</em> inside the{' '}
+              <strong>{t('emailHeader.disclaimerStrong')}</strong>{' '}
+              {t('emailHeader.disclaimerBeforeCode')}{' '}
               <code className="font-mono text-[var(--text-xs)]">Authentication-Results</code>{' '}
-              headers written by mail servers. It performs no DNS or cryptographic verification, and
-              headers added before your trusted mail server can be forged.
+              {t('emailHeader.disclaimerAfterCode')}
             </p>
           </div>
 
@@ -166,8 +172,8 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
             onFilesChange={(f) => void handleFilesChange(f)}
             accept=".eml,.txt,message/rfc822,text/plain"
             multiple={false}
-            label="Open a .eml file (optional)"
-            hint="Only the header block at the top of the file is read locally."
+            label={t('emailHeader.dropzone.choose')}
+            hint={t('emailHeader.dropzone.hint')}
             showFileList={true}
           />
 
@@ -193,7 +199,7 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
                 className="text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Or paste raw email headers
+                {t('emailHeader.pasteLabel')}
               </label>
               <div className="flex items-center gap-2">
                 <button
@@ -210,7 +216,7 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
                     color: 'var(--color-text)',
                   }}
                 >
-                  Load sample headers
+                  {t('emailHeader.loadSample')}
                 </button>
                 {rawInput && (
                   <button
@@ -224,7 +230,7 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
                     }}
                   >
                     <Trash2 size={13} aria-hidden="true" />
-                    <span>Clear</span>
+                    <span>{t('emailHeader.clear')}</span>
                   </button>
                 )}
               </div>
@@ -239,7 +245,7 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
                 setRawInput(e.target.value);
               }}
               spellCheck={false}
-              placeholder="Paste full email headers here (Received:, From:, Authentication-Results: …)"
+              placeholder={t('emailHeader.placeholder')}
               className="w-full resize-y rounded-[var(--radius-md)] border p-[var(--space-3)] font-mono text-[var(--text-xs)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: 'var(--color-surface)',
@@ -255,15 +261,17 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
         analysis ? (
           analysis.headers.length === 0 ? (
             <p className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
-              No valid RFC 5322 headers found. Paste lines like{' '}
-              <code className="font-mono">From: sender@example.com</code> or open a <code className="font-mono">.eml</code> file.
+              {t('emailHeader.noHeadersBefore')}{' '}
+              <code className="font-mono">From: sender@example.com</code>{' '}
+              {t('emailHeader.noHeadersMid')} <code className="font-mono">.eml</code>{' '}
+              {t('emailHeader.noHeadersAfter')}
             </p>
           ) : (
             <div className="space-y-[var(--space-6)]">
               {/* Sender & routing identity */}
               <section className="space-y-[var(--space-3)]" aria-labelledby="identity-heading">
                 <h2 id="identity-heading" className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                  Sender &amp; routing fields
+                  {t('emailHeader.senderHeading')}
                 </h2>
 
                 <dl
@@ -312,8 +320,12 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
                   >
                     <AlertTriangle size={14} className="mt-0.5 shrink-0" style={{ color: 'var(--color-warning)' }} aria-hidden="true" />
                     <span>
-                      <strong>Heads up:</strong> The <code className="font-mono">Reply-To</code> domain differs from the{' '}
-                      <code className="font-mono">From</code> domain. Verify before replying.
+                      <strong>{t('emailHeader.replyToWarningPrefix')}</strong>{' '}
+                      {t('emailHeader.replyToWarningBeforeReplyTo')}{' '}
+                      <code className="font-mono">Reply-To</code>{' '}
+                      {t('emailHeader.replyToWarningBeforeFrom')}{' '}
+                      <code className="font-mono">From</code>{' '}
+                      {t('emailHeader.replyToWarningAfterFrom')}
                     </span>
                   </div>
                 )}
@@ -323,17 +335,17 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
               <section className="space-y-[var(--space-3)]" aria-labelledby="auth-heading">
                 <div>
                   <h2 id="auth-heading" className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                    SPF / DKIM / DMARC (as recorded in Authentication-Results)
+                    {t('emailHeader.authHeading')}
                   </h2>
                   <p className="mt-0.5 text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                    Reported by receiving mail server headers only — not independently verified by this tool.
+                    {t('emailHeader.authSubheading')}
                   </p>
                 </div>
 
                 <div className="grid gap-[var(--space-3)] sm:grid-cols-3">
-                  {renderMechanismCard('SPF', analysis.spfSummary)}
-                  {renderMechanismCard('DKIM', analysis.dkimSummary)}
-                  {renderMechanismCard('DMARC', analysis.dmarcSummary)}
+                  {renderMechanismCard('SPF', analysis.spfSummary, t)}
+                  {renderMechanismCard('DKIM', analysis.dkimSummary, t)}
+                  {renderMechanismCard('DMARC', analysis.dmarcSummary, t)}
                 </div>
               </section>
 
@@ -341,16 +353,17 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
               <section className="space-y-[var(--space-3)]" aria-labelledby="hops-heading">
                 <div>
                   <h2 id="hops-heading" className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                    Received hops ({analysis.receivedHops.length}, oldest → newest)
+                    {t('emailHeader.hopsHeading').replace('{count}', String(analysis.receivedHops.length))}
                   </h2>
                   <p className="mt-0.5 text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                    Hop 1 is the earliest recorded server; the last hop is closest to the inbox.
+                    {t('emailHeader.hopsSubheading')}
                   </p>
                 </div>
 
                 {analysis.receivedHops.length === 0 ? (
                   <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                    No <code className="font-mono">Received</code> headers found.
+                    {t('emailHeader.noReceivedBefore')} <code className="font-mono">Received</code>{' '}
+                    {t('emailHeader.noReceivedAfter')}
                   </p>
                 ) : (
                   <ol className="space-y-[var(--space-2)]">
@@ -365,7 +378,7 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
-                            Hop {hop.hopNumber}
+                            {t('emailHeader.hopLabel').replace('{num}', String(hop.hopNumber))}
                           </span>
                           <div className="flex flex-wrap items-center gap-2">
                             {hop.withProtocol && (
@@ -393,21 +406,23 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
                                       : 'var(--color-accent)',
                                 }}
                               >
-                                {hop.delayLabel}
+                                {hop.delaySeconds !== null && hop.delaySeconds < 0
+                                  ? `${hop.delaySeconds}s (${t('emailHeader.clockSkew')})`
+                                  : hop.delayLabel}
                               </span>
                             )}
                           </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-1.5 font-mono" style={{ color: 'var(--color-text)' }}>
-                          <span className="break-all">{hop.from ?? '(no from)'}</span>
+                          <span className="break-all">{hop.from ?? t('emailHeader.noFrom')}</span>
                           <ArrowRight size={12} className="shrink-0" style={{ color: 'var(--color-text-muted)' }} aria-hidden="true" />
-                          <span className="break-all">{hop.by ?? '(no by)'}</span>
+                          <span className="break-all">{hop.by ?? t('emailHeader.noBy')}</span>
                         </div>
 
                         {hop.ips.length > 0 && (
                           <p className="font-mono" style={{ color: 'var(--color-text-muted)' }}>
-                            IPs: {hop.ips.join(', ')}
+                            {t('emailHeader.ipsLabel').replace('{ips}', hop.ips.join(', '))}
                           </p>
                         )}
 
@@ -425,7 +440,7 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
 
                         <details className="pt-1">
                           <summary className="cursor-pointer select-none" style={{ color: 'var(--color-accent)' }}>
-                            Raw Received line
+                            {t('emailHeader.rawReceivedSummary')}
                           </summary>
                           <p className="mt-1 break-all font-mono" style={{ color: 'var(--color-text-muted)' }}>
                             {hop.raw}
@@ -446,7 +461,7 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
                 }}
               >
                 <summary className="cursor-pointer font-semibold" style={{ color: 'var(--color-text)' }}>
-                  All parsed headers ({analysis.headers.length})
+                  {t('emailHeader.allHeadersSummary').replace('{count}', String(analysis.headers.length))}
                 </summary>
                 <dl className="mt-3 space-y-2">
                   {analysis.headers.map((h, i) => (

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { Move, RotateCcw } from 'lucide-react';
+import { useI18n } from '../../../i18n';
 import {
   computeCoverCropRectPx,
   type PassportCropState,
@@ -32,6 +33,7 @@ export function PassportCropper({
   onCropChange,
   onResetCrop,
 }: PassportCropperProps) {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dragRef = useRef<DragState | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -144,7 +146,7 @@ export function PassportCropper({
     <div className="space-y-[var(--space-3)]">
       <div className="flex items-center justify-between gap-[var(--space-2)]">
         <p className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-          1. Frame &amp; position your photo
+          {t('passportSheet.crop.heading')}
         </p>
         <button
           type="button"
@@ -158,7 +160,7 @@ export function PassportCropper({
           }}
         >
           <RotateCcw size={13} aria-hidden="true" />
-          <span>Reset frame</span>
+          <span>{t('passportSheet.crop.reset')}</span>
         </button>
       </div>
 
@@ -175,7 +177,7 @@ export function PassportCropper({
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
-          aria-label="Drag to reposition your photo inside the passport frame"
+          aria-label={t('passportSheet.crop.canvasAria')}
           className={`touch-none select-none rounded-[var(--radius-sm)] border shadow-sm ${
             isDragging ? 'cursor-grabbing' : 'cursor-grab'
           }`}
@@ -189,13 +191,17 @@ export function PassportCropper({
 
         <div className="flex items-center gap-1.5 text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
           <Move size={13} aria-hidden="true" />
-          <span>Drag to center face inside the dashed guide ({frameWidthMm} × {frameHeightMm} mm)</span>
+          <span>
+            {t('passportSheet.crop.hint')
+              .replace('{w}', String(frameWidthMm))
+              .replace('{h}', String(frameHeightMm))}
+          </span>
         </div>
 
         <label className="w-full max-w-[280px] space-y-1.5">
           <div className="flex items-center justify-between text-[var(--text-xs)]">
             <span className="font-medium" style={{ color: 'var(--color-text)' }}>
-              Zoom
+              {t('passportSheet.crop.zoom')}
             </span>
             <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
               {crop.zoom.toFixed(2)}×

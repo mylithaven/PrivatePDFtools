@@ -1,3 +1,4 @@
+import { t } from '../i18n/runtime';
 import { ToolkitError, normalizeError } from '../lib/errors';
 import { getBaseName } from '../lib/fileNames';
 import {
@@ -317,11 +318,16 @@ export async function cropPdfPages(
 
       if (i % 10 === 0 || i === targetPages.length - 1) {
         const pct = 45 + Math.round(((i + 1) / targetPages.length) * 42);
-        onProgress?.(pct, `Cropping page ${i + 1} of ${targetPages.length}…`);
+        onProgress?.(
+          pct,
+          t('cropPdf.statusCroppingPage')
+            .replace('{done}', String(i + 1))
+            .replace('{total}', String(targetPages.length))
+        );
       }
     }
 
-    onProgress?.(92, 'Saving cropped PDF…');
+    onProgress?.(92, t('cropPdf.statusSaving'));
     const saved = await doc.save();
     const cleanedName = (options.outputFilename ?? '').trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '');
     const outputName = cleanedName
@@ -330,7 +336,13 @@ export async function cropPdfPages(
         : `${cleanedName}.pdf`
       : `${getBaseName(file.name, { extension: '.pdf', sanitize: true, fallback: 'document' })}-cropped.pdf`;
 
-    onProgress?.(100, `Cropped ${targetPages.length} page${targetPages.length === 1 ? '' : 's'}`);
+    onProgress?.(
+      100,
+      t(targetPages.length === 1 ? 'cropPdf.statusCroppedOne' : 'cropPdf.statusCroppedMany').replace(
+        '{count}',
+        String(targetPages.length)
+      )
+    );
     return {
       name: outputName,
       blob: new Blob([saved.slice().buffer], { type: 'application/pdf' }),

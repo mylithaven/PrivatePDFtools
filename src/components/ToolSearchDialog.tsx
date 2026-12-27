@@ -1,7 +1,9 @@
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { ChevronRight, Search, X } from 'lucide-react';
 import { localizePath, useI18n } from '../i18n';
-import { POPULAR_SEARCH_EXAMPLES, getPopularTools, searchSite } from '../lib';
+import { getPopularSearchExamples, getPopularTools, searchSite } from '../lib';
+import { getLocalizedToolSummary } from '../lib/hubSeo';
+import { getToolBadge } from '../lib/toolSearchHelpers';
 import { isModifiedLinkClick } from '../routes';
 import { HighlightedText } from './HighlightedText';
 
@@ -12,12 +14,13 @@ export interface ToolSearchDialogProps {
 }
 
 export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialogProps) {
-  const { locale } = useI18n();
+  const { locale, t } = useI18n();
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const results = searchSite(query);
+  const results = searchSite(query, locale);
   const popularTools = getPopularTools();
+  const searchExamples = getPopularSearchExamples(locale);
 
   useEffect(() => {
     if (!open) {
@@ -79,7 +82,7 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Search site"
+      aria-label={t('search.dialogAriaLabel')}
       className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-[var(--space-4)] pt-14 md:pt-20"
       onClick={onClose}
     >
@@ -103,7 +106,7 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
             aria-hidden="true"
           />
           <label htmlFor="global-tool-search" className="sr-only">
-            Search all tools, guides, and pages
+            {t('search.dialogInputLabel')}
           </label>
           <input
             id="global-tool-search"
@@ -112,7 +115,7 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="Search tools, guides, or tasks (e.g. 50 KB, rotate, privacy)…"
+            placeholder={t('search.dialogPlaceholder')}
             className="min-h-[42px] w-full bg-transparent text-[var(--text-sm)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
             style={{ color: 'var(--color-text)' }}
           />
@@ -120,7 +123,7 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
             <button
               type="button"
               onClick={() => setQuery('')}
-              aria-label="Clear search"
+              aria-label={t('search.clear')}
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
             >
@@ -130,7 +133,7 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close search"
+            aria-label={t('search.close')}
             className="min-h-[36px] shrink-0 rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -155,9 +158,9 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
               className="mr-1 text-[var(--text-xs)]"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              Try:
+              {t('search.tryLabel')}
             </span>
-            {POPULAR_SEARCH_EXAMPLES.map((example) => (
+            {searchExamples.map((example) => (
               <button
                 key={example}
                 type="button"
@@ -184,61 +187,51 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
                   className="font-medium"
                   style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                 >
-                  No exact match for “{query.trim()}”
+                  {t('search.noMatch').replace('{query}', query.trim())}
                 </p>
                 <p
                   className="mt-0.5"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                 >
-                  Here are 6 popular tools you can open instead:
+                  {t('search.popularFallbackHint')}
                 </p>
               </div>
               <ul className="space-y-1">
-                {popularTools.map((tool) => (
-                  <li key={tool.path}>
-                    <a
-                      href={localizePath(tool.path, locale)}
-                      onClick={(e) => handleLinkClick(e, tool.path)}
-                      className="flex min-h-[52px] items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] transition-colors duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
-                      style={{
-                        backgroundColor: 'var(--color-bg)',
-                        outlineColor: 'var(--color-accent)',
-                      }}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-baseline gap-2">
-                          <span
-                            className="font-medium"
-                            style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+                {popularTools.map((tool) => {
+                  const summary = getLocalizedToolSummary(tool, locale);
+                  return (
+                    <li key={tool.path}>
+                      <a
+                        href={localizePath(tool.path, locale)}
+                        onClick={(e) => handleLinkClick(e, tool.path)}
+                        className="flex min-h-[52px] items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] transition-colors duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2"
+                        style={{
+                          backgroundColor: 'var(--color-bg)',
+                          outlineColor: 'var(--color-accent)',
+                        }}
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-baseline gap-2">
+                            <span
+                              className="font-medium"
+                              style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+                            >
+                              {summary.title}
+                            </span>
+                            <span
+                              className="shrink-0 text-[var(--text-xs)]"
+                              style={{ color: 'var(--color-text-muted)' }}
+                            >
+                              {getToolBadge(tool, locale)}
+                            </span>
+                          </div>
+                          <p
+                            className="truncate"
+                            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                           >
-                            {tool.title}
-                          </span>
-                          <span
-                            className="shrink-0 text-[var(--text-xs)]"
-                            style={{ color: 'var(--color-text-muted)' }}
-                          >
-                            {tool.path.startsWith('/convert/')
-                              ? 'Convert'
-                              : tool.category === 'pdf'
-                                ? 'PDF'
-                                : tool.category === 'qr'
-                                  ? 'QR Tools'
-                                  : tool.category === 'utilities'
-                                    ? 'More Tools'
-                                    : tool.category === 'developer'
-                                      ? 'Developer Tools'
-                                      : tool.category === 'private'
-                                        ? 'Privacy Tools'
-                                        : 'Image'}
-                          </span>
+                            {summary.description}
+                          </p>
                         </div>
-                        <p
-                          className="truncate"
-                          style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                        >
-                          {tool.description}
-                        </p>
-                      </div>
                       <ChevronRight
                         size={16}
                         strokeWidth={1.75}
@@ -248,7 +241,8 @@ export function ToolSearchDialog({ open, onClose, onNavigate }: ToolSearchDialog
                       />
                     </a>
                   </li>
-                ))}
+                  );
+                })}
               </ul>
             </div>
           ) : (

@@ -1,67 +1,48 @@
-# Homepage Layout & Whitespace Audit
+# Homepage Layout & Whitespace Re-Audit
 
-**Reviewed Files**: `src/components/HomePage.tsx`, `src/components/ToolGroupList.tsx`, `src/styles/tokens.css`  
-**Status**: Read-only audit (no code changes made)
+**Reviewed Files:** `src/components/HomePage.tsx`, `src/components/ToolGroupList.tsx`, `src/components/Navbar.tsx`, `src/components/SiteFooter.tsx`, `src/styles/tokens.css`, `src/routeMeta/*`  
+**Status:** Fixes applied for all 4 main layout/whitespace findings (minor optional polish items remain listed below)
 
 ## Summary
 
-Most of the blank space on the homepage comes from four layout patterns stacking together: ragged 3-column subgroup rows with 14 empty card slots, three full-width narrative boxes with dead right margins, tall vertical padding around a sparse hero column, and a narrow `1120px` container that omits 3 tool categories (15 tools).
+All four remaining whitespace and alignment issues on `/` have been fixed without adding dependencies, fonts, JS, or changing any hub-page grouping or copy:
+1. Widened `--container-max` in `src/styles/tokens.css` from `1120px` to **`1280px`**, added `md:grid-cols-3` for **3-column tablet grids** (`768px–1279px`) and `xl:grid-cols-4` (`1280px+`) on hub pages, and paired the 6 curated homepage sections side-by-side **only on `xl` (`1280px+`) desktop** (`PDF Tools 8 + Image Tools 8`, `Convert 4 + QR Tools 4`, `Privacy Tools 4 + More Tools 4` — **32 curated cards total, 2 + 2 = 4 cards wide, 0 empty slots on desktop**). On mobile (`< 768px`) and tablet (`768px–1279px`), sections stay stacked (with 3 columns per section on tablet).
+2. Balanced the **merged 2-column privacy card** by switching the 4 risk bullets to a `sm:grid-cols-2` grid and using `justify-start` on both columns so `"Read more"` sits directly beneath its text.
+3. Replaced the full-width **`Home intro` bordered card** with a clean borderless **12-column editorial band** (`lg:col-span-4` heading / `lg:col-span-8` prose) and tightened vertical rhythm to `py-[var(--space-6)]`.
+4. Balanced the **7-tile category strip** at every breakpoint (`grid-cols-2 sm:grid-cols-12 lg:grid-cols-7` with full-width 7th tile on mobile and `4 + 3` full-width rows on tablet).
 
-## 1. Empty Slots in the 3-Column Tool Grids (Biggest Cause)
+---
 
-In `src/components/ToolGroupList.tsx` (line 55), every subgroup starts a separate `grid-cols-1 sm:grid-cols-2 lg:grid-cols-3` grid with `space-y-[var(--space-6)]` between groups. Across 11 subgroups and 49 visible tool cards, that creates **14 empty card slots** on desktop:
+## Status of All Audit Items
 
-| Section | Subgroup | Tools | Empty Slots (3-col) | Empty % on Last Row |
-|---|---|---:|---:|---:|
-| PDF | Organize | 7 | 2 | 67% |
-| PDF | Edit | 4 | 2 | 67% |
-| PDF | Secure | 6 | 0 | 0% |
-| PDF | Optimize | 1 | 2 | 67% |
-| Convert | To PDF | 4 | 2 | 67% |
-| Convert | From PDF | 6 | 0 | 0% |
-| Image | Compress & Resize | 2 | 1 | 33% |
-| Image | Convert | 4 | 2 | 67% |
-| Image | Edit | 7 | 2 | 67% |
-| Image | Privacy | 2 | 1 | 33% |
-| QR | QR Tools | 6 | 0 | 0% |
+| Item | Status | Notes |
+|---|---|---|
+| Hero padding & sparse left column | **Done** | `py-[var(--space-6)] md:py-[var(--space-8)]`, `lg:col-span-6` / `lg:col-span-6`, `lg:items-center`, compact 2-col Quick Start grid with `32×32` icons. |
+| Quick Start tool titles | **Done** | Every tile shows `t(item.labelKey)` + `t(item.hintKey)`. |
+| 7-tile category strip & orphan slots | **Done** | Zero orphan slots: mobile `2+2+2+full`, tablet `4+3` full-width rows, desktop single 7-tile row. |
+| Curated public tools + desktop pairing on `/` | **Done** | `/` renders **32** curated tools across 3 `xl` (`1280px+`) desktop pairs (`PDF 8 + Image 8`, `Convert 4 + QR 4`, `Privacy 4 + More 4`), keeps full hub counts + `View all`, omits Developer Tools cards, and keeps mobile/tablet stacked. Reference mockup: `docs/images/desktop-side-by-side-sections.jpg`. |
+| Tool card visual anchors & group counts | **Done** | `ToolGroupList.tsx` renders `32×32` soft-accent per-tool icons (`toolIcons.ts`) and `· N` counts beside group headings on hubs (and beside section headings on `/`). |
+| 3-col tablet & 4-col desktop grids | **Done** | Hub pages use `grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4`; `/` pairs two `pairedOnDesktop` sections on `xl:grid-cols-2` (**3 cols** on `md`/`lg` tablet stacked, **2 + 2 = 4 cols** on `xl` desktop, **0 empty slots**). |
+| Merged privacy card column imbalance | **Done** | Risk bullets laid out in `sm:grid-cols-2`, and both columns use `justify-start` to eliminate the blank gap above `"Read more"`. |
+| `Home intro` dead right margin | **Done** | Borderless 12-col editorial band (`lg:col-span-4` heading, `lg:col-span-8` prose) with `py-[var(--space-6)]`. |
+| Global footer + localized `Privacy Tools` | **Done** | Shared `SiteFooter.tsx` rendered globally via `App.tsx`, using `t('nav.private')`. |
 
-**What to do:**
-- Move desktop grids to **4 columns** (`lg:grid-cols-4`) or a more compact card layout to cut overall vertical height.
-- Merge or remove tiny subgroup breaks — especially **`PDF → Optimize`** (1 lone card: Compress PDF), which can sit inside `Edit` or `Organize`.
-- Alternatively, render each category section as one continuous grid (no subgroup row resets) with compact filter/anchor links if grouping is still wanted.
+---
 
-## 2. Three Full-Width Narrative Boxes with Dead Right Margins
+## Current Empty-Slot Count on `/` (`1280px+` Paired `2 + 2 = 4` Layout)
 
-Below the tool catalog, `src/components/HomePage.tsx` (lines 307–446) stacks three separate `border-t py-[var(--space-8)]` sections (64px vertical padding each), wrapping narrow text inside full-width `1120px` cards:
+| Desktop Pair (`xl` `1280px+`) | Curated Cards on `/` | Full Hub Count | Desktop Rows (`2` cols per side) | Empty Slots (`xl` 4-col) |
+|---|---:|---:|---:|---:|
+| Pair 1: PDF Tools + Image Tools | 8 + 8 | 20 + 16 | 4 | **0** |
+| Pair 2: Convert + QR Tools | 4 + 4 | 14 + 6 | 2 | **0** |
+| Pair 3: Privacy Tools + More Tools | 4 + 4 | 5 + 4 | 2 | **0** |
+| **Total** | **32** | **65** *(+6 on `/developer`)* | **8** | **0** |
 
-- **Home intro** (lines 312–337): `max-w-3xl` inside a full-width card → right ~30% is empty.
-- **Why use private tools?** (lines 348–396): `max-w-3xl` vertical list with a single "Read more" link pushed to the bottom-right → tall empty area above the link.
-- **Privacy explainer** (lines 405–445): `max-w-2xl` text stretched across a full-width bar.
+---
 
-**What to do:**
-- Combine **Home intro** and **Why use private tools?** into a **2-column side-by-side layout** on desktop (removes one full vertical band and fills horizontal width).
-- Tighten vertical rhythm between sections (reduce `py-[var(--space-8)]` and avoid double padding between section borders and padded cards).
-- Convert the **4 risk bullets** into a 2×2 grid inside that card instead of a tall single-column list.
+## Remaining Optional Polish (Not Changed)
 
-## 3. Sparse Left Column & Tall Padding in Hero
-
-In `src/components/HomePage.tsx` (lines 59–176):
-- Desktop hero uses `py-[var(--space-8)] md:py-[var(--space-12)]` (96px top + bottom padding).
-- The left column (`lg:col-span-7`) holds only the `h1`, a short paragraph, and two buttons vertically centered (`justify-center`) against the taller 6-row Quick Start card (`lg:items-stretch`), leaving empty bands above and below the text.
-
-**What to do:**
-- Tighten hero padding (`py-6 md:py-8`).
-- Add an **inline search bar** directly in the hero (instead of keeping search only in the navbar button) and/or a compact **3-item trust strip** (`No uploads` · `Free, no signup` · `English / हिंदी / मराठी`) beneath the buttons so the left column balances the Quick Start card naturally.
-
-## 4. Omitted Categories & Narrow Page Width
-
-- **15 tools are missing from the homepage:** `Privacy Tools` (5), `Utilities` (4), and `Developer Tools` (6) are only linked via the navbar/footer. Adding a balanced **3-column category strip** (one card per hub with tool count and 3–4 quick links) adds useful density and discoverability.
-- **`--container-max: 1120px`** (`src/styles/tokens.css`, line 52) leaves wide outer gutters on 1440px+ screens. Widening to `1280px` gives 4-column tool grids comfortable breathing room without inflating side margins.
-
-## Recommended Order of Changes
-
-1. Flatten/rebalance the ragged tool rows (especially `PDF → Optimize` and the 4- and 7-card groups) and switch desktop grids to 4 columns.
-2. Place **Home intro** and **Why use private tools?** side by side in a 2-column row and tighten stacked section padding.
-3. Add a compact **Privacy Tools / Utilities / Developer Tools** 3-card row.
-4. Reduce hero padding and add an inline search bar + 3-point trust line in the left column.
-5. Optionally widen `--container-max` from `1120px` to `1280px`.
+- ~~**Category strip `aria-label`:** The `<section>` wrapping the 7 tiles still has no `aria-label` (add once a localized key is reviewed for `en`/`hi`/`mr`).~~ *(Done — added `home.categories.ariaLabel` in `en.ts`, `hi.ts`, `mr.ts` and applied it in `HomePage.tsx`.)*
+- **Hero inline search:** Search is currently only reachable via the navbar button (`Navbar.tsx`).
+- **Desktop `Navbar` hover state:** Inactive desktop nav links in `Navbar.tsx` have `transition-colors duration-150` without a `hover:text-[var(--color-text)]` rule.
+- **Browser check:** Test `/` in English, Hindi, and Marathi at `320px`, `640px`, `768px`, `1024px`, and `1440px` in both light and dark modes (especially 2-col Quick Start wrapping and the `4+3` tablet strip). Not tested in a real browser in this session.

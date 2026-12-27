@@ -1,3 +1,5 @@
+import type { TranslationKey } from '../i18n/en';
+import { t } from '../i18n/runtime';
 import { ToolkitError, normalizeError } from '../lib/errors';
 
 const MAGIC_BYTES = new Uint8Array([0x50, 0x54, 0x4c, 0x4f, 0x43, 0x4b, 0x30, 0x31]); // "PTLOCK01"
@@ -35,13 +37,19 @@ export interface UnlockFileResult {
   size: number;
 }
 
+function formatMsg(key: TranslationKey, params?: Record<string, string | number>): string {
+  let msg = t(key);
+  if (!params) return msg;
+  for (const [k, v] of Object.entries(params)) {
+    msg = msg.replace(`{${k}}`, String(v));
+  }
+  return msg;
+}
+
 function getSubtleCrypto(): SubtleCrypto {
   const cryptoObj = globalThis.crypto;
   if (!cryptoObj?.subtle || typeof cryptoObj.getRandomValues !== 'function') {
-    throw new ToolkitError(
-      'UNKNOWN',
-      'Web Crypto (crypto.subtle) is unavailable in this browser context.'
-    );
+    throw new ToolkitError('UNKNOWN', t('lockFile.service.webCryptoUnavailable'));
   }
   return cryptoObj.subtle;
 }
@@ -111,7 +119,7 @@ export async function peekIsLockedFile(file: File): Promise<boolean> {
 export function generateStrongFilePassword(length = 20): string {
   const cryptoObj = globalThis.crypto;
   if (!cryptoObj || typeof cryptoObj.getRandomValues !== 'function') {
-    throw new ToolkitError('UNKNOWN', 'Secure randomness (crypto.getRandomValues) is unavailable.');
+    throw new ToolkitError('UNKNOWN', t('lockFile.service.randomUnavailable'));
   }
   const poolLen = PASSWORD_CHARSET.length;
   const maxUint32 = 0x1_0000_0000;
@@ -162,7 +170,7 @@ export async function encryptFileBytes(
   options?: { iterations?: number }
 ): Promise<Uint8Array> {
   if (!password) {
-    throw new ToolkitError('UNKNOWN', 'Enter a password to lock this file.');
+    throw new ToolkitError('UNKNOWN', t('lockFile.error.missingLockPassword'));
   }
 
   const subtle = getSubtleCrypto();
@@ -183,7 +191,7 @@ export async function encryptFileBytes(
   };
   const metaBytes = new TextEncoder().encode(JSON.stringify(safeMeta));
   if (metaBytes.byteLength > MAX_META_BYTES) {
-    throw new ToolkitError('UNKNOWN', 'Filename metadata is too large to encrypt.');
+    throw new ToolkitError('UNKNOWN', t('lockFile.service.metaTooLarge'));
   }
 
   const payload = new Uint8Array(META_LENGTH_BYTES + metaBytes.byteLength + fileBytes.byteLength);
@@ -214,23 +222,17 @@ export async function decryptFileBytes(
   password: string
 ): Promise<{ bytes: Uint8Array; name: string; type: string }> {
   if (!password) {
-    throw new ToolkitError('UNKNOWN', 'Enter the password to unlock this file.');
+    throw new ToolkitError('UNKNOWN', t('lockFile.error.missingUnlockPassword'));
   }
   if (!isLockedFileHeader(lockedBytes) || lockedBytes.byteLength < HEADER_LENGTH + META_LENGTH_BYTES + 16) {
-    throw new ToolkitError(
-      'INVALID_FILE',
-      'This file is not a valid Private Toolkit locked (.locked) file.'
-    );
+    throw new ToolkitError('INVALID_FILE', t('lockFile.service.notValidLocked'));
   }
 
   const header = lockedBytes.subarray(0, HEADER_LENGTH);
   const headerView = new DataView(header.buffer, header.byteOffset, header.byteLength);
   const iterations = headerView.getUint32(8, false);
   if (iterations < MIN_PBKDF2_ITERATIONS || iterations > MAX_PBKDF2_ITERATIONS) {
-    throw new ToolkitError(
-      'INVALID_FILE',
-      'This locked file has an unsupported or damaged encryption header.'
-    );
+    throw new ToolkitError('INVALID_FILE', t('lockFile.service.damagedHeader'));
   }
 
   const salt = lockedBytes.subarray(12, 28);
@@ -253,25 +255,19 @@ export async function decryptFileBytes(
     );
   } catch (err) {
     if (isMemoryError(err)) {
-      throw new ToolkitError(
-        'FILE_TOO_LARGE',
-        'Your device ran out of memory while unlocking this file. Try again on a computer.'
-      );
+      throw new ToolkitError('FILE_TOO_LARGE', t('lockFile.service.unlockMemory'));
     }
-    throw new ToolkitError(
-      'WRONG_PASSWORD',
-      'Incorrect password, or this locked file has been modified or damaged.'
-    );
+    throw new ToolkitError('WRONG_PASSWORD', t('lockFile.service.wrongFilePassword'));
   }
 
   const plain = new Uint8Array(plainBuf);
   if (plain.byteLength < META_LENGTH_BYTES) {
-    throw new ToolkitError('INVALID_FILE', 'Unlocked payload is damaged.');
+    throw new ToolkitError('INVALID_FILE', t('lockFile.service.damagedPayload'));
   }
 
   const metaLen = new DataView(plain.buffer, plain.byteOffset, plain.byteLength).getUint32(0, false);
   if (metaLen === 0 || metaLen > MAX_META_BYTES || META_LENGTH_BYTES + metaLen > plain.byteLength) {
-    throw new ToolkitError('INVALID_FILE', 'Unlocked file header metadata is damaged.');
+    throw new ToolkitError('INVALID_FILE', t('lockFile.service.damagedMeta'));
   }
 
   let parsedName = 'unlocked-file';
@@ -286,7 +282,7 @@ export async function decryptFileBytes(
       parsedType = parsed.type;
     }
   } catch {
-    throw new ToolkitError('INVALID_FILE', 'Unlocked file metadata could not be read.');
+    throw new ToolkitError('INVALID_FILE', t('lockFile.service.unreadableMeta'));
   }
 
   const contentStart = META_LENGTH_BYTES + metaLen;
@@ -307,15 +303,15 @@ export async function lockAnyFile(
   onProgress?: (progress: number, message: string) => void
 ): Promise<LockFileResult> {
   if (!file || file.size === 0) {
-    throw new ToolkitError('INVALID_FILE', 'This file appears to be empty.');
+    throw new ToolkitError('INVALID_FILE', t('lockFile.service.emptyFile'));
   }
 
   try {
-    onProgress?.(15, 'Reading file into browser memory…');
+    onProgress?.(15, t('lockFile.service.readingFile'));
     const rawBuffer = await file.arrayBuffer();
     const inputBytes = new Uint8Array(rawBuffer);
 
-    onProgress?.(50, 'Deriving 256-bit key & encrypting…');
+    onProgress?.(50, t('lockFile.service.derivingEncryptFile'));
     const lockedBytes = await encryptFileBytes(
       inputBytes,
       {
@@ -325,13 +321,13 @@ export async function lockAnyFile(
       password
     );
 
-    onProgress?.(92, 'Preparing locked file…');
+    onProgress?.(92, t('lockFile.service.preparingLockedFile'));
     const outName = buildLockedFileName(file.name, outputFilename);
     const blob = new Blob([toExactArrayBuffer(lockedBytes)], {
       type: 'application/octet-stream',
     });
 
-    onProgress?.(100, `Locked ${outName}`);
+    onProgress?.(100, formatMsg('lockFile.service.lockedDone', { name: outName }));
     return {
       blob,
       name: outName,
@@ -339,10 +335,7 @@ export async function lockAnyFile(
     };
   } catch (err) {
     if (isMemoryError(err)) {
-      throw new ToolkitError(
-        'FILE_TOO_LARGE',
-        'Your device ran out of memory while locking this file. Try again on a computer or use a smaller file.'
-      );
+      throw new ToolkitError('FILE_TOO_LARGE', t('lockFile.service.lockMemory'));
     }
     throw normalizeError(err);
   }
@@ -354,25 +347,25 @@ export async function unlockAnyFile(
   onProgress?: (progress: number, message: string) => void
 ): Promise<UnlockFileResult> {
   if (!file || file.size === 0) {
-    throw new ToolkitError('INVALID_FILE', 'This file appears to be empty.');
+    throw new ToolkitError('INVALID_FILE', t('lockFile.service.emptyFile'));
   }
 
   try {
-    onProgress?.(15, 'Reading locked file into browser memory…');
+    onProgress?.(15, t('lockFile.service.readingLockedFile'));
     const rawBuffer = await file.arrayBuffer();
     const lockedBytes = new Uint8Array(rawBuffer);
 
-    onProgress?.(50, 'Verifying password & decrypting…');
+    onProgress?.(50, t('lockFile.service.verifyingDecryptFile'));
     const restored = await decryptFileBytes(lockedBytes, password);
 
-    onProgress?.(92, 'Restoring original file…');
+    onProgress?.(92, t('lockFile.service.restoringOriginal'));
     const fallbackName = file.name.replace(/\.locked$/i, '').trim() || 'unlocked-file';
     const finalName = restored.name || sanitizeRestoredFileName(fallbackName, 'unlocked-file');
     const blob = new Blob([toExactArrayBuffer(restored.bytes)], {
       type: restored.type || 'application/octet-stream',
     });
 
-    onProgress?.(100, `Unlocked ${finalName}`);
+    onProgress?.(100, formatMsg('lockFile.service.unlockedDone', { name: finalName }));
     return {
       blob,
       name: finalName,
@@ -381,10 +374,7 @@ export async function unlockAnyFile(
     };
   } catch (err) {
     if (isMemoryError(err)) {
-      throw new ToolkitError(
-        'FILE_TOO_LARGE',
-        'Your device ran out of memory while unlocking this file. Try again on a computer.'
-      );
+      throw new ToolkitError('FILE_TOO_LARGE', t('lockFile.service.unlockMemory'));
     }
     throw normalizeError(err);
   }
@@ -405,10 +395,7 @@ function base64ToBytes(base64: string): Uint8Array {
   try {
     binary = globalThis.atob(base64);
   } catch {
-    throw new ToolkitError(
-      'INVALID_FILE',
-      'This text is not valid encrypted text (Base64 decoding failed).'
-    );
+    throw new ToolkitError('INVALID_FILE', t('lockFile.service.invalidBase64Text'));
   }
   const out = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) {
@@ -436,17 +423,20 @@ export async function encryptTextWithPassphrase(
   options?: { iterations?: number }
 ): Promise<string> {
   if (!plainText) {
-    throw new ToolkitError('UNKNOWN', 'Enter or paste text to encrypt.');
+    throw new ToolkitError('UNKNOWN', t('lockFile.service.enterTextToEncrypt'));
   }
   if (!passphrase) {
-    throw new ToolkitError('UNKNOWN', 'Enter a passphrase to encrypt this text.');
+    throw new ToolkitError('UNKNOWN', t('lockFile.service.enterTextPassphraseEncrypt'));
   }
 
   const iterations = options?.iterations ?? DEFAULT_PBKDF2_ITERATIONS;
   if (!Number.isInteger(iterations) || iterations < MIN_TEXT_PBKDF2_ITERATIONS || iterations > MAX_PBKDF2_ITERATIONS) {
     throw new ToolkitError(
       'UNKNOWN',
-      `PBKDF2 iterations must be between ${MIN_TEXT_PBKDF2_ITERATIONS.toLocaleString('en-US')} and ${MAX_PBKDF2_ITERATIONS.toLocaleString('en-US')}.`
+      formatMsg('lockFile.service.invalidIterations', {
+        min: MIN_TEXT_PBKDF2_ITERATIONS.toLocaleString('en-US'),
+        max: MAX_PBKDF2_ITERATIONS.toLocaleString('en-US'),
+      })
     );
   }
 
@@ -486,28 +476,25 @@ export async function decryptTextWithPassphrase(
   passphrase: string
 ): Promise<string> {
   if (!passphrase) {
-    throw new ToolkitError('UNKNOWN', 'Enter the passphrase to decrypt this text.');
+    throw new ToolkitError('UNKNOWN', t('lockFile.service.enterTextPassphraseDecrypt'));
   }
 
   const trimmed = encoded.trim();
   if (!trimmed.startsWith(TEXT_ENVELOPE_PREFIX)) {
     throw new ToolkitError(
       'INVALID_FILE',
-      `Paste encrypted text starting with ${TEXT_ENVELOPE_PREFIX}`
+      formatMsg('lockFile.service.missingPrefix', { prefix: TEXT_ENVELOPE_PREFIX })
     );
   }
 
   const compactBase64 = trimmed.slice(TEXT_ENVELOPE_PREFIX.length).replace(/\s+/g, '');
   if (!compactBase64) {
-    throw new ToolkitError('INVALID_FILE', 'Encrypted text payload is empty.');
+    throw new ToolkitError('INVALID_FILE', t('lockFile.service.emptyTextPayload'));
   }
 
   const envelope = base64ToBytes(compactBase64);
   if (!isTextHeader(envelope) || envelope.byteLength < TEXT_HEADER_LENGTH + 16) {
-    throw new ToolkitError(
-      'INVALID_FILE',
-      'This text is not a valid Private Toolkit encrypted message.'
-    );
+    throw new ToolkitError('INVALID_FILE', t('lockFile.service.notValidEncryptedText'));
   }
 
   const header = envelope.subarray(0, TEXT_HEADER_LENGTH);
@@ -516,10 +503,7 @@ export async function decryptTextWithPassphrase(
     false
   );
   if (iterations < MIN_TEXT_PBKDF2_ITERATIONS || iterations > MAX_PBKDF2_ITERATIONS) {
-    throw new ToolkitError(
-      'INVALID_FILE',
-      'This encrypted text has an unsupported or damaged encryption header.'
-    );
+    throw new ToolkitError('INVALID_FILE', t('lockFile.service.damagedTextHeader'));
   }
 
   const salt = envelope.subarray(10, 26);
@@ -542,15 +526,9 @@ export async function decryptTextWithPassphrase(
     );
   } catch (err) {
     if (isMemoryError(err)) {
-      throw new ToolkitError(
-        'FILE_TOO_LARGE',
-        'Your device ran out of memory while decrypting this text.'
-      );
+      throw new ToolkitError('FILE_TOO_LARGE', t('lockFile.service.decryptTextMemory'));
     }
-    throw new ToolkitError(
-      'WRONG_PASSWORD',
-      'Incorrect passphrase, or this encrypted text has been modified or truncated.'
-    );
+    throw new ToolkitError('WRONG_PASSWORD', t('lockFile.service.wrongTextPassphrase'));
   }
 
   return new TextDecoder().decode(plainBuf);

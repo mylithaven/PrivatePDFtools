@@ -1,3 +1,7 @@
+import type { TranslationKey } from '../i18n/en';
+import { t } from '../i18n/runtime';
+import type { Locale } from '../i18n/seo';
+
 export type ToolkitErrorCode =
   | 'INVALID_FILE'
   | 'CORRUPTED_PDF'
@@ -7,27 +11,29 @@ export type ToolkitErrorCode =
   | 'UNSUPPORTED_FORMAT'
   | 'UNKNOWN';
 
-const FRIENDLY_MESSAGES: Record<ToolkitErrorCode, string> = {
-  INVALID_FILE: 'This file could not be read. Please choose a valid file and try again.',
-  CORRUPTED_PDF: 'This PDF appears to be damaged or unreadable. Try another copy of the file.',
-  ENCRYPTED_PDF: 'This PDF is password-protected. Enter the password to unlock it.',
-  WRONG_PASSWORD: 'Incorrect password. Please try again.',
-  FILE_TOO_LARGE: 'This file is too large to process safely in your browser. Try a smaller file.',
-  UNSUPPORTED_FORMAT: 'This file format is not supported by this tool.',
-  UNKNOWN: 'Something went wrong while processing your file. Please try again.',
+const ERROR_MESSAGE_KEYS: Record<ToolkitErrorCode, TranslationKey> = {
+  INVALID_FILE: 'error.invalidFile',
+  CORRUPTED_PDF: 'error.corruptedPdf',
+  ENCRYPTED_PDF: 'error.encryptedPdf',
+  WRONG_PASSWORD: 'error.wrongPassword',
+  FILE_TOO_LARGE: 'error.fileTooLarge',
+  UNSUPPORTED_FORMAT: 'error.unsupportedFormat',
+  UNKNOWN: 'error.unknown',
 };
 
 export class ToolkitError extends Error {
   readonly code: ToolkitErrorCode;
   readonly friendlyMessage: string;
+  readonly hasCustomMessage: boolean;
   readonly cause?: unknown;
 
   constructor(code: ToolkitErrorCode, customMessage?: string, cause?: unknown) {
-    const friendlyMessage = customMessage ?? FRIENDLY_MESSAGES[code];
+    const friendlyMessage = customMessage ?? t(ERROR_MESSAGE_KEYS[code]);
     super(friendlyMessage);
     this.name = 'ToolkitError';
     this.code = code;
     this.friendlyMessage = friendlyMessage;
+    this.hasCustomMessage = customMessage !== undefined;
     this.cause = cause;
   }
 }
@@ -112,8 +118,12 @@ export function normalizeError(error: unknown): ToolkitError {
   return new ToolkitError('UNKNOWN', undefined, error);
 }
 
-export function getFriendlyErrorMessage(error: unknown): string {
-  return normalizeError(error).friendlyMessage;
+export function getFriendlyErrorMessage(error: unknown, locale?: Locale): string {
+  const normalized = normalizeError(error);
+  if (normalized.hasCustomMessage) {
+    return normalized.friendlyMessage;
+  }
+  return t(ERROR_MESSAGE_KEYS[normalized.code], locale);
 }
 
 export function isPasswordRequiredError(error: unknown): boolean {

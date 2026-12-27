@@ -1,5 +1,8 @@
-import { GUIDE_META_LIST } from '../guides/meta';
+import { GUIDE_META_LIST, getLocalizedGuideMeta } from '../guides/meta';
 import type { GuideMeta } from '../guides/types';
+import { hiSeo } from '../i18n/hiSeo';
+import { mrSeo } from '../i18n/mrSeo';
+import type { Locale } from '../i18n/seo';
 import {
   STATIC_PAGE_SEO,
   TOOL_ROUTE_META,
@@ -7,13 +10,30 @@ import {
   type StaticPageSeoMeta,
   type ToolRouteMeta,
 } from '../routeMeta';
+import { getHubContent, getLocalizedToolSummary, isHubPath } from './hubSeo';
 import {
-  EVERYDAY_SYNONYMS,
+  expandTokenWithSynonyms,
+  getFuzzyBestDistance,
+  getGuideBadge,
+  getMaxEditDistance,
+  getPageBadge,
+  getTokens,
+  getToolBadge,
+  normalizeText,
+  splitWords,
+  withUnitSpacingVariants,
+} from './toolSearchHelpers';
+import {
   EXTRA_TOOL_KEYWORDS,
-  FILLER_WORDS,
   GUIDE_KEYWORDS,
   STATIC_PAGE_KEYWORDS,
 } from './toolSearchKeywords';
+import {
+  LOCALIZED_EXTRA_TOOL_KEYWORDS,
+  LOCALIZED_GUIDE_PAGE_KEYWORDS,
+  LOCALIZED_STATIC_PAGE_OVERRIDES,
+  POPULAR_SEARCH_EXAMPLES_BY_LOCALE,
+} from './toolSearchLocalizedKeywords';
 
 export type SiteSearchKind = 'tool' | 'guide' | 'page';
 
@@ -29,14 +49,11 @@ export interface SiteSearchResult {
   searchBody: string;
 }
 
-export const POPULAR_SEARCH_EXAMPLES = [
-  'Rotate PDF',
-  '50 KB photo',
-  'Word to PDF',
-  'Sign PDF',
-  'Remove background',
-  'QR code',
-] as const;
+export const POPULAR_SEARCH_EXAMPLES = POPULAR_SEARCH_EXAMPLES_BY_LOCALE.en;
+
+export function getPopularSearchExamples(locale: Locale = 'en'): readonly string[] {
+  return POPULAR_SEARCH_EXAMPLES_BY_LOCALE[locale];
+}
 
 export const POPULAR_TOOL_PATHS = [
   '/pdf/merge',
@@ -72,211 +89,135 @@ export function getPopularTools(
   return picked;
 }
 
-function getToolBadge(tool: ToolRouteMeta): string {
-  if (tool.path.startsWith('/convert/')) return 'Convert';
-  switch (tool.category) {
-    case 'pdf':
-      return 'PDF';
-    case 'image':
-      return 'Image';
-    case 'qr':
-      return 'QR Tools';
-    case 'utilities':
-      return 'More Tools';
-    case 'developer':
-      return 'Developer Tools';
-    case 'private':
-      return 'Privacy Tools';
-  }
-}
-
-function normalizeText(value: string): string {
-  return value.toLowerCase().replace(/[^\p{L}\p{M}\p{N}.+]+/gu, ' ').trim();
-}
-
-function withUnitSpacingVariants(value: string): string {
-  const normalized = normalizeText(value);
-  return normalized.replace(/\b(\d+)\s*(kb|mb|px|dpi)\b/g, '$1$2 $1 $2');
-}
-
-function splitWords(value: string): string[] {
-  return value.split(/[\s./+-]+/).filter(Boolean);
-}
-
-function getTokens(query: string): string[] {
-  const words = normalizeText(query).split(/\s+/).filter(Boolean);
-  const meaningful = words.filter((w, index) => {
-    if (FILLER_WORDS.has(w)) return false;
-    if (w === 'to' && index > 0 && words[index - 1] === 'how') return false;
-    return true;
-  });
-  return meaningful.length > 0 ? meaningful : words;
-}
-
-function getMaxEditDistance(token: string): number {
-  if (token.length >= 7) return 2;
-  if (token.length >= 5) return 1;
-  return 0;
-}
-
-/**
- * Bounded Damerau-Levenshtein distance with early exit.
- * Treats adjacent character swaps (e.g. "sgin" / "backgorund") as distance 1.
- */
-function editDistanceWithin(a: string, b: string, maxDist: number): number {
-  const la = a.length;
-  const lb = b.length;
-  if (Math.abs(la - lb) > maxDist) return maxDist + 1;
-  if (a === b) return 0;
-
-  const dp: number[][] = Array.from({ length: la + 1 }, () => new Array<number>(lb + 1).fill(0));
-  for (let i = 0; i <= la; i += 1) dp[i][0] = i;
-  for (let j = 0; j <= lb; j += 1) dp[0][j] = j;
-
-  for (let i = 1; i <= la; i += 1) {
-    let rowMin = maxDist + 1;
-    for (let j = 1; j <= lb; j += 1) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      let val = Math.min(
-        dp[i - 1][j] + 1,
-        dp[i][j - 1] + 1,
-        dp[i - 1][j - 1] + cost
-      );
-      if (
-        i > 1 &&
-        j > 1 &&
-        a[i - 1] === b[j - 2] &&
-        a[i - 2] === b[j - 1]
-      ) {
-        val = Math.min(val, dp[i - 2][j - 2] + 1);
-      }
-      dp[i][j] = val;
-      if (val < rowMin) rowMin = val;
-    }
-    if (rowMin > maxDist) return maxDist + 1;
-  }
-
-  return dp[la][lb];
-}
-
-function getFuzzyBestDistance(token: string, words: string[], maxDist: number): number | null {
-  if (maxDist <= 0) return null;
-  let best: number | null = null;
-  for (const w of words) {
-    if (w.length < 4) continue;
-    const dist = editDistanceWithin(token, w, maxDist);
-    if (dist <= maxDist && (best === null || dist < best)) {
-      best = dist;
-      if (dist === 1) break;
-    }
-  }
-  return best;
-}
-
-const SYNONYM_KEYS = Object.keys(EVERYDAY_SYNONYMS);
-
-function expandTokenWithSynonyms(token: string): string[] {
-  const expanded = new Set<string>([token]);
-  const unitMatch = /^(\d+)(kb|mb|px|dpi)$/.exec(token);
-  if (unitMatch) {
-    expanded.add(`${unitMatch[1]} ${unitMatch[2]}`);
-    expanded.add(unitMatch[1]);
-    expanded.add(unitMatch[2]);
-  }
-
-  const direct = EVERYDAY_SYNONYMS[token];
-  if (direct) {
-    for (const term of direct) expanded.add(term);
-  } else {
-    const maxDist = getMaxEditDistance(token);
-    if (maxDist > 0) {
-      for (const key of SYNONYM_KEYS) {
-        if (key.length >= 5 && editDistanceWithin(token, key, maxDist) <= maxDist) {
-          expanded.add(key);
-          for (const term of EVERYDAY_SYNONYMS[key]) expanded.add(term);
-        }
-      }
-    }
-  }
-  return Array.from(expanded);
-}
-
-function buildToolSearchItem(tool: ToolRouteMeta): SiteSearchResult {
-  const section = getToolSection(tool);
-  const badge = getToolBadge(tool);
+function buildToolSearchItem(tool: ToolRouteMeta, locale: Locale = 'en'): SiteSearchResult {
+  const section = getToolSection(tool, locale);
+  const badge = getToolBadge(tool, locale);
+  const summary = getLocalizedToolSummary(tool, locale);
   const extra = EXTRA_TOOL_KEYWORDS[tool.path] ?? [];
+  const localizedExtra = LOCALIZED_EXTRA_TOOL_KEYWORDS[tool.path] ?? [];
+  const localizedMeta = locale === 'hi' ? tool.hi : locale === 'mr' ? tool.mr : undefined;
+
   const keywords = Array.from(
     new Set([
       ...tool.keywords,
+      tool.title,
       section.label,
       tool.group,
       badge,
-      ...(tool.path.startsWith('/convert/') ? ['convert'] : []),
+      ...(tool.path.startsWith('/convert/') ? ['convert', 'कन्वर्ट', 'कन्व्हर्ट'] : []),
       ...extra,
+      ...localizedExtra,
     ])
   );
 
   return {
     kind: 'tool',
     path: tool.path,
-    title: tool.title,
-    description: tool.description,
+    title: summary.title,
+    description: summary.description,
     badge,
     category: tool.category,
     group: tool.group,
     keywords,
     searchBody: withUnitSpacingVariants(
-      `${tool.staticDescription} ${tool.seoDescription} ${section.label} ${tool.group}`
+      `${summary.title} ${summary.description} ${localizedMeta?.heading ?? ''} ${localizedMeta?.staticDescription ?? ''} ${tool.title} ${tool.description} ${tool.staticDescription} ${tool.seoDescription} ${section.label} ${tool.group}`
     ),
   };
 }
 
-function buildGuideSearchItem(guide: GuideMeta): SiteSearchResult {
+function buildGuideSearchItem(guide: GuideMeta, locale: Locale = 'en'): SiteSearchResult {
+  const localized = getLocalizedGuideMeta(guide, locale);
   const extra = GUIDE_KEYWORDS[guide.slug] ?? [];
+  const hiMetaKeywords = guide.hi?.keywords ?? [];
+  const mrMetaKeywords = guide.mr?.keywords ?? [];
+
   const keywords = Array.from(
     new Set([
       'guide',
       'guides',
       'how to',
+      ...LOCALIZED_GUIDE_PAGE_KEYWORDS,
       guide.toolLabel,
+      localized.toolLabel,
       guide.slug.replace(/-/g, ' '),
       ...extra,
+      ...hiMetaKeywords,
+      ...mrMetaKeywords,
     ])
   );
 
   return {
     kind: 'guide',
     path: guide.path,
-    title: guide.title,
-    description: guide.summary,
-    badge: 'Guide',
+    title: localized.title,
+    description: localized.summary,
+    badge: getGuideBadge(locale),
     keywords,
-    searchBody: withUnitSpacingVariants(`${guide.seoDescription} ${guide.summary}`),
+    searchBody: withUnitSpacingVariants(
+      `${localized.seoDescription} ${localized.summary} ${guide.title} ${guide.seoDescription} ${guide.summary}`
+    ),
   };
 }
 
-function buildStaticPageSearchItem(page: StaticPageSeoMeta): SiteSearchResult {
-  const keywords = STATIC_PAGE_KEYWORDS[page.path] ?? [];
+function stripTitleBrandSuffix(title: string): string {
+  return title.replace(/\s*\|\s*Private Toolkit$/, '').trim();
+}
+
+function buildStaticPageSearchItem(page: StaticPageSeoMeta, locale: Locale = 'en'): SiteSearchResult {
+  const baseKeywords = STATIC_PAGE_KEYWORDS[page.path] ?? [];
+  let title = page.heading;
+  let description = page.staticDescription;
+
+  if (locale !== 'en') {
+    if (isHubPath(page.path)) {
+      const hub = getHubContent(page.path, locale);
+      title = hub.heading;
+      description = hub.intro;
+    } else {
+      const override = LOCALIZED_STATIC_PAGE_OVERRIDES[page.path]?.[locale];
+      const seoEntry = locale === 'hi' ? hiSeo[page.path] : mrSeo[page.path];
+      title = override?.title ?? (seoEntry?.title ? stripTitleBrandSuffix(seoEntry.title) : page.heading);
+      description = override?.description ?? seoEntry?.description ?? page.staticDescription;
+    }
+  }
+
   return {
     kind: 'page',
     path: page.path,
-    title: page.heading,
-    description: page.staticDescription,
-    badge: 'Page',
-    keywords,
-    searchBody: withUnitSpacingVariants(`${page.seoTitle} ${page.seoDescription} ${page.staticDescription}`),
+    title,
+    description,
+    badge: getPageBadge(locale),
+    keywords: Array.from(new Set([...baseKeywords, page.heading, title])),
+    searchBody: withUnitSpacingVariants(
+      `${title} ${description} ${page.seoTitle} ${page.seoDescription} ${page.staticDescription}`
+    ),
   };
 }
 
-const ALL_TOOL_ITEMS: SiteSearchResult[] = TOOL_ROUTE_META.map(buildToolSearchItem);
-const ALL_PAGE_ITEMS: SiteSearchResult[] = STATIC_PAGE_SEO.map(buildStaticPageSearchItem);
-const ALL_GUIDE_ITEMS: SiteSearchResult[] = GUIDE_META_LIST.map(buildGuideSearchItem);
+interface LocaleSearchIndex {
+  tools: SiteSearchResult[];
+  all: SiteSearchResult[];
+}
 
-export const ALL_SITE_SEARCH_ITEMS: SiteSearchResult[] = [
-  ...ALL_TOOL_ITEMS,
-  ...ALL_PAGE_ITEMS,
-  ...ALL_GUIDE_ITEMS,
-];
+const INDEX_CACHE: Partial<Record<Locale, LocaleSearchIndex>> = {};
+
+function getLocaleSearchIndex(locale: Locale): LocaleSearchIndex {
+  const cached = INDEX_CACHE[locale];
+  if (cached) {
+    return cached;
+  }
+  const tools = TOOL_ROUTE_META.map((tool) => buildToolSearchItem(tool, locale));
+  const pages = STATIC_PAGE_SEO.map((page) => buildStaticPageSearchItem(page, locale));
+  const guides = GUIDE_META_LIST.map((guide) => buildGuideSearchItem(guide, locale));
+  const index: LocaleSearchIndex = {
+    tools,
+    all: [...tools, ...pages, ...guides],
+  };
+  INDEX_CACHE[locale] = index;
+  return index;
+}
+
+export const ALL_SITE_SEARCH_ITEMS: SiteSearchResult[] = getLocaleSearchIndex('en').all;
 
 function scoreSiteItem(item: SiteSearchResult, normalizedQuery: string, tokens: string[]): number {
   const title = withUnitSpacingVariants(item.title);
@@ -299,7 +240,6 @@ function scoreSiteItem(item: SiteSearchResult, normalizedQuery: string, tokens: 
 
   let score = 0;
 
-  // Direct phrase match
   if (title === normalizedQuery) {
     score += 120;
   } else if (title.startsWith(normalizedQuery)) {
@@ -360,7 +300,6 @@ function scoreSiteItem(item: SiteSearchResult, normalizedQuery: string, tokens: 
       tokenMatched = true;
     }
 
-    // Typo tolerance fallback for 5+ letter tokens against title & keyword words
     if (!tokenMatched) {
       const maxDist = getMaxEditDistance(token);
       if (maxDist > 0) {
@@ -392,29 +331,34 @@ function scoreSiteItem(item: SiteSearchResult, normalizedQuery: string, tokens: 
   return score;
 }
 
-export function searchSite(query: string): SiteSearchResult[] {
+export function searchSite(query: string, locale: Locale = 'en'): SiteSearchResult[] {
+  const index = getLocaleSearchIndex(locale);
   const normalizedQuery = normalizeText(query);
   if (!normalizedQuery) {
-    return ALL_SITE_SEARCH_ITEMS;
+    return index.all;
   }
 
   const tokens = getTokens(normalizedQuery);
   if (tokens.length === 0) {
-    return ALL_SITE_SEARCH_ITEMS;
+    return index.all;
   }
 
-  return ALL_SITE_SEARCH_ITEMS
-    .map((item, index) => ({
+  return index.all
+    .map((item, idx) => ({
       item,
-      index,
+      idx,
       score: scoreSiteItem(item, normalizedQuery, tokens),
     }))
     .filter((entry) => entry.score > 0)
-    .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.index - b.index))
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.idx - b.idx))
     .map((entry) => entry.item);
 }
 
-export function searchTools(query: string, category?: 'pdf' | 'image' | 'qr'): ToolRouteMeta[] {
+export function searchTools(
+  query: string,
+  category?: 'pdf' | 'image' | 'qr',
+  locale: Locale = 'en'
+): ToolRouteMeta[] {
   const pool = category
     ? TOOL_ROUTE_META.filter((tool) => tool.category === category)
     : TOOL_ROUTE_META;
@@ -431,15 +375,16 @@ export function searchTools(query: string, category?: 'pdf' | 'image' | 'qr'): T
 
   const allowedPaths = new Set(pool.map((t) => t.path));
   const toolMap = new Map(pool.map((t) => [t.path, t]));
+  const index = getLocaleSearchIndex(locale);
 
-  return ALL_TOOL_ITEMS
+  return index.tools
     .filter((item) => allowedPaths.has(item.path))
-    .map((item, index) => ({
+    .map((item, idx) => ({
       tool: toolMap.get(item.path)!,
-      index,
+      idx,
       score: scoreSiteItem(item, normalizedQuery, tokens),
     }))
     .filter((entry) => entry.score > 0)
-    .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.index - b.index))
+    .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.idx - b.idx))
     .map((entry) => entry.tool);
 }

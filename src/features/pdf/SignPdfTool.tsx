@@ -4,6 +4,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { PlacementCanvas } from './sign/PlacementCanvas';
 import { SignaturePad } from './sign/SignaturePad';
@@ -15,6 +16,7 @@ export interface SignPdfToolProps {
 }
 
 export function SignPdfTool({ onBack }: SignPdfToolProps) {
+  const { t } = useI18n();
   const {
     files,
     file,
@@ -53,10 +55,10 @@ export function SignPdfTool({ onBack }: SignPdfToolProps) {
 
   return (
     <ToolLayout
-      title="Sign PDF"
-      description="Draw a signature, add typed text or today’s date, place and resize it on any page, and save locally."
+      title={t('signPdf.title')}
+      description={t('signPdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || items.length > 0 || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -76,9 +78,7 @@ export function SignPdfTool({ onBack }: SignPdfToolProps) {
               style={{ color: 'var(--color-accent)' }}
               aria-hidden="true"
             />
-            <p className="leading-snug">
-              Adds a visual signature, text, or date image to your PDF directly in your browser (not a cryptographic certificate signature).
-            </p>
+            <p className="leading-snug">{t('signPdf.notice')}</p>
           </div>
 
           <FileDropzone
@@ -88,8 +88,8 @@ export function SignPdfTool({ onBack }: SignPdfToolProps) {
             multiple={false}
             disabled={isSaving}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a PDF (no uploads)"
+            label={file ? t('signPdf.dropzone.replace') : t('signPdf.dropzone.choose')}
+            hint={t('signPdf.dropzone.hint')}
           />
 
           {file && (
@@ -138,7 +138,8 @@ export function SignPdfTool({ onBack }: SignPdfToolProps) {
                   {totalPages > 0 && (
                     <>
                       {' · '}
-                      {totalPages} page{totalPages === 1 ? '' : 's'}
+                      {totalPages}{' '}
+                      {totalPages === 1 ? t('signPdf.pageSingular') : t('signPdf.pagePlural')}
                     </>
                   )}
                 </p>
@@ -155,7 +156,7 @@ export function SignPdfTool({ onBack }: SignPdfToolProps) {
             <PdfPasswordPrompt
               error={passwordError}
               busy={pageLoading}
-              note="Used only in memory to open and sign this PDF."
+              note={t('signPdf.passwordNote')}
               onSubmit={(pwd) => void loadPage(file, 1, pwd)}
             />
           )}
@@ -213,7 +214,7 @@ export function SignPdfTool({ onBack }: SignPdfToolProps) {
             outlineColor: 'var(--color-accent)',
           }}
         >
-          {isSaving ? 'Saving signed PDF…' : 'Save signed PDF'}
+          {isSaving ? t('signPdf.actionSaving') : t('signPdf.actionSave')}
         </button>
       }
       result={
@@ -231,7 +232,10 @@ export function SignPdfTool({ onBack }: SignPdfToolProps) {
               >
                 <AlertTriangle size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <p className="leading-snug">
-                  {replacedChars} character{replacedChars === 1 ? ' was' : 's were'} not supported by the built-in Helvetica font and replaced with &ldquo;?&rdquo;.
+                  {(replacedChars === 1
+                    ? t('signPdf.unsupportedCharsOne')
+                    : t('signPdf.unsupportedCharsMany')
+                  ).replace('{count}', String(replacedChars))}
                 </p>
               </div>
             )}
@@ -243,7 +247,11 @@ export function SignPdfTool({ onBack }: SignPdfToolProps) {
                 >
                   {downloadName} · {formatFileSize(downloadBlob.size)}
                 </p>
-                <DownloadButton blob={downloadBlob} filename={downloadName} label="Download signed PDF" />
+                <DownloadButton
+                  blob={downloadBlob}
+                  filename={downloadName}
+                  label={t('signPdf.downloadPdf')}
+                />
               </div>
             )}
           </div>

@@ -1,3 +1,4 @@
+import { useI18n } from '../../../i18n';
 import type { WatermarkPosition } from '../../../services/pdfService';
 import { WATERMARK_POSITIONS } from './constants';
 
@@ -32,6 +33,8 @@ export function WatermarkSettingsPanel({
   onPositionChange,
   disabled,
 }: WatermarkSettingsPanelProps) {
+  const { t } = useI18n();
+
   return (
     <div
       className="space-y-[var(--space-3)] border-t pt-[var(--space-5)]"
@@ -42,7 +45,7 @@ export function WatermarkSettingsPanel({
           className="font-semibold"
           style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
         >
-          Text watermark
+          {t('watermarkPdf.textWatermarkTitle')}
         </span>
         <button
           type="button"
@@ -57,7 +60,7 @@ export function WatermarkSettingsPanel({
             outlineColor: 'var(--color-accent)',
           }}
         >
-          {enabled ? 'On' : 'Off'}
+          {enabled ? t('watermarkPdf.toggleOn') : t('watermarkPdf.toggleOff')}
         </button>
       </div>
 
@@ -69,7 +72,7 @@ export function WatermarkSettingsPanel({
               className="block text-[var(--text-xs)] font-medium"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              Watermark text
+              {t('watermarkPdf.watermarkTextLabel')}
             </label>
             <input
               id="wm-text"
@@ -77,7 +80,7 @@ export function WatermarkSettingsPanel({
               value={text}
               onChange={(e) => onTextChange(e.target.value)}
               disabled={disabled}
-              placeholder="CONFIDENTIAL"
+              placeholder={t('watermarkPdf.watermarkTextPlaceholder')}
               className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
               style={{
                 backgroundColor: 'var(--color-bg)',
@@ -92,7 +95,7 @@ export function WatermarkSettingsPanel({
             <div className="space-y-1">
               <div className="flex justify-between text-[var(--text-xs)]">
                 <label htmlFor="wm-opacity" style={{ color: 'var(--color-text)' }}>
-                  Opacity
+                  {t('watermarkPdf.opacityLabel')}
                 </label>
                 <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                   {opacity}%
@@ -114,7 +117,7 @@ export function WatermarkSettingsPanel({
             <div className="space-y-1">
               <div className="flex justify-between text-[var(--text-xs)]">
                 <label htmlFor="wm-size" style={{ color: 'var(--color-text)' }}>
-                  Size
+                  {t('watermarkPdf.sizeLabel')}
                 </label>
                 <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                   {size} pt
@@ -136,7 +139,7 @@ export function WatermarkSettingsPanel({
             <div className="space-y-1">
               <div className="flex justify-between text-[var(--text-xs)]">
                 <label htmlFor="wm-rotation" style={{ color: 'var(--color-text)' }}>
-                  Rotation
+                  {t('watermarkPdf.rotationLabel')}
                 </label>
                 <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                   {rotation}°
@@ -161,7 +164,7 @@ export function WatermarkSettingsPanel({
               className="block text-[var(--text-xs)] font-medium"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              Position
+              {t('watermarkPdf.positionLabel')}
             </span>
             <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
               {WATERMARK_POSITIONS.map((option) => {
@@ -181,7 +184,7 @@ export function WatermarkSettingsPanel({
                       outlineColor: 'var(--color-accent)',
                     }}
                   >
-                    {option.label}
+                    {t(option.labelKey)}
                   </button>
                 );
               })}

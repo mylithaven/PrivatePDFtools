@@ -82,5 +82,15 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
       'Compare two texts locally in your browser to highlight added and removed lines and changed words, with toggles to ignore case and whitespace. Zero uploads.',
     staticDescription:
       'Compare original and modified text directly in browser memory to inspect added/removed lines and word-level changes, with ignore-case and ignore-whitespace options.',
+    hi: {
+      heading: 'Text तुलना टूल (Diff Checker)',
+      staticDescription:
+        'सीधे browser की मेमोरी में मूल और बदले हुए text की तुलना करें। जोड़ी व हटाई गई लाइनें, शब्द स्तर के बदलाव, और ignore-case व ignore-whitespace विकल्प शामिल हैं।',
+    },
+    mr: {
+      heading: 'Text तुलना टूल (Diff Checker)',
+      staticDescription:
+        'थेट browser मेमरीमध्ये मूळ आणि बदललेल्या text ची तुलना करा. जोडलेल्या व काढलेल्या ओळी, शब्दांमधील बदल, आणि ignore-case व ignore-whitespace पर्याय उपलब्ध आहेत.',
+    },
   },
 ];

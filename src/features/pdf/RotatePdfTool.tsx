@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { usePdfPagesLoader } from './usePdfPagesLoader';
 
@@ -23,6 +24,7 @@ function normalizeRotation(angle: number): number {
 }
 
 export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
+  const { t } = useI18n();
   const [pages, setPages] = useState<RotatablePage[]>([]);
 
   const loader = usePdfPagesLoader({
@@ -68,10 +70,10 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
 
   return (
     <ToolLayout
-      title="Rotate PDF"
-      description="Turn sideways or upside-down PDF pages upright. Rotate one page or every page at once."
+      title={t('rotatePdf.title')}
+      description={t('rotatePdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={loader.file || loader.downloadBlob ? loader.resetAll : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -82,8 +84,8 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
             multiple={false}
             disabled={loader.isProcessing}
             showFileList={false}
-            label={loader.file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={loader.file ? t('rotatePdf.dropzone.replace') : t('rotatePdf.dropzone.choose')}
+            hint={t('rotatePdf.dropzone.hint')}
           />
 
           {loader.thumbStatus !== 'idle' && (
@@ -99,7 +101,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
               fileName={loader.file.name}
               error={loader.passwordError}
               busy={loader.thumbStatus === 'processing'}
-              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              note={t('rotatePdf.passwordNote')}
               onSubmit={(pwd) => loader.loadThumbnails(loader.file!, pwd)}
             />
           )}
@@ -117,8 +119,11 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
                   className="px-1.5 tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                 >
-                  {pages.length} page{pages.length === 1 ? '' : 's'}
-                  {rotatedCount > 0 ? ` · ${rotatedCount} rotated` : ''}
+                  {pages.length}{' '}
+                  {pages.length === 1 ? t('rotatePdf.pageSingular') : t('rotatePdf.pagePlural')}
+                  {rotatedCount > 0
+                    ? ` · ${t('rotatePdf.rotatedSuffix').replace('{count}', String(rotatedCount))}`
+                    : ''}
                 </span>
                 <div className="flex flex-wrap items-center gap-1">
                   <button
@@ -129,7 +134,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
                     style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
                   >
                     <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
-                    <span className="whitespace-nowrap">Rotate all left</span>
+                    <span className="whitespace-nowrap">{t('rotatePdf.rotateAllLeft')}</span>
                   </button>
                   <button
                     type="button"
@@ -139,7 +144,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
                     style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
                   >
                     <RotateCw size={14} strokeWidth={1.75} aria-hidden="true" />
-                    <span className="whitespace-nowrap">Rotate all right</span>
+                    <span className="whitespace-nowrap">{t('rotatePdf.rotateAllRight')}</span>
                   </button>
                   <button
                     type="button"
@@ -148,7 +153,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
                     className="inline-flex min-h-[40px] items-center rounded-[var(--radius-sm)] px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                     style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
                   >
-                    <span className="whitespace-nowrap">Flip 180°</span>
+                    <span className="whitespace-nowrap">{t('rotatePdf.flip180')}</span>
                   </button>
                   {rotatedCount > 0 && (
                     <button
@@ -158,7 +163,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
                       className="inline-flex min-h-[40px] items-center rounded-[var(--radius-sm)] px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                       style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
                     >
-                      <span className="whitespace-nowrap">Reset</span>
+                      <span className="whitespace-nowrap">{t('rotatePdf.resetRotations')}</span>
                     </button>
                   )}
                 </div>
@@ -180,7 +185,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
                     >
                       <img
                         src={page.thumbnailUrl}
-                        alt={`Page ${page.sourcePageNumber}`}
+                        alt={t('rotatePdf.pageLabel').replace('{page}', String(page.sourcePageNumber))}
                         className="max-h-full max-w-full rounded-[var(--radius-sm)] object-contain transition-transform duration-150 ease-out"
                         style={{ transform: `rotate(${page.rotation}deg)` }}
                         referrerPolicy="no-referrer"
@@ -193,7 +198,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
                         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                       >
                         <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
-                          Page {page.sourcePageNumber}
+                          {t('rotatePdf.pageLabel').replace('{page}', String(page.sourcePageNumber))}
                         </span>
                         {page.rotation !== 0 && <> · {page.rotation}°</>}
                       </p>
@@ -206,18 +211,24 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
                           type="button"
                           onClick={() => rotatePage(page.sourcePageNumber, -90)}
                           disabled={loader.isProcessing}
-                          aria-label={`Rotate page ${page.sourcePageNumber} left`}
+                          aria-label={t('rotatePdf.rotateLeftAria').replace(
+                            '{page}',
+                            String(page.sourcePageNumber)
+                          )}
                           className="flex min-h-[44px] items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                           style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
                         >
                           <RotateCcw size={15} strokeWidth={1.75} aria-hidden="true" />
-                          <span>Left</span>
+                          <span>{t('rotatePdf.left')}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => rotatePage(page.sourcePageNumber, 180)}
                           disabled={loader.isProcessing}
-                          aria-label={`Rotate page ${page.sourcePageNumber} 180 degrees`}
+                          aria-label={t('rotatePdf.rotate180Aria').replace(
+                            '{page}',
+                            String(page.sourcePageNumber)
+                          )}
                           className="flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                           style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
                         >
@@ -227,11 +238,14 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
                           type="button"
                           onClick={() => rotatePage(page.sourcePageNumber, 90)}
                           disabled={loader.isProcessing}
-                          aria-label={`Rotate page ${page.sourcePageNumber} right`}
+                          aria-label={t('rotatePdf.rotateRightAria').replace(
+                            '{page}',
+                            String(page.sourcePageNumber)
+                          )}
                           className="flex min-h-[44px] items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                           style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
                         >
-                          <span>Right</span>
+                          <span>{t('rotatePdf.right')}</span>
                           <RotateCw size={15} strokeWidth={1.75} aria-hidden="true" />
                         </button>
                       </div>
@@ -251,7 +265,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
               className="block font-medium"
               style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
             >
-              Output filename
+              {t('rotatePdf.outputFilenameLabel')}
             </label>
             <div className="flex items-center gap-[var(--space-2)]">
               <input
@@ -300,7 +314,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {loader.isProcessing ? 'Saving…' : 'Save rotated PDF'}
+            {loader.isProcessing ? t('rotatePdf.actionSaving') : t('rotatePdf.actionSave')}
           </button>
         ) : undefined
       }
@@ -318,10 +332,15 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
-                  {loader.downloadName} · {loader.resultPages} page{loader.resultPages === 1 ? '' : 's'} ·{' '}
+                  {loader.downloadName} · {loader.resultPages}{' '}
+                  {loader.resultPages === 1 ? t('rotatePdf.pageSingular') : t('rotatePdf.pagePlural')} ·{' '}
                   {formatFileSize(loader.downloadBlob.size)}
                 </p>
-                <DownloadButton blob={loader.downloadBlob} filename={loader.downloadName} label="Download PDF" />
+                <DownloadButton
+                  blob={loader.downloadBlob}
+                  filename={loader.downloadName}
+                  label={t('rotatePdf.downloadPdf')}
+                />
               </div>
             )}
           </div>

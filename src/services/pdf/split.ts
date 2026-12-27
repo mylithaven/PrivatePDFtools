@@ -1,3 +1,4 @@
+import { t } from '../../i18n/runtime';
 import { ToolkitError, normalizeError } from '../../lib/errors';
 import { getBaseName } from '../../lib/fileNames';
 import {
@@ -197,14 +198,20 @@ export async function extractPdfPages(
       return p - 1;
     });
 
-    onProgress?.(55, `Extracting ${indices.length} page${indices.length === 1 ? '' : 's'}…`);
+    onProgress?.(
+      55,
+      t(indices.length === 1 ? 'extractPages.serviceExtractingOne' : 'extractPages.serviceExtractingMany').replace(
+        '{count}',
+        String(indices.length)
+      )
+    );
     const outDoc = await PDFDocument.create();
     const copied = await outDoc.copyPages(sourcePdf, indices);
     for (const page of copied) {
       outDoc.addPage(page);
     }
 
-    onProgress?.(85, 'Saving PDF…');
+    onProgress?.(85, t('extractPages.serviceSaving'));
     const bytes = await outDoc.save();
     const baseName = getBaseName(file.name, { extension: '.pdf', fallback: 'document' });
     const name = outputFilename?.trim()
@@ -213,7 +220,13 @@ export async function extractPdfPages(
         : `${outputFilename.trim()}.pdf`
       : `${baseName}-extracted.pdf`;
 
-    onProgress?.(100, `Extracted ${indices.length} page${indices.length === 1 ? '' : 's'}`);
+    onProgress?.(
+      100,
+      t(indices.length === 1 ? 'extractPages.statusExtractedOne' : 'extractPages.statusExtractedMany').replace(
+        '{count}',
+        String(indices.length)
+      )
+    );
     return {
       name,
       blob: uint8ToPdfBlob(bytes),

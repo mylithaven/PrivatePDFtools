@@ -1,6 +1,13 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { en, type TranslationKey } from './en';
 import {
+  getCurrentLocale,
+  hasLoadedDictionary,
+  loadLocaleDictionary,
+  setCurrentLocale,
+  t,
+} from './runtime';
+import {
   DEFAULT_LOCALE,
   HREFLANG_CODES,
   LOCALES,
@@ -20,61 +27,7 @@ import {
   type LocaleSeoEntry,
 } from './seo';
 
-type TranslationDictionary = Partial<Record<TranslationKey, string>>;
-
-const loadedDictionaries: Partial<Record<Locale, TranslationDictionary>> = {
-  en,
-};
-
-const pendingLoads: Partial<Record<Locale, Promise<TranslationDictionary>>> = {};
-
-export function loadLocaleDictionary(locale: Locale): Promise<TranslationDictionary> {
-  const existing = loadedDictionaries[locale];
-  if (existing) {
-    return Promise.resolve(existing);
-  }
-  const pending = pendingLoads[locale];
-  if (pending) {
-    return pending;
-  }
-
-  let promise: Promise<TranslationDictionary>;
-  if (locale === 'hi') {
-    promise = import('./hi').then((m) => m.hi);
-  } else if (locale === 'mr') {
-    promise = import('./mr').then((m) => m.mr);
-  } else {
-    return Promise.resolve(en);
-  }
-
-  const tracked = promise.then((dict) => {
-    loadedDictionaries[locale] = dict;
-    delete pendingLoads[locale];
-    return dict;
-  });
-  pendingLoads[locale] = tracked;
-  return tracked;
-}
-
-let currentLocale: Locale = DEFAULT_LOCALE;
-
-export function setCurrentLocale(locale: Locale): void {
-  currentLocale = locale;
-}
-
-export function getCurrentLocale(): Locale {
-  return currentLocale;
-}
-
-/**
- * Looks up a translation key in the specified (or active) locale,
- * falling back to English whenever a key is missing, blank, or not yet loaded.
- */
-export function t(key: TranslationKey, locale: Locale = currentLocale): string {
-  const dict = loadedDictionaries[locale];
-  const value = dict?.[key];
-  return value !== undefined && value !== '' ? value : en[key];
-}
+export { getCurrentLocale, loadLocaleDictionary, setCurrentLocale, t };
 
 interface I18nContextValue {
   locale: Locale;
@@ -94,10 +47,10 @@ export interface I18nProviderProps {
 export function I18nProvider({ locale, children }: I18nProviderProps) {
   setCurrentLocale(locale);
   const [, setDictVersion] = useState(0);
-  const isLoaded = Boolean(loadedDictionaries[locale]);
+  const isLoaded = hasLoadedDictionary(locale);
 
   useEffect(() => {
-    if (locale === 'en' || loadedDictionaries[locale]) {
+    if (locale === 'en' || hasLoadedDictionary(locale)) {
       return;
     }
     let active = true;

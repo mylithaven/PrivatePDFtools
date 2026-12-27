@@ -1,3 +1,4 @@
+import { t } from '../../i18n/runtime';
 import { ToolkitError, normalizeError } from '../../lib/errors';
 import { getBaseName } from '../../lib/fileNames';
 import {
@@ -419,7 +420,7 @@ export async function textToPdf(
     const maxWidth = Math.max(40, pageWidth - margin * 2);
     const lineHeight = fontSize * 1.4;
 
-    onProgress?.(30, 'Laying out text…');
+    onProgress?.(30, t('textToPdf.statusLayingOut'));
     const normalized = normalizeTextForWinAnsi(text);
     const rawParagraphs = normalized.split('\n');
 
@@ -460,11 +461,11 @@ export async function textToPdf(
 
       if (i % 50 === 0 || i === wrappedLines.length - 1) {
         const pct = 35 + Math.round(((i + 1) / totalLines) * 50);
-        onProgress?.(pct, `Writing page ${pdfDoc.getPageCount()}…`);
+        onProgress?.(pct, t('textToPdf.statusWritingPage').replace('{page}', String(pdfDoc.getPageCount())));
       }
     }
 
-    onProgress?.(92, 'Saving PDF…');
+    onProgress?.(92, t('textToPdf.statusSaving'));
     const saved = await pdfDoc.save();
     const cleaned = options.outputFilename?.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '') ?? '';
     const name = cleaned
@@ -474,7 +475,13 @@ export async function textToPdf(
       : 'document.pdf';
     const pageCount = pdfDoc.getPageCount();
 
-    onProgress?.(100, `Created PDF with ${pageCount} page${pageCount === 1 ? '' : 's'}`);
+    onProgress?.(
+      100,
+      t(pageCount === 1 ? 'textToPdf.statusCreatedOne' : 'textToPdf.statusCreatedMany').replace(
+        '{count}',
+        String(pageCount)
+      )
+    );
     return {
       name,
       blob: uint8ToPdfBlob(saved),

@@ -1,5 +1,6 @@
 import { Info } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { FilePanel } from './base64/FilePanel';
 import { TextPanel } from './base64/TextPanel';
 import { useBase64State } from './base64/useBase64State';
@@ -9,14 +10,15 @@ export interface Base64ToolProps {
 }
 
 export function Base64Tool({ onBack }: Base64ToolProps) {
+  const { t } = useI18n();
   const state = useBase64State();
 
   return (
     <ToolLayout
-      title="Base64 Encoder & Decoder"
-      description="Encode or decode UTF-8 text (including Hindi and Marathi) and convert files or images to Base64 and back, with URL-safe support."
+      title={t('base64.title')}
+      description={t('base64.description')}
       onBack={onBack}
-      backLabel="More Tools"
+      backLabel={t('nav.more')}
       onReset={state.hasContent ? state.handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
@@ -37,14 +39,14 @@ export function Base64Tool({ onBack }: Base64ToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              <strong>Base64 is not encryption.</strong> Anyone can decode it instantly—do not use it to hide passwords or private secrets.
+              <strong>{t('base64.notEncryptionBold')}</strong> {t('base64.notEncryptionBody')}
             </p>
           </div>
 
           {/* Main mode tabs */}
           <div
             role="tablist"
-            aria-label="Base64 mode"
+            aria-label={t('base64.modeAriaLabel')}
             className="grid max-w-sm grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -53,8 +55,8 @@ export function Base64Tool({ onBack }: Base64ToolProps) {
           >
             {(
               [
-                { id: 'text', label: 'Text (UTF-8)' },
-                { id: 'file', label: 'File / Image' },
+                { id: 'text', label: t('base64.mode.text') },
+                { id: 'file', label: t('base64.mode.file') },
               ] as const
             ).map((opt) => {
               const active = state.mode === opt.id;

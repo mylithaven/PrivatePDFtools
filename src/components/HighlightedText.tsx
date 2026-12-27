@@ -7,7 +7,7 @@ function escapeRegExp(value: string): string {
 function getHighlightTerms(query: string): string[] {
   const words = query
     .toLowerCase()
-    .replace(/[^a-z0-9.+]+/g, ' ')
+    .replace(/[^\p{L}\p{M}\p{N}.+]+/gu, ' ')
     .trim()
     .split(/\s+/)
     .filter((w) => w.length >= 2);

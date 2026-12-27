@@ -1,3 +1,4 @@
+import { useI18n } from '../../../i18n';
 import type { SplitDirection, TileRect } from '../../../services/screenshotSplitterService';
 
 interface ScreenshotSplitterPreviewProps {
@@ -17,6 +18,7 @@ export function ScreenshotSplitterPreview({
   tiles,
   warning,
 }: ScreenshotSplitterPreviewProps) {
+  const { t } = useI18n();
   const isVertical = direction === 'vertical';
   const summaryLabel = (() => {
     if (tiles.length === 0) return '';
@@ -24,8 +26,14 @@ export function ScreenshotSplitterPreview({
     const last = tiles[tiles.length - 1];
     const sameSize = first.width === last.width && first.height === last.height;
     return sameSize
-      ? `${first.width} × ${first.height} px each`
-      : `First: ${first.width} × ${first.height} px · Last: ${last.width} × ${last.height} px`;
+      ? t('screenshotSplitter.previewSameSize')
+          .replace('{w}', String(first.width))
+          .replace('{h}', String(first.height))
+      : t('screenshotSplitter.previewDiffSize')
+          .replace('{fw}', String(first.width))
+          .replace('{fh}', String(first.height))
+          .replace('{lw}', String(last.width))
+          .replace('{lh}', String(last.height));
   })();
 
   return (
@@ -38,7 +46,10 @@ export function ScreenshotSplitterPreview({
     >
       <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--text-xs)]">
         <span className="font-medium" style={{ color: 'var(--color-text)' }}>
-          Split preview ({tiles.length} {tiles.length === 1 ? 'tile' : 'tiles'})
+          {(tiles.length === 1
+            ? t('screenshotSplitter.previewHeadingOne')
+            : t('screenshotSplitter.previewHeadingMany')
+          ).replace('{count}', String(tiles.length))}
         </span>
         <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
           {imageWidth} × {imageHeight} px · {summaryLabel}
@@ -76,7 +87,7 @@ export function ScreenshotSplitterPreview({
         >
           <img
             src={imageUrl}
-            alt="Screenshot split preview"
+            alt={t('screenshotSplitter.previewImgAlt')}
             className="block h-auto max-h-[410px] w-auto max-w-full select-none object-contain"
             draggable={false}
           />

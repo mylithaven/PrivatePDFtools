@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Download } from 'lucide-react';
+import { useI18n, type TranslationKey } from '../i18n';
 import { getFriendlyErrorMessage } from '../lib';
 import {
   OCR_LANGUAGES,
@@ -13,12 +14,20 @@ export interface OcrOfflineCardProps {
   language?: OcrLanguage;
 }
 
+const OCR_LANGUAGE_LABEL_KEYS: Record<OcrLanguage, TranslationKey> = {
+  eng: 'ocrOffline.lang.eng',
+  hin: 'ocrOffline.lang.hin',
+  mar: 'ocrOffline.lang.mar',
+};
+
 export function OcrOfflineCard({ language = 'eng' }: OcrOfflineCardProps) {
+  const { locale, t } = useI18n();
   const [offlineReady, setOfflineReady] = useState(false);
   const [offlineStatus, setOfflineStatus] = useState<ProcessingState>('idle');
   const [offlineProgress, setOfflineProgress] = useState(0);
   const [offlineMessage, setOfflineMessage] = useState('');
   const langConfig = OCR_LANGUAGES[language];
+  const localizedLangName = t(OCR_LANGUAGE_LABEL_KEYS[language]);
 
   useEffect(() => {
     let active = true;
@@ -37,20 +46,45 @@ export function OcrOfflineCard({ language = 'eng' }: OcrOfflineCardProps) {
     if (offlineStatus === 'processing' || offlineReady) return;
     setOfflineStatus('processing');
     setOfflineProgress(0);
-    setOfflineMessage('Preparing OCR files…');
+    setOfflineMessage(t('ocrOffline.preparing'));
     try {
-      await cacheOcrAssetsOffline(language, (pct, msg) => {
+      await cacheOcrAssetsOffline(language, (pct, msg, meta) => {
         setOfflineProgress(pct);
-        setOfflineMessage(msg);
+        if (meta?.phase === 'caching') {
+          setOfflineMessage(
+            t('ocrOffline.cachingFile')
+              .replace('{filename}', meta.filename ?? '')
+              .replace('{index}', String(meta.index))
+              .replace('{total}', String(meta.total))
+          );
+        } else if (meta?.phase === 'cached') {
+          setOfflineMessage(
+            t('ocrOffline.cachedFile')
+              .replace('{filename}', meta.filename ?? '')
+              .replace('{index}', String(meta.index))
+              .replace('{total}', String(meta.total))
+          );
+        } else if (meta?.phase === 'ready') {
+          setOfflineMessage(t('ocrOffline.readyBadge'));
+        } else {
+          setOfflineMessage(msg);
+        }
       });
       setOfflineReady(true);
       setOfflineStatus('success');
     } catch (err) {
       setOfflineStatus('error');
       setOfflineProgress(0);
-      setOfflineMessage(getFriendlyErrorMessage(err));
+      setOfflineMessage(getFriendlyErrorMessage(err, locale));
     }
   };
+
+  const descriptionText = (offlineReady
+    ? t('ocrOffline.readyDesc')
+    : t('ocrOffline.notReadyDesc')
+  )
+    .replace('{lang}', localizedLangName)
+    .replace('{size}', langConfig.totalOfflineSizeLabel);
 
   return (
     <div
@@ -62,9 +96,7 @@ export function OcrOfflineCard({ language = 'eng' }: OcrOfflineCardProps) {
     >
       <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
         <p className="text-[var(--text-xs)] leading-snug" style={{ color: 'var(--color-text-muted)' }}>
-          {offlineReady
-            ? `OCR worker, WASM cores, and ${langConfig.label} language data (${langConfig.totalOfflineSizeLabel}) are cached on this device. Connect to the internet the first time you use this tool. Your files are not uploaded.`
-            : `Connect to the internet the first time you use this tool. Your files are not uploaded. Cache the local ${langConfig.label} OCR files (${langConfig.totalOfflineSizeLabel}) in browser storage for use without a connection.`}
+          {descriptionText}
         </p>
 
         {offlineReady ? (
@@ -76,7 +108,7 @@ export function OcrOfflineCard({ language = 'eng' }: OcrOfflineCardProps) {
             }}
           >
             <CheckCircle2 size={14} strokeWidth={1.75} aria-hidden="true" />
-            <span>Ready offline</span>
+            <span>{t('ocrOffline.readyBadge')}</span>
           </span>
         ) : (
           <button
@@ -94,8 +126,8 @@ export function OcrOfflineCard({ language = 'eng' }: OcrOfflineCardProps) {
             <Download size={14} strokeWidth={1.75} aria-hidden="true" />
             <span className="whitespace-nowrap">
               {offlineStatus === 'processing'
-                ? 'Caching…'
-                : 'Make OCR available offline'}
+                ? t('ocrOffline.caching')
+                : t('ocrOffline.makeOffline')}
             </span>
           </button>
         )}

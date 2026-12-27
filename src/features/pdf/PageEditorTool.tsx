@@ -13,6 +13,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import { getBaseName } from '../../lib/fileNames';
 import { applyPdfPageEdits, renderPdfPageThumbnails } from '../../services/pdfService';
@@ -34,6 +35,7 @@ function normalizeRotation(angle: number): number {
 
 
 export function PageEditorTool({ onBack }: PageEditorToolProps) {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [originalPages, setOriginalPages] = useState<EditablePage[]>([]);
   const [pages, setPages] = useState<EditablePage[]>([]);
@@ -79,7 +81,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
 
     setThumbStatus('processing');
     setThumbProgress(5);
-    setThumbMessage('Rendering page thumbnails…');
+    setThumbMessage(t('pageEditor.renderingThumbnails'));
     setPasswordError(null);
 
     void renderPdfPageThumbnails(target, {
@@ -88,7 +90,11 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
       password,
       onProgress: (done, total) => {
         setThumbProgress(Math.round((done / total) * 100));
-        setThumbMessage(`Rendering page ${done} of ${total}…`);
+        setThumbMessage(
+          t('pageEditor.renderingProgress')
+            .replace('{done}', String(done))
+            .replace('{total}', String(total))
+        );
       },
     })
       .then((rendered) => {
@@ -113,7 +119,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
-        const message = getFriendlyErrorMessage(err);
+        const message = getFriendlyErrorMessage(err, locale);
         if (isPasswordRequiredError(err)) {
           setNeedsPassword(true);
           setPasswordError(password ? message : null);
@@ -223,7 +229,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing pages…');
+    setStatusMessage(t('pageEditor.preparingPages'));
 
     try {
       const output = await applyPdfPageEdits(
@@ -243,7 +249,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -267,10 +273,10 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
 
   return (
     <ToolLayout
-      title="Edit PDF Pages (All-in-One)"
-      description="Rotate, delete, copy, reorder, or reverse PDF pages together in one place."
+      title={t('pageEditor.title')}
+      description={t('pageEditor.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -281,8 +287,8 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={file ? t('pageEditor.dropzone.replace') : t('pageEditor.dropzone.choose')}
+            hint={t('pageEditor.dropzone.hint')}
           />
 
           {thumbStatus !== 'idle' && (
@@ -298,7 +304,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
               fileName={file.name}
               error={passwordError}
               busy={thumbStatus === 'processing'}
-              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              note={t('pageEditor.passwordNote')}
               onSubmit={(pwd) => loadThumbnails(file, pwd)}
             />
           )}
@@ -317,7 +323,10 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                   className="px-1.5 tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                 >
-                  {pages.length} page{pages.length === 1 ? '' : 's'}
+                  {(pages.length === 1
+                    ? t('pageEditor.pageCountOne')
+                    : t('pageEditor.pageCountMany')
+                  ).replace('{count}', String(pages.length))}
                 </span>
                 <div className="flex flex-wrap items-center gap-1">
                   <button
@@ -328,7 +337,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                     style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
                   >
                     <RotateCcw size={14} strokeWidth={1.75} aria-hidden="true" />
-                    <span className="whitespace-nowrap">Rotate all left</span>
+                    <span className="whitespace-nowrap">{t('pageEditor.rotateAllLeft')}</span>
                   </button>
                   <button
                     type="button"
@@ -338,7 +347,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                     style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
                   >
                     <RotateCw size={14} strokeWidth={1.75} aria-hidden="true" />
-                    <span className="whitespace-nowrap">Rotate all right</span>
+                    <span className="whitespace-nowrap">{t('pageEditor.rotateAllRight')}</span>
                   </button>
                   <button
                     type="button"
@@ -348,7 +357,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                     style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
                   >
                     <ArrowLeftRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                    <span className="whitespace-nowrap">Reverse</span>
+                    <span className="whitespace-nowrap">{t('pageEditor.reverse')}</span>
                   </button>
                   <button
                     type="button"
@@ -357,7 +366,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                     className="inline-flex min-h-[40px] items-center rounded-[var(--radius-sm)] px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                     style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
                   >
-                    <span className="whitespace-nowrap">Restore</span>
+                    <span className="whitespace-nowrap">{t('pageEditor.restore')}</span>
                   </button>
                 </div>
               </div>
@@ -371,7 +380,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                   }}
                 >
                   <p style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
-                    All pages were deleted.
+                    {t('pageEditor.allDeleted')}
                   </p>
                   <button
                     type="button"
@@ -383,7 +392,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                       outlineColor: 'var(--color-accent)',
                     }}
                   >
-                    Restore original pages
+                    {t('pageEditor.restoreOriginal')}
                   </button>
                 </div>
               ) : (
@@ -403,7 +412,9 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                       >
                         <img
                           src={page.thumbnailUrl}
-                          alt={`Page ${index + 1} (original page ${page.sourcePageNumber})`}
+                          alt={t('pageEditor.pageAlt')
+                            .replace('{page}', String(index + 1))
+                            .replace('{orig}', String(page.sourcePageNumber))}
                           className="max-h-full max-w-full rounded-[var(--radius-sm)] object-contain transition-transform duration-150 ease-out"
                           style={{ transform: `rotate(${page.rotation}deg)` }}
                           referrerPolicy="no-referrer"
@@ -419,7 +430,14 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                             {index + 1}
                           </span>
                           {page.sourcePageNumber !== index + 1 && (
-                            <> · orig {page.sourcePageNumber}</>
+                            <>
+                              {' '}
+                              ·{' '}
+                              {t('pageEditor.origSuffix').replace(
+                                '{orig}',
+                                String(page.sourcePageNumber)
+                              )}
+                            </>
                           )}
                           {page.rotation !== 0 && <> · {page.rotation}°</>}
                         </p>
@@ -432,7 +450,10 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                             type="button"
                             onClick={() => movePage(index, index - 1)}
                             disabled={isProcessing || index === 0}
-                            aria-label={`Move page ${index + 1} earlier`}
+                            aria-label={t('pageEditor.moveEarlierAria').replace(
+                              '{page}',
+                              String(index + 1)
+                            )}
                             className="flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                             style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
                           >
@@ -442,7 +463,10 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                             type="button"
                             onClick={() => movePage(index, index + 1)}
                             disabled={isProcessing || index === pages.length - 1}
-                            aria-label={`Move page ${index + 1} later`}
+                            aria-label={t('pageEditor.moveLaterAria').replace(
+                              '{page}',
+                              String(index + 1)
+                            )}
                             className="flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                             style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
                           >
@@ -452,7 +476,10 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                             type="button"
                             onClick={() => rotatePage(page.id, 90)}
                             disabled={isProcessing}
-                            aria-label={`Rotate page ${index + 1} clockwise`}
+                            aria-label={t('pageEditor.rotateClockwiseAria').replace(
+                              '{page}',
+                              String(index + 1)
+                            )}
                             className="flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                             style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
                           >
@@ -462,7 +489,10 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                             type="button"
                             onClick={() => duplicatePage(index)}
                             disabled={isProcessing}
-                            aria-label={`Duplicate page ${index + 1}`}
+                            aria-label={t('pageEditor.duplicateAria').replace(
+                              '{page}',
+                              String(index + 1)
+                            )}
                             className="flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                             style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
                           >
@@ -472,7 +502,10 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                             type="button"
                             onClick={() => deletePage(page.id)}
                             disabled={isProcessing}
-                            aria-label={`Delete page ${index + 1}`}
+                            aria-label={t('pageEditor.deleteAria').replace(
+                              '{page}',
+                              String(index + 1)
+                            )}
                             className="flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                             style={{ color: 'var(--color-error)', outlineColor: 'var(--color-accent)' }}
                           >
@@ -496,7 +529,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
               className="block font-medium"
               style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
             >
-              Output filename
+              {t('pageEditor.outputFilenameLabel')}
             </label>
             <div className="flex items-center gap-[var(--space-2)]">
               <input
@@ -508,7 +541,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                   clearResult();
                 }}
                 disabled={isProcessing}
-                placeholder="edited"
+                placeholder={t('pageEditor.outputFilenamePlaceholder')}
                 className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                 style={{
                   backgroundColor: 'var(--color-bg)',
@@ -541,7 +574,7 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {isProcessing ? 'Saving…' : 'Save PDF'}
+            {isProcessing ? t('pageEditor.saveBusy') : t('pageEditor.saveIdle')}
           </button>
         ) : undefined
       }
@@ -555,10 +588,14 @@ export function PageEditorTool({ onBack }: PageEditorToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
-                  {downloadName} · {resultPages} page{resultPages === 1 ? '' : 's'} ·{' '}
-                  {formatFileSize(downloadBlob.size)}
+                  {downloadName} ·{' '}
+                  {(resultPages === 1
+                    ? t('pageEditor.pageCountOne')
+                    : t('pageEditor.pageCountMany')
+                  ).replace('{count}', String(resultPages))}{' '}
+                  · {formatFileSize(downloadBlob.size)}
                 </p>
-                <DownloadButton blob={downloadBlob} filename={downloadName} label="Download PDF" />
+                <DownloadButton blob={downloadBlob} filename={downloadName} label={t('pageEditor.download')} />
               </div>
             )}
           </div>

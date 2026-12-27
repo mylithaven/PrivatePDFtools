@@ -4,6 +4,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { DpiSelector } from './redact/DpiSelector';
 import { RedactCanvas } from './redact/RedactCanvas';
@@ -15,6 +16,7 @@ export interface RedactPdfToolProps {
 }
 
 export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
+  const { t } = useI18n();
   const {
     files,
     file,
@@ -53,10 +55,10 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
 
   return (
     <ToolLayout
-      title="Redact PDF"
-      description="Draw solid black boxes over sensitive details. Every page is flattened to an image on export so hidden text and shared resources cannot remain."
+      title={t('redactPdf.title')}
+      description={t('redactPdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || boxes.length > 0 || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -71,7 +73,7 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
           >
             <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
             <p className="leading-snug">
-              <strong>Every page becomes an image (text is no longer selectable).</strong> On export, each page is rendered fresh locally—with black boxes burned into the pixels—so hidden text, shared resources, links, comments, and form fields cannot carry over into the saved PDF. Always keep your original file.
+              <strong>{t('redactPdf.warningStrong')}</strong> {t('redactPdf.warningBody')}
             </p>
           </div>
 
@@ -82,8 +84,8 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a PDF (processed locally, one page at a time)"
+            label={file ? t('redactPdf.dropzone.replace') : t('redactPdf.dropzone.choose')}
+            hint={t('redactPdf.dropzone.hint')}
           />
 
           {file && (
@@ -132,7 +134,10 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
                   {totalPages > 0 && (
                     <>
                       {' · '}
-                      {totalPages} page{totalPages === 1 ? '' : 's'}
+                      {(totalPages === 1
+                        ? t('redactPdf.pageCountOne')
+                        : t('redactPdf.pageCountMany')
+                      ).replace('{count}', String(totalPages))}
                     </>
                   )}
                 </p>
@@ -149,7 +154,7 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
             <PdfPasswordPrompt
               error={passwordError}
               busy={pageLoading}
-              note="Used only in memory to open and redact this PDF."
+              note={t('redactPdf.passwordNote')}
               onSubmit={(pwd) => void loadPage(file, 1, pwd)}
             />
           )}
@@ -194,7 +199,7 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
                   className="block text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Output filename
+                  {t('redactPdf.outputFilenameLabel')}
                 </label>
                 <input
                   id="redact-pdf-filename"
@@ -202,7 +207,7 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
                   value={outputFilename}
                   disabled={isProcessing}
                   onChange={(e) => updateOutputFilename(e.target.value)}
-                  placeholder="redacted-document"
+                  placeholder={t('redactPdf.outputFilenamePlaceholder')}
                   className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                   style={{
                     backgroundColor: 'var(--color-bg)',
@@ -229,7 +234,7 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
             outlineColor: 'var(--color-accent)',
           }}
         >
-          {isProcessing ? 'Redacting PDF…' : 'Export redacted PDF'}
+          {isProcessing ? t('redactPdf.exportBusy') : t('redactPdf.exportIdle')}
         </button>
       }
       result={
@@ -249,13 +254,19 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
                     className="tabular-nums"
                     style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                   >
-                    {result.redactedPageCount} page{result.redactedPageCount === 1 ? '' : 's'} with boxes ·{' '}
-                    {result.pageCount} total page{result.pageCount === 1 ? '' : 's'} flattened to images
-                    {result.flattenedPageCount > 0 &&
-                      ` (links, comments & form fields removed)`}
+                    {(result.redactedPageCount === 1
+                      ? t('redactPdf.summaryPagesWithBoxes')
+                      : t('redactPdf.summaryPagesWithBoxesPlural')
+                    ).replace('{count}', String(result.redactedPageCount))}{' '}
+                    ·{' '}
+                    {(result.pageCount === 1
+                      ? t('redactPdf.summaryTotalFlattened')
+                      : t('redactPdf.summaryTotalFlattenedPlural')
+                    ).replace('{count}', String(result.pageCount))}
+                    {result.flattenedPageCount > 0 && ` ${t('redactPdf.summaryRemovedExtras')}`}
                   </p>
                 </div>
-                <DownloadButton blob={result.blob} filename={result.name} label="Download redacted PDF" />
+                <DownloadButton blob={result.blob} filename={result.name} label={t('redactPdf.download')} />
               </div>
             )}
           </div>

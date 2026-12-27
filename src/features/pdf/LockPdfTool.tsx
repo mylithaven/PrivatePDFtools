@@ -9,6 +9,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   lockPdfWithQpdf,
@@ -24,6 +25,7 @@ export interface LockPdfToolProps {
 }
 
 export function LockPdfTool({ onBack }: LockPdfToolProps) {
+  const { t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [encryptedState, setEncryptedState] = useState<'unknown' | 'checking' | 'yes' | 'no'>('unknown');
   const [inputPages, setInputPages] = useState<number | null>(null);
@@ -100,13 +102,13 @@ export function LockPdfTool({ onBack }: LockPdfToolProps) {
     if (!hasAnyPassword) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage('Enter an open password or an owner permissions password.');
+      setStatusMessage(t('lockPdf.errNeedPassword'));
       return;
     }
     if (openPassword.length > 0 && openPassword !== confirmPassword) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage('Open passwords do not match. Please re-type to confirm.');
+      setStatusMessage(t('lockPdf.errMismatchSubmit'));
       return;
     }
 
@@ -117,7 +119,7 @@ export function LockPdfTool({ onBack }: LockPdfToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(5);
-    setStatusMessage('Preparing to encrypt…');
+    setStatusMessage(t('lockPdf.statusPreparing'));
 
     try {
       const output = await lockPdfWithQpdf(
@@ -172,10 +174,10 @@ export function LockPdfTool({ onBack }: LockPdfToolProps) {
 
   return (
     <ToolLayout
-      title="Lock PDF"
-      description="Add 256-bit AES password protection to a PDF locally in your browser—selectable text and original layout stay intact."
+      title={t('lockPdf.title')}
+      description={t('lockPdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -196,7 +198,7 @@ export function LockPdfTool({ onBack }: LockPdfToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              Encryption runs locally via <code>qpdf-wasm</code> (~1.3 MB) with 256-bit AES—passwords are never saved or logged, and text stays selectable. Connect to the internet once to cache this tool for offline use. Your files are not uploaded.
+              {t('lockPdf.noticeBeforeCode')} <code>qpdf-wasm</code> {t('lockPdf.noticeAfterCode')}
             </p>
           </div>
 
@@ -207,8 +209,8 @@ export function LockPdfTool({ onBack }: LockPdfToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF to lock'}
-            hint="Tap to browse or drag and drop a PDF (no uploads)"
+            label={file ? t('lockPdf.dropzone.replace') : t('lockPdf.dropzone.choose')}
+            hint={t('lockPdf.dropzone.hint')}
           />
 
           {file && (
@@ -238,9 +240,13 @@ export function LockPdfTool({ onBack }: LockPdfToolProps) {
                 </p>
                 <p className="mt-0.5 tabular-nums" style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}>
                   {formatFileSize(file.size)}
-                  {encryptedState === 'checking' && ' · Checking encryption…'}
-                  {encryptedState === 'yes' && ' · Already password-protected'}
-                  {encryptedState === 'no' && inputPages !== null && ` · ${inputPages} page${inputPages === 1 ? '' : 's'}`}
+                  {encryptedState === 'checking' && ` · ${t('lockPdf.statusChecking')}`}
+                  {encryptedState === 'yes' && ` · ${t('lockPdf.statusEncrypted')}`}
+                  {encryptedState === 'no' &&
+                    inputPages !== null &&
+                    ` · ${inputPages} ${
+                      inputPages === 1 ? t('lockPdf.pageSingular') : t('lockPdf.pagePlural')
+                    }`}
                 </p>
                 {fileError && (
                   <p className="mt-1 text-[var(--text-xs)]" style={{ color: 'var(--color-error)' }}>
@@ -315,7 +321,7 @@ export function LockPdfTool({ onBack }: LockPdfToolProps) {
           }}
         >
           <Lock size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>{isProcessing ? 'Locking PDF…' : 'Lock PDF'}</span>
+          <span>{isProcessing ? t('lockPdf.actionLocking') : t('lockPdf.actionLock')}</span>
         </button>
       }
       result={
@@ -327,14 +333,21 @@ export function LockPdfTool({ onBack }: LockPdfToolProps) {
                 <div className="space-y-0.5">
                   <p className="tabular-nums" style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}>
                     {downloadName} · {formatFileSize(downloadBlob.size)}
-                    {inputPages !== null && ` · ${inputPages} page${inputPages === 1 ? '' : 's'}`}
+                    {inputPages !== null &&
+                      ` · ${inputPages} ${
+                        inputPages === 1 ? t('lockPdf.pageSingular') : t('lockPdf.pagePlural')
+                      }`}
                   </p>
                   <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                    Encrypted with 256-bit AES—original text and vector quality are preserved.
-                    {hadWarnings ? ' (Completed with minor PDF structure warnings.)' : ''}
+                    {t('lockPdf.successSummary')}
+                    {hadWarnings ? t('lockPdf.warningsSuffix') : ''}
                   </p>
                 </div>
-                <DownloadButton blob={downloadBlob} filename={downloadName} label="Download locked PDF" />
+                <DownloadButton
+                  blob={downloadBlob}
+                  filename={downloadName}
+                  label={t('lockPdf.downloadPdf')}
+                />
               </div>
             )}
           </div>

@@ -1,4 +1,5 @@
 import { FlipHorizontal2, FlipVertical2, RotateCcw, RotateCw } from 'lucide-react';
+import { useI18n } from '../../../i18n';
 
 export interface TransformTabPanelProps {
   flipX: boolean;
@@ -17,6 +18,7 @@ export function TransformTabPanel({
   onToggleFlipX,
   onToggleFlipY,
 }: TransformTabPanelProps) {
+  const { t } = useI18n();
   return (
     <div className="grid grid-cols-2 gap-[var(--space-2)] sm:grid-cols-4">
       <button
@@ -32,7 +34,7 @@ export function TransformTabPanel({
         }}
       >
         <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
-        <span>Left</span>
+        <span>{t('imageEditor.transform.left')}</span>
       </button>
       <button
         type="button"
@@ -47,7 +49,7 @@ export function TransformTabPanel({
         }}
       >
         <RotateCw size={16} strokeWidth={1.75} aria-hidden="true" />
-        <span>Right</span>
+        <span>{t('imageEditor.transform.right')}</span>
       </button>
       <button
         type="button"
@@ -63,7 +65,7 @@ export function TransformTabPanel({
         }}
       >
         <FlipHorizontal2 size={16} strokeWidth={1.75} aria-hidden="true" />
-        <span>Flip H</span>
+        <span>{t('imageEditor.transform.flipH')}</span>
       </button>
       <button
         type="button"
@@ -79,7 +81,7 @@ export function TransformTabPanel({
         }}
       >
         <FlipVertical2 size={16} strokeWidth={1.75} aria-hidden="true" />
-        <span>Flip V</span>
+        <span>{t('imageEditor.transform.flipV')}</span>
       </button>
     </div>
   );

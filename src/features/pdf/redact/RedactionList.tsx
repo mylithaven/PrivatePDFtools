@@ -1,3 +1,4 @@
+import { useI18n } from '../../../i18n';
 import type { PageRedactionSummary } from './redactGeometry';
 
 export interface RedactionListProps {
@@ -11,12 +12,14 @@ export function RedactionList({
   currentPage,
   onSelectPage,
 }: RedactionListProps) {
+  const { t } = useI18n();
+
   if (pageSummaries.length === 0) return null;
 
   return (
     <div className="flex flex-wrap items-center gap-2">
       <span className="text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-text-muted)' }}>
-        Pages to redact (will become images):
+        {t('redactPdf.listHeading')}
       </span>
       {pageSummaries.map((entry) => {
         const active = entry.pageNumber === currentPage;
@@ -32,7 +35,7 @@ export function RedactionList({
               color: active ? 'var(--color-accent)' : 'var(--color-text)',
             }}
           >
-            <span>Page {entry.pageNumber}</span>
+            <span>{t('redactPdf.listPageLabel').replace('{page}', String(entry.pageNumber))}</span>
             <span style={{ color: 'var(--color-text-muted)' }}>({entry.count})</span>
           </button>
         );

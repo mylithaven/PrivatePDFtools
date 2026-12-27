@@ -11,6 +11,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   MODEL_CACHE_NAME,
@@ -41,6 +42,7 @@ const CHECKER_BG_STYLE = {
 };
 
 export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
+  const { locale, t } = useI18n();
   const preferredDevice = useMemo(() => getPreferredLocalDevice(), []);
   const estimatedBytes = useMemo(() => getEstimatedModelBytes(preferredDevice), [preferredDevice]);
   const cacheAvailable = useMemo(() => isCacheApiAvailable(), []);
@@ -111,7 +113,7 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
       loadedBytes: 0,
       totalBytes: estimatedBytes,
       percent: 0,
-      currentFile: 'Starting…',
+      currentFile: t('removeBg.startingDownload'),
     });
 
     const controller = new AbortController();
@@ -126,12 +128,10 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
       setModelReady(true);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {
-        setDownloadError('Download cancelled.');
+        setDownloadError(t('removeBg.downloadCancelled'));
       } else {
         setDownloadError(
-          err instanceof Error
-            ? err.message
-            : 'Could not download the local model. Please check your connection and available storage.'
+          err instanceof Error ? err.message : t('removeBg.downloadErrorFallback')
         );
       }
     } finally {
@@ -178,7 +178,7 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing image…');
+    setStatusMessage(t('removeBg.statusPreparing'));
 
     try {
       const output = await removeImageBackground(file, (pct, msg) => {
@@ -192,13 +192,16 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
       setResult(output);
       setProgress(100);
       setStatusMessage(
-        `Background removed locally (${output.deviceUsed === 'webgpu' ? 'WebGPU' : 'WASM'})`
+        t('removeBg.statusDone').replace(
+          '{device}',
+          output.deviceUsed === 'webgpu' ? 'WebGPU' : 'WASM'
+        )
       );
       setStatus('success');
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -221,10 +224,10 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
 
   return (
     <ToolLayout
-      title="Remove Background"
-      description="Cut out the background from portraits locally using a cached on-device AI model (MODNet). No uploads or external CDNs."
+      title={t('removeBg.title')}
+      description={t('removeBg.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -246,10 +249,12 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
             />
             <span>
               <strong style={{ color: 'var(--color-text)' }}>
-                Best for people and portraits.
+                {t('removeBg.portraitScopeTitle')}
               </strong>{' '}
-              Input images are resized to at most {REMOVE_BG_MAX_DIMENSION} px before processing so
-              the tool runs reliably on phones and laptops.
+              {t('removeBg.portraitScopeBody').replace(
+                '{maxPx}',
+                String(REMOVE_BG_MAX_DIMENSION)
+              )}
             </span>
           </div>
 
@@ -267,7 +272,7 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                 style={{ color: 'var(--color-text-muted)' }}
               >
                 <Loader2 size={15} className="animate-spin shrink-0" aria-hidden="true" />
-                <span>Checking local model cache…</span>
+                <span>{t('removeBg.checkingCache')}</span>
               </div>
             ) : modelReady ? (
               <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)]">
@@ -280,18 +285,23 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                   />
                   <div className="min-w-0">
                     <p className="font-medium" style={{ color: 'var(--color-text)' }}>
-                      Local AI model ready ({formatFileSize(estimatedBytes)})
+                      {t('removeBg.modelReadyTitle').replace(
+                        '{size}',
+                        formatFileSize(estimatedBytes)
+                      )}
                     </p>
                     <p
                       className="text-[var(--text-xs)]"
                       style={{ color: 'var(--color-text-muted)' }}
                     >
-                      Cached in browser storage ({MODEL_CACHE_NAME}) ·{' '}
-                      {preferredDevice === 'webgpu'
-                        ? 'WebGPU ready (WASM fallback)'
-                        : 'WASM mode'}
-                      . Connect to the internet the first time you use this tool. Your files are not
-                      uploaded.
+                      {t('removeBg.modelReadyDesc')
+                        .replace('{cacheName}', MODEL_CACHE_NAME)
+                        .replace(
+                          '{mode}',
+                          preferredDevice === 'webgpu'
+                            ? t('removeBg.modeWebGpu')
+                            : t('removeBg.modeWasm')
+                        )}
                     </p>
                   </div>
                 </div>
@@ -307,7 +317,7 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                   }}
                 >
                   <Trash2 size={13} aria-hidden="true" />
-                  <span>Remove cached model</span>
+                  <span>{t('removeBg.removeCache')}</span>
                 </button>
               </div>
             ) : (
@@ -317,24 +327,29 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                     className="text-[var(--text-sm)] font-medium"
                     style={{ color: 'var(--color-text)' }}
                   >
-                    One-time local model download (~{formatFileSize(estimatedBytes)})
+                    {t('removeBg.downloadTitle').replace(
+                      '{size}',
+                      formatFileSize(estimatedBytes)
+                    )}
                   </p>
                   <p
                     className="text-[var(--text-xs)] leading-relaxed"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
-                    Connect to the internet the first time you use this tool. Your files are not
-                    uploaded. Downloads Xenova/modnet (quantized, 6.3 MB) and the local ONNX
-                    Runtime (
-                    {preferredDevice === 'webgpu' ? 'WebGPU + WASM, 16.1 MB' : 'WASM, 13.6 MB'})
-                    directly from this site and caches them under{' '}
-                    <code className="font-mono">{MODEL_CACHE_NAME}</code>. Zero third-party CDNs.
+                    {t('removeBg.downloadDescBefore').replace(
+                      '{runtimeSize}',
+                      preferredDevice === 'webgpu'
+                        ? t('removeBg.runtimeWebGpu')
+                        : t('removeBg.runtimeWasm')
+                    )}{' '}
+                    <code className="font-mono">{MODEL_CACHE_NAME}</code>{' '}
+                    {t('removeBg.downloadDescAfter')}
                   </p>
                 </div>
 
                 {!cacheAvailable && (
                   <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-error)' }}>
-                    Your browser does not expose the Cache API (it may be blocked in private mode).
+                    {t('removeBg.cacheUnavailable')}
                   </p>
                 )}
 
@@ -345,7 +360,10 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                       style={{ color: 'var(--color-text-muted)' }}
                     >
                       <span className="truncate pr-2">
-                        Downloading {downloadProgress.currentFile}…
+                        {t('removeBg.downloadingFile').replace(
+                          '{file}',
+                          downloadProgress.currentFile
+                        )}
                       </span>
                       <span>
                         {formatFileSize(downloadProgress.loadedBytes)} /{' '}
@@ -393,12 +411,17 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                     {downloadingModel ? (
                       <>
                         <Loader2 size={16} className="animate-spin shrink-0" aria-hidden="true" />
-                        <span>Downloading…</span>
+                        <span>{t('removeBg.actionDownloading')}</span>
                       </>
                     ) : (
                       <>
                         <Download size={16} aria-hidden="true" />
-                        <span>Download model ({formatFileSize(estimatedBytes)})</span>
+                        <span>
+                          {t('removeBg.actionDownload').replace(
+                            '{size}',
+                            formatFileSize(estimatedBytes)
+                          )}
+                        </span>
                       </>
                     )}
                   </button>
@@ -413,7 +436,7 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                         color: 'var(--color-text)',
                       }}
                     >
-                      Cancel
+                      {t('removeBg.cancel')}
                     </button>
                   )}
                 </div>
@@ -427,8 +450,8 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
             accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp"
             multiple={false}
             disabled={isProcessing}
-            label="Choose a portrait photo"
-            hint="JPG, PNG, WebP, or BMP. Processed in a Web Worker on your device."
+            label={t('removeBg.dropzone.label')}
+            hint={t('removeBg.dropzone.hint')}
             showFileList={true}
           />
         </div>
@@ -437,7 +460,7 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
         file && inputPreviewUrl && !result ? (
           <div className="space-y-2">
             <p className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-              Selected image
+              {t('removeBg.selectedImage')}
             </p>
             <div
               className="flex justify-center overflow-hidden rounded-[var(--radius-md)] border p-2"
@@ -471,10 +494,10 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
               {isProcessing ? (
                 <>
                   <Loader2 size={18} className="animate-spin shrink-0" aria-hidden="true" />
-                  <span>Removing background…</span>
+                  <span>{t('removeBg.actionRemoving')}</span>
                 </>
               ) : (
-                <span>Remove background</span>
+                <span>{t('removeBg.actionRemove')}</span>
               )}
             </button>
 
@@ -489,13 +512,13 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                   color: 'var(--color-text)',
                 }}
               >
-                Cancel
+                {t('removeBg.cancel')}
               </button>
             )}
 
             {!modelReady && !isProcessing && (
               <span className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
-                Click “Download model” above first to enable processing.
+                {t('removeBg.needDownloadHint')}
               </span>
             )}
           </div>
@@ -512,7 +535,9 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                     className="text-[var(--text-xs)] font-medium"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
-                    Original ({result.originalWidth} × {result.originalHeight} px)
+                    {t('removeBg.originalTitle')
+                      .replace('{width}', String(result.originalWidth))
+                      .replace('{height}', String(result.originalHeight))}
                   </p>
                   <div
                     className="flex min-h-[200px] items-center justify-center overflow-hidden rounded-[var(--radius-md)] border p-2"
@@ -523,7 +548,7 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                   >
                     <img
                       src={result.originalPreviewUrl}
-                      alt="Original photo before background removal"
+                      alt={t('removeBg.originalAlt')}
                       className="max-h-[340px] max-w-full object-contain"
                     />
                   </div>
@@ -534,7 +559,9 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                     className="text-[var(--text-xs)] font-medium"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
-                    Transparent PNG ({result.width} × {result.height} px)
+                    {t('removeBg.outputTitle')
+                      .replace('{width}', String(result.width))
+                      .replace('{height}', String(result.height))}
                   </p>
                   <div
                     className="flex min-h-[200px] items-center justify-center overflow-hidden rounded-[var(--radius-md)] border p-2"
@@ -545,7 +572,7 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                   >
                     <img
                       src={result.previewUrl}
-                      alt="Portrait with transparent background on checkerboard"
+                      alt={t('removeBg.outputAlt')}
                       className="max-h-[340px] max-w-full object-contain"
                     />
                   </div>
@@ -567,14 +594,17 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                     className="tabular-nums text-[var(--text-xs)]"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
-                    {result.width} × {result.height} px · {formatFileSize(result.blob.size)} · Ran
-                    with {result.deviceUsed === 'webgpu' ? 'WebGPU' : 'WASM'}
+                    {result.width} × {result.height} px · {formatFileSize(result.blob.size)} ·{' '}
+                    {t('removeBg.ranWith').replace(
+                      '{device}',
+                      result.deviceUsed === 'webgpu' ? 'WebGPU' : 'WASM'
+                    )}
                   </p>
                 </div>
                 <DownloadButton
                   blob={result.blob}
                   filename={result.name}
-                  label="Download PNG"
+                  label={t('removeBg.downloadPng')}
                   showSize={true}
                 />
               </div>

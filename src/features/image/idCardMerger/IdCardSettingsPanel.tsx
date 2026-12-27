@@ -1,4 +1,5 @@
 import { ArrowLeftRight } from 'lucide-react';
+import { useI18n, type TranslationKey } from '../../../i18n';
 import {
   ID_CARD_MM,
   type IdLayoutMode,
@@ -27,7 +28,12 @@ export interface IdCardSettingsPanelProps {
   onSwapSides: () => void;
 }
 
-const PURPOSE_TEMPLATES = ['KYC verification', 'bank account', 'SIM card', 'job application'] as const;
+const PURPOSE_TEMPLATE_KEYS: readonly TranslationKey[] = [
+  'idCardMerger.purposePreset.kyc',
+  'idCardMerger.purposePreset.bank',
+  'idCardMerger.purposePreset.sim',
+  'idCardMerger.purposePreset.job',
+];
 
 export function IdCardSettingsPanel({
   layout,
@@ -49,19 +55,29 @@ export function IdCardSettingsPanel({
   onFormatChange,
   onSwapSides,
 }: IdCardSettingsPanelProps) {
+  const { t } = useI18n();
+
   return (
     <div className="space-y-[var(--space-5)]">
       <div className="grid gap-[var(--space-4)] sm:grid-cols-2">
         {/* Arrangement */}
         <fieldset className="space-y-[var(--space-2)]">
           <legend className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-            Arrangement
+            {t('idCardMerger.arrangementLabel')}
           </legend>
           <div className="grid grid-cols-2 gap-[var(--space-2)]">
             {(
               [
-                { id: 'stacked', label: 'Stacked', sub: 'Portrait A4' },
-                { id: 'side-by-side', label: 'Side by side', sub: 'Landscape A4' },
+                {
+                  id: 'stacked',
+                  label: t('idCardMerger.layout.stacked'),
+                  sub: t('idCardMerger.layout.stackedSub'),
+                },
+                {
+                  id: 'side-by-side',
+                  label: t('idCardMerger.layout.sideBySide'),
+                  sub: t('idCardMerger.layout.sideBySideSub'),
+                },
               ] as const
             ).map((opt) => {
               const active = layout === opt.id;
@@ -92,13 +108,21 @@ export function IdCardSettingsPanel({
         {/* Card sizing */}
         <fieldset className="space-y-[var(--space-2)]">
           <legend className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-            Card size
+            {t('idCardMerger.cardSizeLabel')}
           </legend>
           <div className="grid grid-cols-2 gap-[var(--space-2)]">
             {(
               [
-                { id: 'actual', label: 'Actual size', sub: `${ID_CARD_MM.width} × ${ID_CARD_MM.height} mm` },
-                { id: 'fit', label: 'Fit to page', sub: 'Fill A4 area' },
+                {
+                  id: 'actual',
+                  label: t('idCardMerger.sizing.actual'),
+                  sub: `${ID_CARD_MM.width} × ${ID_CARD_MM.height} mm`,
+                },
+                {
+                  id: 'fit',
+                  label: t('idCardMerger.sizing.fit'),
+                  sub: t('idCardMerger.sizing.fitSub'),
+                },
               ] as const
             ).map((opt) => {
               const active = sizing === opt.id;
@@ -132,7 +156,7 @@ export function IdCardSettingsPanel({
         <label className="block space-y-[var(--space-2)]">
           <div className="flex items-center justify-between text-[var(--text-sm)]">
             <span className="font-medium" style={{ color: 'var(--color-text)' }}>
-              Page margins
+              {t('idCardMerger.marginsLabel')}
             </span>
             <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
               {marginMm} mm
@@ -153,7 +177,7 @@ export function IdCardSettingsPanel({
         <label className="block space-y-[var(--space-2)]">
           <div className="flex items-center justify-between text-[var(--text-sm)]">
             <span className="font-medium" style={{ color: 'var(--color-text)' }}>
-              Space between cards
+              {t('idCardMerger.gapLabel')}
             </span>
             <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
               {gapMm} mm
@@ -179,7 +203,7 @@ export function IdCardSettingsPanel({
           className="block text-[var(--text-sm)] font-medium"
           style={{ color: 'var(--color-text)' }}
         >
-          Optional text across cards
+          {t('idCardMerger.purposeLabel')}
         </label>
         <input
           id="id-purpose-text"
@@ -187,7 +211,7 @@ export function IdCardSettingsPanel({
           value={purposeText}
           disabled={disabled}
           onChange={(e) => onPurposeTextChange(e.target.value)}
-          placeholder="For [purpose] only - [date]"
+          placeholder={t('idCardMerger.purposePlaceholder')}
           maxLength={90}
           className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
@@ -199,24 +223,27 @@ export function IdCardSettingsPanel({
         />
         <div className="flex flex-wrap items-center gap-[var(--space-2)]">
           <span className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-            Quick fill:
+            {t('idCardMerger.quickFillLabel')}
           </span>
-          {PURPOSE_TEMPLATES.map((template) => (
-            <button
-              key={template}
-              type="button"
-              disabled={disabled}
-              onClick={() => onInsertTemplate(template)}
-              className="rounded-[var(--radius-sm)] border px-2 py-1 text-[var(--text-xs)] transition-colors hover:border-[var(--color-accent)] disabled:opacity-50"
-              style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: 'var(--color-border)',
-                color: 'var(--color-text)',
-              }}
-            >
-              {template}
-            </button>
-          ))}
+          {PURPOSE_TEMPLATE_KEYS.map((templateKey) => {
+            const label = t(templateKey);
+            return (
+              <button
+                key={templateKey}
+                type="button"
+                disabled={disabled}
+                onClick={() => onInsertTemplate(label)}
+                className="rounded-[var(--radius-sm)] border px-2 py-1 text-[var(--text-xs)] transition-colors hover:border-[var(--color-accent)] disabled:opacity-50"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                }}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -231,7 +258,7 @@ export function IdCardSettingsPanel({
               onChange={(e) => onShowCardBordersChange(e.target.checked)}
               className="h-4 w-4 accent-[var(--color-accent)]"
             />
-            <span>Thin card border</span>
+            <span>{t('idCardMerger.bordersCheckbox')}</span>
           </label>
 
           {hasBothImages && (
@@ -247,14 +274,14 @@ export function IdCardSettingsPanel({
               }}
             >
               <ArrowLeftRight size={14} aria-hidden="true" />
-              <span>Swap front &amp; back</span>
+              <span>{t('idCardMerger.swapSides')}</span>
             </button>
           )}
         </div>
 
         <div className="flex items-center gap-[var(--space-2)]">
           <span className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-            Format:
+            {t('idCardMerger.formatLabel')}
           </span>
           {(['pdf', 'png'] as const).map((fmt) => {
             const active = format === fmt;

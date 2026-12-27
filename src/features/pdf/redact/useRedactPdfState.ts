@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
+import { useI18n } from '../../../i18n';
 import { getFriendlyErrorMessage, isPasswordRequiredError } from '../../../lib';
 import {
   exportRedactedPdf,
@@ -12,6 +13,7 @@ import {
 import { moveRedactionBox, summarizeRedactedPages } from './redactGeometry';
 
 export function useRedactPdfState() {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [pdfPassword, setPdfPassword] = useState<string | undefined>(undefined);
   const [needsPassword, setNeedsPassword] = useState(false);
@@ -56,7 +58,7 @@ export function useRedactPdfState() {
         setPasswordError(null);
         setPdfPassword(password);
       } catch (err) {
-        const message = getFriendlyErrorMessage(err);
+        const message = getFriendlyErrorMessage(err, locale);
         if (isPasswordRequiredError(err)) {
           setNeedsPassword(true);
           setPasswordError(password ? message : null);
@@ -69,7 +71,7 @@ export function useRedactPdfState() {
         setPageLoading(false);
       }
     },
-    []
+    [locale]
   );
 
   // Allow deleting selected redaction box with Backspace/Delete
@@ -176,7 +178,7 @@ export function useRedactPdfState() {
     clearResult();
     setStatus('processing');
     setProgress(4);
-    setStatusMessage('Preparing redaction…');
+    setStatusMessage(t('redactPdf.preparingStatus'));
 
     try {
       const output = await exportRedactedPdf(
@@ -193,7 +195,7 @@ export function useRedactPdfState() {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 

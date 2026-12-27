@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
+import { useI18n } from '../../../i18n';
 import { checkMegapixelLimit, getFriendlyErrorMessage } from '../../../lib';
 import { decodeImageFile } from '../../../services/imageService';
 import {
@@ -21,6 +22,7 @@ export interface PreviewImageState {
 }
 
 export function useImageWatermarkState() {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [previewIndex, setPreviewIndex] = useState(0);
   const [previewImage, setPreviewImage] = useState<PreviewImageState | null>(null);
@@ -144,14 +146,14 @@ export function useImageWatermarkState() {
       .catch((err) => {
         if (cancelled) return;
         setPreviewImage(null);
-        setPreviewError(getFriendlyErrorMessage(err));
+        setPreviewError(getFriendlyErrorMessage(err, locale));
         setPreviewLoading(false);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [activePreviewFile]);
+  }, [activePreviewFile, locale]);
 
   // Redraw live preview canvas
   useEffect(() => {
@@ -218,7 +220,7 @@ export function useImageWatermarkState() {
       })
       .catch((err) => {
         setLogoImage(null);
-        setLogoError(getFriendlyErrorMessage(err));
+        setLogoError(getFriendlyErrorMessage(err, locale));
       });
   };
 
@@ -291,7 +293,7 @@ export function useImageWatermarkState() {
     clearResult();
     setStatus('processing');
     setProgress(5);
-    setStatusMessage('Preparing watermark batch…');
+    setStatusMessage(t('imageWatermark.preparingBatch'));
 
     try {
       const output = await applyWatermarkBatch(files, settings, (pct, msg) => {
@@ -302,14 +304,14 @@ export function useImageWatermarkState() {
       setProgress(100);
       setStatusMessage(
         output.items.length === 1
-          ? `Ready: ${output.items[0].name}`
-          : `Watermarked ${output.items.length} images — ready as ZIP or individual files`
+          ? t('imageWatermark.doneSingle').replace('{name}', output.items[0].name)
+          : t('imageWatermark.doneMultiple').replace('{count}', String(output.items.length))
       );
       setStatus('success');
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 

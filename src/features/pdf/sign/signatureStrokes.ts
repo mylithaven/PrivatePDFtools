@@ -1,3 +1,4 @@
+import type { TranslationKey } from '../../../i18n';
 import { randomIdSuffix } from '../../../lib/random';
 import type { SignInkColor } from '../../../services/signPdfService';
 
@@ -12,17 +13,17 @@ export interface SignatureStroke {
   width: number;
 }
 
-export const INK_OPTIONS: Array<{ id: SignInkColor; label: string }> = [
-  { id: 'black', label: 'Black' },
-  { id: 'blue', label: 'Blue' },
-  { id: 'red', label: 'Red' },
-  { id: 'gray', label: 'Gray' },
+export const INK_OPTIONS: Array<{ id: SignInkColor; labelKey: TranslationKey }> = [
+  { id: 'black', labelKey: 'signPdf.ink.black' },
+  { id: 'blue', labelKey: 'signPdf.ink.blue' },
+  { id: 'red', labelKey: 'signPdf.ink.red' },
+  { id: 'gray', labelKey: 'signPdf.ink.gray' },
 ];
 
-export const STROKE_WIDTHS: Array<{ value: number; label: string }> = [
-  { value: 2, label: 'Thin' },
-  { value: 3.5, label: 'Medium' },
-  { value: 5.5, label: 'Bold' },
+export const STROKE_WIDTHS: Array<{ value: number; labelKey: TranslationKey }> = [
+  { value: 2, labelKey: 'signPdf.stroke.thin' },
+  { value: 3.5, labelKey: 'signPdf.stroke.medium' },
+  { value: 5.5, labelKey: 'signPdf.stroke.bold' },
 ];
 
 export function createSignItemId(prefix: string): string {

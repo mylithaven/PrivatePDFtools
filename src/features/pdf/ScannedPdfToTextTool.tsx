@@ -6,38 +6,46 @@ import { OcrOfflineCard } from '../../components/OcrOfflineCard';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n, type TranslationKey } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import {
-  OCR_LANGUAGES,
   runScannedPdfOcr,
   type OcrLanguage,
   type ScannedPdfOcrResult,
 } from '../../services/ocrService';
 import { renderPdfFirstPageThumbnail } from '../../services/pdfService';
 
-const DPI_OPTIONS = [
-  { value: 150, label: '150 DPI', hint: 'Faster' },
-  { value: 200, label: '200 DPI', hint: 'Balanced' },
-  { value: 300, label: '300 DPI', hint: 'Crisper' },
-] as const;
+const DPI_OPTIONS: ReadonlyArray<{ value: 150 | 200 | 300; label: string; hintKey: TranslationKey }> = [
+  { value: 150, label: '150 DPI', hintKey: 'pdfOcr.dpi.150.hint' },
+  { value: 200, label: '200 DPI', hintKey: 'pdfOcr.dpi.200.hint' },
+  { value: 300, label: '300 DPI', hintKey: 'pdfOcr.dpi.300.hint' },
+];
 
 const PDF_OCR_TOOL_COPY: Record<
   OcrLanguage,
-  { title: string; description: string; downloadSuffix: string }
+  {
+    titleKey: TranslationKey;
+    descriptionKey: TranslationKey;
+    langNameKey: TranslationKey;
+    downloadSuffix: string;
+  }
 > = {
   eng: {
-    title: 'Scanned PDF to Text',
-    description: 'Render each PDF page one at a time and recognize English text locally with Tesseract.js.',
+    titleKey: 'pdfOcr.eng.title',
+    descriptionKey: 'pdfOcr.eng.description',
+    langNameKey: 'ocrOffline.lang.eng',
     downloadSuffix: '-ocr.txt',
   },
   hin: {
-    title: 'Hindi PDF OCR (हिन्दी)',
-    description: 'Render each scanned PDF page one at a time and recognize Hindi (Devanagari) text locally with Tesseract.js.',
+    titleKey: 'pdfOcr.hin.title',
+    descriptionKey: 'pdfOcr.hin.description',
+    langNameKey: 'ocrOffline.lang.hin',
     downloadSuffix: '-hindi-ocr.txt',
   },
   mar: {
-    title: 'Marathi PDF OCR (मराठी)',
-    description: 'Render each scanned PDF page one at a time and recognize Marathi (Devanagari) text locally with Tesseract.js.',
+    titleKey: 'pdfOcr.mar.title',
+    descriptionKey: 'pdfOcr.mar.description',
+    langNameKey: 'ocrOffline.lang.mar',
     downloadSuffix: '-marathi-ocr.txt',
   },
 };
@@ -48,8 +56,9 @@ export interface ScannedPdfToTextToolProps {
 }
 
 export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToTextToolProps) {
-  const langConfig = OCR_LANGUAGES[language];
+  const { locale, t } = useI18n();
   const copy = PDF_OCR_TOOL_COPY[language];
+  const localizedLangName = t(copy.langNameKey);
   const [files, setFiles] = useState<File[]>([]);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
@@ -101,7 +110,7 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
         setMetaLoading(false);
       })
       .catch((err) => {
-        const message = getFriendlyErrorMessage(err);
+        const message = getFriendlyErrorMessage(err, locale);
         if (isPasswordRequiredError(err)) {
           setNeedsPassword(true);
           setPasswordError(password ? message : null);
@@ -145,7 +154,7 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
     clearResult();
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing scanned PDF…');
+    setStatusMessage(t('pdfOcr.statusPreparing'));
 
     try {
       const output = await runScannedPdfOcr(file, {
@@ -169,7 +178,7 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
       }
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
@@ -245,10 +254,10 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
 
   return (
     <ToolLayout
-      title={copy.title}
-      description={copy.description}
+      title={t(copy.titleKey)}
+      description={t(copy.descriptionKey)}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -261,8 +270,8 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a scanned PDF"
+            label={file ? t('pdfOcr.dropzone.replace') : t('pdfOcr.dropzone.choose')}
+            hint={t('pdfOcr.dropzone.hint')}
           />
 
           {file && (
@@ -292,7 +301,7 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
                 {!metaLoading && thumbnailUrl && (
                   <img
                     src={thumbnailUrl}
-                    alt={`First page preview of ${file.name}`}
+                    alt={t('pdfOcr.previewAlt').replace('{name}', file.name)}
                     className="h-full w-full object-cover"
                     referrerPolicy="no-referrer"
                   />
@@ -331,7 +340,8 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
                   {pageCount !== null && (
                     <>
                       {' · '}
-                      {pageCount} page{pageCount === 1 ? '' : 's'}
+                      {pageCount}{' '}
+                      {pageCount === 1 ? t('pdfOcr.pageSingular') : t('pdfOcr.pagePlural')}
                     </>
                   )}
                 </p>
@@ -348,7 +358,7 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
             <PdfPasswordPrompt
               error={passwordError}
               busy={metaLoading}
-              note="Used only in memory to unlock this file for OCR."
+              note={t('pdfOcr.passwordNote')}
               onSubmit={(pwd) => loadPdfMeta(file, pwd)}
             />
           )}
@@ -362,7 +372,7 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
                 className="block font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Render resolution
+                {t('pdfOcr.resolutionLabel')}
               </span>
               <div className="grid grid-cols-3 gap-1.5">
                 {DPI_OPTIONS.map((option) => {
@@ -394,14 +404,14 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
                           color: active ? 'var(--color-accent)' : 'var(--color-text-muted)',
                         }}
                       >
-                        {option.hint}
+                        {t(option.hintKey)}
                       </span>
                     </button>
                   );
                 })}
               </div>
               <p className="text-[var(--text-xs)] leading-snug" style={{ color: 'var(--color-text-muted)' }}>
-                Pages are rendered and recognized one at a time in {langConfig.label} using the local OCR worker (no uploads).
+                {t('pdfOcr.workerHint').replace('{lang}', localizedLangName)}
               </p>
             </div>
 
@@ -415,10 +425,10 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
                     className="font-medium"
                     style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                   >
-                    Include page headers
+                    {t('pdfOcr.includeHeadersTitle')}
                   </p>
                   <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                    Adds &ldquo;--- Page N ---&rdquo; between pages.
+                    {t('pdfOcr.includeHeadersHint')}
                   </p>
                 </div>
                 <button
@@ -436,7 +446,7 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
                     outlineColor: 'var(--color-accent)',
                   }}
                 >
-                  {includePageHeaders ? 'On' : 'Off'}
+                  {includePageHeaders ? t('pdfOcr.toggleOn') : t('pdfOcr.toggleOff')}
                 </button>
               </div>
             )}
@@ -458,7 +468,7 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
                 outlineColor: 'var(--color-accent)',
               }}
             >
-              {isProcessing ? 'Recognizing text…' : 'Run OCR'}
+              {isProcessing ? t('pdfOcr.actionRunning') : t('pdfOcr.actionRun')}
             </button>
             {isProcessing && (
               <button
@@ -473,7 +483,7 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
                   outlineColor: 'var(--color-accent)',
                 }}
               >
-                Cancel
+                {t('pdfOcr.cancel')}
               </button>
             )}
           </>
@@ -495,8 +505,12 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
               >
                 <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <p className="leading-snug">
-                  No readable {langConfig.label} text was detected across {result.pageCount} page
-                  {result.pageCount === 1 ? '' : 's'}. Try a higher DPI (300 DPI) if the scan is faint or small.
+                  {(result.pageCount === 1
+                    ? t('pdfOcr.noTextOnePage')
+                    : t('pdfOcr.noTextManyPages')
+                  )
+                    .replace('{lang}', localizedLangName)
+                    .replace('{count}', String(result.pageCount))}
                 </p>
               </div>
             )}
@@ -508,9 +522,12 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
                     className="tabular-nums"
                     style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                   >
-                    {result.wordCount.toLocaleString()} word{result.wordCount === 1 ? '' : 's'}
+                    {result.wordCount.toLocaleString()}{' '}
+                    {result.wordCount === 1
+                      ? t('pdfOcr.wordSingular')
+                      : t('pdfOcr.wordPlural')}
                     {' · '}
-                    {result.confidence}% avg confidence
+                    {t('pdfOcr.avgConfidence').replace('{confidence}', String(result.confidence))}
                   </p>
                   <div className="flex flex-col gap-[var(--space-2)] sm:flex-row">
                     <button
@@ -527,17 +544,21 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
                       {copied ? (
                         <>
                           <Check size={16} strokeWidth={1.75} aria-hidden="true" />
-                          <span>Copied</span>
+                          <span>{t('pdfOcr.copied')}</span>
                         </>
                       ) : (
                         <>
                           <Copy size={16} strokeWidth={1.75} aria-hidden="true" />
-                          <span>Copy text</span>
+                          <span>{t('pdfOcr.copyText')}</span>
                         </>
                       )}
                     </button>
                     {txtBlob && (
-                      <DownloadButton blob={txtBlob} filename={downloadName} label="Download .txt" />
+                      <DownloadButton
+                        blob={txtBlob}
+                        filename={downloadName}
+                        label={t('pdfOcr.downloadTxt')}
+                      />
                     )}
                   </div>
                 </div>
@@ -545,7 +566,7 @@ export function ScannedPdfToTextTool({ onBack, language = 'eng' }: ScannedPdfToT
                 <textarea
                   readOnly
                   value={combinedText}
-                  aria-label="OCR extracted PDF text"
+                  aria-label={t('pdfOcr.textareaAria')}
                   rows={12}
                   className="w-full resize-y rounded-[var(--radius-md)] border p-[var(--space-3)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{

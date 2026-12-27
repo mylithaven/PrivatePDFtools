@@ -4,6 +4,7 @@ import { AlertTriangle, Archive, Download, File as FileIcon, FolderOpen, Trash2 
 import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { downloadBlob } from '../../lib/download';
 import { formatFileSize } from '../../lib/format';
 import { loadJSZip } from '../../services/zipService';
@@ -68,6 +69,7 @@ function getUncompressedSizeFromEntry(entry: unknown): number | null {
 
 
 export function ZipTool({ onBack }: ZipToolProps) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<ZipMode>('create');
 
   // Create ZIP state
@@ -139,8 +141,8 @@ export function ZipTool({ onBack }: ZipToolProps) {
     } catch (err) {
       setCreateError(
         err instanceof Error
-          ? `Could not create ZIP: ${err.message}`
-          : 'Could not create ZIP in browser memory.'
+          ? t('zipTool.create.errorWithReason').replace('{reason}', err.message)
+          : t('zipTool.create.errorGeneric')
       );
     } finally {
       setCreating(false);
@@ -178,8 +180,8 @@ export function ZipTool({ onBack }: ZipToolProps) {
     } catch (err) {
       setOpenError(
         isEncryptedZipError(err)
-          ? 'Could not open this ZIP. Password-protected or encrypted ZIP files are not supported.'
-          : 'Could not read this ZIP file. It may be corrupted or use an unsupported format.'
+          ? t('zipTool.open.errorEncrypted')
+          : t('zipTool.open.errorRead')
       );
     } finally {
       setOpening(false);
@@ -194,7 +196,7 @@ export function ZipTool({ onBack }: ZipToolProps) {
     try {
       const zipEntry = loadedZip.file(entry.path);
       if (!zipEntry) {
-        setOpenError(`File "${entry.name}" was not found inside the ZIP.`);
+        setOpenError(t('zipTool.open.errorNotFound').replace('{name}', entry.name));
         return;
       }
       const blob = await zipEntry.async('blob');
@@ -202,8 +204,8 @@ export function ZipTool({ onBack }: ZipToolProps) {
     } catch (err) {
       setOpenError(
         isEncryptedZipError(err)
-          ? `Could not extract "${entry.name}". Password-protected ZIP files are not supported.`
-          : `Could not extract "${entry.name}".`
+          ? t('zipTool.open.errorExtractEncrypted').replace('{name}', entry.name)
+          : t('zipTool.open.errorExtract').replace('{name}', entry.name)
       );
     } finally {
       setExtractingPath(null);
@@ -231,10 +233,10 @@ export function ZipTool({ onBack }: ZipToolProps) {
 
   return (
     <ToolLayout
-      title="ZIP Create & Extract"
-      description="Create a ZIP archive from multiple files or open a ZIP to browse and download its files—entirely in your browser memory with no uploads."
+      title={t('zipTool.title')}
+      description={t('zipTool.description')}
       onBack={onBack}
-      backLabel="More Tools"
+      backLabel={t('nav.more')}
       onReset={hasState ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
@@ -255,14 +257,15 @@ export function ZipTool({ onBack }: ZipToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              <strong>Password-protected ZIPs are not supported.</strong> Only unencrypted standard ZIP files can be created or opened in browser memory.
+              <strong>{t('zipTool.encryptedNoticeTitle')}</strong>{' '}
+              {t('zipTool.encryptedNoticeBody')}
             </p>
           </div>
 
           {/* Mode switcher */}
           <div
             role="tablist"
-            aria-label="ZIP tool mode"
+            aria-label={t('zipTool.modeAriaLabel')}
             className="grid max-w-sm grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -271,8 +274,8 @@ export function ZipTool({ onBack }: ZipToolProps) {
           >
             {(
               [
-                { id: 'create', label: 'Create ZIP', icon: Archive },
-                { id: 'open', label: 'Open ZIP', icon: FolderOpen },
+                { id: 'create', label: t('zipTool.mode.create'), icon: Archive },
+                { id: 'open', label: t('zipTool.mode.open'), icon: FolderOpen },
               ] as const
             ).map(({ id, label, icon: Icon }) => {
               const active = mode === id;
@@ -304,8 +307,8 @@ export function ZipTool({ onBack }: ZipToolProps) {
                 onFilesChange={handleAddFiles}
                 multiple
                 showFileList={false}
-                label="Choose files to zip"
-                hint="Select or drop multiple files of any type—they stay in your browser memory."
+                label={t('zipTool.create.dropzoneLabel')}
+                hint={t('zipTool.create.dropzoneHint')}
               />
 
               {createFiles.length > 0 && (
@@ -325,7 +328,10 @@ export function ZipTool({ onBack }: ZipToolProps) {
                       }}
                     >
                       <span>
-                        {createFiles.length} file{createFiles.length === 1 ? '' : 's'} selected
+                        {(createFiles.length === 1
+                          ? t('zipTool.create.selectedOne')
+                          : t('zipTool.create.selectedMany')
+                        ).replace('{count}', String(createFiles.length))}
                       </span>
                       <span className="tabular-nums">{formatFileSize(totalCreateBytes)}</span>
                     </div>
@@ -360,7 +366,7 @@ export function ZipTool({ onBack }: ZipToolProps) {
                             <button
                               type="button"
                               onClick={() => handleRemoveCreateFile(idx)}
-                              aria-label={`Remove ${file.name}`}
+                              aria-label={t('zipTool.removeFileAria').replace('{name}', file.name)}
                               className="rounded p-1 transition-opacity hover:opacity-75"
                               style={{ color: 'var(--color-text-muted)' }}
                             >
@@ -379,7 +385,7 @@ export function ZipTool({ onBack }: ZipToolProps) {
                         className="block text-[var(--text-sm)] font-medium"
                         style={{ color: 'var(--color-text)' }}
                       >
-                        Archive filename
+                        {t('zipTool.create.archiveNameLabel')}
                       </label>
                       <input
                         id="zip-filename"
@@ -402,11 +408,11 @@ export function ZipTool({ onBack }: ZipToolProps) {
                         className="block text-[var(--text-sm)] font-medium"
                         style={{ color: 'var(--color-text)' }}
                       >
-                        Compression
+                        {t('zipTool.create.compressionLabel')}
                       </span>
                       <div
                         role="group"
-                        aria-label="ZIP compression mode"
+                        aria-label={t('zipTool.create.compressionAriaLabel')}
                         className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
                         style={{
                           backgroundColor: 'var(--color-bg)',
@@ -415,8 +421,8 @@ export function ZipTool({ onBack }: ZipToolProps) {
                       >
                         {(
                           [
-                            { id: 'DEFLATE', label: 'Normal (Deflate)' },
-                            { id: 'STORE', label: 'Store (Faster)' },
+                            { id: 'DEFLATE', label: t('zipTool.create.compressionDeflate') },
+                            { id: 'STORE', label: t('zipTool.create.compressionStore') },
                           ] as const
                         ).map((opt) => {
                           const active = compression === opt.id;
@@ -456,14 +462,21 @@ export function ZipTool({ onBack }: ZipToolProps) {
                       style={{ backgroundColor: 'var(--color-accent)' }}
                     >
                       <Archive size={16} aria-hidden="true" />
-                      <span>{creating ? `Creating ZIP… ${createProgress}%` : 'Create ZIP'}</span>
+                      <span>
+                        {creating
+                          ? t('zipTool.create.actionCreating').replace(
+                              '{progress}',
+                              String(createProgress)
+                            )
+                          : t('zipTool.create.actionCreate')}
+                      </span>
                     </button>
 
                     {zipBlob && (
                       <DownloadButton
                         blob={zipBlob}
                         filename={zipOutputName}
-                        label={`Download ${zipOutputName}`}
+                        label={t('zipTool.create.download').replace('{name}', zipOutputName)}
                         showSize
                       />
                     )}
@@ -478,13 +491,13 @@ export function ZipTool({ onBack }: ZipToolProps) {
                 onFilesChange={(next) => void handleOpenZipChange(next)}
                 accept=".zip,application/zip,application/x-zip-compressed"
                 multiple={false}
-                label="Choose a ZIP file to open"
-                hint="Inspect contents and download individual files locally in browser memory."
+                label={t('zipTool.open.dropzoneLabel')}
+                hint={t('zipTool.open.dropzoneHint')}
               />
 
               {opening && (
                 <p className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
-                  Reading ZIP archive…
+                  {t('zipTool.open.reading')}
                 </p>
               )}
 
@@ -510,7 +523,7 @@ export function ZipTool({ onBack }: ZipToolProps) {
 
               {loadedZip && entries.length === 0 && !opening && !openError && (
                 <p className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
-                  This ZIP archive contains no files.
+                  {t('zipTool.open.empty')}
                 </p>
               )}
 
@@ -530,9 +543,12 @@ export function ZipTool({ onBack }: ZipToolProps) {
                     }}
                   >
                     <span>
-                      {entries.length} file{entries.length === 1 ? '' : 's'} inside archive
+                      {(entries.length === 1
+                        ? t('zipTool.open.countOne')
+                        : t('zipTool.open.countMany')
+                      ).replace('{count}', String(entries.length))}
                     </span>
-                    <span>Click any file to download</span>
+                    <span>{t('zipTool.open.clickToDownload')}</span>
                   </div>
                   <ul className="divide-y" style={{ borderColor: 'var(--color-border)' }}>
                     {entries.map((entry) => {
@@ -579,7 +595,7 @@ export function ZipTool({ onBack }: ZipToolProps) {
                               }}
                             >
                               <Download size={14} aria-hidden="true" />
-                              <span>{isBusy ? 'Saving…' : 'Download'}</span>
+                              <span>{isBusy ? t('zipTool.open.saving') : t('zipTool.open.download')}</span>
                             </button>
                           </div>
                         </li>

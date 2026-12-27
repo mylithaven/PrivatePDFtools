@@ -1,3 +1,4 @@
+import { localizePath, type Locale } from './i18n/seo';
 import {
   SITE_URL,
   type ToolRouteMeta,
@@ -41,23 +42,54 @@ export const TOOL_ROUTE_META: ToolRouteMeta[] = [
   ...PRIVATE_TOOL_META,
 ];
 
-export function getToolSection(tool: ToolRouteMeta): ToolSectionInfo {
+export function getToolSection(tool: ToolRouteMeta, locale: Locale = 'en'): ToolSectionInfo {
   if (tool.path.startsWith('/convert/')) {
-    return { label: 'Convert', path: '/convert' };
+    return {
+      label: locale === 'hi' ? 'कन्वर्ट' : locale === 'mr' ? 'कन्व्हर्ट' : 'Convert',
+      path: '/convert',
+    };
   }
   switch (tool.category) {
     case 'pdf':
-      return { label: 'PDF Tools', path: '/pdf' };
+      return {
+        label: locale === 'en' ? 'PDF Tools' : 'PDF टूल्स',
+        path: '/pdf',
+      };
     case 'image':
-      return { label: 'Image Tools', path: '/image' };
+      return {
+        label: locale === 'hi' ? 'फ़ोटो टूल्स' : locale === 'mr' ? 'फोटो टूल्स' : 'Image Tools',
+        path: '/image',
+      };
     case 'qr':
-      return { label: 'QR Tools', path: '/qr' };
+      return {
+        label: locale === 'en' ? 'QR Tools' : 'QR टूल्स',
+        path: '/qr',
+      };
     case 'utilities':
-      return { label: 'More Tools', path: '/utilities' };
+      return {
+        label: locale === 'hi' ? 'और टूल्स' : locale === 'mr' ? 'आणखी टूल्स' : 'More Tools',
+        path: '/utilities',
+      };
     case 'developer':
-      return { label: 'Developer Tools', path: '/developer' };
+      return {
+        label:
+          locale === 'hi'
+            ? 'डेवलपर टूल्स'
+            : locale === 'mr'
+              ? 'डेव्हलपर टूल्स'
+              : 'Developer Tools',
+        path: '/developer',
+      };
     case 'private':
-      return { label: 'Privacy Tools', path: '/private' };
+      return {
+        label:
+          locale === 'hi'
+            ? 'प्राइवेसी टूल्स'
+            : locale === 'mr'
+              ? 'प्रायव्हसी टूल्स'
+              : 'Privacy Tools',
+        path: '/private',
+      };
   }
 }
 
@@ -104,8 +136,18 @@ export function buildToolWebAppJsonLd(tool: ToolRouteMeta): Record<string, unkno
   };
 }
 
-export function buildToolBreadcrumbJsonLd(tool: ToolRouteMeta): Record<string, unknown> {
-  const section = getToolSection(tool);
+export function buildToolBreadcrumbJsonLd(
+  tool: ToolRouteMeta,
+  locale: Locale = 'en'
+): Record<string, unknown> {
+  const section = getToolSection(tool, locale);
+  const homeLabel = locale === 'en' ? 'Home' : 'होम';
+  const toolLabel =
+    locale === 'hi' && tool.hi
+      ? tool.hi.heading
+      : locale === 'mr' && tool.mr
+        ? tool.mr.heading
+        : tool.title;
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -113,20 +155,20 @@ export function buildToolBreadcrumbJsonLd(tool: ToolRouteMeta): Record<string, u
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Home',
-        item: `${SITE_URL}/`,
+        name: homeLabel,
+        item: `${SITE_URL}${localizePath('/', locale)}`,
       },
       {
         '@type': 'ListItem',
         position: 2,
         name: section.label,
-        item: `${SITE_URL}${section.path}`,
+        item: `${SITE_URL}${localizePath(section.path, locale)}`,
       },
       {
         '@type': 'ListItem',
         position: 3,
-        name: tool.title,
-        item: `${SITE_URL}${tool.path}`,
+        name: toolLabel,
+        item: `${SITE_URL}${localizePath(tool.path, locale)}`,
       },
     ],
   };

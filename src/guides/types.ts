@@ -15,6 +15,7 @@ export interface LocalizedGuideMeta {
   seoDescription: string;
   summary: string;
   toolLabel: string;
+  secondaryLinks?: GuideLink[];
   keywords?: string[];
 }
 

@@ -3,6 +3,7 @@ import { DownloadButton } from '../../../components/DownloadButton';
 import { FileDropzone } from '../../../components/FileDropzone';
 import { ProcessingStatus } from '../../../components/ProcessingStatus';
 import { ToolLayout } from '../../../components/ToolLayout';
+import { useI18n } from '../../../i18n';
 import { formatFileSize } from '../../../lib';
 import { IdCardPreviewCanvas } from './IdCardPreviewCanvas';
 import { IdCardSettingsPanel } from './IdCardSettingsPanel';
@@ -14,6 +15,7 @@ export interface IdCardMergerToolViewProps {
 }
 
 export function IdCardMergerToolView({ onBack }: IdCardMergerToolViewProps) {
+  const { t } = useI18n();
   const {
     frontFiles,
     backFiles,
@@ -55,17 +57,17 @@ export function IdCardMergerToolView({ onBack }: IdCardMergerToolViewProps) {
 
   return (
     <ToolLayout
-      title="ID Card Front & Back Merger"
-      description="Place the front and back photos of an Aadhaar, driving licence, or voter ID on one A4 page—stacked or side by side—with optional purpose text."
+      title={t('idCardMerger.title')}
+      description={t('idCardMerger.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={hasAny ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
           <div className="grid gap-[var(--space-4)] sm:grid-cols-2">
             <div className="space-y-[var(--space-2)]">
               <p className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                1. Front side
+                {t('idCardMerger.frontHeading')}
               </p>
               <FileDropzone
                 files={frontFiles}
@@ -73,15 +75,15 @@ export function IdCardMergerToolView({ onBack }: IdCardMergerToolViewProps) {
                 accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp"
                 multiple={false}
                 disabled={isProcessing}
-                label={frontImg ? 'Replace front photo' : 'Choose front photo'}
-                hint="JPG, PNG, WebP, or BMP"
+                label={frontImg ? t('idCardMerger.frontReplace') : t('idCardMerger.frontChoose')}
+                hint={t('idCardMerger.fileHint')}
                 showFileList={true}
               />
             </div>
 
             <div className="space-y-[var(--space-2)]">
               <p className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                2. Back side
+                {t('idCardMerger.backHeading')}
               </p>
               <FileDropzone
                 files={backFiles}
@@ -89,8 +91,8 @@ export function IdCardMergerToolView({ onBack }: IdCardMergerToolViewProps) {
                 accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp"
                 multiple={false}
                 disabled={isProcessing}
-                label={backImg ? 'Replace back photo' : 'Choose back photo'}
-                hint="JPG, PNG, WebP, or BMP"
+                label={backImg ? t('idCardMerger.backReplace') : t('idCardMerger.backChoose')}
+                hint={t('idCardMerger.fileHint')}
                 showFileList={true}
               />
             </div>
@@ -106,7 +108,11 @@ export function IdCardMergerToolView({ onBack }: IdCardMergerToolViewProps) {
               }}
             >
               <Loader2 size={16} className="shrink-0 animate-spin" aria-hidden="true" />
-              <span>Loading {loadingSlot} photo…</span>
+              <span>
+                {loadingSlot === 'front'
+                  ? t('idCardMerger.loadingFront')
+                  : t('idCardMerger.loadingBack')}
+              </span>
             </div>
           )}
 
@@ -176,16 +182,18 @@ export function IdCardMergerToolView({ onBack }: IdCardMergerToolViewProps) {
               {isProcessing ? (
                 <>
                   <Loader2 size={18} className="shrink-0 animate-spin" aria-hidden="true" />
-                  <span>Generating…</span>
+                  <span>{t('idCardMerger.actionBusy')}</span>
                 </>
               ) : (
-                <span>Download A4 {format.toUpperCase()}</span>
+                <span>
+                  {t('idCardMerger.actionIdle').replace('{format}', format.toUpperCase())}
+                </span>
               )}
             </button>
 
             {(!frontImg || !backImg) && (
               <span className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
-                Add both front and back photos to enable download.
+                {t('idCardMerger.needBothHint')}
               </span>
             )}
           </div>
@@ -214,7 +222,7 @@ export function IdCardMergerToolView({ onBack }: IdCardMergerToolViewProps) {
               <DownloadButton
                 blob={result.blob}
                 filename={result.name}
-                label="Download again"
+                label={t('idCardMerger.downloadAgain')}
                 showSize={true}
               />
             </div>

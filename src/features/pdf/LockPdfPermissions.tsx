@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n';
 import type { PdfModifyPermission, PdfPrintPermission } from '../../services/lockPdfService';
 
 export interface LockPdfPermissionsProps {
@@ -25,6 +26,8 @@ export function LockPdfPermissions({
   onModifyPermissionChange,
   disabled,
 }: LockPdfPermissionsProps) {
+  const { t } = useI18n();
+
   return (
     <details
       className="rounded-[var(--radius-md)] border p-[var(--space-3)]"
@@ -37,7 +40,7 @@ export function LockPdfPermissions({
         className="cursor-pointer select-none text-[var(--text-xs)] font-semibold"
         style={{ color: 'var(--color-text)' }}
       >
-        Permissions &amp; owner password (optional)
+        {t('lockPdf.permissionsSummary')}
       </summary>
 
       <div className="mt-[var(--space-3)] space-y-[var(--space-3)]">
@@ -47,7 +50,7 @@ export function LockPdfPermissions({
             className="block text-[var(--text-xs)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            Owner / permissions password (optional)
+            {t('lockPdf.ownerPasswordLabel')}
           </label>
           <input
             id="lock-owner-password"
@@ -57,7 +60,7 @@ export function LockPdfPermissions({
             autoComplete="new-password"
             spellCheck={false}
             onChange={(e) => onOwnerPasswordChange(e.target.value)}
-            placeholder="Separate password to change restrictions"
+            placeholder={t('lockPdf.ownerPasswordPlaceholder')}
             className="min-h-[40px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
             style={{
               backgroundColor: 'var(--color-surface)',
@@ -74,7 +77,7 @@ export function LockPdfPermissions({
             className="space-y-1 text-[var(--text-xs)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            <span className="block">Printing</span>
+            <span className="block">{t('lockPdf.printingLabel')}</span>
             <select
               id="lock-print-perm"
               value={printPermission}
@@ -87,9 +90,9 @@ export function LockPdfPermissions({
                 color: 'var(--color-text)',
               }}
             >
-              <option value="full">Allow full printing</option>
-              <option value="low">Low resolution only</option>
-              <option value="none">Disallow printing</option>
+              <option value="full">{t('lockPdf.print.full')}</option>
+              <option value="low">{t('lockPdf.print.low')}</option>
+              <option value="none">{t('lockPdf.print.none')}</option>
             </select>
           </label>
 
@@ -98,7 +101,7 @@ export function LockPdfPermissions({
             className="space-y-1 text-[var(--text-xs)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            <span className="block">Editing</span>
+            <span className="block">{t('lockPdf.editingLabel')}</span>
             <select
               id="lock-modify-perm"
               value={modifyPermission}
@@ -111,11 +114,11 @@ export function LockPdfPermissions({
                 color: 'var(--color-text)',
               }}
             >
-              <option value="all">Allow all changes</option>
-              <option value="annotate">Comments &amp; form filling</option>
-              <option value="form">Form filling &amp; signing only</option>
-              <option value="assembly">Page assembly only</option>
-              <option value="none">Disallow edits</option>
+              <option value="all">{t('lockPdf.modify.all')}</option>
+              <option value="annotate">{t('lockPdf.modify.annotate')}</option>
+              <option value="form">{t('lockPdf.modify.form')}</option>
+              <option value="assembly">{t('lockPdf.modify.assembly')}</option>
+              <option value="none">{t('lockPdf.modify.none')}</option>
             </select>
           </label>
         </div>
@@ -131,11 +134,11 @@ export function LockPdfPermissions({
             onChange={(e) => onAllowExtractChange(e.target.checked)}
             className="h-4 w-4 accent-[var(--color-accent)]"
           />
-          <span>Allow copying text &amp; images</span>
+          <span>{t('lockPdf.allowExtract')}</span>
         </label>
 
         <p className="text-[var(--text-xs)] leading-snug" style={{ color: 'var(--color-text-muted)' }}>
-          Viewer restrictions depend on each PDF reader. Setting an open password encrypts the file contents with 256-bit AES.
+          {t('lockPdf.permissionsHint')}
         </p>
       </div>
     </details>

@@ -4,6 +4,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { PageNumberSettingsPanel } from './watermarkPageNumbers/PageNumberSettingsPanel';
 import { PageRangeField } from './watermarkPageNumbers/PageRangeField';
@@ -15,15 +16,16 @@ export interface WatermarkPageNumbersToolProps {
 }
 
 export function WatermarkPageNumbersTool({ onBack }: WatermarkPageNumbersToolProps) {
+  const { t } = useI18n();
   const state = useWatermarkPageNumbersState();
   const { file, pageCount } = state;
 
   return (
     <ToolLayout
-      title="Watermark & Page Numbers"
-      description="Stamp a text watermark, page numbers, or both onto selected pages of a PDF."
+      title={t('watermarkPdf.title')}
+      description={t('watermarkPdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || state.downloadBlob ? state.handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -34,8 +36,8 @@ export function WatermarkPageNumbersTool({ onBack }: WatermarkPageNumbersToolPro
             multiple={false}
             disabled={state.isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={file ? t('watermarkPdf.dropzone.replace') : t('watermarkPdf.dropzone.choose')}
+            hint={t('watermarkPdf.dropzone.hint')}
           />
 
           {file && (
@@ -65,7 +67,7 @@ export function WatermarkPageNumbersTool({ onBack }: WatermarkPageNumbersToolPro
                 {!state.metaLoading && state.thumbnailUrl && (
                   <img
                     src={state.thumbnailUrl}
-                    alt={`First page preview of ${file.name}`}
+                    alt={t('watermarkPdf.previewAlt').replace('{name}', file.name)}
                     className="h-full w-full object-cover"
                     referrerPolicy="no-referrer"
                   />
@@ -104,7 +106,10 @@ export function WatermarkPageNumbersTool({ onBack }: WatermarkPageNumbersToolPro
                   {pageCount !== null && (
                     <>
                       {' · '}
-                      {pageCount} page{pageCount === 1 ? '' : 's'}
+                      {pageCount}{' '}
+                      {pageCount === 1
+                        ? t('watermarkPdf.pageSingular')
+                        : t('watermarkPdf.pagePlural')}
                     </>
                   )}
                 </p>
@@ -121,7 +126,7 @@ export function WatermarkPageNumbersTool({ onBack }: WatermarkPageNumbersToolPro
             <PdfPasswordPrompt
               error={state.passwordError}
               busy={state.metaLoading}
-              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              note={t('watermarkPdf.passwordNote')}
               onSubmit={(pwd) => state.loadPdfMeta(file, pwd)}
             />
           )}
@@ -220,7 +225,7 @@ export function WatermarkPageNumbersTool({ onBack }: WatermarkPageNumbersToolPro
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {state.isProcessing ? 'Applying…' : 'Apply & build PDF'}
+            {state.isProcessing ? t('watermarkPdf.actionApplying') : t('watermarkPdf.actionApply')}
           </button>
         ) : undefined
       }
@@ -243,7 +248,7 @@ export function WatermarkPageNumbersTool({ onBack }: WatermarkPageNumbersToolPro
                 <DownloadButton
                   blob={state.downloadBlob}
                   filename={state.downloadName}
-                  label="Download PDF"
+                  label={t('watermarkPdf.downloadPdf')}
                 />
               </div>
             )}

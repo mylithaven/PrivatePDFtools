@@ -1,4 +1,5 @@
 import { Eye, EyeOff } from 'lucide-react';
+import { useI18n } from '../../i18n';
 
 interface LockPdfPasswordFieldsProps {
   encryptedState: 'unknown' | 'checking' | 'yes' | 'no';
@@ -34,6 +35,8 @@ export function LockPdfPasswordFields({
   onOutputFilenameChange,
   disabled,
 }: LockPdfPasswordFieldsProps) {
+  const { t } = useI18n();
+
   return (
     <>
       {encryptedState === 'yes' && (
@@ -43,7 +46,7 @@ export function LockPdfPasswordFields({
             className="block text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            Current PDF password
+            {t('lockPdf.currentPasswordLabel')}
           </label>
           <input
             id="lock-current-password"
@@ -53,7 +56,7 @@ export function LockPdfPasswordFields({
             autoComplete="off"
             spellCheck={false}
             onChange={(e) => onCurrentPasswordChange(e.target.value)}
-            placeholder="Required to unlock before setting a new password"
+            placeholder={t('lockPdf.currentPasswordPlaceholder')}
             className={INPUT_CLASS}
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -72,7 +75,7 @@ export function LockPdfPasswordFields({
             className="block text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            Open password
+            {t('lockPdf.openPasswordLabel')}
           </label>
           <div className="relative flex items-center">
             <input
@@ -83,7 +86,7 @@ export function LockPdfPasswordFields({
               autoComplete="new-password"
               spellCheck={false}
               onChange={(e) => onOpenPasswordChange(e.target.value)}
-              placeholder="Password needed to open PDF"
+              placeholder={t('lockPdf.openPasswordPlaceholder')}
               className="min-h-[44px] w-full rounded-[var(--radius-md)] border py-2 pr-11 pl-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
               style={{
                 backgroundColor: 'var(--color-bg)',
@@ -95,7 +98,7 @@ export function LockPdfPasswordFields({
             <button
               type="button"
               onClick={onToggleShowPasswords}
-              aria-label={showPasswords ? 'Hide passwords' : 'Show passwords'}
+              aria-label={showPasswords ? t('lockPdf.hidePasswords') : t('lockPdf.showPasswords')}
               className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
             >
@@ -114,7 +117,7 @@ export function LockPdfPasswordFields({
             className="block text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            Confirm open password
+            {t('lockPdf.confirmPasswordLabel')}
           </label>
           <input
             id="lock-confirm-password"
@@ -124,7 +127,7 @@ export function LockPdfPasswordFields({
             autoComplete="new-password"
             spellCheck={false}
             onChange={(e) => onConfirmPasswordChange(e.target.value)}
-            placeholder="Re-enter open password"
+            placeholder={t('lockPdf.confirmPasswordPlaceholder')}
             className={INPUT_CLASS}
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -135,7 +138,7 @@ export function LockPdfPasswordFields({
           />
           {passwordMismatch && (
             <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-error)' }}>
-              Passwords do not match.
+              {t('lockPdf.passwordMismatchInline')}
             </p>
           )}
         </div>
@@ -147,7 +150,7 @@ export function LockPdfPasswordFields({
           className="block text-[var(--text-sm)] font-medium"
           style={{ color: 'var(--color-text)' }}
         >
-          Output filename
+          {t('lockPdf.outputFilenameLabel')}
         </label>
         <input
           id="lock-pdf-filename"
@@ -165,7 +168,7 @@ export function LockPdfPasswordFields({
           }}
         />
         <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-          Passwords stay only in browser memory and cannot be recovered if forgotten.
+          {t('lockPdf.memoryWarning')}
         </p>
       </div>
     </>

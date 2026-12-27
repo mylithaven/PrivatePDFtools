@@ -49,16 +49,12 @@ Mockups generated to illustrate the layout direction (illustrative text in mocku
 
 ## 3. Page-by-Page Audit & Suggestions
 
-### `/` — Home (`src/components/HomePage.tsx`)
-*Reference mockup: `docs/images/home-redesign-mockup.jpg`*
-- **Findings:**
-  1. **Quick Start hides tool names:** Lines 139–144 render only `t(item.hintKey)` (e.g., `"Combine multiple PDFs"`) and never display `t(item.labelKey)` (`"Merge PDF"`). Showing both title + muted hint makes scanning instant.
-  2. **Hidden categories:** `/private`, `/utilities`, and `/developer` do not appear anywhere in the main body of `/` — only in the navbar/footer.
-  3. **Scroll repetition:** `/` renders all PDF, Convert, Image, and QR tools in full, plus 3 stacked bordered text cards (`Home intro`, `Why use private tools?`, `Privacy explainer`) that repeat the same privacy message back to back.
-- **Zero-speed improvements:**
-  - Add a compact **7-tile category strip** under the hero linking to all 7 hubs (`PDF`, `Convert`, `Image`, `QR`, `Privacy`, `More`, `Developer`) with icon + tool count.
-  - Display **tool name + short hint** on every Quick Start row.
-  - Merge `Why use private tools?` + `Privacy explainer` into one crisp two-column card so the lower half of `/` feels calmer and shorter.
+### `/` — Home (`src/components/HomePage.tsx`) — **Done**
+*Reference mockups: `docs/images/home-redesign-mockup.jpg`, `docs/images/homepage-improvements-comparison.jpg`*
+- **Fixes applied:**
+  - Added a responsive **7-tile category strip** under the hero linking to all 7 hubs (`/pdf`, `/convert`, `/image`, `/qr`, `/private`, `/utilities`, `/developer`) with existing translated nav/footer labels, `32×32` soft-accent icons, and dynamic tool counts.
+  - Updated **Quick Start** rows to display both `t(item.labelKey)` and muted `t(item.hintKey)`.
+  - Merged `Why use private tools?` and `Private by design` into one responsive two-column card while preserving all existing localized copy and links (`/about`, `/privacy`).
   - ~~Fix hardcoded `Privacy Tools` in the footer to use `t('nav.private')`.~~ *(Done — fixed in `src/components/SiteFooter.tsx`)*
 
 ### `/pdf` — PDF Tools (`src/features/pdf/PdfToolsPage.tsx`)
@@ -110,6 +106,6 @@ Mockups generated to illustrate the layout direction (illustrative text in mocku
 1. ~~`ToolGroupList.tsx`: add subtle group icon badge and group tool count.~~ *(Done)*
 2. ~~Shared `<SiteFooter />` rendered across all hubs + fix hardcoded `Privacy Tools` string in `HomePage.tsx`.~~ *(Done)*
 3. ~~Shared `<RelatedSectionsPanel />` applied to `/convert`, `/image`, `/qr`, `/developer`, `/private` (reusing the exact layout already on `/utilities` and `/pdf`).~~ *(Done — applied across all 7 hubs)*
-4. `HomePage.tsx`: add Quick Start tool titles, 7-tile category strip, and merge redundant privacy intro boxes.
+4. ~~`HomePage.tsx`: add Quick Start tool titles, 7-tile category strip, and merge redundant privacy intro boxes.~~ *(Done)*
 5. In-page anchor jump bar on `/pdf` (and optionally `/image`) + subtle one-line info strips on `/qr` and `/private`.
 6. Check every updated page in English, Hindi, and Marathi at `320 px` width and in both light and dark themes.

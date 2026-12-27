@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
+import { useI18n } from '../../../i18n';
 import { getFriendlyErrorMessage } from '../../../lib';
 import { decodeImageFile } from '../../../services/imageService';
 import {
@@ -20,6 +21,7 @@ interface LoadedSlot {
 }
 
 export function useIdCardMergerState() {
+  const { t, locale } = useI18n();
   const [frontFiles, setFrontFiles] = useState<File[]>([]);
   const [backFiles, setBackFiles] = useState<File[]>([]);
   const [frontLoaded, setFrontLoaded] = useState<LoadedSlot | null>(null);
@@ -94,7 +96,7 @@ export function useIdCardMergerState() {
         setLoaded({ file, img: decoded.img, cleanup: decoded.cleanup });
       } catch (err) {
         if (seqRef.current !== currentSeq) return;
-        setLoadError(getFriendlyErrorMessage(err));
+        setLoadError(getFriendlyErrorMessage(err, locale));
         setFiles([]);
       } finally {
         if (seqRef.current === currentSeq) {
@@ -102,7 +104,7 @@ export function useIdCardMergerState() {
         }
       }
     },
-    [clearResult]
+    [clearResult, locale]
   );
 
   const handleFrontFilesChange = useCallback(
@@ -130,11 +132,18 @@ export function useIdCardMergerState() {
     clearResult();
   }, [backFiles, backLoaded, clearResult, frontFiles, frontLoaded]);
 
-  const handleInsertTemplate = useCallback((purpose: string) => {
-    const today = formatTodayDisplayDate();
-    setPurposeText(`For ${purpose} only - ${today}`);
-    clearResult();
-  }, [clearResult]);
+  const handleInsertTemplate = useCallback(
+    (purpose: string) => {
+      const today = formatTodayDisplayDate();
+      setPurposeText(
+        t('idCardMerger.purposeTemplate')
+          .replace('{purpose}', purpose)
+          .replace('{date}', today)
+      );
+      clearResult();
+    },
+    [clearResult, t]
+  );
 
   const handleReset = useCallback(() => {
     frontLoadSeq.current += 1;
@@ -187,7 +196,7 @@ export function useIdCardMergerState() {
     if (!frontLoaded || !backLoaded) return;
     setStatus('processing');
     setProgress(5);
-    setStatusMessage('Preparing A4 sheet…');
+    setStatusMessage(t('idCardMerger.preparingStatus'));
     setResult(null);
 
     try {
@@ -207,8 +216,8 @@ export function useIdCardMergerState() {
       setProgress(100);
       setStatusMessage(
         output.format === 'pdf'
-          ? 'A4 PDF generated. Download it below.'
-          : 'A4 PNG (300 DPI) generated. Download it below.'
+          ? t('idCardMerger.donePdf')
+          : t('idCardMerger.donePng')
       );
 
       // Trigger immediate browser download so the user gets the file in one click
@@ -227,9 +236,9 @@ export function useIdCardMergerState() {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
-  }, [backLoaded, frontLoaded, options]);
+  }, [backLoaded, frontLoaded, locale, options, t]);
 
   const isProcessing = status === 'processing';
   const canGenerate = Boolean(frontLoaded && backLoaded && !isProcessing && loadingSlot === null);

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useI18n } from '../../../i18n';
 import {
   MIME_TO_EXT,
   base64ToBytes,
   bytesToBase64,
   parseDataUri,
 } from '../../../lib/base64';
+import { localizeBase64Error } from '../devI18nHelpers';
 
 export type MainMode = 'text' | 'file';
 export type TextDirection = 'encode' | 'decode';
@@ -27,6 +29,7 @@ export interface DecodedFileResult {
 }
 
 export function useBase64State() {
+  const { t } = useI18n();
   const [mode, setMode] = useState<MainMode>('text');
 
   // Text mode state
@@ -82,15 +85,15 @@ export function useBase64State() {
         output: '',
         error:
           err instanceof Error
-            ? err.message
+            ? localizeBase64Error(err.message, t)
             : textDirection === 'decode'
-              ? 'Could not decode Base64 as valid UTF-8 text.'
-              : 'Could not encode text to Base64.',
+              ? t('base64.text.errorDecodeFallback')
+              : t('base64.text.errorEncodeFallback'),
         inputBytes: 0,
         outputBytes: 0,
       };
     }
-  }, [textDirection, textInput, textUrlSafe]);
+  }, [textDirection, textInput, textUrlSafe, t]);
 
   // File -> Base64 encoding
   useEffect(() => {
@@ -119,9 +122,7 @@ export function useBase64State() {
       } catch {
         if (!cancelled) {
           setFileBase64('');
-          setFileEncodeError(
-            'Could not encode this file. It may be too large for your device memory.'
-          );
+          setFileEncodeError(t('base64.file.errorTooLarge'));
         }
       } finally {
         if (!cancelled) setFileEncoding(false);
@@ -132,7 +133,7 @@ export function useBase64State() {
     return () => {
       cancelled = true;
     };
-  }, [selectedFile, fileUrlSafe, includeDataUri]);
+  }, [selectedFile, fileUrlSafe, includeDataUri, t]);
 
   // Image preview URL for selected file
   const [selectedImageUrl, setSelectedImageUrl] = useState<string | null>(null);
@@ -189,10 +190,13 @@ export function useBase64State() {
         detectedMime: null,
         filename: 'decoded-file.bin',
         size: 0,
-        error: err instanceof Error ? err.message : 'Invalid Base64 data.',
+        error:
+          err instanceof Error
+            ? localizeBase64Error(err.message, t)
+            : t('base64.file.errorInvalid'),
       };
     }
-  }, [decodeFileInput, customFilename, customMime]);
+  }, [decodeFileInput, customFilename, customMime, t]);
 
   // Image preview URL for Base64 -> File when decoded MIME is image/*
   const [decodedImageUrl, setDecodedImageUrl] = useState<string | null>(null);

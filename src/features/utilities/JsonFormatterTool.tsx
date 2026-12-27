@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib/format';
 
 export interface JsonFormatterToolProps {
@@ -94,6 +95,7 @@ function getIndentValue(option: IndentOption): number | string {
 }
 
 export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
+  const { t } = useI18n();
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
   const [indent, setIndent] = useState<IndentOption>('2');
@@ -172,10 +174,10 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
 
   return (
     <ToolLayout
-      title="JSON Formatter & Validator"
-      description="Format, minify, and validate JSON locally with exact error line and column numbers, optional key sorting, and copy or download. Uses JSON.parse only."
+      title={t('jsonFormatter.title')}
+      description={t('jsonFormatter.description')}
       onBack={onBack}
-      backLabel="More Tools"
+      backLabel={t('nav.more')}
       onReset={input || output ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
@@ -191,7 +193,7 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
             >
               <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p className="leading-snug">
-                Large JSON input ({formatFileSize(inputBytes)}). Formatting, sorting keys, or rendering very large JSON may be slow on phones.
+                {t('jsonFormatter.largeWarning').replace('{size}', formatFileSize(inputBytes))}
               </p>
             </div>
           )}
@@ -204,7 +206,7 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
                 className="text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                JSON input
+                {t('jsonFormatter.inputLabel')}
               </label>
               {input && (
                 <span
@@ -256,7 +258,7 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
                 style={{ backgroundColor: 'var(--color-accent)' }}
               >
                 <WrapText size={14} aria-hidden="true" />
-                <span>Format</span>
+                <span>{t('jsonFormatter.action.format')}</span>
               </button>
               <button
                 type="button"
@@ -270,7 +272,7 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
                 }}
               >
                 <Minimize2 size={14} aria-hidden="true" />
-                <span>Minify</span>
+                <span>{t('jsonFormatter.action.minify')}</span>
               </button>
               <button
                 type="button"
@@ -284,7 +286,7 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
                 }}
               >
                 <CheckCircle2 size={14} aria-hidden="true" />
-                <span>Validate</span>
+                <span>{t('jsonFormatter.action.validate')}</span>
               </button>
             </div>
 
@@ -294,7 +296,7 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
                 className="flex items-center gap-2 text-[var(--text-xs)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                <span>Indent</span>
+                <span>{t('jsonFormatter.indentLabel')}</span>
                 <select
                   id="json-indent"
                   value={indent}
@@ -306,9 +308,9 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
                     color: 'var(--color-text)',
                   }}
                 >
-                  <option value="2">2 spaces</option>
-                  <option value="4">4 spaces</option>
-                  <option value="tab">Tab</option>
+                  <option value="2">{t('jsonFormatter.indent.two')}</option>
+                  <option value="4">{t('jsonFormatter.indent.four')}</option>
+                  <option value="tab">{t('jsonFormatter.indent.tab')}</option>
                 </select>
               </label>
 
@@ -322,7 +324,7 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
                   onChange={(e) => setSortKeys(e.target.checked)}
                   className="h-4 w-4 accent-[var(--color-accent)]"
                 />
-                <span>Sort keys (A–Z)</span>
+                <span>{t('jsonFormatter.sortKeysLabel')}</span>
               </label>
             </div>
           </div>
@@ -340,16 +342,15 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
             >
               <CheckCircle2 size={16} className="shrink-0" aria-hidden="true" />
               <span>
-                Valid JSON
                 {lastAction === 'formatted'
-                  ? ' — formatted'
+                  ? sortKeys
+                    ? t('jsonFormatter.status.validFormattedSorted')
+                    : t('jsonFormatter.status.validFormatted')
                   : lastAction === 'minified'
-                    ? ' — minified'
-                    : ''}
-                {sortKeys && (lastAction === 'formatted' || lastAction === 'minified')
-                  ? ' with sorted keys'
-                  : ''}
-                .
+                    ? sortKeys
+                      ? t('jsonFormatter.status.validMinifiedSorted')
+                      : t('jsonFormatter.status.validMinified')
+                    : t('jsonFormatter.status.valid')}
               </span>
             </div>
           )}
@@ -367,12 +368,22 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
                 <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
                   <p>
-                    Invalid JSON
                     {validation.error.line !== null
-                      ? ` (line ${validation.error.line}${validation.error.column !== null ? `, column ${validation.error.column}` : ''})`
-                      : ''}
+                      ? validation.error.column !== null
+                        ? t('jsonFormatter.status.invalidLineCol')
+                            .replace('{line}', String(validation.error.line))
+                            .replace('{col}', String(validation.error.column))
+                        : t('jsonFormatter.status.invalidLine').replace(
+                            '{line}',
+                            String(validation.error.line)
+                          )
+                      : t('jsonFormatter.status.invalid')}
                   </p>
-                  <p className="mt-0.5 font-normal">{validation.error.message}</p>
+                  <p className="mt-0.5 font-normal">
+                    {validation.error.message === 'Invalid JSON.'
+                      ? t('jsonFormatter.status.invalidFallback')
+                      : validation.error.message}
+                  </p>
                 </div>
               </div>
               {validation.error.snippet !== null && (
@@ -402,7 +413,7 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
                   className="text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Output
+                  {t('jsonFormatter.outputLabel')}
                 </label>
                 <span
                   className="text-[var(--text-xs)] tabular-nums"
@@ -439,12 +450,12 @@ export function JsonFormatterTool({ onBack }: JsonFormatterToolProps) {
                   ) : (
                     <Copy size={15} aria-hidden="true" />
                   )}
-                  <span>{copied ? 'Copied' : 'Copy'}</span>
+                  <span>{copied ? t('jsonFormatter.action.copied') : t('jsonFormatter.action.copy')}</span>
                 </button>
                 <DownloadButton
                   blob={outputBlob}
                   filename="formatted.json"
-                  label="Download .json"
+                  label={t('jsonFormatter.download')}
                   showSize
                 />
               </div>

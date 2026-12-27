@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { usePdfPagesLoader } from './usePdfPagesLoader';
 
@@ -19,6 +20,7 @@ export interface DuplicatePdfPagesToolProps {
 }
 
 export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
+  const { t } = useI18n();
   const [pages, setPages] = useState<DuplicablePage[]>([]);
   const idCounter = useRef(0);
 
@@ -80,10 +82,10 @@ export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
 
   return (
     <ToolLayout
-      title="Duplicate PDF Pages"
-      description="Click Copy on any page to insert extra copies right inside your PDF."
+      title={t('duplicatePdf.title')}
+      description={t('duplicatePdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={loader.file || loader.downloadBlob ? loader.resetAll : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -94,8 +96,8 @@ export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
             multiple={false}
             disabled={loader.isProcessing}
             showFileList={false}
-            label={loader.file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={loader.file ? t('duplicatePdf.dropzone.replace') : t('duplicatePdf.dropzone.choose')}
+            hint={t('duplicatePdf.dropzone.hint')}
           />
 
           {loader.thumbStatus !== 'idle' && (
@@ -111,7 +113,7 @@ export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
               fileName={loader.file.name}
               error={loader.passwordError}
               busy={loader.thumbStatus === 'processing'}
-              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              note={t('duplicatePdf.passwordNote')}
               onSubmit={(pwd) => loader.loadThumbnails(loader.file!, pwd)}
             />
           )}
@@ -129,8 +131,12 @@ export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
                   className="px-1.5 tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                 >
-                  {pages.length} page{pages.length === 1 ? '' : 's'} total
-                  {addedCount > 0 ? ` · +${addedCount} added` : ''}
+                  {pages.length}{' '}
+                  {t(pages.length === 1 ? 'duplicatePdf.pageSingular' : 'duplicatePdf.pagePlural')}{' '}
+                  {t('duplicatePdf.totalSuffix')}
+                  {addedCount > 0
+                    ? t('duplicatePdf.addedSuffix').replace('{count}', String(addedCount))
+                    : ''}
                 </span>
                 {pages.length !== loader.originalThumbnails.length && (
                   <button
@@ -141,7 +147,7 @@ export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
                     style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
                   >
                     <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
-                    <span className="whitespace-nowrap">Reset</span>
+                    <span className="whitespace-nowrap">{t('duplicatePdf.reset')}</span>
                   </button>
                 )}
               </div>
@@ -162,7 +168,9 @@ export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
                     >
                       <img
                         src={page.thumbnailUrl}
-                        alt={`Page ${index + 1} (from original page ${page.sourcePageNumber})`}
+                        alt={t('duplicatePdf.imgAlt')
+                          .replace('{current}', String(index + 1))
+                          .replace('{original}', String(page.sourcePageNumber))}
                         className="max-h-full max-w-full rounded-[var(--radius-sm)] object-contain"
                         referrerPolicy="no-referrer"
                       />
@@ -176,7 +184,8 @@ export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
                         <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
                           {index + 1}
                         </span>
-                        {page.sourcePageNumber !== index + 1 && <> · copy of {page.sourcePageNumber}</>}
+                        {page.sourcePageNumber !== index + 1 &&
+                          t('duplicatePdf.copyOf').replace('{original}', String(page.sourcePageNumber))}
                       </p>
 
                       <div
@@ -187,23 +196,23 @@ export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
                           type="button"
                           onClick={() => duplicateAt(index)}
                           disabled={loader.isProcessing}
-                          aria-label={`Make a copy of page ${index + 1}`}
+                          aria-label={t('duplicatePdf.copyAria').replace('{page}', String(index + 1))}
                           className="flex min-h-[44px] items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                           style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
                         >
                           <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
-                          <span>+ Copy</span>
+                          <span>{t('duplicatePdf.copy')}</span>
                         </button>
                         <button
                           type="button"
                           onClick={() => removeAt(index)}
                           disabled={loader.isProcessing || pages.length <= 1}
-                          aria-label={`Remove page ${index + 1}`}
+                          aria-label={t('duplicatePdf.removeAria').replace('{page}', String(index + 1))}
                           className="flex min-h-[44px] items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                           style={{ color: 'var(--color-error)', outlineColor: 'var(--color-accent)' }}
                         >
                           <Trash2 size={14} strokeWidth={1.75} aria-hidden="true" />
-                          <span>Remove</span>
+                          <span>{t('duplicatePdf.remove')}</span>
                         </button>
                       </div>
                     </div>
@@ -222,7 +231,7 @@ export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
               className="block font-medium"
               style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
             >
-              Output filename
+              {t('duplicatePdf.outputFilenameLabel')}
             </label>
             <div className="flex items-center gap-[var(--space-2)]">
               <input
@@ -272,8 +281,12 @@ export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
             }}
           >
             {loader.isProcessing
-              ? 'Saving…'
-              : `Save PDF (${pages.length} page${pages.length === 1 ? '' : 's'})`}
+              ? t('duplicatePdf.actionSaving')
+              : t(
+                  pages.length === 1
+                    ? 'duplicatePdf.actionSaveOne'
+                    : 'duplicatePdf.actionSaveMany'
+                ).replace('{count}', String(pages.length))}
           </button>
         ) : undefined
       }
@@ -291,10 +304,19 @@ export function DuplicatePdfPagesTool({ onBack }: DuplicatePdfPagesToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
-                  {loader.downloadName} · {loader.resultPages} page{loader.resultPages === 1 ? '' : 's'} ·{' '}
-                  {formatFileSize(loader.downloadBlob.size)}
+                  {loader.downloadName} · {loader.resultPages}{' '}
+                  {t(
+                    loader.resultPages === 1
+                      ? 'duplicatePdf.pageSingular'
+                      : 'duplicatePdf.pagePlural'
+                  )}{' '}
+                  · {formatFileSize(loader.downloadBlob.size)}
                 </p>
-                <DownloadButton blob={loader.downloadBlob} filename={loader.downloadName} label="Download PDF" />
+                <DownloadButton
+                  blob={loader.downloadBlob}
+                  filename={loader.downloadName}
+                  label={t('duplicatePdf.downloadPdf')}
+                />
               </div>
             )}
           </div>

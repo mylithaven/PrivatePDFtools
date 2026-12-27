@@ -1,3 +1,4 @@
+import { t } from '../../i18n/runtime';
 import { ToolkitError } from '../../lib/errors';
 import { loadPdfLib } from '../pdfService';
 import { drawMarkdownPageNumbers, renderMarkdownBlock } from './blockRenderer';
@@ -17,12 +18,12 @@ export async function markdownToPdf(
 ): Promise<MarkdownToPdfResult> {
   const trimmed = markdown.trim();
   if (!trimmed) {
-    throw new ToolkitError('INVALID_FILE', 'Please enter or upload some Markdown content first.');
+    throw new ToolkitError('INVALID_FILE', t('markdownToPdf.errorEmpty'));
   }
 
   const blocks = parseMarkdown(markdown);
   if (blocks.length === 0) {
-    throw new ToolkitError('INVALID_FILE', 'No readable Markdown content was found.');
+    throw new ToolkitError('INVALID_FILE', t('markdownToPdf.errorNoContent'));
   }
 
   const { PDFDocument, StandardFonts, rgb, PDFName, PDFString } = await loadPdfLib();

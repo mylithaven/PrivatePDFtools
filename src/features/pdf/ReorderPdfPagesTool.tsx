@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import type { PdfPageThumbnail } from '../../services/pdfService';
 import { usePdfPagesLoader } from './usePdfPagesLoader';
@@ -14,6 +15,7 @@ export interface ReorderPdfPagesToolProps {
 }
 
 export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
+  const { t } = useI18n();
   const [pages, setPages] = useState<PdfPageThumbnail[]>([]);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
@@ -54,10 +56,10 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
 
   return (
     <ToolLayout
-      title="Reorder PDF Pages"
-      description="Drag pages into new spots or use the arrow buttons to arrange your PDF pages in order."
+      title={t('reorderPdf.title')}
+      description={t('reorderPdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={loader.file || loader.downloadBlob ? loader.resetAll : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -68,8 +70,8 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
             multiple={false}
             disabled={loader.isProcessing}
             showFileList={false}
-            label={loader.file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={loader.file ? t('reorderPdf.dropzone.replace') : t('reorderPdf.dropzone.choose')}
+            hint={t('reorderPdf.dropzone.hint')}
           />
 
           {loader.thumbStatus !== 'idle' && (
@@ -85,7 +87,7 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
               fileName={loader.file.name}
               error={loader.passwordError}
               busy={loader.thumbStatus === 'processing'}
-              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              note={t('reorderPdf.passwordNote')}
               onSubmit={(pwd) => loader.loadThumbnails(loader.file!, pwd)}
             />
           )}
@@ -103,7 +105,9 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
                   className="px-1.5 tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                 >
-                  {pages.length} page{pages.length === 1 ? '' : 's'} · Drag or use arrows to move
+                  {pages.length}{' '}
+                  {t(pages.length === 1 ? 'reorderPdf.pageSingular' : 'reorderPdf.pagePlural')} ·{' '}
+                  {t('reorderPdf.dragHint')}
                 </span>
                 <div className="flex flex-wrap items-center gap-1">
                   <button
@@ -114,7 +118,7 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
                     style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
                   >
                     <ArrowLeftRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                    <span className="whitespace-nowrap">Reverse order</span>
+                    <span className="whitespace-nowrap">{t('reorderPdf.reverseOrder')}</span>
                   </button>
                   <button
                     type="button"
@@ -123,7 +127,7 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
                     className="inline-flex min-h-[40px] items-center rounded-[var(--radius-sm)] px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                     style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
                   >
-                    <span className="whitespace-nowrap">Reset order</span>
+                    <span className="whitespace-nowrap">{t('reorderPdf.resetOrder')}</span>
                   </button>
                 </div>
               </div>
@@ -175,7 +179,9 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
                       >
                         <img
                           src={page.thumbnailUrl}
-                          alt={`Page ${index + 1} (originally page ${page.pageNumber})`}
+                          alt={t('reorderPdf.imgAlt')
+                            .replace('{current}', String(index + 1))
+                            .replace('{original}', String(page.pageNumber))}
                           className="max-h-full max-w-full rounded-[var(--radius-sm)] object-contain pointer-events-none"
                           referrerPolicy="no-referrer"
                         />
@@ -196,7 +202,8 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
                             <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
                               {index + 1}
                             </span>
-                            {page.pageNumber !== index + 1 && <> · was {page.pageNumber}</>}
+                            {page.pageNumber !== index + 1 &&
+                              t('reorderPdf.wasPage').replace('{original}', String(page.pageNumber))}
                           </p>
                         </div>
 
@@ -208,22 +215,22 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
                             type="button"
                             onClick={() => movePage(index, index - 1)}
                             disabled={loader.isProcessing || index === 0}
-                            aria-label={`Move page ${index + 1} earlier`}
+                            aria-label={t('reorderPdf.moveEarlierAria').replace('{page}', String(index + 1))}
                             className="flex min-h-[44px] items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                             style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
                           >
                             <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
-                            <span>Earlier</span>
+                            <span>{t('reorderPdf.earlier')}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => movePage(index, index + 1)}
                             disabled={loader.isProcessing || index === pages.length - 1}
-                            aria-label={`Move page ${index + 1} later`}
+                            aria-label={t('reorderPdf.moveLaterAria').replace('{page}', String(index + 1))}
                             className="flex min-h-[44px] items-center justify-center gap-1 rounded-[var(--radius-sm)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                             style={{ color: 'var(--color-text)', outlineColor: 'var(--color-accent)' }}
                           >
-                            <span>Later</span>
+                            <span>{t('reorderPdf.later')}</span>
                             <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
                           </button>
                         </div>
@@ -244,7 +251,7 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
               className="block font-medium"
               style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
             >
-              Output filename
+              {t('reorderPdf.outputFilenameLabel')}
             </label>
             <div className="flex items-center gap-[var(--space-2)]">
               <input
@@ -293,7 +300,7 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {loader.isProcessing ? 'Saving…' : 'Save reordered PDF'}
+            {loader.isProcessing ? t('reorderPdf.actionSaving') : t('reorderPdf.actionSave')}
           </button>
         ) : undefined
       }
@@ -311,10 +318,15 @@ export function ReorderPdfPagesTool({ onBack }: ReorderPdfPagesToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
-                  {loader.downloadName} · {loader.resultPages} page{loader.resultPages === 1 ? '' : 's'} ·{' '}
+                  {loader.downloadName} · {loader.resultPages}{' '}
+                  {t(loader.resultPages === 1 ? 'reorderPdf.pageSingular' : 'reorderPdf.pagePlural')} ·{' '}
                   {formatFileSize(loader.downloadBlob.size)}
                 </p>
-                <DownloadButton blob={loader.downloadBlob} filename={loader.downloadName} label="Download PDF" />
+                <DownloadButton
+                  blob={loader.downloadBlob}
+                  filename={loader.downloadName}
+                  label={t('reorderPdf.downloadPdf')}
+                />
               </div>
             )}
           </div>

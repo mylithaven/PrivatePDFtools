@@ -250,6 +250,56 @@ export const OPTIMIZE_EDIT_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> 
         answer: 'When saving as JPG, transparent areas are filled with a solid white background. For Live Photos or multi-image HEIC containers, only the primary still image is converted. Images above 50 MP show a warning.',
       },
     ],
+    hi: {
+      steps: [
+        'अपने डिवाइस से एक या ज़्यादा HEIC, HEIF, AVIF या SVG files चुनें।',
+        'आउटपुट फ़ॉर्मेट JPG या PNG चुनें (JPG के लिए quality स्लाइडर सेट करें; JPG में पारदर्शी हिस्सा सफ़ेद हो जाता है)।',
+        'अपने browser में कन्वर्ट करें और हर फ़ोटो अलग से या एक ZIP में डाउनलोड करें।',
+      ],
+      privacyLines: [
+        'सारी डिकोडिंग और कन्वर्ज़न केवल आपके browser की मेमोरी में होती है — कोई upload नहीं होता।',
+        'यदि आपके browser में बिल्ट-इन HEIC सपोर्ट नहीं है, तो इसी साइट से 1.4 MB का लोकल libheif WebAssembly डिकोडर लोड होता है — किसी बाहरी CDN से नहीं।',
+      ],
+      faqs: [
+        {
+          question: 'Safari बिना कोई डिकोडर डाउनलोड किए HEIC तुरंत कैसे बदल देता है?',
+          answer: 'iOS और macOS Safari में पहले से HEIC डिकोडिंग मौजूद होती है, इसलिए कोई अतिरिक्त फ़ाइल डाउनलोड नहीं होती। बाकी browser केवल ज़रूरत पड़ने पर इसी साइट से लोकल libheif WebAssembly डिकोडर लोड करते हैं।',
+        },
+        {
+          question: 'क्या SVG files को कन्वर्ट करना सुरक्षित है?',
+          answer: 'हाँ। SVG केवल एक अलग <img> में लोड होकर canvas पर बनाया जाता है — SVG कोड को पेज पर नहीं जोड़ा जाता।',
+        },
+        {
+          question: 'पारदर्शी हिस्से और Live Photos का क्या होता है?',
+          answer: 'JPG के रूप में सेव करते समय पारदर्शी हिस्सों पर सफ़ेद बैकग्राउंड आ जाता है। Live Photos या मल्टी-इमेज HEIC में केवल मुख्य फ़ोटो बदली जाती है। 50 MP से बड़ी फ़ोटो पर चेतावनी दिखती है।',
+        },
+      ],
+    },
+    mr: {
+      steps: [
+        'तुमच्या डिवाइसवरून एक किंवा जास्त HEIC, HEIF, AVIF किंवा SVG files निवडा.',
+        'आउटपुट फॉरमॅट JPG किंवा PNG निवडा (JPG साठी quality स्लायडर सेट करा; JPG मध्ये पारदर्शक भाग पांढरा होतो).',
+        'तुमच्या browser मध्ये कन्व्हर्ट करा आणि प्रत्येक फोटो वेगळा किंवा एकाच ZIP मध्ये डाउनलोड करा.',
+      ],
+      privacyLines: [
+        'सर्व डिकोडिंग आणि कन्व्हर्जन फक्त तुमच्या browser मेमरीमध्ये चालते — कोणतेही अपलोड होत नाही.',
+        'तुमच्या browser मध्ये बिल्ट-इन HEIC सपोर्ट नसेल, तर याच साइटवरून 1.4 MB चा लोकल libheif WebAssembly डिकोडर लोड होतो — बाहेरच्या CDN वरून नाही.',
+      ],
+      faqs: [
+        {
+          question: 'Safari कोणताही डिकोडर डाउनलोड न करता HEIC लगेच कसे बदलतो?',
+          answer: 'iOS आणि macOS Safari मध्ये आधीपासूनच HEIC डिकोडिंग असते, त्यामुळे वेगळी फाइल डाउनलोड होत नाही. इतर browser फक्त गरज असेल तेव्हाच याच साइटवरून लोकल libheif WebAssembly डिकोडर लोड करतात.',
+        },
+        {
+          question: 'SVG files कन्व्हर्ट करणे सुरक्षित आहे का?',
+          answer: 'हो. SVG फक्त एका वेगळ्या <img> मध्ये लोड होऊन canvas वर काढले जाते — SVG कोड पेजवर जोडला जात नाही.',
+        },
+        {
+          question: 'पारदर्शक भाग आणि Live Photos चे काय होते?',
+          answer: 'JPG म्हणून सेव्ह करताना पारदर्शक भागावर पांढरा बैकग्राउंड येतो. Live Photos किंवा मल्टी-इमेज HEIC मध्ये फक्त मुख्य फोटो बदलला जातो. 50 MP पेक्षा मोठ्या फोटोसाठी इशारा दिसतो.',
+        },
+      ],
+    },
   },
   '/image/editor': {
     steps: [

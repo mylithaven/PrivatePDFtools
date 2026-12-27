@@ -1,3 +1,4 @@
+import { t } from '../../i18n/runtime';
 import { ToolkitError, normalizeError } from '../../lib/errors';
 import { computeDiff, type DiffOptions, type DiffSummary } from '../../lib/textDiff';
 import { loadPdfJs, mapPdfJsError, openPdfJsDocument } from './loaders';
@@ -146,9 +147,16 @@ export async function extractAndComparePdfs(
     throw normalized;
   }
 
-  onProgress?.(94, 'Comparing text page by page…');
+  onProgress?.(94, t('comparePdfs.statusComparing'));
   const comparison = comparePdfPageTexts(leftResult.pages, rightResult.pages, diffOptions);
-  onProgress?.(100, `Compared ${comparison.maxPageCount} page${comparison.maxPageCount === 1 ? '' : 's'}`);
+  onProgress?.(
+    100,
+    t(
+      comparison.maxPageCount === 1
+        ? 'comparePdfs.serviceComparedOne'
+        : 'comparePdfs.serviceComparedMany'
+    ).replace('{total}', String(comparison.maxPageCount))
+  );
 
   return {
     leftPages: leftResult.pages,

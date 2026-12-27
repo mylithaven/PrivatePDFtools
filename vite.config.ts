@@ -43,6 +43,7 @@ import {buildHomeJsonLd} from './src/lib/homeSeo';
 import {
   buildHubJsonLd,
   getHubContent,
+  getLocalizedToolSummary,
   isHubPath,
 } from './src/lib/hubSeo';
 import {
@@ -78,43 +79,24 @@ interface PrerenderRoute {
 }
 
 function renderPrerenderNavbar(locale: Locale): string {
-  const navItems: Array<{ label: string; path: string }> =
-    locale === 'hi'
-      ? [
-          { label: 'होम', path: '/' },
-          { label: 'PDF टूल्स', path: '/pdf' },
-          { label: 'कन्वर्ट', path: '/convert' },
-          { label: 'फ़ोटो टूल्स', path: '/image' },
-          { label: 'QR टूल्स', path: '/qr' },
-          { label: 'प्राइवेसी', path: '/privacy' },
-          { label: 'हमारे बारे में', path: '/about' },
-        ]
-      : locale === 'mr'
-        ? [
-            { label: 'होम', path: '/' },
-            { label: 'PDF टूल्स', path: '/pdf' },
-            { label: 'कन्व्हर्ट', path: '/convert' },
-            { label: 'फोटो टूल्स', path: '/image' },
-            { label: 'QR टूल्स', path: '/qr' },
-            { label: 'प्रायव्हसी', path: '/privacy' },
-            { label: 'आमच्याबद्दल', path: '/about' },
-          ]
-        : [
-            { label: 'Home', path: '/' },
-            { label: 'PDF Tools', path: '/pdf' },
-            { label: 'Convert', path: '/convert' },
-            { label: 'Image Tools', path: '/image' },
-            { label: 'QR Tools', path: '/qr' },
-            { label: 'Privacy', path: '/privacy' },
-            { label: 'About', path: '/about' },
-          ];
+  const dict = locale === 'hi' ? hi : locale === 'mr' ? mr : en;
+  const navItems: Array<{ label: string; path: string }> = [
+    { label: dict['nav.home'] ?? en['nav.home'], path: '/' },
+    { label: dict['nav.pdf'] ?? en['nav.pdf'], path: '/pdf' },
+    { label: dict['nav.image'] ?? en['nav.image'], path: '/image' },
+    { label: dict['nav.convert'] ?? en['nav.convert'], path: '/convert' },
+    { label: dict['nav.qr'] ?? en['nav.qr'], path: '/qr' },
+    { label: dict['nav.private'] ?? en['nav.private'], path: '/private' },
+    { label: dict['nav.more'] ?? en['nav.more'], path: '/utilities' },
+  ];
+  const ariaLabel = dict['nav.ariaLabel'] ?? en['nav.ariaLabel'];
   const linksHtml = navItems
     .map(
       (item) =>
         `<a href="${escapeHtml(localizePath(item.path, locale))}" class="prerender-nav-link">${escapeHtml(item.label)}</a>`
     )
     .join('');
-  return `<header class="prerender-header"><div class="prerender-header-inner"><a href="${escapeHtml(localizePath('/', locale))}" class="prerender-brand"><img src="/favicon.ico" alt="" width="24" height="24" class="prerender-brand-icon" /><span>Private Toolkit</span></a><nav aria-label="Primary" class="prerender-nav">${linksHtml}</nav></div></header>`;
+  return `<header class="prerender-header"><div class="prerender-header-inner"><a href="${escapeHtml(localizePath('/', locale))}" class="prerender-brand"><img src="/favicon.ico" alt="" width="24" height="24" class="prerender-brand-icon" /><span>Private Toolkit</span></a><nav aria-label="${escapeHtml(ariaLabel)}" class="prerender-nav">${linksHtml}</nav></div></header>`;
 }
 
 function renderGuidesIndexHtml(locale: Locale = 'en'): string {
@@ -138,7 +120,7 @@ function renderGuidesIndexHtml(locale: Locale = 'en'): string {
 }
 
 function renderLinkedGuideText(text: string, locale: Locale = 'en'): string {
-  return splitGuideTextWithToolLinks(text)
+  return splitGuideTextWithToolLinks(text, locale)
     .map((segment) =>
       segment.href
         ? `<a href="${escapeHtml(localizePath(segment.href, locale))}" class="prerender-article-link">${escapeHtml(segment.text)}</a>`
@@ -229,17 +211,15 @@ function renderRelatedToolsHtml(
     return '';
   }
   const isLocalizedDevanagari = useLocalizedHeading && (locale === 'hi' || locale === 'mr');
-  const heading = isLocalizedDevanagari ? 'संबंधित टूल्स' : 'Related tools';
+  const dict = locale === 'hi' ? hi : locale === 'mr' ? mr : en;
+  const heading = isLocalizedDevanagari
+    ? (dict['relatedTools.heading'] ?? en['relatedTools.heading'])
+    : en['relatedTools.heading'];
   const itemsHtml = tools
     .map((tool) => {
       const href = isLocalizedDevanagari ? localizePath(tool.path, locale) : tool.path;
-      const title =
-        useLocalizedHeading && locale === 'hi' && tool.hi
-          ? tool.hi.heading
-          : useLocalizedHeading && locale === 'mr' && tool.mr
-            ? tool.mr.heading
-            : tool.title;
-      return `<li><a href="${escapeHtml(href)}" class="prerender-related-card"><span class="prerender-related-title">${escapeHtml(title)}</span><span class="prerender-related-desc">${escapeHtml(tool.description)}</span></a></li>`;
+      const summary = getLocalizedToolSummary(tool, isLocalizedDevanagari ? locale : 'en');
+      return `<li><a href="${escapeHtml(href)}" class="prerender-related-card"><span class="prerender-related-title">${escapeHtml(summary.title)}</span><span class="prerender-related-desc">${escapeHtml(summary.description)}</span></a></li>`;
     })
     .join('');
   return `<nav aria-label="${escapeHtml(heading)}" class="prerender-tool-aside"><div class="prerender-card prerender-card-padded"><h2 class="prerender-section-heading">${escapeHtml(heading)}</h2><ul class="prerender-related-grid">${itemsHtml}</ul></div></nav>`;
@@ -512,11 +492,12 @@ export default defineConfig(() => {
               seoTitle: tool.seoTitle,
               seoDescription: tool.seoDescription,
               staticDescription: tool.staticDescription,
+              toolMeta: tool,
               hi: tool.hi,
               mr: tool.mr,
               guide: PDF_TOOL_CONTENT[tool.path] ?? IMAGE_TOOL_CONTENT[tool.path],
               relatedTools: getRelatedTools(tool, 4),
-              jsonLd: [buildToolWebAppJsonLd(tool), buildToolBreadcrumbJsonLd(tool)],
+              jsonLd: [buildToolWebAppJsonLd(tool), buildToolBreadcrumbJsonLd(tool, 'en')],
             })),
           ];
 
@@ -580,6 +561,7 @@ export default defineConfig(() => {
                           ? 'अपने browser में PDF और फ़ोटो पर सुरक्षित काम करने के आसान और ईमानदार गाइड।'
                           : 'तुमच्या browser मध्ये PDF आणि फोटोवर सुरक्षित काम करण्याचे सोपे आणि खरे गाइड.',
                       bodyHtml: renderGuidesIndexHtml(locale),
+                      jsonLd: [buildGuidesIndexBreadcrumbJsonLd(SITE_URL, locale)],
                     }
                   : 'guideEntry' in base && base.guideEntry && locale !== 'en'
                     ? (() => {
@@ -599,11 +581,18 @@ export default defineConfig(() => {
                           bodyHtml: renderGuideArticleHtml(localizedEntry, locale),
                           jsonLd: [
                             buildGuideArticleJsonLd(SITE_URL, jsonLdGuide),
-                            buildGuideBreadcrumbJsonLd(SITE_URL, jsonLdGuide),
+                            buildGuideBreadcrumbJsonLd(SITE_URL, jsonLdGuide, locale),
                           ],
                         };
                       })()
                     : undefined;
+              const toolLocalizedJsonLd =
+                locale !== 'en' && 'toolMeta' in base && base.toolMeta
+                  ? [
+                      buildToolWebAppJsonLd(base.toolMeta as ToolRouteMeta),
+                      buildToolBreadcrumbJsonLd(base.toolMeta as ToolRouteMeta, locale),
+                    ]
+                  : undefined;
               return {
                 ...base,
                 basePath: base.path,
@@ -651,6 +640,7 @@ export default defineConfig(() => {
                         : {}),
                     }
                   : {}),
+                ...(toolLocalizedJsonLd ? { jsonLd: toolLocalizedJsonLd } : {}),
               };
             });
           });

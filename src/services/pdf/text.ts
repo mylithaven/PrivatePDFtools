@@ -1,3 +1,4 @@
+import { t } from '../../i18n/runtime';
 import { ToolkitError, normalizeError } from '../../lib/errors';
 import { loadPdfJs, mapPdfJsError, openPdfJsDocument } from './loaders';
 
@@ -45,7 +46,12 @@ export async function extractTextFromPdf(
 
     for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
       const pct = 10 + Math.round(((pageNumber - 1) / totalPages) * 82);
-      onProgress?.(pct, `Extracting page ${pageNumber} of ${totalPages}…`);
+      onProgress?.(
+        pct,
+        t('pdfToText.statusExtractingPage')
+          .replace('{done}', String(pageNumber))
+          .replace('{total}', String(totalPages))
+      );
 
       const page = await pdfDoc.getPage(pageNumber);
       const content = await page.getTextContent();
@@ -105,7 +111,13 @@ export async function extractTextFromPdf(
     }
 
     await pdfDoc.cleanup();
-    onProgress?.(100, `Extracted text from ${totalPages} page${totalPages === 1 ? '' : 's'}`);
+    onProgress?.(
+      100,
+      t(totalPages === 1 ? 'pdfToText.statusExtractedOne' : 'pdfToText.statusExtractedMany').replace(
+        '{count}',
+        String(totalPages)
+      )
+    );
 
     return {
       pages,

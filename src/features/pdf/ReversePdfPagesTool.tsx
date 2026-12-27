@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { usePdfPagesLoader } from './usePdfPagesLoader';
 
@@ -13,6 +14,7 @@ export interface ReversePdfPagesToolProps {
 }
 
 export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
+  const { t } = useI18n();
   const [reversed, setReversed] = useState(true);
 
   const loader = usePdfPagesLoader({
@@ -32,10 +34,10 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
 
   return (
     <ToolLayout
-      title="Reverse PDF Pages"
-      description="Flip a PDF backwards so the last page comes first."
+      title={t('reversePdf.title')}
+      description={t('reversePdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={loader.file || loader.downloadBlob ? loader.resetAll : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -46,8 +48,8 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
             multiple={false}
             disabled={loader.isProcessing}
             showFileList={false}
-            label={loader.file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={loader.file ? t('reversePdf.dropzone.replace') : t('reversePdf.dropzone.choose')}
+            hint={t('reversePdf.dropzone.hint')}
           />
 
           {loader.thumbStatus !== 'idle' && (
@@ -63,7 +65,7 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
               fileName={loader.file.name}
               error={loader.passwordError}
               busy={loader.thumbStatus === 'processing'}
-              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              note={t('reversePdf.passwordNote')}
               onSubmit={(pwd) => loader.loadThumbnails(loader.file!, pwd)}
             />
           )}
@@ -81,8 +83,11 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
                   className="px-1.5 tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                 >
-                  {totalPages} page{totalPages === 1 ? '' : 's'} ·{' '}
-                  {reversed ? `Order: ${totalPages} → 1 (reversed)` : `Order: 1 → ${totalPages} (original)`}
+                  {totalPages}{' '}
+                  {t(totalPages === 1 ? 'reversePdf.pageSingular' : 'reversePdf.pagePlural')} ·{' '}
+                  {t(
+                    reversed ? 'reversePdf.orderReversed' : 'reversePdf.orderOriginal'
+                  ).replace('{total}', String(totalPages))}
                 </span>
                 <button
                   type="button"
@@ -96,7 +101,7 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
                 >
                   <ArrowLeftRight size={14} strokeWidth={1.75} aria-hidden="true" />
                   <span className="whitespace-nowrap">
-                    {reversed ? 'Switch to original order' : 'Flip to reversed order'}
+                    {reversed ? t('reversePdf.switchToOriginal') : t('reversePdf.flipToReversed')}
                   </span>
                 </button>
               </div>
@@ -117,7 +122,9 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
                     >
                       <img
                         src={page.thumbnailUrl}
-                        alt={`New page ${index + 1} (was page ${page.pageNumber})`}
+                        alt={t('reversePdf.imgAlt')
+                          .replace('{current}', String(index + 1))
+                          .replace('{original}', String(page.pageNumber))}
                         className="max-h-full max-w-full rounded-[var(--radius-sm)] object-contain"
                         referrerPolicy="no-referrer"
                       />
@@ -129,9 +136,10 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
                         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                       >
                         <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
-                          New page {index + 1}
+                          {t('reversePdf.newPageLabel').replace('{page}', String(index + 1))}
                         </span>
-                        {page.pageNumber !== index + 1 && <> · was {page.pageNumber}</>}
+                        {page.pageNumber !== index + 1 &&
+                          t('reversePdf.wasPage').replace('{original}', String(page.pageNumber))}
                       </p>
                     </div>
                   </div>
@@ -149,7 +157,7 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
               className="block font-medium"
               style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
             >
-              Output filename
+              {t('reversePdf.outputFilenameLabel')}
             </label>
             <div className="flex items-center gap-[var(--space-2)]">
               <input
@@ -199,10 +207,10 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
             }}
           >
             {loader.isProcessing
-              ? 'Saving…'
+              ? t('reversePdf.actionSaving')
               : reversed
-                ? 'Reverse & save PDF'
-                : 'Save PDF'}
+                ? t('reversePdf.actionReverseSave')
+                : t('reversePdf.actionSave')}
           </button>
         ) : undefined
       }
@@ -220,10 +228,15 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
-                  {loader.downloadName} · {loader.resultPages} page{loader.resultPages === 1 ? '' : 's'} ·{' '}
+                  {loader.downloadName} · {loader.resultPages}{' '}
+                  {t(loader.resultPages === 1 ? 'reversePdf.pageSingular' : 'reversePdf.pagePlural')} ·{' '}
                   {formatFileSize(loader.downloadBlob.size)}
                 </p>
-                <DownloadButton blob={loader.downloadBlob} filename={loader.downloadName} label="Download PDF" />
+                <DownloadButton
+                  blob={loader.downloadBlob}
+                  filename={loader.downloadName}
+                  label={t('reversePdf.downloadPdf')}
+                />
               </div>
             )}
           </div>

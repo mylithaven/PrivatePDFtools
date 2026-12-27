@@ -1,4 +1,5 @@
 import { AlertCircle, ArrowLeftRight, Check, Copy } from 'lucide-react';
+import { useI18n } from '../../../i18n';
 import type { TextBase64Result, TextDirection } from './useBase64State';
 
 interface TextPanelProps {
@@ -26,12 +27,13 @@ export function TextPanel({
   onSwapText,
   onCopyTextOutput,
 }: TextPanelProps) {
+  const { t } = useI18n();
   return (
     <div className="space-y-[var(--space-4)]">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="group"
-          aria-label="Text conversion direction"
+          aria-label={t('base64.text.directionAriaLabel')}
           className="inline-grid grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
           style={{
             backgroundColor: 'var(--color-bg)',
@@ -40,8 +42,8 @@ export function TextPanel({
         >
           {(
             [
-              { id: 'encode', label: 'Encode' },
-              { id: 'decode', label: 'Decode' },
+              { id: 'encode', label: t('base64.text.encode') },
+              { id: 'decode', label: t('base64.text.decode') },
             ] as const
           ).map((opt) => {
             const active = textDirection === opt.id;
@@ -74,7 +76,7 @@ export function TextPanel({
             onChange={(e) => onTextUrlSafeChange(e.target.checked)}
             className="h-4 w-4 accent-[var(--color-accent)]"
           />
-          <span>URL-safe (- _ without =)</span>
+          <span>{t('base64.text.urlSafe')}</span>
         </label>
       </div>
 
@@ -86,7 +88,9 @@ export function TextPanel({
             className="text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            {textDirection === 'encode' ? 'Plain text (UTF-8)' : 'Base64 string'}
+            {textDirection === 'encode'
+              ? t('base64.text.inputLabelEncode')
+              : t('base64.text.inputLabelDecode')}
           </label>
           {textInput && !textResult.error && (
             <span
@@ -94,8 +98,8 @@ export function TextPanel({
               style={{ color: 'var(--color-text-muted)' }}
             >
               {textDirection === 'encode'
-                ? `${textResult.inputBytes} bytes`
-                : `${textResult.inputBytes} chars`}
+                ? t('base64.text.countBytes').replace('{count}', String(textResult.inputBytes))
+                : t('base64.text.countChars').replace('{count}', String(textResult.inputBytes))}
             </span>
           )}
         </div>
@@ -106,8 +110,8 @@ export function TextPanel({
           onChange={(e) => onTextInputChange(e.target.value)}
           placeholder={
             textDirection === 'encode'
-              ? 'Type or paste English, हिन्दी, मराठी, or any UTF-8 text…'
-              : 'Paste standard or URL-safe Base64 to decode…'
+              ? t('base64.text.placeholderEncode')
+              : t('base64.text.placeholderDecode')
           }
           className={`w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-4)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 ${
             textDirection === 'decode' ? 'font-mono' : ''
@@ -135,7 +139,7 @@ export function TextPanel({
           }}
         >
           <ArrowLeftRight size={14} aria-hidden="true" />
-          <span>Swap</span>
+          <span>{t('base64.text.swap')}</span>
         </button>
         <button
           type="button"
@@ -149,7 +153,7 @@ export function TextPanel({
           ) : (
             <Copy size={14} aria-hidden="true" />
           )}
-          <span>{textCopied ? 'Copied' : 'Copy output'}</span>
+          <span>{textCopied ? t('base64.text.copied') : t('base64.text.copyOutput')}</span>
         </button>
       </div>
 
@@ -174,7 +178,9 @@ export function TextPanel({
               className="text-[var(--text-sm)] font-medium"
               style={{ color: 'var(--color-text)' }}
             >
-              {textDirection === 'encode' ? 'Base64 output' : 'Decoded text (UTF-8)'}
+              {textDirection === 'encode'
+                ? t('base64.text.outputLabelEncode')
+                : t('base64.text.outputLabelDecode')}
             </label>
             {textResult.output && (
               <span
@@ -182,8 +188,8 @@ export function TextPanel({
                 style={{ color: 'var(--color-text-muted)' }}
               >
                 {textDirection === 'encode'
-                  ? `${textResult.outputBytes} chars`
-                  : `${textResult.outputBytes} bytes`}
+                  ? t('base64.text.countChars').replace('{count}', String(textResult.outputBytes))
+                  : t('base64.text.countBytes').replace('{count}', String(textResult.outputBytes))}
               </span>
             )}
           </div>
@@ -192,7 +198,7 @@ export function TextPanel({
             readOnly
             rows={5}
             value={textResult.output}
-            placeholder="Output will appear here…"
+            placeholder={t('base64.text.outputPlaceholder')}
             className={`w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-4)] leading-relaxed ${
               textDirection === 'encode' ? 'font-mono break-all' : ''
             }`}

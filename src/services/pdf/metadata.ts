@@ -1,3 +1,4 @@
+import { t } from '../../i18n/runtime';
 import { ToolkitError, normalizeError } from '../../lib/errors';
 import { getBaseName } from '../../lib/fileNames';
 import {
@@ -161,7 +162,7 @@ export async function clearPdfMetadata(
       doc = await loadPdfLibDocument(file, password, onProgress);
     }
 
-    onProgress?.(60, 'Clearing selected metadata…');
+    onProgress?.(60, t('pdfMetadata.statusClearing'));
 
     const keyMap: Record<ClearableMetadataField, string> = {
       title: 'Title',
@@ -189,11 +190,17 @@ export async function clearPdfMetadata(
       }
     }
 
-    onProgress?.(88, 'Saving PDF…');
+    onProgress?.(88, t('pdfMetadata.statusSaving'));
     const saved = await doc.save();
     const baseName = getBaseName(file.name, { extension: '.pdf', fallback: 'document' });
 
-    onProgress?.(100, `Cleared ${fields.length} field${fields.length === 1 ? '' : 's'}`);
+    onProgress?.(
+      100,
+      t(fields.length === 1 ? 'pdfMetadata.statusClearedOne' : 'pdfMetadata.statusClearedMany').replace(
+        '{count}',
+        String(fields.length)
+      )
+    );
     return {
       name: `${baseName}-cleaned.pdf`,
       blob: uint8ToPdfBlob(saved),

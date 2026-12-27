@@ -1,3 +1,4 @@
+import { useI18n } from '../../../i18n';
 import type { ParsedPageRangeState } from './useWatermarkPageNumbersState';
 
 interface PageRangeFieldProps {
@@ -19,23 +20,28 @@ export function PageRangeField({
   parsedRange,
   disabled,
 }: PageRangeFieldProps) {
+  const { t } = useI18n();
+
   return (
     <div className="space-y-[var(--space-2)]">
       <span
         className="block font-semibold"
         style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
       >
-        Pages to update
+        {t('watermarkPdf.pagesToUpdate')}
       </span>
       <div
         role="group"
-        aria-label="Pages to update"
+        aria-label={t('watermarkPdf.pagesToUpdate')}
         className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
         style={{ backgroundColor: 'var(--color-bg)' }}
       >
         {([
-          { id: 'all', label: `All pages (${pageCount})` },
-          { id: 'custom', label: 'Custom range' },
+          {
+            id: 'all',
+            label: t('watermarkPdf.allPages').replace('{count}', String(pageCount)),
+          },
+          { id: 'custom', label: t('watermarkPdf.customRange') },
         ] as const).map((option) => {
           const active = rangeMode === option.id;
           return (
@@ -66,8 +72,8 @@ export function PageRangeField({
             value={rangeInput}
             onChange={(e) => onRangeInputChange(e.target.value)}
             disabled={disabled}
-            placeholder="e.g. 1-3, 5"
-            aria-label="Custom page range"
+            placeholder={t('watermarkPdf.customRangePlaceholder')}
+            aria-label={t('watermarkPdf.customRangeAria')}
             className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -86,8 +92,10 @@ export function PageRangeField({
                 className="tabular-nums text-[var(--text-xs)]"
                 style={{ color: 'var(--color-text-muted)' }}
               >
-                Applies to {parsedRange.pages.length} page
-                {parsedRange.pages.length === 1 ? '' : 's'}
+                {(parsedRange.pages.length === 1
+                  ? t('watermarkPdf.appliesOne')
+                  : t('watermarkPdf.appliesMany')
+                ).replace('{count}', String(parsedRange.pages.length))}
               </p>
             )
           )}

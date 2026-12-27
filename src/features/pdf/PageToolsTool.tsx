@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import {
   applyPdfPageTools,
@@ -18,15 +19,18 @@ export interface PageToolsToolProps {
   onBack: () => void;
 }
 
-const PLACEMENT_OPTIONS: Array<{ id: BlankPagePlacement; label: string }> = [
-  { id: 'start', label: 'At start' },
-  { id: 'before', label: 'Before page' },
-  { id: 'after', label: 'After page' },
-  { id: 'end', label: 'At end' },
+const PLACEMENT_OPTIONS: Array<{
+  id: BlankPagePlacement;
+  labelKey: 'pageTools.pos.start' | 'pageTools.pos.before' | 'pageTools.pos.after' | 'pageTools.pos.end';
+}> = [
+  { id: 'start', labelKey: 'pageTools.pos.start' },
+  { id: 'before', labelKey: 'pageTools.pos.before' },
+  { id: 'after', labelKey: 'pageTools.pos.after' },
+  { id: 'end', labelKey: 'pageTools.pos.end' },
 ];
 
-const BLANK_SIZE_OPTIONS: Array<{ id: BlankPageSizeOption; label: string }> = [
-  { id: 'match', label: 'Match document' },
+const BLANK_SIZE_OPTIONS: Array<{ id: BlankPageSizeOption; label: string; labelKey?: 'pageTools.size.match' }> = [
+  { id: 'match', label: 'Match document', labelKey: 'pageTools.size.match' },
   { id: 'a4', label: 'A4' },
   { id: 'letter', label: 'Letter' },
 ];
@@ -37,6 +41,7 @@ const RESIZE_TARGET_OPTIONS: Array<{ id: StandardPdfPageSize; label: string; det
 ];
 
 export function PageToolsTool({ onBack }: PageToolsToolProps) {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
@@ -93,7 +98,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
         setMetaLoading(false);
       })
       .catch((err) => {
-        const message = getFriendlyErrorMessage(err);
+        const message = getFriendlyErrorMessage(err, locale);
         if (isPasswordRequiredError(err)) {
           setNeedsPassword(true);
           setPasswordError(password ? message : null);
@@ -158,7 +163,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing PDF…');
+    setStatusMessage(t('pageTools.statusPreparing'));
 
     try {
       const output = await applyPdfPageTools(
@@ -191,7 +196,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -217,10 +222,10 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
 
   return (
     <ToolLayout
-      title="Add Blank Pages & Resize"
-      description="Add empty pages at any spot or resize PDF pages to standard A4 or Letter size."
+      title={t('pageTools.title')}
+      description={t('pageTools.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -231,8 +236,8 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={file ? t('pageTools.dropzone.replace') : t('pageTools.dropzone.choose')}
+            hint={t('pageTools.dropzone.hint')}
           />
 
           {file && (
@@ -262,7 +267,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                 {!metaLoading && thumbnailUrl && (
                   <img
                     src={thumbnailUrl}
-                    alt={`First page preview of ${file.name}`}
+                    alt={t('pageTools.previewAlt').replace('{name}', file.name)}
                     className="h-full w-full object-cover"
                     referrerPolicy="no-referrer"
                   />
@@ -301,7 +306,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                   {pageCount !== null && (
                     <>
                       {' · '}
-                      {pageCount} page{pageCount === 1 ? '' : 's'}
+                      {pageCount} {t(pageCount === 1 ? 'pageTools.pageSingular' : 'pageTools.pagePlural')}
                     </>
                   )}
                 </p>
@@ -318,7 +323,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
             <PdfPasswordPrompt
               error={passwordError}
               busy={metaLoading}
-              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              note={t('pageTools.passwordNote')}
               onSubmit={(pwd) => loadPdfMeta(file, pwd)}
             />
           )}
@@ -334,7 +339,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                   className="font-semibold"
                   style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                 >
-                  Insert blank pages
+                  {t('pageTools.insertTitle')}
                 </span>
                 <button
                   type="button"
@@ -352,7 +357,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                     outlineColor: 'var(--color-accent)',
                   }}
                 >
-                  {insertEnabled ? 'On' : 'Off'}
+                  {insertEnabled ? t('pageTools.toggleOn') : t('pageTools.toggleOff')}
                 </button>
               </div>
 
@@ -363,11 +368,11 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                       className="block text-[var(--text-xs)] font-medium"
                       style={{ color: 'var(--color-text-muted)' }}
                     >
-                      Position
+                      {t('pageTools.positionLabel')}
                     </span>
                     <div
                       role="group"
-                      aria-label="Blank page position"
+                      aria-label={t('pageTools.positionAria')}
                       className="grid grid-cols-2 gap-1.5 sm:grid-cols-4"
                     >
                       {PLACEMENT_OPTIONS.map((option) => {
@@ -390,7 +395,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                               outlineColor: 'var(--color-accent)',
                             }}
                           >
-                            {option.label}
+                            {t(option.labelKey)}
                           </button>
                         );
                       })}
@@ -405,7 +410,10 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                           className="block text-[var(--text-xs)] font-medium"
                           style={{ color: 'var(--color-text-muted)' }}
                         >
-                          {placement === 'before' ? 'Before page number' : 'After page number'} (1–{pageCount})
+                          {t(placement === 'before' ? 'pageTools.beforePageLabel' : 'pageTools.afterPageLabel').replace(
+                            '{total}',
+                            String(pageCount)
+                          )}
                         </label>
                         <input
                           id="pt-page-num"
@@ -436,7 +444,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                         className="block text-[var(--text-xs)] font-medium"
                         style={{ color: 'var(--color-text-muted)' }}
                       >
-                        Number of blank pages (1–100)
+                        {t('pageTools.blankCountLabel')}
                       </label>
                       <input
                         id="pt-blank-count"
@@ -467,11 +475,11 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                         className="block text-[var(--text-xs)] font-medium"
                         style={{ color: 'var(--color-text-muted)' }}
                       >
-                        Blank page size
+                        {t('pageTools.blankSizeLabel')}
                       </span>
                       <div
                         role="group"
-                        aria-label="Blank page size"
+                        aria-label={t('pageTools.blankSizeAria')}
                         className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] p-1"
                         style={{ backgroundColor: 'var(--color-bg)' }}
                       >
@@ -495,7 +503,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                                 outlineColor: 'var(--color-accent)',
                               }}
                             >
-                              {option.label}
+                              {option.labelKey ? t(option.labelKey) : option.label}
                             </button>
                           );
                         })}
@@ -516,7 +524,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                   className="font-semibold"
                   style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                 >
-                  Resize pages to A4 / Letter
+                  {t('pageTools.resizeTitle')}
                 </span>
                 <button
                   type="button"
@@ -534,7 +542,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                     outlineColor: 'var(--color-accent)',
                   }}
                 >
-                  {resizeEnabled ? 'On' : 'Off'}
+                  {resizeEnabled ? t('pageTools.toggleOn') : t('pageTools.toggleOff')}
                 </button>
               </div>
 
@@ -581,10 +589,13 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                         className="text-[var(--text-xs)] font-medium"
                         style={{ color: 'var(--color-text)' }}
                       >
-                        Preserve landscape orientation
+                        {t('pageTools.preserveOrientationTitle')}
                       </p>
                       <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                        Keeps wide pages in landscape {resizeTarget === 'a4' ? 'A4' : 'Letter'}.
+                        {t('pageTools.preserveOrientationDesc').replace(
+                          '{target}',
+                          resizeTarget === 'a4' ? 'A4' : 'Letter'
+                        )}
                       </p>
                     </div>
                     <button
@@ -603,12 +614,12 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                         outlineColor: 'var(--color-accent)',
                       }}
                     >
-                      {keepOrientation ? 'On' : 'Off'}
+                      {keepOrientation ? t('pageTools.toggleOn') : t('pageTools.toggleOff')}
                     </button>
                   </div>
 
                   <p className="text-[var(--text-xs)] leading-snug" style={{ color: 'var(--color-text-muted)' }}>
-                    Scales and centers existing page content proportionally to fit without cropping.
+                    {t('pageTools.resizeHint')}
                   </p>
                 </div>
               )}
@@ -630,7 +641,7 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {isProcessing ? 'Building PDF…' : 'Apply & build PDF'}
+            {isProcessing ? t('pageTools.actionBuilding') : t('pageTools.actionApply')}
           </button>
         ) : undefined
       }
@@ -648,11 +659,11 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
                   {resultPageCount !== null && (
                     <>
                       {' · '}
-                      {resultPageCount} page{resultPageCount === 1 ? '' : 's'}
+                      {resultPageCount} {t(resultPageCount === 1 ? 'pageTools.pageSingular' : 'pageTools.pagePlural')}
                     </>
                   )}
                 </p>
-                <DownloadButton blob={downloadBlob} filename={downloadName} label="Download PDF" />
+                <DownloadButton blob={downloadBlob} filename={downloadName} label={t('pageTools.downloadPdf')} />
               </div>
             )}
           </div>

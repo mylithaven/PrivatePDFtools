@@ -27,6 +27,7 @@ export {
   ALL_SITE_SEARCH_ITEMS,
   POPULAR_SEARCH_EXAMPLES,
   POPULAR_TOOL_PATHS,
+  getPopularSearchExamples,
   getPopularTools,
   searchSite,
   searchTools,

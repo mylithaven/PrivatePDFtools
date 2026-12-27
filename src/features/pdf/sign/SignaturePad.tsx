@@ -5,6 +5,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react';
 import { Eraser, PenTool, Plus, Undo2 } from 'lucide-react';
+import { useI18n } from '../../../i18n';
 import { SIGN_INK_HEX, type SignInkColor } from '../../../services/signPdfService';
 import {
   INK_OPTIONS,
@@ -32,6 +33,7 @@ export function SignaturePad({
   resetCount,
   onPlaceSignature,
 }: SignaturePadProps) {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const activeStrokeRef = useRef<SignatureStroke | null>(null);
   const [strokes, setStrokes] = useState<SignatureStroke[]>([]);
@@ -100,13 +102,13 @@ export function SignaturePad({
 
   const handlePlace = () => {
     if (!hasDocument) {
-      setPadHint('Choose a PDF first, then place your signature.');
+      setPadHint(t('signPdf.hintChoosePdfFirst'));
       return;
     }
     const rect = canvasRef.current?.getBoundingClientRect();
     const exported = exportTrimmedSignature(strokes, rect?.width ?? 360, rect?.height ?? 140);
     if (!exported) {
-      setPadHint('Draw your signature in the box above first.');
+      setPadHint(t('signPdf.hintDrawFirst'));
       return;
     }
     setPadHint(null);
@@ -122,7 +124,7 @@ export function SignaturePad({
             className="font-semibold"
             style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
           >
-            Draw signature
+            {t('signPdf.drawTitle')}
           </h2>
         </div>
         <div className="flex items-center gap-1.5">
@@ -138,7 +140,7 @@ export function SignaturePad({
             }}
           >
             <Undo2 size={13} strokeWidth={1.75} aria-hidden="true" />
-            <span>Undo</span>
+            <span>{t('signPdf.undo')}</span>
           </button>
           <button
             type="button"
@@ -155,7 +157,7 @@ export function SignaturePad({
             }}
           >
             <Eraser size={13} strokeWidth={1.75} aria-hidden="true" />
-            <span>Clear</span>
+            <span>{t('signPdf.clear')}</span>
           </button>
         </div>
       </div>
@@ -169,7 +171,7 @@ export function SignaturePad({
       >
         <canvas
           ref={canvasRef}
-          aria-label="Signature drawing pad"
+          aria-label={t('signPdf.padAriaLabel')}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={finishStroke}
@@ -179,7 +181,7 @@ export function SignaturePad({
         {strokes.length === 0 && (
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <span className="text-[var(--text-xs)] text-slate-400">
-              Sign here with mouse, finger, or stylus
+              {t('signPdf.padEmptyHint')}
             </span>
           </div>
         )}
@@ -191,14 +193,14 @@ export function SignaturePad({
 
       <div className="flex flex-wrap items-center justify-between gap-[var(--space-3)]">
         <div className="flex flex-wrap items-center gap-[var(--space-3)]">
-          <div className="flex items-center gap-1.5" role="group" aria-label="Signature ink color">
+          <div className="flex items-center gap-1.5" role="group" aria-label={t('signPdf.inkColorAria')}>
             {INK_OPTIONS.map((opt) => {
               const active = padColor === opt.id;
               return (
                 <button
                   key={opt.id}
                   type="button"
-                  aria-label={`${opt.label} ink`}
+                  aria-label={t('signPdf.inkSuffix').replace('{color}', t(opt.labelKey))}
                   aria-pressed={active}
                   onClick={() => setPadColor(opt.id)}
                   className="flex h-7 w-7 items-center justify-center rounded-full border-2 focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -218,7 +220,7 @@ export function SignaturePad({
 
           <div
             role="group"
-            aria-label="Pen thickness"
+            aria-label={t('signPdf.penThicknessAria')}
             className="inline-flex rounded-[var(--radius-sm)] border p-0.5"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -239,7 +241,7 @@ export function SignaturePad({
                     color: active ? 'var(--color-text)' : 'var(--color-text-muted)',
                   }}
                 >
-                  {sw.label}
+                  {t(sw.labelKey)}
                 </button>
               );
             })}
@@ -259,7 +261,11 @@ export function SignaturePad({
           }}
         >
           <Plus size={15} strokeWidth={2} aria-hidden="true" />
-          <span>Place signature on page{totalPages > 0 ? ` ${currentPage}` : ''}</span>
+          <span>
+            {totalPages > 0
+              ? t('signPdf.placeOnPageNum').replace('{page}', String(currentPage))
+              : t('signPdf.placeOnPage')}
+          </span>
         </button>
       </div>
 

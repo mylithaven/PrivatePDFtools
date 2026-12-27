@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 
 export interface BarcodeGeneratorToolProps {
   onBack: () => void;
@@ -119,6 +120,7 @@ export function validateBarcodeInput(format: BarcodeFormat, raw: string): Valida
 }
 
 export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
+  const { t } = useI18n();
   const [format, setFormat] = useState<BarcodeFormat>('CODE128');
   const [value, setValue] = useState('PRIV-2026-001');
   const [barWidth, setBarWidth] = useState(2);
@@ -131,10 +133,37 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [svgBlob, setSvgBlob] = useState<Blob | null>(null);
   const [pngBlob, setPngBlob] = useState<Blob | null>(null);
-  const [renderError, setRenderError] = useState<string | null>(null);
+  const [hasRenderError, setHasRenderError] = useState(false);
   const [loadingLib, setLoadingLib] = useState(false);
 
   const validation = useMemo(() => validateBarcodeInput(format, value), [format, value]);
+
+  const localizedError = useMemo(() => {
+    if (!validation.error) return null;
+    if (format === 'CODE128') return t('barcode.error.asciiOnly');
+    const compact = value.trim().replace(/\s+/g, '');
+    if (!/^\d+$/.test(compact)) return t('barcode.error.digitsOnly');
+    if (compact.length === 12) {
+      return t('barcode.error.ean12Digits').replace(
+        '{expected}',
+        String(computeEan13CheckDigit(compact))
+      );
+    }
+    if (compact.length !== 13) {
+      return t('barcode.error.eanWrongLength').replace('{count}', String(compact.length));
+    }
+    const expected = computeEan13CheckDigit(compact.slice(0, 12));
+    const actual = Number(compact[12]);
+    return t('barcode.error.eanInvalidCheck')
+      .replace('{expected}', String(expected))
+      .replace('{actual}', String(actual));
+  }, [validation.error, format, value, t]);
+
+  const localizedStatusNote = useMemo(() => {
+    if (!validation.statusNote || !validation.normalizedValue) return null;
+    const expected = computeEan13CheckDigit(validation.normalizedValue.slice(0, 12));
+    return t('barcode.status.validCheckDigit').replace('{expected}', String(expected));
+  }, [validation.statusNote, validation.normalizedValue, t]);
 
   useEffect(() => {
     let cancelled = false;
@@ -147,13 +176,13 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
         }
         setSvgBlob(null);
         setPngBlob(null);
-        setRenderError(null);
+        setHasRenderError(false);
         setLoadingLib(false);
         return;
       }
 
       setLoadingLib(true);
-      setRenderError(null);
+      setHasRenderError(false);
 
       try {
         const mod = await import('jsbarcode');
@@ -208,13 +237,13 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
         if (!cancelled) {
           setSvgBlob(nextSvgBlob);
           setPngBlob(nextPngBlob);
-          setRenderError(null);
+          setHasRenderError(false);
         }
       } catch {
         if (!cancelled) {
           setSvgBlob(null);
           setPngBlob(null);
-          setRenderError('Could not render barcode for this value. Check the format and characters.');
+          setHasRenderError(true);
         }
       } finally {
         if (!cancelled) setLoadingLib(false);
@@ -229,7 +258,7 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
 
   const handleFormatChange = (nextFormat: BarcodeFormat) => {
     setFormat(nextFormat);
-    setRenderError(null);
+    setHasRenderError(false);
     if (nextFormat === 'EAN13' && !/^\d+$/.test(value.trim())) {
       setValue('8901234567890');
     } else if (nextFormat === 'CODE128' && value === '8901234567890') {
@@ -241,17 +270,18 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
     setValue('');
     setSvgBlob(null);
     setPngBlob(null);
-    setRenderError(null);
+    setHasRenderError(false);
   };
 
   const baseFilename = `${format.toLowerCase()}-${sanitizeFilenamePart(validation.normalizedValue || value)}`;
+  const formatLabel = format === 'CODE128' ? t('barcode.format.code128') : t('barcode.format.ean13');
 
   return (
     <ToolLayout
-      title="Barcode Generator"
-      description="Create Code 128 and EAN-13 barcodes locally in your browser with EAN-13 check-digit validation, and download as PNG or SVG."
+      title={t('barcode.title')}
+      description={t('barcode.description')}
       onBack={onBack}
-      backLabel="QR Tools"
+      backLabel={t('nav.qr')}
       onReset={value ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
@@ -273,7 +303,7 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
             />
             <p className="leading-snug">
               <strong>
-                A barcode printed here does not give you a registered retail product number (GS1), and scanning depends on print quality.
+                {t('barcode.gs1Note')}
               </strong>
             </p>
           </div>
@@ -281,7 +311,7 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
           {/* Format switcher */}
           <div
             role="tablist"
-            aria-label="Barcode format"
+            aria-label={t('barcode.formatAriaLabel')}
             className="grid max-w-xs grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -290,8 +320,8 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
           >
             {(
               [
-                { id: 'CODE128', label: 'Code 128' },
-                { id: 'EAN13', label: 'EAN-13' },
+                { id: 'CODE128', label: t('barcode.format.code128') },
+                { id: 'EAN13', label: t('barcode.format.ean13') },
               ] as const
             ).map((opt) => {
               const active = format === opt.id;
@@ -323,8 +353,8 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
               style={{ color: 'var(--color-text)' }}
             >
               {format === 'CODE128'
-                ? 'Text or code (ASCII)'
-                : 'EAN-13 number (13 digits)'}
+                ? t('barcode.label.code128')
+                : t('barcode.label.ean13')}
             </label>
             <input
               id="barcode-value"
@@ -335,18 +365,20 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
               autoComplete="off"
               spellCheck={false}
               placeholder={
-                format === 'CODE128' ? 'e.g. ITEM-12345' : 'e.g. 8901234567890'
+                format === 'CODE128'
+                  ? t('barcode.placeholder.code128')
+                  : t('barcode.placeholder.ean13')
               }
               className="min-h-[46px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] font-mono text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: 'var(--color-surface)',
-                borderColor: validation.error ? 'var(--color-error)' : 'var(--color-border)',
+                borderColor: localizedError ? 'var(--color-error)' : 'var(--color-border)',
                 color: 'var(--color-text)',
                 outlineColor: 'var(--color-accent)',
               }}
             />
 
-            {validation.error && (
+            {localizedError && (
               <div
                 role="alert"
                 className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-md)] px-3 py-2 text-[var(--text-xs)] font-medium"
@@ -357,7 +389,7 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
               >
                 <span className="inline-flex items-center gap-1.5">
                   <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
-                  <span>{validation.error}</span>
+                  <span>{localizedError}</span>
                 </span>
                 {validation.suggestedValue && (
                   <button
@@ -366,23 +398,23 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
                     className="rounded px-2 py-1 font-semibold underline underline-offset-2"
                     style={{ color: 'var(--color-error)' }}
                   >
-                    Use {validation.suggestedValue}
+                    {t('barcode.useSuggested').replace('{value}', validation.suggestedValue)}
                   </button>
                 )}
               </div>
             )}
 
-            {validation.statusNote && (
+            {localizedStatusNote && (
               <p
                 className="inline-flex items-center gap-1.5 text-[var(--text-xs)] font-medium"
                 style={{ color: '#15803d' }}
               >
                 <CheckCircle2 size={14} aria-hidden="true" />
-                <span>{validation.statusNote}</span>
+                <span>{localizedStatusNote}</span>
               </p>
             )}
 
-            {renderError && (
+            {hasRenderError && (
               <p
                 role="alert"
                 className="rounded-[var(--radius-md)] px-3 py-2 text-[var(--text-xs)] font-medium"
@@ -391,7 +423,7 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
                   color: 'var(--color-error)',
                 }}
               >
-                {renderError}
+                {t('barcode.renderError')}
               </p>
             )}
           </div>
@@ -409,8 +441,10 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
               role="img"
               aria-label={
                 validation.valid
-                  ? `${format} barcode for ${validation.normalizedValue}`
-                  : 'Barcode preview'
+                  ? t('barcode.previewAria')
+                      .replace('{format}', formatLabel)
+                      .replace('{value}', validation.normalizedValue)
+                  : t('barcode.previewFallbackAria')
               }
               className="max-w-full"
               style={{ display: validation.valid ? 'block' : 'none' }}
@@ -418,10 +452,10 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
             {!validation.valid && (
               <p className="text-center text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
                 {loadingLib
-                  ? 'Loading barcode renderer…'
+                  ? t('barcode.loading')
                   : format === 'EAN13'
-                    ? 'Enter a valid 13-digit EAN-13 number to preview.'
-                    : 'Enter text or numbers above to preview.'}
+                    ? t('barcode.emptyEan13')
+                    : t('barcode.emptyCode128')}
               </p>
             )}
           </div>
@@ -431,14 +465,14 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
             <DownloadButton
               blob={pngBlob}
               filename={`${baseFilename}.png`}
-              label="Download PNG"
+              label={t('barcode.downloadPng')}
               disabled={!validation.valid || loadingLib}
               showSize
             />
             <DownloadButton
               blob={svgBlob}
               filename={`${baseFilename}.svg`}
-              label="Download SVG"
+              label={t('barcode.downloadSvg')}
               variant="secondary"
               disabled={!validation.valid || loadingLib}
               showSize
@@ -457,7 +491,7 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[var(--text-xs)]">
                   <label htmlFor="bc-width" className="font-medium" style={{ color: 'var(--color-text)' }}>
-                    Bar width
+                    {t('barcode.barWidth')}
                   </label>
                   <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                     {barWidth} px
@@ -478,7 +512,7 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[var(--text-xs)]">
                   <label htmlFor="bc-height" className="font-medium" style={{ color: 'var(--color-text)' }}>
-                    Bar height
+                    {t('barcode.barHeight')}
                   </label>
                   <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                     {barHeight} px
@@ -499,7 +533,7 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
               <div className="space-y-1">
                 <div className="flex items-center justify-between text-[var(--text-xs)]">
                   <label htmlFor="bc-margin" className="font-medium" style={{ color: 'var(--color-text)' }}>
-                    Quiet margin
+                    {t('barcode.quietMargin')}
                   </label>
                   <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                     {margin} px
@@ -529,11 +563,11 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
                   onChange={(e) => setDisplayValue(e.target.checked)}
                   className="h-4 w-4 accent-[var(--color-accent)]"
                 />
-                <span>Show number below bars</span>
+                <span>{t('barcode.showValue')}</span>
               </label>
 
               <label className="flex items-center gap-2 text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-text)' }}>
-                <span>Bars</span>
+                <span>{t('barcode.barsColor')}</span>
                 <input
                   type="color"
                   value={lineColor}
@@ -544,7 +578,7 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
               </label>
 
               <label className="flex items-center gap-2 text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-text)' }}>
-                <span>Background</span>
+                <span>{t('barcode.backgroundColor')}</span>
                 <input
                   type="color"
                   value={background}

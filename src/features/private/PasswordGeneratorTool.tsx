@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Copy, RefreshCw, ShieldCheck } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n, type TranslationKey } from '../../i18n';
 
 export interface PasswordGeneratorToolProps {
   onBack: () => void;
@@ -51,21 +52,24 @@ const WORDLIST: readonly string[] = [
   'kick', 'kind', 'king', 'kite', 'knee', 'knot', 'know', 'lake',
 ];
 
-const SEPARATOR_OPTIONS: Array<{ value: PassphraseSeparator; label: string }> = [
-  { value: '-', label: 'Hyphen (-)' },
-  { value: ' ', label: 'Space' },
-  { value: '.', label: 'Dot (.)' },
-  { value: '_', label: 'Underscore (_)' },
-  { value: '', label: 'None' },
+const SEPARATOR_OPTIONS: Array<{ value: PassphraseSeparator; key: TranslationKey }> = [
+  { value: '-', key: 'passwordGen.sep.hyphen' },
+  { value: ' ', key: 'passwordGen.sep.space' },
+  { value: '.', key: 'passwordGen.sep.dot' },
+  { value: '_', key: 'passwordGen.sep.underscore' },
+  { value: '', key: 'passwordGen.sep.none' },
 ];
 
-function cryptoRandomInt(max: number): number {
+function cryptoRandomInt(
+  max: number,
+  messages: { invalidRange: string; cryptoUnavailable: string }
+): number {
   if (!Number.isInteger(max) || max <= 0) {
-    throw new Error('Invalid random range.');
+    throw new Error(messages.invalidRange);
   }
   const cryptoObj = window.crypto;
   if (!cryptoObj || typeof cryptoObj.getRandomValues !== 'function') {
-    throw new Error('Secure browser randomness (crypto.getRandomValues) is unavailable.');
+    throw new Error(messages.cryptoUnavailable);
   }
 
   const maxUint32 = 0x1_0000_0000;
@@ -79,14 +83,18 @@ function cryptoRandomInt(max: number): number {
   return value % max;
 }
 
-function getStrengthLabel(entropyBits: number): { label: string; color: string } {
-  if (entropyBits >= 80) return { label: 'Very strong', color: '#15803d' };
-  if (entropyBits >= 60) return { label: 'Strong', color: '#15803d' };
-  if (entropyBits >= 45) return { label: 'Good', color: '#b45309' };
-  return { label: 'Weak — increase length', color: '#b91c1c' };
+function getStrengthLabel(
+  entropyBits: number,
+  t: (key: TranslationKey) => string
+): { label: string; color: string } {
+  if (entropyBits >= 80) return { label: t('passwordGen.strength.veryStrong'), color: '#15803d' };
+  if (entropyBits >= 60) return { label: t('passwordGen.strength.strong'), color: '#15803d' };
+  if (entropyBits >= 45) return { label: t('passwordGen.strength.good'), color: '#b45309' };
+  return { label: t('passwordGen.strength.weak'), color: '#b91c1c' };
 }
 
 export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
+  const { t } = useI18n();
   const [mode, setMode] = useState<GeneratorMode>('password');
 
   // Password options
@@ -119,44 +127,52 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
       .filter((set) => set.length > 0);
 
     if (cleanedSets.length === 0) {
-      throw new Error('Select at least one character type.');
+      throw new Error(t('passwordGen.error.selectCharType'));
     }
 
+    const randomMessages = {
+      invalidRange: t('passwordGen.error.invalidRange'),
+      cryptoUnavailable: t('passwordGen.error.cryptoUnavailable'),
+    };
     const pool = cleanedSets.join('');
     const chars: string[] = [];
 
     // Ensure at least one char from each selected group when length permits.
     for (const set of cleanedSets) {
       if (chars.length < length) {
-        chars.push(set[cryptoRandomInt(set.length)]);
+        chars.push(set[cryptoRandomInt(set.length, randomMessages)]);
       }
     }
     while (chars.length < length) {
-      chars.push(pool[cryptoRandomInt(pool.length)]);
+      chars.push(pool[cryptoRandomInt(pool.length, randomMessages)]);
     }
 
     // Fisher-Yates shuffle using unbiased crypto randomness.
     for (let i = chars.length - 1; i > 0; i -= 1) {
-      const j = cryptoRandomInt(i + 1);
+      const j = cryptoRandomInt(i + 1, randomMessages);
       [chars[i], chars[j]] = [chars[j], chars[i]];
     }
 
     return chars.join('');
-  }, [includeUpper, includeLower, includeNumbers, includeSymbols, avoidAmbiguous, length]);
+  }, [includeUpper, includeLower, includeNumbers, includeSymbols, avoidAmbiguous, length, t]);
 
   const buildPassphrase = useCallback((): string => {
+    const randomMessages = {
+      invalidRange: t('passwordGen.error.invalidRange'),
+      cryptoUnavailable: t('passwordGen.error.cryptoUnavailable'),
+    };
     const words: string[] = [];
     for (let i = 0; i < wordCount; i += 1) {
-      const word = WORDLIST[cryptoRandomInt(WORDLIST.length)];
+      const word = WORDLIST[cryptoRandomInt(WORDLIST.length, randomMessages)];
       words.push(capitalizeWords ? word.charAt(0).toUpperCase() + word.slice(1) : word);
     }
     let result = words.join(separator);
     if (appendNumber) {
-      const num = cryptoRandomInt(90) + 10; // 10–99
+      const num = cryptoRandomInt(90, randomMessages) + 10; // 10–99
       result = `${result}${separator === ' ' ? ' ' : ''}${num}`;
     }
     return result;
-  }, [wordCount, separator, capitalizeWords, appendNumber]);
+  }, [wordCount, separator, capitalizeWords, appendNumber, t]);
 
   const regenerate = useCallback(() => {
     try {
@@ -166,9 +182,9 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
       setCopied(false);
     } catch (err) {
       setGenerated('');
-      setError(err instanceof Error ? err.message : 'Could not generate password.');
+      setError(err instanceof Error ? err.message : t('passwordGen.error.fallback'));
     }
-  }, [mode, buildPassword, buildPassphrase]);
+  }, [mode, buildPassword, buildPassphrase, t]);
 
   useEffect(() => {
     regenerate();
@@ -192,7 +208,7 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
     return Math.round(length * Math.log2(poolSize));
   }, [mode, wordCount, appendNumber, length, includeUpper, includeLower, includeNumbers, includeSymbols, avoidAmbiguous]);
 
-  const strength = getStrengthLabel(entropyBits);
+  const strength = getStrengthLabel(entropyBits, t);
 
   const handleCopy = async () => {
     if (!generated) return;
@@ -207,10 +223,10 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
 
   return (
     <ToolLayout
-      title="Password Generator"
-      description="Generate strong random passwords or readable passphrases using crypto.getRandomValues right inside your browser."
+      title={t('passwordGen.title')}
+      description={t('passwordGen.description')}
       onBack={onBack}
-      backLabel="Privacy Tools"
+      backLabel={t('private.backLabel')}
       dropzone={
         <div className="space-y-[var(--space-5)]">
           {/* Explicit memory-only privacy statement */}
@@ -230,14 +246,14 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              <strong>Passwords are made in browser memory and are never saved, logged, or sent anywhere.</strong>
+              <strong>{t('passwordGen.privacyNote')}</strong>
             </p>
           </div>
 
           {/* Mode tabs */}
           <div
             role="tablist"
-            aria-label="Password generator mode"
+            aria-label={t('passwordGen.modeAriaLabel')}
             className="grid max-w-sm grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -246,8 +262,8 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
           >
             {(
               [
-                { id: 'password', label: 'Random password' },
-                { id: 'passphrase', label: 'Passphrase' },
+                { id: 'password', label: t('passwordGen.mode.password') },
+                { id: 'passphrase', label: t('passwordGen.mode.passphrase') },
               ] as const
             ).map((opt) => {
               const active = mode === opt.id;
@@ -281,7 +297,7 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
           >
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <output
-                aria-label="Generated password"
+                aria-label={t('passwordGen.outputAriaLabel')}
                 className="min-h-[52px] flex-1 overflow-x-auto break-all rounded-[var(--radius-md)] border px-[var(--space-4)] py-3 font-mono text-[var(--text-base)] font-medium tracking-wide"
                 style={{
                   backgroundColor: 'var(--color-bg)',
@@ -304,7 +320,7 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
                   }}
                 >
                   <RefreshCw size={15} aria-hidden="true" />
-                  <span>New</span>
+                  <span>{t('passwordGen.new')}</span>
                 </button>
                 <button
                   type="button"
@@ -314,7 +330,7 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
                   style={{ backgroundColor: 'var(--color-accent)' }}
                 >
                   {copied ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
-                  <span>{copied ? 'Copied' : 'Copy'}</span>
+                  <span>{copied ? t('passwordGen.copied') : t('passwordGen.copy')}</span>
                 </button>
               </div>
             </div>
@@ -325,7 +341,7 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
                   {strength.label}
                 </span>
                 <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                  ~{entropyBits} bits of entropy (crypto.getRandomValues)
+                  {t('passwordGen.entropyBits').replace('{bits}', String(entropyBits))}
                 </span>
               </div>
             )}
@@ -343,10 +359,10 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[var(--text-sm)]">
                   <label htmlFor="pw-length" className="font-medium" style={{ color: 'var(--color-text)' }}>
-                    Length
+                    {t('passwordGen.lengthLabel')}
                   </label>
                   <span className="font-semibold tabular-nums" style={{ color: 'var(--color-text)' }}>
-                    {length} characters
+                    {t('passwordGen.lengthValue').replace('{count}', String(length))}
                   </span>
                 </div>
                 <input
@@ -363,14 +379,14 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
 
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {[
-                  { label: 'Uppercase (A–Z)', checked: includeUpper, onChange: setIncludeUpper },
-                  { label: 'Lowercase (a–z)', checked: includeLower, onChange: setIncludeLower },
-                  { label: 'Numbers (0–9)', checked: includeNumbers, onChange: setIncludeNumbers },
-                  { label: 'Symbols (!@#$…)', checked: includeSymbols, onChange: setIncludeSymbols },
-                  { label: 'Avoid ambiguous (0 O 1 l I)', checked: avoidAmbiguous, onChange: setAvoidAmbiguous },
+                  { id: 'upper', label: t('passwordGen.opt.uppercase'), checked: includeUpper, onChange: setIncludeUpper },
+                  { id: 'lower', label: t('passwordGen.opt.lowercase'), checked: includeLower, onChange: setIncludeLower },
+                  { id: 'numbers', label: t('passwordGen.opt.numbers'), checked: includeNumbers, onChange: setIncludeNumbers },
+                  { id: 'symbols', label: t('passwordGen.opt.symbols'), checked: includeSymbols, onChange: setIncludeSymbols },
+                  { id: 'ambiguous', label: t('passwordGen.opt.avoidAmbiguous'), checked: avoidAmbiguous, onChange: setAvoidAmbiguous },
                 ].map((opt) => (
                   <label
-                    key={opt.label}
+                    key={opt.id}
                     className="flex cursor-pointer items-center gap-2 rounded-[var(--radius-md)] border px-3 py-2.5 text-[var(--text-sm)]"
                     style={{
                       backgroundColor: 'var(--color-bg)',
@@ -400,10 +416,10 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[var(--text-sm)]">
                   <label htmlFor="pp-words" className="font-medium" style={{ color: 'var(--color-text)' }}>
-                    Number of words
+                    {t('passwordGen.wordCountLabel')}
                   </label>
                   <span className="font-semibold tabular-nums" style={{ color: 'var(--color-text)' }}>
-                    {wordCount} words
+                    {t('passwordGen.wordCountValue').replace('{count}', String(wordCount))}
                   </span>
                 </div>
                 <input
@@ -425,7 +441,7 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
                     className="block text-[var(--text-sm)] font-medium"
                     style={{ color: 'var(--color-text)' }}
                   >
-                    Word separator
+                    {t('passwordGen.separatorLabel')}
                   </label>
                   <select
                     id="pp-separator"
@@ -439,8 +455,8 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
                     }}
                   >
                     {SEPARATOR_OPTIONS.map((opt) => (
-                      <option key={opt.label} value={opt.value}>
-                        {opt.label}
+                      <option key={opt.key} value={opt.value}>
+                        {t(opt.key)}
                       </option>
                     ))}
                   </select>
@@ -457,7 +473,7 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
                       onChange={(e) => setCapitalizeWords(e.target.checked)}
                       className="h-4 w-4 accent-[var(--color-accent)]"
                     />
-                    <span>Capitalize words</span>
+                    <span>{t('passwordGen.capitalizeWords')}</span>
                   </label>
                   <label
                     className="flex cursor-pointer items-center gap-2 text-[var(--text-sm)]"
@@ -469,7 +485,7 @@ export function PasswordGeneratorTool({ onBack }: PasswordGeneratorToolProps) {
                       onChange={(e) => setAppendNumber(e.target.checked)}
                       className="h-4 w-4 accent-[var(--color-accent)]"
                     />
-                    <span>Append a 2-digit number</span>
+                    <span>{t('passwordGen.appendNumber')}</span>
                   </label>
                 </div>
               </div>

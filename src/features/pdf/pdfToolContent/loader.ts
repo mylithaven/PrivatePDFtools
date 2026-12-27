@@ -14,6 +14,8 @@ const loadQr: GroupLoader = () =>
   import('./qr').then((m) => m.QR_TOOL_CONTENT);
 const loadUtilitiesAndPrivate: GroupLoader = () =>
   import('./utilitiesAndPrivate').then((m) => m.UTILITIES_PRIVATE_TOOL_CONTENT);
+const loadPrivate: GroupLoader = () =>
+  import('./private').then((m) => m.PRIVATE_TOOL_CONTENT);
 
 const GROUP_LOADERS_BY_PATH: Record<string, GroupLoader> = {
   // Organize & page editing
@@ -68,11 +70,11 @@ const GROUP_LOADERS_BY_PATH: Record<string, GroupLoader> = {
   '/developer/jwt-decoder': loadUtilitiesAndPrivate,
   '/developer/uuid-ulid': loadUtilitiesAndPrivate,
   '/developer/timestamp-converter': loadUtilitiesAndPrivate,
-  '/private/password-generator': loadUtilitiesAndPrivate,
-  '/private/sha256': loadUtilitiesAndPrivate,
-  '/private/clean-url': loadUtilitiesAndPrivate,
-  '/private/lock-file': loadUtilitiesAndPrivate,
-  '/private/email-header': loadUtilitiesAndPrivate,
+  '/private/password-generator': loadPrivate,
+  '/private/sha256': loadPrivate,
+  '/private/clean-url': loadPrivate,
+  '/private/lock-file': loadPrivate,
+  '/private/email-header': loadPrivate,
 };
 
 const groupCache = new Map<GroupLoader, Promise<Record<string, ToolGuideContent>>>();

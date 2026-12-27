@@ -1,3 +1,4 @@
+import { t } from '../../i18n/runtime';
 import { ToolkitError, normalizeError } from '../../lib/errors';
 import { loadPdfJs, loadPdfLib, loadPdfLibDocument, mapPdfJsError, openPdfJsDocument } from './loaders';
 
@@ -223,7 +224,7 @@ export async function savePdfWithBookmarks(
       throw new ToolkitError('INVALID_FILE', 'This PDF has no pages.');
     }
 
-    onProgress?.(65, 'Writing bookmark tree…');
+    onProgress?.(65, t('pdfBookmarks.statusWritingTree'));
     const tree = buildOutlineTree(bookmarks, pageCount);
     const context = pdfDoc.context;
     const catalog = pdfDoc.catalog;
@@ -292,7 +293,7 @@ export async function savePdfWithBookmarks(
       catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
     }
 
-    onProgress?.(90, 'Saving PDF copy…');
+    onProgress?.(90, t('pdfBookmarks.statusSavingCopy'));
     const savedBytes = await pdfDoc.save();
     const arrayBuffer = savedBytes.buffer.slice(
       savedBytes.byteOffset,
@@ -301,7 +302,15 @@ export async function savePdfWithBookmarks(
     const blob = new Blob([arrayBuffer], { type: 'application/pdf' });
     const bookmarkCount = countAllNodes(tree);
 
-    onProgress?.(100, bookmarkCount === 0 ? 'Saved PDF with bookmarks cleared' : `Saved ${bookmarkCount} bookmark${bookmarkCount === 1 ? '' : 's'}`);
+    onProgress?.(
+      100,
+      bookmarkCount === 0
+        ? t('pdfBookmarks.serviceSavedCleared')
+        : t(bookmarkCount === 1 ? 'pdfBookmarks.serviceSavedOne' : 'pdfBookmarks.serviceSavedMany').replace(
+            '{count}',
+            String(bookmarkCount)
+          )
+    );
     return {
       blob,
       bookmarkCount,

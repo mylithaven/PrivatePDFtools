@@ -4,6 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import { imagesToPdf, type ImageToPdfPageSize } from '../../services/pdfService';
 
@@ -18,6 +19,7 @@ export interface ImagesToPdfToolProps {
 }
 
 export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
+  const { t } = useI18n();
   const [items, setItems] = useState<ImageItem[]>([]);
   const [pageSize, setPageSize] = useState<ImageToPdfPageSize>('a4');
   const [marginPt, setMarginPt] = useState<number>(24);
@@ -94,7 +96,7 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing images…');
+    setStatusMessage(t('imagesToPdf.statusPreparing'));
 
     try {
       const output = await imagesToPdf(
@@ -129,10 +131,10 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
 
   return (
     <ToolLayout
-      title="Images to PDF"
-      description="Combine multiple JPG, PNG, or WebP images into a single PDF document."
+      title={t('imagesToPdf.title')}
+      description={t('imagesToPdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={items.length > 0 || resultBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -143,8 +145,8 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
             multiple
             disabled={isProcessing}
             showFileList={false}
-            label="Add images"
-            hint="Tap to browse or drag and drop JPG, PNG, or WebP images"
+            label={t('imagesToPdf.dropzone.label')}
+            hint={t('imagesToPdf.dropzone.hint')}
           />
 
           {items.length > 0 && (
@@ -153,7 +155,10 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
                 className="px-1 tabular-nums"
                 style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
               >
-                {items.length} image{items.length === 1 ? '' : 's'}
+                {items.length}{' '}
+                {items.length === 1
+                  ? t('imagesToPdf.imageSingular')
+                  : t('imagesToPdf.imagePlural')}
               </p>
 
               <ul
@@ -204,7 +209,7 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
                         type="button"
                         onClick={() => moveItem(index, index - 1)}
                         disabled={isProcessing || index === 0}
-                        aria-label={`Move ${item.file.name} up`}
+                        aria-label={t('imagesToPdf.moveUpAria').replace('{name}', item.file.name)}
                         className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
                         style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
                       >
@@ -214,7 +219,7 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
                         type="button"
                         onClick={() => moveItem(index, index + 1)}
                         disabled={isProcessing || index === items.length - 1}
-                        aria-label={`Move ${item.file.name} down`}
+                        aria-label={t('imagesToPdf.moveDownAria').replace('{name}', item.file.name)}
                         className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
                         style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
                       >
@@ -224,7 +229,7 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
                         type="button"
                         onClick={() => removeItem(item.id)}
                         disabled={isProcessing}
-                        aria-label={`Remove ${item.file.name}`}
+                        aria-label={t('imagesToPdf.removeAria').replace('{name}', item.file.name)}
                         className="flex h-11 w-10 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-30"
                         style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
                       >
@@ -246,18 +251,18 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
                 className="block font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Page size
+                {t('imagesToPdf.pageSizeLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Page size"
+                aria-label={t('imagesToPdf.pageSizeLabel')}
                 className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
                 {([
-                  { id: 'fit', label: 'Fit image' },
-                  { id: 'a4', label: 'A4' },
-                  { id: 'letter', label: 'Letter' },
+                  { id: 'fit', label: t('imagesToPdf.pageSize.fit') },
+                  { id: 'a4', label: t('imagesToPdf.pageSize.a4') },
+                  { id: 'letter', label: t('imagesToPdf.pageSize.letter') },
                 ] as const).map((option) => {
                   const active = pageSize === option.id;
                   return (
@@ -290,18 +295,18 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
                 className="block font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Margin
+                {t('imagesToPdf.marginLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Margin"
+                aria-label={t('imagesToPdf.marginLabel')}
                 className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
                 {([
-                  { value: 0, label: 'None' },
-                  { value: 24, label: 'Small' },
-                  { value: 48, label: 'Large' },
+                  { value: 0, label: t('imagesToPdf.margin.none') },
+                  { value: 24, label: t('imagesToPdf.margin.small') },
+                  { value: 48, label: t('imagesToPdf.margin.large') },
                 ] as const).map((option) => {
                   const active = marginPt === option.value;
                   return (
@@ -335,7 +340,7 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
                 className="block font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Output filename
+                {t('imagesToPdf.outputFilenameLabel')}
               </label>
               <div className="flex items-center gap-[var(--space-2)]">
                 <input
@@ -381,7 +386,7 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {isProcessing ? 'Creating PDF…' : 'Create PDF'}
+            {isProcessing ? t('imagesToPdf.actionCreating') : t('imagesToPdf.actionCreate')}
           </button>
         ) : undefined
       }
@@ -395,10 +400,15 @@ export function ImagesToPdfTool({ onBack }: ImagesToPdfToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
-                  {resultName} · {resultPages} page{resultPages === 1 ? '' : 's'} ·{' '}
+                  {resultName} · {resultPages}{' '}
+                  {resultPages === 1 ? t('imagesToPdf.pageSingular') : t('imagesToPdf.pagePlural')} ·{' '}
                   {formatFileSize(resultBlob.size)}
                 </p>
-                <DownloadButton blob={resultBlob} filename={resultName} label="Download PDF" />
+                <DownloadButton
+                  blob={resultBlob}
+                  filename={resultName}
+                  label={t('imagesToPdf.downloadPdf')}
+                />
               </div>
             )}
           </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from 'react';
 import { Loader2 } from 'lucide-react';
+import { useI18n } from '../../../i18n';
 import type { NormalizedCropBox, RenderedCropPage } from '../../../services/cropPdfService';
 import {
   applyCropDrag,
@@ -24,6 +25,7 @@ export function CropCanvas({
   cropBox,
   onCropBoxChange,
 }: CropCanvasProps) {
+  const { t } = useI18n();
   const stageRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const afterCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -108,7 +110,7 @@ export function CropCanvas({
           className="text-[var(--text-xs)] font-semibold uppercase tracking-wide"
           style={{ color: 'var(--color-text-muted)' }}
         >
-          Drag crop box (Before · page {currentPage})
+          {t('cropPdf.beforeHeading').replace('{page}', String(currentPage))}
         </p>
         <div
           className="flex justify-center overflow-hidden rounded-[var(--radius-lg)] border p-[var(--space-3)]"
@@ -123,7 +125,7 @@ export function CropCanvas({
               style={{ color: 'var(--color-text-muted)' }}
             >
               <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-              <span>Rendering page…</span>
+              <span>{t('cropPdf.renderingPage')}</span>
             </div>
           ) : pagePreview ? (
             <div
@@ -132,7 +134,7 @@ export function CropCanvas({
             >
               <img
                 src={pagePreview.dataUrl}
-                alt={`Original PDF page ${currentPage}`}
+                alt={t('cropPdf.originalImgAlt').replace('{page}', String(currentPage))}
                 draggable={false}
                 className="block h-auto w-full select-none"
               />
@@ -170,7 +172,7 @@ export function CropCanvas({
               {/* Interactive crop rectangle */}
               <div
                 role="group"
-                aria-label="PDF crop area"
+                aria-label={t('cropPdf.cropAreaAria')}
                 onPointerDown={(e) => startDrag(e, 'move')}
                 onPointerMove={handlePointerMove}
                 onPointerUp={endDrag}
@@ -207,7 +209,7 @@ export function CropCanvas({
                   <button
                     key={corner}
                     type="button"
-                    aria-label={`Resize ${corner} corner`}
+                    aria-label={t('cropPdf.resizeCornerAria').replace('{corner}', corner)}
                     onPointerDown={(e) => startDrag(e, corner)}
                     onPointerMove={handlePointerMove}
                     onPointerUp={endDrag}
@@ -226,7 +228,7 @@ export function CropCanvas({
                   <button
                     key={edge}
                     type="button"
-                    aria-label={`Resize ${edge} edge`}
+                    aria-label={t('cropPdf.resizeEdgeAria').replace('{edge}', edge)}
                     onPointerDown={(e) => startDrag(e, edge)}
                     onPointerMove={handlePointerMove}
                     onPointerUp={endDrag}
@@ -260,8 +262,11 @@ export function CropCanvas({
         </div>
         {pagePreview && (
           <p className="tabular-nums text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-            Trim: L {Math.round(cropBox.left * 100)}% · T {Math.round(cropBox.top * 100)}% · R{' '}
-            {Math.round((1 - cropBox.right) * 100)}% · B {Math.round((1 - cropBox.bottom) * 100)}%
+            {t('cropPdf.trimReadout')
+              .replace('{left}', String(Math.round(cropBox.left * 100)))
+              .replace('{top}', String(Math.round(cropBox.top * 100)))
+              .replace('{right}', String(Math.round((1 - cropBox.right) * 100)))
+              .replace('{bottom}', String(Math.round((1 - cropBox.bottom) * 100)))}
           </p>
         )}
       </div>
@@ -272,7 +277,7 @@ export function CropCanvas({
           className="text-[var(--text-xs)] font-semibold uppercase tracking-wide"
           style={{ color: 'var(--color-text-muted)' }}
         >
-          After crop preview
+          {t('cropPdf.afterHeading')}
         </p>
         <div
           className="flex min-h-[240px] flex-col items-center justify-center gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-3)]"
@@ -283,7 +288,7 @@ export function CropCanvas({
         >
           <canvas
             ref={afterCanvasRef}
-            aria-label={`Cropped PDF page ${currentPage} preview`}
+            aria-label={t('cropPdf.afterCanvasAria').replace('{page}', String(currentPage))}
             className="block max-h-[380px] w-auto max-w-full rounded-[var(--radius-sm)] bg-white shadow-sm ring-1 ring-black/10"
           />
           {pagePreview && (
@@ -292,10 +297,14 @@ export function CropCanvas({
               style={{ color: 'var(--color-text-muted)' }}
             >
               <p>
-                Before: {Math.round(origW)} × {Math.round(origH)} pt
+                {t('cropPdf.beforeSize')
+                  .replace('{w}', String(Math.round(origW)))
+                  .replace('{h}', String(Math.round(origH)))}
               </p>
               <p className="font-medium" style={{ color: 'var(--color-text)' }}>
-                After: {Math.round(cropW)} × {Math.round(cropH)} pt
+                {t('cropPdf.afterSize')
+                  .replace('{w}', String(Math.round(cropW)))
+                  .replace('{h}', String(Math.round(cropH)))}
               </p>
             </div>
           )}

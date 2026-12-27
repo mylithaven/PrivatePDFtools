@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
+import { useI18n } from '../../../i18n';
 import { getFriendlyErrorMessage, isPasswordRequiredError } from '../../../lib';
 import {
   applyWatermarkAndPageNumbers,
@@ -16,6 +17,7 @@ export interface ParsedPageRangeState {
 }
 
 export function useWatermarkPageNumbersState() {
+  const { t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
@@ -114,7 +116,7 @@ export function useWatermarkPageNumbersState() {
       return { pages: undefined, error: null };
     }
     if (!rangeInput.trim()) {
-      return { pages: null, error: 'Enter a page range (e.g. 1-3, 5).' };
+      return { pages: null, error: t('watermarkPdf.enterRangeError') };
     }
     try {
       const groups = parsePageRanges(rangeInput, pageCount);
@@ -123,7 +125,7 @@ export function useWatermarkPageNumbersState() {
     } catch (err) {
       return { pages: null, error: getFriendlyErrorMessage(err) };
     }
-  }, [rangeMode, rangeInput, pageCount]);
+  }, [rangeMode, rangeInput, pageCount, t]);
 
   const handleApply = async () => {
     if (!file || !pageCount || status === 'processing') return;
@@ -131,7 +133,7 @@ export function useWatermarkPageNumbersState() {
     clearResult();
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing PDF…');
+    setStatusMessage(t('watermarkPdf.statusPreparing'));
 
     try {
       const output = await applyWatermarkAndPageNumbers(

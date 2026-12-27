@@ -14,8 +14,8 @@ export interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', labelKey: 'nav.home' },
   { id: 'pdf', labelKey: 'nav.pdf' },
-  { id: 'convert', labelKey: 'nav.convert' },
   { id: 'image', labelKey: 'nav.image' },
+  { id: 'convert', labelKey: 'nav.convert' },
   { id: 'qr', labelKey: 'nav.qr' },
   { id: 'private', labelKey: 'nav.private' },
   { id: 'utilities', labelKey: 'nav.more' },

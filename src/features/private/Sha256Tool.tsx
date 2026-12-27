@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib/format';
 
 import {
@@ -27,6 +28,7 @@ type HashInputMode = 'file' | 'text' | 'compare';
 const HEX_64_REGEX = /^[0-9a-f]{64}$/;
 
 export function Sha256Tool({ onBack }: Sha256ToolProps) {
+  const { locale, t } = useI18n();
   const [mode, setMode] = useState<HashInputMode>('file');
   const [files, setFiles] = useState<File[]>([]);
   const [text, setText] = useState('');
@@ -59,7 +61,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
       if (typeof window === 'undefined' || !window.crypto?.subtle) {
         if (!cancelled) {
           setHash('');
-          setError('Web Crypto (crypto.subtle.digest) is unavailable in this browser.');
+          setError(t('sha256.error.webCryptoUnavailable'));
           setComputing(false);
         }
         return;
@@ -92,7 +94,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
         } catch (err) {
           if (!cancelled) {
             setHash('');
-            setError(formatHashError(err, true));
+            setError(formatHashError(err, true, locale));
           }
         } finally {
           if (!cancelled) setComputing(false);
@@ -125,7 +127,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
       } catch (err) {
         if (!cancelled) {
           setHash('');
-          setError(formatHashError(err, false));
+          setError(formatHashError(err, false, locale));
         }
       } finally {
         if (!cancelled) setComputing(false);
@@ -137,7 +139,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
     return () => {
       cancelled = true;
     };
-  }, [mode, selectedFile, text, confirmedLargeFile]);
+  }, [mode, selectedFile, text, confirmedLargeFile, locale, t]);
 
   const displayedHash = uppercase ? hash.toUpperCase() : hash;
 
@@ -183,17 +185,17 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
 
   return (
     <ToolLayout
-      title="SHA-256 Hash Generator & Verifier"
-      description="Pick a file or paste text to compute its SHA-256 checksum locally with Web Crypto (crypto.subtle.digest), compare two files, or verify against an expected hash."
+      title={t('sha256.title')}
+      description={t('sha256.description')}
       onBack={onBack}
-      backLabel="Privacy Tools"
+      backLabel={t('private.backLabel')}
       onReset={canReset ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
           {/* Mode tabs */}
           <div
             role="tablist"
-            aria-label="Hash input type"
+            aria-label={t('sha256.modeAriaLabel')}
             className="grid max-w-md grid-cols-3 gap-1 rounded-[var(--radius-md)] border p-1"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -202,9 +204,9 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
           >
             {(
               [
-                { id: 'file', label: 'File' },
-                { id: 'text', label: 'Text' },
-                { id: 'compare', label: 'Compare two files' },
+                { id: 'file', label: t('sha256.mode.file') },
+                { id: 'text', label: t('sha256.mode.text') },
+                { id: 'compare', label: t('sha256.mode.compare') },
               ] as const
             ).map((opt) => {
               const active = mode === opt.id;
@@ -250,17 +252,15 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                 }}
               >
                 <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <p className="leading-snug">
-                  Very large files are loaded into device memory at once and may be slow or fail on phones.
-                </p>
+                <p className="leading-snug">{t('sha256.largeMemoryNote')}</p>
               </div>
 
               <FileDropzone
                 files={files}
                 onFilesChange={handleFilesChange}
                 multiple={false}
-                label="Choose a file to hash"
-                hint="Any file type · Hashed locally with crypto.subtle.digest"
+                label={t('sha256.dropzone.choose')}
+                hint={t('sha256.dropzone.hint')}
               />
 
               {awaitingLargeFileConfirm && selectedFile && (
@@ -282,13 +282,13 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                     />
                     <div className="space-y-1 text-[var(--text-sm)]">
                       <p className="font-semibold">
-                        Large file ({formatFileSize(selectedFile.size)})
+                        {t('sha256.largeFileHeading').replace('{size}', formatFileSize(selectedFile.size))}
                       </p>
                       <p
                         className="text-[var(--text-xs)] leading-relaxed"
                         style={{ color: 'var(--color-text-muted)' }}
                       >
-                        This file is over 250 MB. Hashing it loads the entire file into browser memory — it may fail on phones, try a computer.
+                        {t('sha256.largeFileWarning')}
                       </p>
                     </div>
                   </div>
@@ -299,7 +299,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                       className="inline-flex min-h-[40px] items-center justify-center rounded-[var(--radius-md)] px-4 text-[var(--text-sm)] font-semibold text-white"
                       style={{ backgroundColor: 'var(--color-accent)' }}
                     >
-                      Continue anyway
+                      {t('sha256.continueAnyway')}
                     </button>
                     <button
                       type="button"
@@ -311,7 +311,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                         color: 'var(--color-text)',
                       }}
                     >
-                      Remove file
+                      {t('sha256.removeFile')}
                     </button>
                   </div>
                 </div>
@@ -325,14 +325,14 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                   className="block text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Paste or type text (UTF-8)
+                  {t('sha256.textLabel')}
                 </label>
                 {text && (
                   <span
                     className="text-[var(--text-xs)] tabular-nums"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
-                    {textByteCount} bytes
+                    {t('sha256.textBytes').replace('{count}', String(textByteCount))}
                   </span>
                 )}
               </div>
@@ -341,7 +341,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                 rows={6}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
-                placeholder="Paste text to calculate its SHA-256 hash…"
+                placeholder={t('sha256.textPlaceholder')}
                 className="w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-4)] font-mono leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   backgroundColor: 'var(--color-surface)',
@@ -369,7 +369,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                 className="text-[var(--text-sm)] font-semibold"
                 style={{ color: 'var(--color-text)' }}
               >
-                SHA-256 hash
+                {t('sha256.outputLabel')}
               </span>
               <label
                 className="flex cursor-pointer items-center gap-2 text-[var(--text-xs)]"
@@ -381,7 +381,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                   onChange={(e) => setUppercase(e.target.checked)}
                   className="h-3.5 w-3.5 accent-[var(--color-accent)]"
                 />
-                <span>Uppercase</span>
+                <span>{t('sha256.uppercase')}</span>
               </label>
             </div>
 
@@ -399,7 +399,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
             ) : (
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <output
-                  aria-label="Computed SHA-256 hash"
+                  aria-label={t('sha256.outputAriaLabel')}
                   className="min-h-[48px] flex-1 break-all rounded-[var(--radius-md)] border px-[var(--space-3)] py-2.5 font-mono text-[var(--text-xs)] leading-relaxed sm:text-[var(--text-sm)]"
                   style={{
                     backgroundColor: 'var(--color-bg)',
@@ -408,13 +408,13 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                   }}
                 >
                   {computing
-                    ? 'Computing SHA-256…'
+                    ? t('sha256.computing')
                     : displayedHash ||
                       (awaitingLargeFileConfirm
-                        ? 'Confirm the large-file warning above to start hashing.'
+                        ? t('sha256.emptyLargeFile')
                         : mode === 'file'
-                          ? 'Choose a file above to compute its SHA-256 hash.'
-                          : 'Paste or type text above to compute its SHA-256 hash.')}
+                          ? t('sha256.emptyFile')
+                          : t('sha256.emptyText'))}
                 </output>
 
                 <button
@@ -429,7 +429,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                   ) : (
                     <Copy size={15} aria-hidden="true" />
                   )}
-                  <span>{copied ? 'Copied' : 'Copy'}</span>
+                  <span>{copied ? t('sha256.copied') : t('sha256.copy')}</span>
                 </button>
               </div>
             )}
@@ -454,7 +454,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
               className="block text-[var(--text-sm)] font-semibold"
               style={{ color: 'var(--color-text)' }}
             >
-              Verify against expected hash (optional)
+              {t('sha256.verifyLabel')}
             </label>
             <input
               id="expected-sha256"
@@ -463,7 +463,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
               onChange={(e) => setExpectedHash(e.target.value)}
               autoComplete="off"
               spellCheck={false}
-              placeholder="Paste expected 64-character SHA-256 hash…"
+              placeholder={t('sha256.verifyPlaceholder')}
               className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] font-mono text-[var(--text-xs)] focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[var(--text-sm)]"
               style={{
                 backgroundColor: 'var(--color-bg)',
@@ -494,13 +494,13 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                 ) : (
                   <XCircle size={18} className="shrink-0" aria-hidden="true" />
                 )}
-                <span>{isMatch ? 'Match' : 'Does not match'}</span>
+                <span>{isMatch ? t('sha256.match') : t('sha256.noMatch')}</span>
               </div>
             )}
 
             {expectedNormalized && !isValidHex64 && (
               <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-warning)' }}>
-                Expected a 64-character hexadecimal SHA-256 hash.
+                {t('sha256.invalidHex')}
               </p>
             )}
 
@@ -519,9 +519,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
                 style={{ color: 'var(--color-accent)' }}
                 aria-hidden="true"
               />
-              <p className="leading-snug">
-                A match is meaningful only if the expected hash came from a trusted source.
-              </p>
+              <p className="leading-snug">{t('sha256.trustNote')}</p>
             </div>
           </div>
             </>

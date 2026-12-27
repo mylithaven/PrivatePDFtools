@@ -3,6 +3,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { BlurCanvas } from './blur/BlurCanvas';
 import { BlurEffectControls, BlurSettingsPanel } from './blur/BlurSettingsPanel';
@@ -13,6 +14,7 @@ export interface ImageBlurToolProps {
 }
 
 export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
+  const { t } = useI18n();
   const {
     files,
     file,
@@ -56,10 +58,10 @@ export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
 
   return (
     <ToolLayout
-      title="Blur & Redact Image"
-      description="Draw rectangles on a photo or screenshot to blur, pixelate, or cover areas with solid black directly in your browser."
+      title={t('imageBlur.title')}
+      description={t('imageBlur.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -69,8 +71,8 @@ export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
             accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp"
             multiple={false}
             disabled={isProcessing}
-            label="Choose an image"
-            hint="Supports JPG, PNG, WebP, and BMP. Stays completely on your device."
+            label={t('imageBlur.dropzone.choose')}
+            hint={t('imageBlur.dropzone.hint')}
             showFileList={true}
           />
 
@@ -84,7 +86,7 @@ export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
               }}
             >
               <Loader2 size={16} className="animate-spin shrink-0" aria-hidden="true" />
-              <span>Loading image preview…</span>
+              <span>{t('imageBlur.loadingPreview')}</span>
             </div>
           )}
 
@@ -144,10 +146,10 @@ export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
                 aria-hidden="true"
               />
               <p>
-                <strong>Security note:</strong> Blur and pixelation are weaker than a solid black
-                block for sensitive information—text or faces may sometimes be guessed or
-                partially recovered. Use <strong>Solid black</strong> for passwords, IDs, account
-                numbers, or confidential details.
+                <strong>{t('imageBlur.securityNoteTitle')}</strong>{' '}
+                {t('imageBlur.securityNoteBefore')}{' '}
+                <strong>{t('imageBlur.securityNoteBold')}</strong>{' '}
+                {t('imageBlur.securityNoteAfter')}
               </p>
             </div>
 
@@ -212,16 +214,16 @@ export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
               {isProcessing ? (
                 <>
                   <Loader2 size={18} className="animate-spin shrink-0" aria-hidden="true" />
-                  <span>Processing…</span>
+                  <span>{t('imageBlur.actionProcessing')}</span>
                 </>
               ) : (
-                <span>Apply &amp; download</span>
+                <span>{t('imageBlur.actionApply')}</span>
               )}
             </button>
 
             {regions.length === 0 && (
               <span className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
-                Draw at least one rectangle on the image to enable download.
+                {t('imageBlur.drawFirstHint')}
               </span>
             )}
           </div>
@@ -244,13 +246,16 @@ export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
                 </p>
                 <p className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                   {result.width} × {result.height} px · {formatFileSize(result.blob.size)} ·{' '}
-                  {result.regionCount} {result.regionCount === 1 ? 'region' : 'regions'} applied
+                  {(result.regionCount === 1
+                    ? t('imageBlur.regionsAppliedOne')
+                    : t('imageBlur.regionsAppliedMany')
+                  ).replace('{count}', String(result.regionCount))}
                 </p>
               </div>
               <DownloadButton
                 blob={result.blob}
                 filename={result.name}
-                label="Download again"
+                label={t('imageBlur.downloadAgain')}
                 showSize={true}
               />
             </div>

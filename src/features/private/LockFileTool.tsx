@@ -4,6 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   buildLockedFileName,
@@ -25,6 +26,7 @@ type LockTarget = 'file' | 'text';
 const LARGE_FILE_THRESHOLD_BYTES = 250 * 1024 * 1024;
 
 export function LockFileTool({ onBack }: LockFileToolProps) {
+  const { locale, t } = useI18n();
   const [target, setTarget] = useState<LockTarget>('file');
   const [textHasContent, setTextHasContent] = useState(false);
   const [textResetSignal, setTextResetSignal] = useState(0);
@@ -143,8 +145,8 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
       setProgress(0);
       setStatusMessage(
         mode === 'lock'
-          ? 'Enter a password to lock this file.'
-          : 'Enter the password to unlock this file.'
+          ? t('lockFile.error.missingLockPassword')
+          : t('lockFile.error.missingUnlockPassword')
       );
       return;
     }
@@ -152,7 +154,7 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
     if (mode === 'lock' && password !== confirmPassword) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage('Passwords do not match. Re-type to confirm.');
+      setStatusMessage(t('lockFile.error.passwordMismatch'));
       return;
     }
 
@@ -162,7 +164,7 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(5);
-    setStatusMessage(mode === 'lock' ? 'Preparing to encrypt…' : 'Preparing to decrypt…');
+    setStatusMessage(mode === 'lock' ? t('lockFile.preparingEncrypt') : t('lockFile.preparingDecrypt'));
 
     try {
       if (mode === 'lock') {
@@ -189,7 +191,7 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -211,10 +213,10 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
 
   return (
     <ToolLayout
-      title="Lock & Unlock Files or Text"
-      description="Password-protect any file or encrypt pasted text locally using AES-256-GCM (PBKDF2-SHA256, 600,000 iterations) in your browser."
+      title={t('lockFile.title')}
+      description={t('lockFile.description')}
       onBack={onBack}
-      backLabel="Privacy Tools"
+      backLabel={t('private.backLabel')}
       onReset={canReset ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -234,13 +236,16 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              Files and text are encrypted in browser memory using <strong>AES-256-GCM</strong> (PBKDF2-SHA256, 600,000 iterations, random salt and IV). Original filenames stay encrypted inside <code>.locked</code> files; passphrases are never stored or sent. <strong>If you forget the passphrase, nothing can recover it.</strong> Need a native PDF password? Use <strong>Lock PDF</strong> under PDF Tools.
+              {t('lockFile.infoBeforeAlgo')} <strong>AES-256-GCM</strong> {t('lockFile.infoBetweenAlgo')}{' '}
+              <code>.locked</code> {t('lockFile.infoAfterExt')}{' '}
+              <strong>{t('lockFile.infoNoRecovery')}</strong> {t('lockFile.infoPdfHintBefore')}{' '}
+              <strong>{t('lockFile.infoPdfHintBold')}</strong> {t('lockFile.infoPdfHintAfter')}
             </p>
           </div>
 
           <div
             role="tablist"
-            aria-label="Encryption target"
+            aria-label={t('lockFile.targetAriaLabel')}
             className="grid max-w-xs grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -249,8 +254,8 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
           >
             {(
               [
-                { id: 'file', label: 'File' },
-                { id: 'text', label: 'Text' },
+                { id: 'file', label: t('lockFile.target.file') },
+                { id: 'text', label: t('lockFile.target.text') },
               ] as const
             ).map((opt) => {
               const active = target === opt.id;
@@ -284,7 +289,7 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
             <>
               <div
                 role="tablist"
-                aria-label="File lock action"
+                aria-label={t('lockFile.actionAriaLabel')}
                 className="grid max-w-xs grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
                 style={{
                   backgroundColor: 'var(--color-bg)',
@@ -293,8 +298,8 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
               >
                 {(
                   [
-                    { id: 'lock', label: 'Lock file' },
-                    { id: 'unlock', label: 'Unlock file' },
+                    { id: 'lock', label: t('lockFile.action.lock') },
+                    { id: 'unlock', label: t('lockFile.action.unlock') },
                   ] as const
                 ).map((opt) => {
                   const active = mode === opt.id;
@@ -327,15 +332,15 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
                 showFileList={false}
                 label={
                   file
-                    ? 'Replace file'
+                    ? t('lockFile.dropzone.replace')
                     : mode === 'lock'
-                      ? 'Choose any file to lock'
-                      : 'Choose a .locked file to unlock'
+                      ? t('lockFile.dropzone.chooseLock')
+                      : t('lockFile.dropzone.chooseUnlock')
                 }
                 hint={
                   mode === 'lock'
-                    ? 'PDF, Word (.docx), Excel (.xlsx), images, ZIP, text, or any file · No uploads'
-                    : 'Drop a .locked file created here to restore the original file'
+                    ? t('lockFile.dropzone.hintLock')
+                    : t('lockFile.dropzone.hintUnlock')
                 }
               />
 
@@ -406,11 +411,11 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
             <span>
               {isProcessing
                 ? mode === 'lock'
-                  ? 'Locking file…'
-                  : 'Unlocking file…'
+                  ? t('lockFile.lockingBusy')
+                  : t('lockFile.unlockingBusy')
                 : mode === 'lock'
-                  ? 'Lock file'
-                  : 'Unlock file'}
+                  ? t('lockFile.action.lock')
+                  : t('lockFile.action.unlock')}
             </span>
           </button>
         ) : undefined
@@ -427,14 +432,14 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
                   </p>
                   <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
                     {mode === 'lock'
-                      ? 'Encrypted with AES-256-GCM. Unlock this .locked file anytime right here.'
-                      : 'Decrypted and verified in browser memory.'}
+                      ? t('lockFile.resultLockedNote')
+                      : t('lockFile.resultUnlockedNote')}
                   </p>
                 </div>
                 <DownloadButton
                   blob={downloadBlob}
                   filename={downloadName}
-                  label={mode === 'lock' ? 'Download locked file' : 'Download unlocked file'}
+                  label={mode === 'lock' ? t('lockFile.downloadLocked') : t('lockFile.downloadUnlocked')}
                 />
               </div>
             )}

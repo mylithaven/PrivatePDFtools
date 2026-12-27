@@ -1,5 +1,6 @@
 import { DownloadButton } from '../../../components/DownloadButton';
 import { ProcessingStatus, type ProcessingState } from '../../../components/ProcessingStatus';
+import { useI18n } from '../../../i18n';
 import { formatFileSize } from '../../../lib';
 import type { WatermarkBatchResult } from '../../../services/watermarkImageService';
 
@@ -16,6 +17,8 @@ export function ResultList({
   statusMessage,
   batchResult,
 }: ResultListProps) {
+  const { t } = useI18n();
+
   return (
     <>
       <ProcessingStatus state={status} progress={progress} message={statusMessage} />
@@ -34,14 +37,17 @@ export function ResultList({
                   {batchResult.zipName}
                 </p>
                 <p className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                  {batchResult.items.length} watermarked images ·{' '}
-                  {formatFileSize(batchResult.zipBlob.size)}
+                  {t('imageWatermark.zipCountSummary').replace(
+                    '{count}',
+                    String(batchResult.items.length)
+                  )}{' '}
+                  · {formatFileSize(batchResult.zipBlob.size)}
                 </p>
               </div>
               <DownloadButton
                 blob={batchResult.zipBlob}
                 filename={batchResult.zipName}
-                label="Download ZIP"
+                label={t('imageWatermark.downloadZip')}
                 showSize={true}
               />
             </div>
@@ -71,7 +77,7 @@ export function ResultList({
                 <DownloadButton
                   blob={item.blob}
                   filename={item.name}
-                  label="Download"
+                  label={t('imageWatermark.downloadSingle')}
                   variant={batchResult.zipBlob ? 'secondary' : 'primary'}
                 />
               </li>

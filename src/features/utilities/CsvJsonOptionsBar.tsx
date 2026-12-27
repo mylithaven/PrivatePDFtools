@@ -1,3 +1,4 @@
+import { useI18n } from '../../i18n';
 import type {
   CsvDelimiter,
   DelimiterOption,
@@ -39,6 +40,7 @@ export function CsvJsonOptionsBar({
   includeHeader,
   onIncludeHeaderChange,
 }: CsvJsonOptionsBarProps) {
+  const { t } = useI18n();
   return (
     <div
       className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-[var(--radius-lg)] border p-[var(--space-4)]"
@@ -54,7 +56,7 @@ export function CsvJsonOptionsBar({
             className="flex items-center gap-2 text-[var(--text-xs)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            <span>Delimiter</span>
+            <span>{t('csvJson.opt.delimiter')}</span>
             <select
               id="csv-delim"
               value={csvDelimiter}
@@ -66,11 +68,11 @@ export function CsvJsonOptionsBar({
                 color: 'var(--color-text)',
               }}
             >
-              <option value="auto">Auto-detect</option>
-              <option value=",">Comma (,)</option>
-              <option value=";">Semicolon (;)</option>
-              <option value={'\t'}>Tab</option>
-              <option value="|">Pipe (|)</option>
+              <option value="auto">{t('csvJson.opt.delimAuto')}</option>
+              <option value=",">{t('csvJson.opt.delimComma')}</option>
+              <option value=";">{t('csvJson.opt.delimSemicolon')}</option>
+              <option value={'\t'}>{t('csvJson.opt.delimTab')}</option>
+              <option value="|">{t('csvJson.opt.delimPipe')}</option>
             </select>
           </label>
 
@@ -79,7 +81,7 @@ export function CsvJsonOptionsBar({
             className="flex items-center gap-2 text-[var(--text-xs)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            <span>Format</span>
+            <span>{t('csvJson.opt.format')}</span>
             <select
               id="json-indent-opt"
               value={jsonIndent}
@@ -91,9 +93,9 @@ export function CsvJsonOptionsBar({
                 color: 'var(--color-text)',
               }}
             >
-              <option value="2">2 spaces</option>
-              <option value="4">4 spaces</option>
-              <option value="compact">Compact</option>
+              <option value="2">{t('csvJson.opt.indent2')}</option>
+              <option value="4">{t('csvJson.opt.indent4')}</option>
+              <option value="compact">{t('csvJson.opt.indentCompact')}</option>
             </select>
           </label>
 
@@ -107,7 +109,7 @@ export function CsvJsonOptionsBar({
               onChange={(e) => onHasHeaderChange(e.target.checked)}
               className="h-4 w-4 accent-[var(--color-accent)]"
             />
-            <span>First row is headers</span>
+            <span>{t('csvJson.opt.firstRowHeaders')}</span>
           </label>
 
           <label
@@ -120,7 +122,7 @@ export function CsvJsonOptionsBar({
               onChange={(e) => onInferTypesChange(e.target.checked)}
               className="h-4 w-4 accent-[var(--color-accent)]"
             />
-            <span>Parse numbers &amp; booleans</span>
+            <span>{t('csvJson.opt.inferTypes')}</span>
           </label>
         </>
       ) : (
@@ -130,7 +132,7 @@ export function CsvJsonOptionsBar({
             className="flex items-center gap-2 text-[var(--text-xs)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            <span>Delimiter</span>
+            <span>{t('csvJson.opt.delimiter')}</span>
             <select
               id="out-delim"
               value={jsonCsvDelimiter}
@@ -142,10 +144,10 @@ export function CsvJsonOptionsBar({
                 color: 'var(--color-text)',
               }}
             >
-              <option value=",">Comma (,)</option>
-              <option value=";">Semicolon (;)</option>
-              <option value={'\t'}>Tab</option>
-              <option value="|">Pipe (|)</option>
+              <option value=",">{t('csvJson.opt.delimComma')}</option>
+              <option value=";">{t('csvJson.opt.delimSemicolon')}</option>
+              <option value={'\t'}>{t('csvJson.opt.delimTab')}</option>
+              <option value="|">{t('csvJson.opt.delimPipe')}</option>
             </select>
           </label>
 
@@ -159,7 +161,7 @@ export function CsvJsonOptionsBar({
               onChange={(e) => onFlattenNestedChange(e.target.checked)}
               className="h-4 w-4 accent-[var(--color-accent)]"
             />
-            <span>Flatten nested objects</span>
+            <span>{t('csvJson.opt.flattenNested')}</span>
           </label>
 
           <label
@@ -172,7 +174,7 @@ export function CsvJsonOptionsBar({
               onChange={(e) => onIncludeHeaderChange(e.target.checked)}
               className="h-4 w-4 accent-[var(--color-accent)]"
             />
-            <span>Include header row</span>
+            <span>{t('csvJson.opt.includeHeader')}</span>
           </label>
         </>
       )}

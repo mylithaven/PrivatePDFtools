@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useRegionDrawing } from '../../../components/regionEditor/useRegionDrawing';
+import { useI18n } from '../../../i18n';
 import {
   renderBlurredCanvas,
   type BlurEffectMode,
@@ -48,6 +49,7 @@ export function BlurCanvas({
   onMoveRegionPreview,
   onCommitRegionMove,
 }: BlurCanvasProps) {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   const {
@@ -133,7 +135,7 @@ export function BlurCanvas({
           <canvas
             ref={canvasRef}
             className="block max-h-[70vh] max-w-full h-auto w-auto"
-            aria-label="Image canvas. Drag to draw blur, pixelate, or solid black rectangles."
+            aria-label={t('imageBlur.canvasAriaLabel')}
           />
 
           <RegionList
@@ -164,9 +166,11 @@ export function BlurCanvas({
         style={{ color: 'var(--color-text-muted)' }}
       >
         <span className="tabular-nums">
-          Original size: {loadedImage.width} × {loadedImage.height} px
+          {t('imageBlur.originalSize')
+            .replace('{width}', String(loadedImage.width))
+            .replace('{height}', String(loadedImage.height))}
         </span>
-        <span>Export runs at full original resolution and strips EXIF metadata.</span>
+        <span>{t('imageBlur.exportNote')}</span>
       </div>
     </div>
   );

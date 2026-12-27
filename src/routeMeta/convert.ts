@@ -59,5 +59,15 @@ export const CONVERT_TOOL_META: ToolRouteMeta[] = [
       'Paste Markdown or upload a .md file with live preview and export a PDF locally using pdf-lib. Supports headings, bold/italic, lists, code, and links.',
     staticDescription:
       'Paste Markdown or upload a .md file, check the live preview, and export a clean A4 or Letter PDF right in your browser with pdf-lib. Basic layout supporting headings, bold/italic, lists, code blocks, and clickable links.',
+    hi: {
+      heading: 'Markdown से PDF बनाएँ',
+      staticDescription:
+        'Markdown पेस्ट करें या .md file चुनें, लाइव प्रीव्यू देखें और सीधे अपने browser में pdf-lib से साफ़ A4 या Letter PDF डाउनलोड करें। यह बेसिक लेआउट है, जिसमें हेडिंग, बोल्ड/इटैलिक, लिस्ट, कोड ब्लॉक और क्लिक होने वाले लिंक सपोर्ट हैं।',
+    },
+    mr: {
+      heading: 'Markdown मधून PDF बनवा',
+      staticDescription:
+        'Markdown पेस्ट करा किंवा .md file निवडा, लाइव्ह प्रिव्ह्यू तपासा आणि थेट तुमच्या browser मध्ये pdf-lib ने स्वच्छ A4 किंवा Letter PDF डाउनलोड करा. हे बेसिक लेआउट असून हेडिंग, बोल्ड/इटॅलिक, लिस्ट, कोड ब्लॉक आणि क्लिक होणाऱ्या लिंकना सपोर्ट आहे.',
+    },
   },
 ];

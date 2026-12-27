@@ -1,4 +1,5 @@
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { useI18n, type TranslationKey } from '../i18n';
 
 export type ProcessingState = 'idle' | 'processing' | 'success' | 'error';
 
@@ -8,13 +9,15 @@ export interface ProcessingStatusProps {
   message?: string;
 }
 
-const DEFAULT_LABELS: Record<Exclude<ProcessingState, 'idle'>, string> = {
-  processing: 'Processing…',
-  success: 'Done',
-  error: 'Something went wrong',
+const DEFAULT_LABEL_KEYS: Record<Exclude<ProcessingState, 'idle'>, TranslationKey> = {
+  processing: 'processing.processing',
+  success: 'processing.done',
+  error: 'processing.error',
 };
 
 export function ProcessingStatus({ state, progress, message }: ProcessingStatusProps) {
+  const { t } = useI18n();
+
   if (state === 'idle') return null;
 
   const hasDeterminateProgress = typeof progress === 'number' && Number.isFinite(progress);
@@ -22,7 +25,7 @@ export function ProcessingStatus({ state, progress, message }: ProcessingStatusP
     ? Math.max(0, Math.min(100, Math.round(progress)))
     : undefined;
 
-  const displayMessage = message ?? DEFAULT_LABELS[state];
+  const displayMessage = message ?? t(DEFAULT_LABEL_KEYS[state]);
 
   const stateColor =
     state === 'success'

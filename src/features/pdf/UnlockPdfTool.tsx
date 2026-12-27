@@ -12,6 +12,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import { checkPdfIsEncrypted, unlockPdfWithQpdf } from '../../services/unlockPdfService';
 
@@ -20,6 +21,7 @@ export interface UnlockPdfToolProps {
 }
 
 export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
+  const { t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [encryptedState, setEncryptedState] = useState<'unknown' | 'checking' | 'yes' | 'no'>('unknown');
   const [password, setPassword] = useState('');
@@ -88,7 +90,7 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(5);
-    setStatusMessage('Preparing to unlock…');
+    setStatusMessage(t('unlockPdf.statusPreparing'));
 
     try {
       const output = await unlockPdfWithQpdf(
@@ -128,10 +130,10 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
 
   return (
     <ToolLayout
-      title="Unlock PDF"
-      description="Remove password protection from a PDF you own and know the password for—losslessly in your browser with selectable text preserved."
+      title={t('unlockPdf.title')}
+      description={t('unlockPdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -152,7 +154,7 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              For PDFs you own and have the password for. Decryption runs locally via <code>qpdf-wasm</code> (~1.3 MB)—passwords are never stored or logged, and text stays selectable. Connect to the internet the first time you use this tool. Your files are not uploaded.
+              {t('unlockPdf.noticeBeforeCode')} <code>qpdf-wasm</code> {t('unlockPdf.noticeAfterCode')}
             </p>
           </div>
 
@@ -163,8 +165,8 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a password-protected PDF'}
-            hint="Tap to browse or drag and drop a PDF (no uploads)"
+            label={file ? t('unlockPdf.dropzone.replace') : t('unlockPdf.dropzone.choose')}
+            hint={t('unlockPdf.dropzone.hint')}
           />
 
           {file && (
@@ -210,9 +212,9 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                 >
                   {formatFileSize(file.size)}
-                  {encryptedState === 'checking' && ' · Checking encryption…'}
-                  {encryptedState === 'yes' && ' · Password-protected'}
-                  {encryptedState === 'no' && ' · No open password required'}
+                  {encryptedState === 'checking' && ` · ${t('unlockPdf.statusChecking')}`}
+                  {encryptedState === 'yes' && ` · ${t('unlockPdf.statusEncrypted')}`}
+                  {encryptedState === 'no' && ` · ${t('unlockPdf.statusNoOpenPassword')}`}
                 </p>
                 {fileError && (
                   <p className="mt-1 text-[var(--text-xs)]" style={{ color: 'var(--color-error)' }}>
@@ -239,9 +241,7 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
                 style={{ color: 'var(--color-success)' }}
                 aria-hidden="true"
               />
-              <p className="leading-snug">
-                This PDF opens without a password. If it has print or edit restrictions (an owner password), enter that password below to remove them.
-              </p>
+              <p className="leading-snug">{t('unlockPdf.noOpenPasswordNote')}</p>
             </div>
           )}
         </div>
@@ -256,7 +256,7 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
                   className="block text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  PDF password
+                  {t('unlockPdf.passwordLabel')}
                 </label>
                 <div className="relative flex items-center">
                   <input
@@ -270,7 +270,7 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
                       setPassword(e.target.value);
                       if (status === 'error') clearResult();
                     }}
-                    placeholder="Enter the PDF password"
+                    placeholder={t('unlockPdf.passwordPlaceholder')}
                     className="min-h-[44px] w-full rounded-[var(--radius-md)] border py-2 pr-11 pl-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                     style={{
                       backgroundColor: 'var(--color-bg)',
@@ -282,7 +282,7 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('unlockPdf.hidePassword') : t('unlockPdf.showPassword')}
                     className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
                     style={{
                       color: 'var(--color-text-muted)',
@@ -297,7 +297,7 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
                   </button>
                 </div>
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  Used only in browser memory and cleared automatically after unlocking.
+                  {t('unlockPdf.passwordHint')}
                 </p>
               </div>
 
@@ -307,7 +307,7 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
                   className="block text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Output filename
+                  {t('unlockPdf.outputFilenameLabel')}
                 </label>
                 <input
                   id="unlock-pdf-filename"
@@ -346,7 +346,7 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
           }}
         >
           <LockOpen size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>{isProcessing ? 'Unlocking PDF…' : 'Unlock PDF'}</span>
+          <span>{isProcessing ? t('unlockPdf.actionUnlocking') : t('unlockPdf.actionUnlock')}</span>
         </button>
       }
       result={
@@ -364,7 +364,10 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
                     {pageCount !== null && (
                       <>
                         {' · '}
-                        {pageCount} page{pageCount === 1 ? '' : 's'}
+                        {pageCount}{' '}
+                        {pageCount === 1
+                          ? t('unlockPdf.pageSingular')
+                          : t('unlockPdf.pagePlural')}
                       </>
                     )}
                   </p>
@@ -372,11 +375,15 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
                     className="text-[var(--text-xs)]"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
-                    Decrypted losslessly—original text and vector quality are preserved.
-                    {hadWarnings ? ' (Completed with minor PDF structure warnings.)' : ''}
+                    {t('unlockPdf.successSummary')}
+                    {hadWarnings ? t('unlockPdf.warningsSuffix') : ''}
                   </p>
                 </div>
-                <DownloadButton blob={downloadBlob} filename={downloadName} label="Download unlocked PDF" />
+                <DownloadButton
+                  blob={downloadBlob}
+                  filename={downloadName}
+                  label={t('unlockPdf.downloadPdf')}
+                />
               </div>
             )}
           </div>

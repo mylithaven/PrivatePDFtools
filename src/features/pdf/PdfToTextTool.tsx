@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import { extractTextFromPdf, type PdfToTextResult } from '../../services/pdfService';
 
@@ -13,6 +14,7 @@ export interface PdfToTextToolProps {
 }
 
 export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [needsPassword, setNeedsPassword] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -30,7 +32,7 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
   const runExtraction = async (target: File, password?: string) => {
     setStatus('processing');
     setProgress(4);
-    setStatusMessage('Preparing PDF…');
+    setStatusMessage(t('pdfToText.statusPreparing'));
     setExtracted(null);
     setCopied(false);
     setPasswordError(null);
@@ -50,7 +52,7 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
       setExtracted(result);
       setStatus('success');
     } catch (err) {
-      const message = getFriendlyErrorMessage(err);
+      const message = getFriendlyErrorMessage(err, locale);
       if (isPasswordRequiredError(err)) {
         setNeedsPassword(true);
         setPasswordError(password ? message : null);
@@ -88,9 +90,9 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
       return extracted.pages.map((p) => p.text).filter(Boolean).join('\n\n');
     }
     return extracted.pages
-      .map((p) => `--- Page ${p.pageNumber} ---\n${p.text}`)
+      .map((p) => `${t('pdfToText.pageHeaderLine').replace('{page}', String(p.pageNumber))}\n${p.text}`)
       .join('\n\n');
-  }, [extracted, includePageHeaders]);
+  }, [extracted, includePageHeaders, t]);
 
   const txtBlob = useMemo(() => {
     if (!extracted) return null;
@@ -141,10 +143,10 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
 
   return (
     <ToolLayout
-      title="PDF to Text"
-      description="Extract selectable text from a PDF right in your browser, then copy it or download as a .txt file."
+      title={t('pdfToText.title')}
+      description={t('pdfToText.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || extracted ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -158,7 +160,7 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
           >
             <AlertTriangle size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
             <p className="leading-snug">
-              Scanned PDFs and image-only pages have no text layer and cannot be extracted without OCR.
+              {t('pdfToText.scannedWarning')}
             </p>
           </div>
 
@@ -169,8 +171,8 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={file ? t('pdfToText.dropzone.replace') : t('pdfToText.dropzone.choose')}
+            hint={t('pdfToText.dropzone.hint')}
           />
 
           {file && (
@@ -219,7 +221,7 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
                   {extracted && (
                     <>
                       {' · '}
-                      {extracted.pageCount} page{extracted.pageCount === 1 ? '' : 's'}
+                      {extracted.pageCount} {t(extracted.pageCount === 1 ? 'pdfToText.pageSingular' : 'pdfToText.pagePlural')}
                     </>
                   )}
                 </p>
@@ -231,7 +233,7 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
             <PdfPasswordPrompt
               error={passwordError}
               busy={isProcessing}
-              note="Used only in memory to unlock this file for text extraction."
+              note={t('pdfToText.passwordNote')}
               onSubmit={(pwd) => void runExtraction(file, pwd)}
             />
           )}
@@ -245,10 +247,10 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
                 className="font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Include page headers
+                {t('pdfToText.includeHeadersTitle')}
               </p>
               <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                Adds &ldquo;--- Page N ---&rdquo; between pages.
+                {t('pdfToText.includeHeadersDesc')}
               </p>
             </div>
             <button
@@ -266,7 +268,7 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
                 outlineColor: 'var(--color-accent)',
               }}
             >
-              {includePageHeaders ? 'On' : 'Off'}
+              {includePageHeaders ? t('pdfToText.toggleOn') : t('pdfToText.toggleOff')}
             </button>
           </div>
         ) : undefined
@@ -287,7 +289,7 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
               >
                 <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <p className="leading-snug">
-                  No selectable text was found in this PDF. It appears to be a scanned document or contain only images.
+                  {t('pdfToText.noTextWarning')}
                 </p>
               </div>
             )}
@@ -299,8 +301,8 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
                     className="tabular-nums"
                     style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                   >
-                    {extracted.wordCount.toLocaleString()} word{extracted.wordCount === 1 ? '' : 's'} ·{' '}
-                    {extracted.characterCount.toLocaleString()} chars
+                    {extracted.wordCount.toLocaleString()} {t(extracted.wordCount === 1 ? 'pdfToText.wordSingular' : 'pdfToText.wordPlural')} ·{' '}
+                    {extracted.characterCount.toLocaleString()} {t('pdfToText.charsLabel')}
                   </p>
                   <div className="flex flex-col gap-[var(--space-2)] sm:flex-row">
                     <button
@@ -317,17 +319,17 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
                       {copied ? (
                         <>
                           <Check size={16} strokeWidth={1.75} aria-hidden="true" />
-                          <span>Copied</span>
+                          <span>{t('pdfToText.copied')}</span>
                         </>
                       ) : (
                         <>
                           <Copy size={16} strokeWidth={1.75} aria-hidden="true" />
-                          <span>Copy text</span>
+                          <span>{t('pdfToText.copyText')}</span>
                         </>
                       )}
                     </button>
                     {txtBlob && (
-                      <DownloadButton blob={txtBlob} filename={downloadName} label="Download .txt" />
+                      <DownloadButton blob={txtBlob} filename={downloadName} label={t('pdfToText.downloadTxt')} />
                     )}
                   </div>
                 </div>
@@ -335,7 +337,7 @@ export function PdfToTextTool({ onBack }: PdfToTextToolProps) {
                 <textarea
                   readOnly
                   value={combinedText}
-                  aria-label="Extracted PDF text"
+                  aria-label={t('pdfToText.textareaAria')}
                   rows={12}
                   className="w-full resize-y rounded-[var(--radius-md)] border p-[var(--space-3)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{

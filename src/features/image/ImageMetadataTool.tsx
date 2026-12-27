@@ -4,6 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { checkMegapixelLimit, formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   readImageMetadata,
@@ -31,6 +32,7 @@ function inferDefaultOutputFormat(file: File): StripMetadataFormat {
 }
 
 export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [report, setReport] = useState<ImageMetadataReport | null>(null);
@@ -96,7 +98,7 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
         setLoading(false);
       })
       .catch((err) => {
-        setLoadError(getFriendlyErrorMessage(err));
+        setLoadError(getFriendlyErrorMessage(err, locale));
         setLoading(false);
       });
   };
@@ -107,7 +109,7 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(35);
-    setStatusMessage('Re-encoding image through canvas…');
+    setStatusMessage(t('imageMetadata.statusReencoding'));
 
     try {
       const output = await stripImageMetadata(file, {
@@ -116,12 +118,12 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
       });
       setResult(output);
       setProgress(100);
-      setStatusMessage('Metadata removed');
+      setStatusMessage(t('imageMetadata.statusRemoved'));
       setStatus('success');
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -148,10 +150,10 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
 
   return (
     <ToolLayout
-      title="Image Metadata"
-      description="Inspect EXIF, camera, and GPS tags stored inside an image, then strip metadata by re-encoding through canvas."
+      title={t('imageMetadata.title')}
+      description={t('imageMetadata.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -162,8 +164,8 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace image' : 'Choose an image'}
-            hint="Supports EXIF inspection for JPG, PNG, and WebP"
+            label={file ? t('imageMetadata.dropzone.replace') : t('imageMetadata.dropzone.choose')}
+            hint={t('imageMetadata.dropzone.hint')}
           />
 
           {file && (
@@ -260,7 +262,7 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
               }}
             >
               <Loader2 size={16} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-              <span>Reading image metadata…</span>
+              <span>{t('imageMetadata.loading')}</span>
             </div>
           )}
 
@@ -277,7 +279,7 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
                   className="font-semibold"
                   style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                 >
-                  Detected metadata
+                  {t('imageMetadata.detectedHeading')}
                 </h2>
                 <span
                   className="text-[var(--text-xs)] font-medium"
@@ -290,16 +292,19 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
                   }}
                 >
                   {report.hasGps
-                    ? 'Location (GPS) found'
+                    ? t('imageMetadata.gpsFound')
                     : hasMetadata
-                      ? `${report.metadataChunks.length} metadata block${report.metadataChunks.length === 1 ? '' : 's'} found`
-                      : 'No EXIF or text chunks found'}
+                      ? (report.metadataChunks.length === 1
+                          ? t('imageMetadata.blocksFoundOne')
+                          : t('imageMetadata.blocksFoundMany')
+                        ).replace('{count}', String(report.metadataChunks.length))
+                      : t('imageMetadata.noChunksFound')}
                 </span>
               </div>
 
               {report.metadataChunks.length > 0 && (
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  Sections: {report.metadataChunks.join(' · ')}
+                  {t('imageMetadata.sectionsPrefix')} {report.metadataChunks.join(' · ')}
                 </p>
               )}
 
@@ -342,13 +347,13 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
                 </dl>
               ) : (
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  No readable EXIF tags were found in this file. You can still re-encode it to strip any remaining hidden chunks.
+                  {t('imageMetadata.noEntries')}
                 </p>
               )}
 
               {report.lastModified && (
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  File system modified date: {report.lastModified} (not embedded in the image).
+                  {t('imageMetadata.lastModifiedNote').replace('{date}', report.lastModified)}
                 </p>
               )}
             </div>
@@ -363,11 +368,11 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
                 className="block font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Output format for clean copy
+                {t('imageMetadata.outputFormatLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Output format"
+                aria-label={t('imageMetadata.outputFormatAriaLabel')}
                 className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
@@ -402,7 +407,7 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[var(--text-sm)]">
                   <label htmlFor="meta-quality" className="font-medium" style={{ color: 'var(--color-text)' }}>
-                    Quality
+                    {t('imageMetadata.qualityLabel')}
                   </label>
                   <span className="tabular-nums text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
                     {quality}%
@@ -426,7 +431,7 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
             )}
 
             <p className="text-[var(--text-xs)] leading-snug" style={{ color: 'var(--color-text-muted)' }}>
-              Removal works by drawing the image onto a browser canvas and re-encoding it. This strips EXIF, GPS, XMP, IPTC, and text chunks. Orientation is baked into the pixels, and lossy formats (JPG/WebP) re-compress slightly.
+              {t('imageMetadata.howItWorks')}
             </p>
           </div>
         ) : undefined
@@ -445,7 +450,7 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {isProcessing ? 'Removing metadata…' : 'Remove metadata & build copy'}
+            {isProcessing ? t('imageMetadata.actionRemoving') : t('imageMetadata.actionRemove')}
           </button>
         ) : undefined
       }
@@ -466,8 +471,11 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
                   <CheckCircle2 size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <p className="leading-snug">
                     {result.remainingReport.metadataChunks.length === 0
-                      ? 'No EXIF, GPS, or text metadata blocks detected in the re-encoded copy.'
-                      : `Re-encoded copy still contains: ${result.remainingReport.metadataChunks.join(', ')}.`}
+                      ? t('imageMetadata.cleanConfirm')
+                      : t('imageMetadata.remainingWarning').replace(
+                          '{chunks}',
+                          result.remainingReport.metadataChunks.join(', ')
+                        )}
                   </p>
                 </div>
 
@@ -480,7 +488,7 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
                     {' · '}
                     {result.width}×{result.height}
                   </p>
-                  <DownloadButton blob={result.blob} filename={result.name} label="Download clean image" />
+                  <DownloadButton blob={result.blob} filename={result.name} label={t('imageMetadata.downloadClean')} />
                 </div>
               </div>
             )}

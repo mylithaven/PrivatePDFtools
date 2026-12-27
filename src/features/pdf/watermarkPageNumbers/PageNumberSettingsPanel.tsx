@@ -1,3 +1,4 @@
+import { useI18n } from '../../../i18n';
 import type { PageNumberFormat, PageNumberPosition } from '../../../services/pdfService';
 import { PAGE_NUMBER_FORMATS, PAGE_NUMBER_POSITIONS } from './constants';
 
@@ -24,6 +25,8 @@ export function PageNumberSettingsPanel({
   onFormatChange,
   disabled,
 }: PageNumberSettingsPanelProps) {
+  const { t } = useI18n();
+
   return (
     <div
       className="space-y-[var(--space-3)] border-t pt-[var(--space-5)]"
@@ -34,7 +37,7 @@ export function PageNumberSettingsPanel({
           className="font-semibold"
           style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
         >
-          Page numbers
+          {t('watermarkPdf.pageNumbersTitle')}
         </span>
         <button
           type="button"
@@ -49,7 +52,7 @@ export function PageNumberSettingsPanel({
             outlineColor: 'var(--color-accent)',
           }}
         >
-          {enabled ? 'On' : 'Off'}
+          {enabled ? t('watermarkPdf.toggleOn') : t('watermarkPdf.toggleOff')}
         </button>
       </div>
 
@@ -60,7 +63,7 @@ export function PageNumberSettingsPanel({
               className="block text-[var(--text-xs)] font-medium"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              Position
+              {t('watermarkPdf.positionLabel')}
             </span>
             <div className="grid grid-cols-3 gap-1.5">
               {PAGE_NUMBER_POSITIONS.map((option) => {
@@ -80,7 +83,7 @@ export function PageNumberSettingsPanel({
                       outlineColor: 'var(--color-accent)',
                     }}
                   >
-                    {option.label}
+                    {t(option.labelKey)}
                   </button>
                 );
               })}
@@ -94,7 +97,7 @@ export function PageNumberSettingsPanel({
                 className="block text-[var(--text-xs)] font-medium"
                 style={{ color: 'var(--color-text-muted)' }}
               >
-                Start number
+                {t('watermarkPdf.startNumberLabel')}
               </label>
               <input
                 id="pn-start"
@@ -120,7 +123,7 @@ export function PageNumberSettingsPanel({
                 className="block text-[var(--text-xs)] font-medium"
                 style={{ color: 'var(--color-text-muted)' }}
               >
-                Format
+                {t('watermarkPdf.formatLabel')}
               </label>
               <select
                 id="pn-format"
@@ -137,7 +140,7 @@ export function PageNumberSettingsPanel({
               >
                 {PAGE_NUMBER_FORMATS.map((fmt) => (
                   <option key={fmt.id} value={fmt.id}>
-                    {fmt.label}
+                    {t(fmt.labelKey)}
                   </option>
                 ))}
               </select>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { type ProcessingState } from '../../../components/ProcessingStatus';
+import { useI18n } from '../../../i18n';
 import { checkMegapixelLimit, getFriendlyErrorMessage } from '../../../lib';
 import {
   ASPECT_OPTIONS,
@@ -27,6 +28,7 @@ import {
 } from '../../../services/imageService';
 
 export function useImageEditorState() {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [natWidth, setNatWidth] = useState<number>(0);
@@ -106,7 +108,7 @@ export function useImageEditorState() {
       })
       .catch((err) => {
         setStatus('error');
-        setStatusMessage(getFriendlyErrorMessage(err));
+        setStatusMessage(getFriendlyErrorMessage(err, locale));
       });
   };
 
@@ -192,7 +194,7 @@ export function useImageEditorState() {
     clearResult();
     setStatus('processing');
     setProgress(25);
-    setStatusMessage('Applying edits…');
+    setStatusMessage(t('imageEditor.statusApplying'));
 
     try {
       const output = await applyImageEdits(file, {
@@ -209,11 +211,15 @@ export function useImageEditorState() {
       setResult(output);
       setProgress(100);
       setStatus('success');
-      setStatusMessage(`Saved ${output.width}×${output.height}`);
+      setStatusMessage(
+        t('imageEditor.statusSaved')
+          .replace('{width}', String(output.width))
+          .replace('{height}', String(output.height))
+      );
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 

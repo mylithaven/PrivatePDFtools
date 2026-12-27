@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, Copy, Sparkles } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n, type TranslationKey } from '../../i18n';
 
 export interface WordCounterToolProps {
   onBack: () => void;
@@ -17,19 +18,19 @@ interface TextStats {
 }
 
 interface FormLimitItem {
-  label: string;
+  labelKey: TranslationKey;
   limit: number;
   unit: 'chars' | 'words';
 }
 
 const COMMON_FORM_LIMITS: readonly FormLimitItem[] = [
-  { label: 'SEO title', limit: 60, unit: 'chars' },
-  { label: 'SMS / Meta description', limit: 160, unit: 'chars' },
-  { label: 'LinkedIn headline', limit: 220, unit: 'chars' },
-  { label: 'X / Twitter post', limit: 280, unit: 'chars' },
-  { label: 'Short form / Bio', limit: 500, unit: 'chars' },
-  { label: 'Short answer', limit: 250, unit: 'words' },
-  { label: 'Statement / Essay', limit: 500, unit: 'words' },
+  { labelKey: 'wordCounter.limit.seoTitle', limit: 60, unit: 'chars' },
+  { labelKey: 'wordCounter.limit.metaDesc', limit: 160, unit: 'chars' },
+  { labelKey: 'wordCounter.limit.linkedinHeadline', limit: 220, unit: 'chars' },
+  { labelKey: 'wordCounter.limit.xPost', limit: 280, unit: 'chars' },
+  { labelKey: 'wordCounter.limit.shortBio', limit: 500, unit: 'chars' },
+  { labelKey: 'wordCounter.limit.shortAnswer', limit: 250, unit: 'words' },
+  { labelKey: 'wordCounter.limit.essay', limit: 500, unit: 'words' },
 ];
 
 const MINOR_TITLE_WORDS = new Set([
@@ -110,6 +111,7 @@ function cleanupExtraSpaces(input: string): string {
 }
 
 export function WordCounterTool({ onBack }: WordCounterToolProps) {
+  const { t } = useI18n();
   const [text, setText] = useState('');
   const [copied, setCopied] = useState(false);
 
@@ -127,21 +129,26 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
   };
 
   const statItems: Array<{ label: string; value: string | number }> = [
-    { label: 'Words', value: stats.words },
-    { label: 'Characters', value: stats.characters },
-    { label: 'No spaces', value: stats.charactersNoSpaces },
-    { label: 'Sentences', value: stats.sentences },
-    { label: 'Paragraphs', value: stats.paragraphs },
-    { label: 'Lines', value: stats.lines },
-    { label: 'Read time', value: stats.readingMinutes ? `~${stats.readingMinutes} min` : '0 min' },
+    { label: t('wordCounter.stat.words'), value: stats.words },
+    { label: t('wordCounter.stat.characters'), value: stats.characters },
+    { label: t('wordCounter.stat.noSpaces'), value: stats.charactersNoSpaces },
+    { label: t('wordCounter.stat.sentences'), value: stats.sentences },
+    { label: t('wordCounter.stat.paragraphs'), value: stats.paragraphs },
+    { label: t('wordCounter.stat.lines'), value: stats.lines },
+    {
+      label: t('wordCounter.stat.readTime'),
+      value: stats.readingMinutes
+        ? t('wordCounter.readTimeValue').replace('{minutes}', String(stats.readingMinutes))
+        : t('wordCounter.readTimeZero'),
+    },
   ];
 
   return (
     <ToolLayout
-      title="Word & Character Counter"
-      description="Count words, characters, sentences, and paragraphs, convert text case, clean up extra spaces, and check common form limits—all in your browser."
+      title={t('wordCounter.title')}
+      description={t('wordCounter.description')}
       onBack={onBack}
-      backLabel="More Tools"
+      backLabel={t('nav.more')}
       onReset={text ? () => setText('') : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
@@ -179,14 +186,14 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
               className="block text-[var(--text-sm)] font-medium"
               style={{ color: 'var(--color-text)' }}
             >
-              Paste or type your text
+              {t('wordCounter.inputLabel')}
             </label>
             <textarea
               id="word-counter-input"
               rows={9}
               value={text}
               onChange={(e) => setText(e.target.value)}
-              placeholder="Paste your essay, application answer, caption, or note here…"
+              placeholder={t('wordCounter.inputPlaceholder')}
               className="w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-4)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 backgroundColor: 'var(--color-surface)',
@@ -211,7 +218,7 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
                 color: 'var(--color-text)',
               }}
             >
-              UPPERCASE
+              {t('wordCounter.action.uppercase')}
             </button>
             <button
               type="button"
@@ -224,7 +231,7 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
                 color: 'var(--color-text)',
               }}
             >
-              lowercase
+              {t('wordCounter.action.lowercase')}
             </button>
             <button
               type="button"
@@ -237,7 +244,7 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
                 color: 'var(--color-text)',
               }}
             >
-              Title Case
+              {t('wordCounter.action.titleCase')}
             </button>
             <button
               type="button"
@@ -251,7 +258,7 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
               }}
             >
               <Sparkles size={14} aria-hidden="true" />
-              <span>Clean extra spaces</span>
+              <span>{t('wordCounter.action.cleanSpaces')}</span>
             </button>
             <button
               type="button"
@@ -261,7 +268,7 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
               style={{ backgroundColor: 'var(--color-accent)' }}
             >
               {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-              <span>{copied ? 'Copied' : 'Copy text'}</span>
+              <span>{copied ? t('wordCounter.action.copied') : t('wordCounter.action.copy')}</span>
             </button>
           </div>
 
@@ -277,7 +284,7 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
               className="text-[var(--text-sm)] font-semibold"
               style={{ color: 'var(--color-text)' }}
             >
-              Common form limits
+              {t('wordCounter.limitsHeading')}
             </h2>
             <div className="mt-[var(--space-3)] grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-3">
               {COMMON_FORM_LIMITS.map((item) => {
@@ -285,10 +292,11 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
                 const diff = item.limit - current;
                 const isOver = diff < 0;
                 const pct = Math.min(100, Math.round((current / item.limit) * 100));
-                const unitLabel = item.unit === 'chars' ? 'chars' : 'words';
+                const unitLabel =
+                  item.unit === 'chars' ? t('wordCounter.unit.chars') : t('wordCounter.unit.words');
                 return (
                   <div
-                    key={item.label}
+                    key={item.labelKey}
                     className="rounded-[var(--radius-md)] border p-3"
                     style={{
                       backgroundColor: 'var(--color-bg)',
@@ -300,7 +308,7 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
                         className="text-[var(--text-xs)] font-medium"
                         style={{ color: 'var(--color-text)' }}
                       >
-                        {item.label}
+                        {t(item.labelKey)}
                       </span>
                       <span
                         className="text-[var(--text-xs)] font-medium tabular-nums"
@@ -325,9 +333,9 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
                       className="mt-1.5 text-[var(--text-xs)] tabular-nums"
                       style={{ color: isOver ? '#b45309' : 'var(--color-text-muted)' }}
                     >
-                      {isOver
-                        ? `${Math.abs(diff)} ${unitLabel} over limit`
-                        : `${diff} ${unitLabel} remaining`}
+                      {(isOver ? t('wordCounter.overLimit') : t('wordCounter.remaining'))
+                        .replace('{count}', String(Math.abs(diff)))
+                        .replace('{unit}', unitLabel)}
                     </p>
                   </div>
                 );
@@ -336,7 +344,7 @@ export function WordCounterTool({ onBack }: WordCounterToolProps) {
           </div>
 
           <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-            Everything stays in your browser memory—no text is saved or sent anywhere.
+            {t('wordCounter.privacyNote')}
           </p>
         </div>
       }

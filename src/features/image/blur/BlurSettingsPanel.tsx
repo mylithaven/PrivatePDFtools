@@ -1,10 +1,23 @@
 import { Trash2, Undo2 } from 'lucide-react';
+import { useI18n, type TranslationKey } from '../../../i18n';
 import type {
   BlurEffectMode,
   BlurOutputFormat,
   BlurRegion,
 } from '../../../services/blurImageService';
 import { FORMAT_OPTIONS, MODE_OPTIONS } from './constants';
+
+const MODE_LABEL_KEYS: Record<BlurEffectMode, TranslationKey> = {
+  blur: 'imageBlur.mode.blur',
+  pixelate: 'imageBlur.mode.pixelate',
+  black: 'imageBlur.mode.black',
+};
+
+const MODE_DESC_KEYS: Record<BlurEffectMode, TranslationKey> = {
+  blur: 'imageBlur.mode.blurDesc',
+  pixelate: 'imageBlur.mode.pixelateDesc',
+  black: 'imageBlur.mode.blackDesc',
+};
 
 export interface BlurEffectControlsProps {
   mode: BlurEffectMode;
@@ -37,6 +50,7 @@ export function BlurEffectControls({
   onDeleteSelected,
   onClearAll,
 }: BlurEffectControlsProps) {
+  const { t } = useI18n();
   const activeStrengthMode = selectedRegion ? selectedRegion.mode : mode;
   const showStrengthSlider = activeStrengthMode !== 'black';
 
@@ -67,10 +81,10 @@ export function BlurEffectControls({
                   outlineColor: 'var(--color-accent)',
                 }}
                 aria-pressed={active}
-                title={opt.description}
+                title={t(MODE_DESC_KEYS[opt.id])}
               >
                 <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
-                <span>{opt.label}</span>
+                <span>{t(MODE_LABEL_KEYS[opt.id])}</span>
               </button>
             );
           })}
@@ -89,7 +103,7 @@ export function BlurEffectControls({
             }}
           >
             <Undo2 size={15} aria-hidden="true" />
-            <span>Undo</span>
+            <span>{t('imageBlur.undo')}</span>
           </button>
 
           {selectedId && (
@@ -105,7 +119,7 @@ export function BlurEffectControls({
               }}
             >
               <Trash2 size={15} aria-hidden="true" />
-              <span>Remove box</span>
+              <span>{t('imageBlur.removeBox')}</span>
             </button>
           )}
 
@@ -121,7 +135,7 @@ export function BlurEffectControls({
                 color: 'var(--color-text-muted)',
               }}
             >
-              <span>Clear all</span>
+              <span>{t('imageBlur.clearAll')}</span>
             </button>
           )}
         </div>
@@ -134,7 +148,10 @@ export function BlurEffectControls({
             className="shrink-0 text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            {activeStrengthMode === 'pixelate' ? 'Block size' : 'Blur strength'}:{' '}
+            {activeStrengthMode === 'pixelate'
+              ? t('imageBlur.blockSizeLabel')
+              : t('imageBlur.blurStrengthLabel')}
+            :{' '}
             <span className="tabular-nums">
               {selectedRegion ? selectedRegion.strength : strength}
             </span>
@@ -154,15 +171,17 @@ export function BlurEffectControls({
       )}
 
       <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-        Drag on the image to draw a rectangle. Tap or drag any existing box to select or reposition
-        it.
+        {t('imageBlur.drawHint')}
         {regions.length > 0 && (
           <>
             {' '}
             <strong style={{ color: 'var(--color-text)' }}>
-              {regions.length} {regions.length === 1 ? 'area' : 'areas'} marked
+              {(regions.length === 1
+                ? t('imageBlur.areasMarkedOne')
+                : t('imageBlur.areasMarkedMany')
+              ).replace('{count}', String(regions.length))}
             </strong>
-            {hasWeakEffect && ' (consider Solid black for sensitive text).'}
+            {hasWeakEffect && ` ${t('imageBlur.weakEffectTip')}`}
           </>
         )}
       </p>
@@ -189,6 +208,7 @@ export function BlurSettingsPanel({
   onOutputFilenameChange,
   onQualityChange,
 }: BlurSettingsPanelProps) {
+  const { t } = useI18n();
   return (
     <div
       className="grid gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] sm:grid-cols-2"
@@ -202,7 +222,7 @@ export function BlurSettingsPanel({
           className="block text-[var(--text-sm)] font-medium"
           style={{ color: 'var(--color-text)' }}
         >
-          Output format
+          {t('imageBlur.outputFormatLabel')}
         </span>
         <div className="flex flex-wrap gap-[var(--space-2)]">
           {FORMAT_OPTIONS.map((fmt) => {
@@ -234,7 +254,7 @@ export function BlurSettingsPanel({
           className="block text-[var(--text-sm)] font-medium"
           style={{ color: 'var(--color-text)' }}
         >
-          Output filename
+          {t('imageBlur.outputFilenameLabel')}
         </label>
         <input
           id="blur-output-filename"
@@ -242,7 +262,7 @@ export function BlurSettingsPanel({
           value={outputFilename}
           onChange={(e) => onOutputFilenameChange(e.target.value)}
           disabled={isProcessing}
-          placeholder="image-blurred"
+          placeholder={t('imageBlur.outputFilenamePlaceholder')}
           className="min-h-[40px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             backgroundColor: 'var(--color-bg)',
@@ -260,7 +280,7 @@ export function BlurSettingsPanel({
             className="block text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            Quality: <span className="tabular-nums">{quality}%</span>
+            {t('imageBlur.qualityLabel')} <span className="tabular-nums">{quality}%</span>
           </label>
           <input
             id="blur-quality"

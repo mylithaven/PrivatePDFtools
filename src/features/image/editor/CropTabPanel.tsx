@@ -1,3 +1,4 @@
+import { useI18n } from '../../../i18n';
 import { ASPECT_OPTIONS, type AspectOption } from '../../../lib/imageEditor';
 import type { ImageCropRect } from '../../../services/imageService';
 
@@ -22,6 +23,7 @@ export function CropTabPanel({
   onCropXChange,
   onCropYChange,
 }: CropTabPanelProps) {
+  const { t } = useI18n();
   return (
     <div className="space-y-[var(--space-4)]">
       <div className="grid grid-cols-5 gap-1">
@@ -42,7 +44,7 @@ export function CropTabPanel({
                 outlineColor: 'var(--color-accent)',
               }}
             >
-              {option.label}
+              {option.id === 'free' ? t('imageEditor.aspect.free') : option.label}
             </button>
           );
         })}
@@ -52,7 +54,7 @@ export function CropTabPanel({
         <div className="space-y-1">
           <div className="flex justify-between text-[var(--text-xs)]">
             <label htmlFor="crop-w" style={{ color: 'var(--color-text)' }}>
-              Width
+              {t('imageEditor.crop.width')}
             </label>
             <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
               {Math.round(crop.width * 100)}%
@@ -72,7 +74,7 @@ export function CropTabPanel({
         <div className="space-y-1">
           <div className="flex justify-between text-[var(--text-xs)]">
             <label htmlFor="crop-h" style={{ color: 'var(--color-text)' }}>
-              Height
+              {t('imageEditor.crop.height')}
             </label>
             <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
               {Math.round(crop.height * 100)}%
@@ -92,7 +94,7 @@ export function CropTabPanel({
         <div className="space-y-1">
           <div className="flex justify-between text-[var(--text-xs)]">
             <label htmlFor="crop-x" style={{ color: 'var(--color-text)' }}>
-              Horizontal offset
+              {t('imageEditor.crop.offsetX')}
             </label>
             <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
               {Math.round(crop.x * 100)}%
@@ -112,7 +114,7 @@ export function CropTabPanel({
         <div className="space-y-1">
           <div className="flex justify-between text-[var(--text-xs)]">
             <label htmlFor="crop-y" style={{ color: 'var(--color-text)' }}>
-              Vertical offset
+              {t('imageEditor.crop.offsetY')}
             </label>
             <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
               {Math.round(crop.y * 100)}%

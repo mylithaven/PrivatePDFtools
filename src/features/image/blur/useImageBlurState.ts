@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
+import { useI18n } from '../../../i18n';
 import { checkMegapixelLimit, getFriendlyErrorMessage } from '../../../lib';
 import { downloadBlob } from '../../../lib/download';
 import {
@@ -16,6 +17,7 @@ import { computePreviewDimensions, moveBlurRegion } from './regionGeometry';
 import type { LoadedImageState } from './types';
 
 export function useImageBlurState() {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [loadedImage, setLoadedImage] = useState<LoadedImageState | null>(null);
   const [loadingImage, setLoadingImage] = useState(false);
@@ -160,7 +162,7 @@ export function useImageBlurState() {
         setLoadingImage(false);
       })
       .catch((err) => {
-        setLoadError(getFriendlyErrorMessage(err));
+        setLoadError(getFriendlyErrorMessage(err, locale));
         setLoadingImage(false);
       });
   };
@@ -258,7 +260,7 @@ export function useImageBlurState() {
     clearResult();
     setStatus('processing');
     setProgress(30);
-    setStatusMessage('Rendering full-resolution image locally…');
+    setStatusMessage(t('imageBlur.statusRendering'));
 
     try {
       const output = await exportBlurredImage(file, loadedImage.img, regions, {
@@ -270,8 +272,8 @@ export function useImageBlurState() {
       setProgress(100);
       setStatusMessage(
         regions.length === 1
-          ? 'Applied 1 region and prepared image for download'
-          : `Applied ${regions.length} regions and prepared image for download`
+          ? t('imageBlur.statusAppliedOne')
+          : t('imageBlur.statusAppliedMany').replace('{count}', String(regions.length))
       );
       setStatus('success');
       if (autoDownload) {
@@ -280,7 +282,7 @@ export function useImageBlurState() {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 

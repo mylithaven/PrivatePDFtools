@@ -8,6 +8,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 
 export interface CleanUrlToolProps {
   onBack: () => void;
@@ -89,6 +90,7 @@ export interface ParsedParam {
 
 export interface ParseResult {
   error: string | null;
+  errorCode?: 'invalidUrl' | 'missingDomain';
   cleanedUrl: string;
   isShortener: boolean;
   hostname: string;
@@ -121,6 +123,7 @@ export function parseAndCleanUrl(rawInput: string, keptTrackingKeys: Set<string>
   } catch {
     return {
       error: 'Please paste a valid web link (for example, https://example.com/page?utm_source=news).',
+      errorCode: 'invalidUrl',
       cleanedUrl: '',
       isShortener: false,
       hostname: '',
@@ -133,6 +136,7 @@ export function parseAndCleanUrl(rawInput: string, keptTrackingKeys: Set<string>
   if (!parsed.hostname || !parsed.hostname.includes('.')) {
     return {
       error: 'Please paste a valid web link with a domain name.',
+      errorCode: 'missingDomain',
       cleanedUrl: '',
       isShortener: false,
       hostname: '',
@@ -215,6 +219,7 @@ export function parseAndCleanUrl(rawInput: string, keptTrackingKeys: Set<string>
 }
 
 export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
+  const { t } = useI18n();
   const [input, setInput] = useState('');
   const [keptTrackingKeys, setKeptTrackingKeys] = useState<Set<string>>(() => new Set());
   const [copied, setCopied] = useState(false);
@@ -263,12 +268,27 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
     setCopied(false);
   };
 
+  const localizedError =
+    result.errorCode === 'invalidUrl'
+      ? t('cleanUrl.error.invalidUrl')
+      : result.errorCode === 'missingDomain'
+        ? t('cleanUrl.error.missingDomain')
+        : result.error;
+
+  const removedSummary =
+    result.removedParams.length === 0
+      ? t('cleanUrl.noneRemoved')
+      : (result.removedParams.length === 1
+          ? t('cleanUrl.removedOne')
+          : t('cleanUrl.removedMany')
+        ).replace('{count}', String(result.removedParams.length));
+
   return (
     <ToolLayout
-      title="Clean URL (Remove Tracking)"
-      description="Paste a link to strip tracking parameters like utm_*, fbclid, gclid, msclkid, igshid, mc_cid, and mc_eid as plain text in your browser."
+      title={t('cleanUrl.title')}
+      description={t('cleanUrl.description')}
       onBack={onBack}
-      backLabel="Privacy Tools"
+      backLabel={t('private.backLabel')}
       onReset={input ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
@@ -290,10 +310,10 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
             />
             <div className="space-y-1 leading-snug">
               <p>
-                <strong>Everything is processed as text only.</strong> This tool never opens, previews, or fetches the link.
+                <strong>{t('cleanUrl.textOnlyLead')}</strong> {t('cleanUrl.textOnlyTail')}
               </p>
               <p style={{ color: 'var(--color-text-muted)' }}>
-                Shortened links (like bit.ly) cannot be unwrapped without a network request, so they are not supported.
+                {t('cleanUrl.shortenerNote')}
               </p>
             </div>
           </div>
@@ -305,7 +325,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
               className="block text-[var(--text-sm)] font-medium"
               style={{ color: 'var(--color-text)' }}
             >
-              Paste a link
+              {t('cleanUrl.inputLabel')}
             </label>
             <textarea
               id="clean-url-input"
@@ -318,7 +338,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
               }}
               spellCheck={false}
               autoComplete="off"
-              placeholder="https://example.com/article?utm_source=newsletter&utm_medium=email&fbclid=IwAR…&id=42"
+              placeholder={t('cleanUrl.inputPlaceholder')}
               className="w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-4)] font-mono text-[var(--text-xs)] leading-relaxed break-all focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[var(--text-sm)]"
               style={{
                 backgroundColor: 'var(--color-surface)',
@@ -330,7 +350,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
           </div>
 
           {/* Error state */}
-          {result.error && (
+          {localizedError && (
             <div
               role="alert"
               className="flex items-start gap-2 rounded-[var(--radius-md)] px-3 py-2.5 text-[var(--text-xs)] font-medium"
@@ -340,12 +360,12 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
               }}
             >
               <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>{result.error}</span>
+              <span>{localizedError}</span>
             </div>
           )}
 
           {/* Shortened link notice */}
-          {result.isShortener && !result.error && (
+          {result.isShortener && !localizedError && (
             <div
               role="note"
               className="flex items-start gap-2 rounded-[var(--radius-md)] border px-3 py-2.5 text-[var(--text-xs)]"
@@ -357,13 +377,13 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
             >
               <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p className="leading-snug">
-                <strong>{result.hostname}</strong> looks like a shortened link. Shortened links (like bit.ly) cannot be unwrapped without a network request, so only visible query parameters on this URL can be removed.
+                <strong>{result.hostname}</strong> {t('cleanUrl.shortenerWarnAfterHost')}
               </p>
             </div>
           )}
 
           {/* Cleaned output */}
-          {result.cleanedUrl && !result.error && (
+          {result.cleanedUrl && !localizedError && (
             <div
               className="space-y-3 rounded-[var(--radius-lg)] border p-[var(--space-5)]"
               style={{
@@ -376,21 +396,19 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                   className="text-[var(--text-sm)] font-semibold"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Cleaned link
+                  {t('cleanUrl.cleanedHeading')}
                 </span>
                 <span
                   className="text-[var(--text-xs)] tabular-nums"
                   style={{ color: 'var(--color-text-muted)' }}
                 >
-                  {result.removedParams.length === 0
-                    ? 'No tracking parameters removed'
-                    : `Removed ${result.removedParams.length} parameter${result.removedParams.length === 1 ? '' : 's'}`}
+                  {removedSummary}
                 </span>
               </div>
 
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <output
-                  aria-label="Cleaned URL"
+                  aria-label={t('cleanUrl.outputAriaLabel')}
                   className="min-h-[48px] flex-1 break-all rounded-[var(--radius-md)] border px-[var(--space-3)] py-2.5 font-mono text-[var(--text-xs)] leading-relaxed sm:text-[var(--text-sm)]"
                   style={{
                     backgroundColor: 'var(--color-bg)',
@@ -411,14 +429,14 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                   ) : (
                     <Copy size={15} aria-hidden="true" />
                   )}
-                  <span>{copied ? 'Copied' : 'Copy'}</span>
+                  <span>{copied ? t('cleanUrl.copied') : t('cleanUrl.copy')}</span>
                 </button>
               </div>
             </div>
           )}
 
           {/* Removed & kept parameters with keep toggle */}
-          {result.params.length > 0 && !result.error && (
+          {result.params.length > 0 && !localizedError && (
             <div className="grid grid-cols-1 gap-[var(--space-4)] md:grid-cols-2">
               <div
                 className="space-y-2.5 rounded-[var(--radius-lg)] border p-[var(--space-4)]"
@@ -437,14 +455,14 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                     className="text-[var(--text-sm)] font-semibold"
                     style={{ color: 'var(--color-text)' }}
                   >
-                    Removed ({result.removedParams.length})
+                    {t('cleanUrl.removedHeading').replace('{count}', String(result.removedParams.length))}
                   </h2>
                 </div>
                 {result.removedParams.length === 0 ? (
                   <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
                     {trackingParamNames.size > 0
-                      ? 'All detected tracking parameters are currently kept.'
-                      : 'No known tracking parameters found.'}
+                      ? t('cleanUrl.allKept')
+                      : t('cleanUrl.noneFound')}
                   </p>
                 ) : (
                   <ul className="space-y-2">
@@ -475,7 +493,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                             onChange={() => toggleKeepParam(p.matchKey)}
                             className="h-3.5 w-3.5 accent-[var(--color-accent)]"
                           />
-                          <span>Keep</span>
+                          <span>{t('cleanUrl.keep')}</span>
                         </label>
                       </li>
                     ))}
@@ -494,11 +512,11 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                   className="text-[var(--text-sm)] font-semibold"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Kept ({result.keptParams.length})
+                  {t('cleanUrl.keptHeading').replace('{count}', String(result.keptParams.length))}
                 </h2>
                 {result.keptParams.length === 0 ? (
                   <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                    No parameters remain on the cleaned link.
+                    {t('cleanUrl.noneRemain')}
                   </p>
                 ) : (
                   <ul className="space-y-2">
@@ -530,7 +548,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                               onChange={() => toggleKeepParam(p.matchKey)}
                               className="h-3.5 w-3.5 accent-[var(--color-accent)]"
                             />
-                            <span>Keep</span>
+                            <span>{t('cleanUrl.keep')}</span>
                           </label>
                         )}
                       </li>

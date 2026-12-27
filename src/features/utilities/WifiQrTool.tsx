@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n, type TranslationKey } from '../../i18n';
 import { QrCodeCanvasPanel } from './QrCodeCanvasPanel';
 import { buildWifiPayload, type WifiSecurityType } from './qrPayloads';
 
@@ -8,13 +9,14 @@ export interface WifiQrToolProps {
   onBack: () => void;
 }
 
-const SECURITY_OPTIONS: Array<{ id: WifiSecurityType; label: string }> = [
-  { id: 'WPA', label: 'WPA/WPA2/WPA3' },
-  { id: 'WEP', label: 'WEP' },
-  { id: 'nopass', label: 'None' },
+const SECURITY_OPTIONS: Array<{ id: WifiSecurityType; labelKey: TranslationKey }> = [
+  { id: 'WPA', labelKey: 'wifiQr.security.wpa' },
+  { id: 'WEP', labelKey: 'wifiQr.security.wep' },
+  { id: 'nopass', labelKey: 'wifiQr.security.none' },
 ];
 
 export function WifiQrTool({ onBack }: WifiQrToolProps) {
+  const { t } = useI18n();
   const [ssid, setSsid] = useState('');
   const [password, setPassword] = useState('');
   const [security, setSecurity] = useState<WifiSecurityType>('WPA');
@@ -26,6 +28,11 @@ export function WifiQrTool({ onBack }: WifiQrToolProps) {
     () => buildWifiPayload({ ssid, password, security, hidden }),
     [ssid, password, security, hidden]
   );
+
+  const localizedError =
+    error === 'Enter the Wi-Fi password, or choose None for an open network.'
+      ? t('wifiQr.error.missingPassword')
+      : error;
 
   const hasInput = Boolean(ssid || password || security !== 'WPA' || hidden);
 
@@ -40,16 +47,16 @@ export function WifiQrTool({ onBack }: WifiQrToolProps) {
 
   return (
     <ToolLayout
-      title="Wi-Fi QR Code Generator"
-      description="Create a scannable Wi-Fi QR code so guests can join your network without typing the password. Generated locally in your browser."
+      title={t('wifiQr.title')}
+      description={t('wifiQr.description')}
       onBack={onBack}
-      backLabel="QR Tools"
+      backLabel={t('nav.qr')}
       onReset={hasInput ? handleReset : undefined}
       dropzone={
         <QrCodeCanvasPanel
           payload={payload}
-          validationError={error}
-          emptyMessage="Enter your Wi-Fi network name and password to preview the QR code."
+          validationError={localizedError}
+          emptyMessage={t('wifiQr.emptyMessage')}
           defaultFilename="wifi-qr-code"
           idPrefix="wifi-qr"
           resetToken={resetToken}
@@ -58,7 +65,7 @@ export function WifiQrTool({ onBack }: WifiQrToolProps) {
               className="max-w-[260px] text-center text-[var(--text-xs)] leading-snug"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              Anyone who scans this QR code can read the Wi-Fi password. Share it only with trusted guests.
+              {t('wifiQr.previewNote')}
             </p>
           }
         >
@@ -69,7 +76,7 @@ export function WifiQrTool({ onBack }: WifiQrToolProps) {
                 className="block text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Network name (SSID)
+                {t('wifiQr.ssidLabel')}
               </label>
               <input
                 id="wifi-ssid"
@@ -77,7 +84,7 @@ export function WifiQrTool({ onBack }: WifiQrToolProps) {
                 autoComplete="off"
                 value={ssid}
                 onChange={(e) => setSsid(e.target.value)}
-                placeholder="Home-WiFi"
+                placeholder={t('wifiQr.ssidPlaceholder')}
                 className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   backgroundColor: 'var(--color-surface)',
@@ -90,11 +97,11 @@ export function WifiQrTool({ onBack }: WifiQrToolProps) {
 
             <div className="space-y-1.5">
               <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                Security type
+                {t('wifiQr.securityLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Wi-Fi security type"
+                aria-label={t('wifiQr.securityAriaLabel')}
                 className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] border p-1"
                 style={{
                   backgroundColor: 'var(--color-bg)',
@@ -116,7 +123,7 @@ export function WifiQrTool({ onBack }: WifiQrToolProps) {
                         boxShadow: active ? '0 1px 2px rgba(0, 0, 0, 0.06)' : 'none',
                       }}
                     >
-                      {opt.label}
+                      {t(opt.labelKey)}
                     </button>
                   );
                 })}
@@ -130,7 +137,7 @@ export function WifiQrTool({ onBack }: WifiQrToolProps) {
                   className="block text-[var(--text-sm)] font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Password
+                  {t('wifiQr.passwordLabel')}
                 </label>
                 <div className="relative">
                   <input
@@ -139,7 +146,7 @@ export function WifiQrTool({ onBack }: WifiQrToolProps) {
                     autoComplete="off"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Enter Wi-Fi password"
+                    placeholder={t('wifiQr.passwordPlaceholder')}
                     className="min-h-[42px] w-full rounded-[var(--radius-md)] border py-2 pl-[var(--space-3)] pr-10 text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
                     style={{
                       backgroundColor: 'var(--color-surface)',
@@ -151,7 +158,7 @@ export function WifiQrTool({ onBack }: WifiQrToolProps) {
                   <button
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('wifiQr.hidePassword') : t('wifiQr.showPassword')}
                     className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 transition-opacity hover:opacity-75"
                     style={{ color: 'var(--color-text-muted)' }}
                   >
@@ -171,17 +178,17 @@ export function WifiQrTool({ onBack }: WifiQrToolProps) {
                 onChange={(e) => setHidden(e.target.checked)}
                 className="h-4 w-4 accent-[var(--color-accent)]"
               />
-              <span>Hidden network (SSID not broadcast)</span>
+              <span>{t('wifiQr.hiddenNetwork')}</span>
             </label>
 
-            {error && (
+            {localizedError && (
               <p className="text-[var(--text-xs)]" style={{ color: '#b45309' }}>
-                {error}
+                {localizedError}
               </p>
             )}
 
             <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-              Your Wi-Fi password stays in browser memory and is never uploaded to any server.
+              {t('wifiQr.privacyNote')}
             </p>
           </div>
         </QrCodeCanvasPanel>

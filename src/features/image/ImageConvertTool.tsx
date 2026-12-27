@@ -4,6 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { checkMegapixelLimit, formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   convertImage,
@@ -26,6 +27,7 @@ export interface ImageConvertToolProps {
 }
 
 export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [width, setWidth] = useState<number | null>(null);
@@ -96,7 +98,7 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(25);
-    setStatusMessage('Converting image…');
+    setStatusMessage(t('imageConvert.statusConverting'));
 
     try {
       const output = await convertImage(file, {
@@ -106,12 +108,14 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
       setResult(output);
       setProgress(100);
       setStatus('success');
-      const targetLabel = FORMAT_OPTIONS.find((f) => f.id === format)?.label ?? 'image';
-      setStatusMessage(`Converted to ${targetLabel}`);
+      const targetLabel =
+        FORMAT_OPTIONS.find((f) => f.id === format)?.label ??
+        t('imageConvert.fallbackTargetLabel');
+      setStatusMessage(t('imageConvert.statusConverted').replace('{format}', targetLabel));
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -133,10 +137,10 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
 
   return (
     <ToolLayout
-      title="Image Convert"
-      description="Convert images between JPG, PNG, WebP, and BMP locally in your browser."
+      title={t('imageConvert.title')}
+      description={t('imageConvert.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -147,8 +151,8 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace image' : 'Choose an image'}
-            hint="Tap to browse or drag and drop an image"
+            label={file ? t('imageConvert.dropzone.replace') : t('imageConvert.dropzone.choose')}
+            hint={t('imageConvert.dropzone.hint')}
           />
 
           {file && previewUrl && (
@@ -186,7 +190,7 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
                 >
                   {formatFileSize(file.size)}
                   {width && height && ` · ${width}×${height} px`}
-                  {hasTransparency && ' · Transparent'}
+                  {hasTransparency && ` · ${t('imageConvert.transparentTag')}`}
                 </p>
               </div>
             </div>
@@ -216,11 +220,11 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
                 className="block font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Convert to
+                {t('imageConvert.convertToLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Output format"
+                aria-label={t('imageConvert.outputFormatAriaLabel')}
                 className="grid grid-cols-4 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
@@ -263,8 +267,7 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
               >
                 <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <p className="leading-snug">
-                  This image contains transparency. {selectedFormatLabel} does not support
-                  transparency, so transparent areas will be filled with white.
+                  {t('imageConvert.transparencyWarning').replace('{format}', selectedFormatLabel)}
                 </p>
               </div>
             )}
@@ -277,7 +280,7 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
                     className="font-medium"
                     style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                   >
-                    Quality
+                    {t('imageConvert.qualityLabel')}
                   </label>
                   <span
                     className="font-medium tabular-nums"
@@ -319,7 +322,9 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {isProcessing ? 'Converting…' : `Convert to ${selectedFormatLabel}`}
+            {isProcessing
+              ? t('imageConvert.actionConverting')
+              : t('imageConvert.actionConvert').replace('{format}', selectedFormatLabel)}
           </button>
         ) : undefined
       }
@@ -336,7 +341,11 @@ export function ImageConvertTool({ onBack }: ImageConvertToolProps) {
                   {result.name} · {formatFileSize(result.originalSize)} →{' '}
                   {formatFileSize(result.newSize)}
                 </p>
-                <DownloadButton blob={result.blob} filename={result.name} label={`Download ${selectedFormatLabel}`} />
+                <DownloadButton
+                  blob={result.blob}
+                  filename={result.name}
+                  label={t('imageConvert.download').replace('{format}', selectedFormatLabel)}
+                />
               </div>
             )}
           </div>

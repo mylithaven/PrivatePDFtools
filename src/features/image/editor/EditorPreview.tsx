@@ -1,3 +1,4 @@
+import { useI18n } from '../../../i18n';
 import type { ImageCropRect } from '../../../services/imageService';
 
 export interface EditorPreviewProps {
@@ -35,6 +36,7 @@ export function EditorPreview({
   isProcessing,
   onResetEdits,
 }: EditorPreviewProps) {
+  const { t } = useI18n();
   return (
     <div className="space-y-[var(--space-2)]">
       <div
@@ -53,7 +55,7 @@ export function EditorPreview({
         >
           <img
             src={previewUrl}
-            alt="Live edited preview"
+            alt={t('imageEditor.previewAlt')}
             className="absolute left-1/2 top-1/2 max-h-none max-w-none transition-transform duration-150 ease-out"
             style={{
               width: swapSides ? `${(orientedH / orientedW) * 100}%` : '100%',
@@ -87,9 +89,11 @@ export function EditorPreview({
         style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
       >
         <span>
-          Output: {outCropW}×{outCropH} px
+          {t('imageEditor.outputLabel')
+            .replace('{width}', String(outCropW))
+            .replace('{height}', String(outCropH))}
           {rotation !== 0 && ` · ${rotation}°`}
-          {grayscale && ' · Grayscale'}
+          {grayscale && ` · ${t('imageEditor.grayscaleTag')}`}
         </span>
         <button
           type="button"
@@ -98,7 +102,7 @@ export function EditorPreview({
           className="font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
           style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
         >
-          Reset edits
+          {t('imageEditor.resetEdits')}
         </button>
       </div>
     </div>

@@ -1,3 +1,5 @@
+import { useI18n } from '../../../i18n';
+
 export interface PageRangePanelProps {
   applyMode: 'all' | 'range';
   rangeInput: string;
@@ -19,6 +21,8 @@ export function PageRangePanel({
   onRangeInputChange,
   onOutputFilenameChange,
 }: PageRangePanelProps) {
+  const { t } = useI18n();
+
   return (
     <div
       className="grid grid-cols-1 gap-[var(--space-4)] border-t pt-[var(--space-5)] sm:grid-cols-2"
@@ -26,18 +30,24 @@ export function PageRangePanel({
     >
       <div className="space-y-2">
         <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-          Apply crop to
+          {t('cropPdf.applyToLabel')}
         </span>
         <div
           role="group"
-          aria-label="Pages to crop"
+          aria-label={t('cropPdf.applyToAria')}
           className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
           style={{ backgroundColor: 'var(--color-bg)' }}
         >
           {(
             [
-              { id: 'all', label: `All pages${totalPages > 0 ? ` (${totalPages})` : ''}` },
-              { id: 'range', label: 'Page range' },
+              {
+                id: 'all',
+                label:
+                  totalPages > 0
+                    ? t('cropPdf.modeAllWithCount').replace('{count}', String(totalPages))
+                    : t('cropPdf.modeAll'),
+              },
+              { id: 'range', label: t('cropPdf.modeRange') },
             ] as const
           ).map((opt) => {
             const active = applyMode === opt.id;
@@ -66,8 +76,8 @@ export function PageRangePanel({
             value={rangeInput}
             disabled={isProcessing}
             onChange={(e) => onRangeInputChange(e.target.value)}
-            placeholder={`e.g. 1-3, 5 (max ${totalPages})`}
-            aria-label="Page range to crop"
+            placeholder={t('cropPdf.rangePlaceholder').replace('{total}', String(totalPages))}
+            aria-label={t('cropPdf.rangeAria')}
             className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
             style={{
               backgroundColor: 'var(--color-bg)',
@@ -85,7 +95,7 @@ export function PageRangePanel({
           className="block text-[var(--text-sm)] font-medium"
           style={{ color: 'var(--color-text)' }}
         >
-          Output filename
+          {t('cropPdf.outputFilenameLabel')}
         </label>
         <input
           id="crop-pdf-filename"
@@ -93,7 +103,7 @@ export function PageRangePanel({
           value={outputFilename}
           disabled={isProcessing}
           onChange={(e) => onOutputFilenameChange(e.target.value)}
-          placeholder="cropped-document"
+          placeholder={t('cropPdf.outputFilenamePlaceholder')}
           className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
           style={{
             backgroundColor: 'var(--color-bg)',

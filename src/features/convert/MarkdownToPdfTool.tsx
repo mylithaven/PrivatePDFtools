@@ -4,6 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   markdownToPdf,
@@ -95,13 +96,13 @@ function renderInlines(inlines: MdInline[], keyPrefix: string): ReactNode[] {
   });
 }
 
-function MarkdownPreview({ markdown }: { markdown: string }) {
+function MarkdownPreview({ markdown, emptyLabel }: { markdown: string; emptyLabel: string }) {
   const blocks = useMemo(() => parseMarkdown(markdown), [markdown]);
 
   if (blocks.length === 0) {
     return (
       <p className="text-[var(--text-sm)] italic" style={{ color: 'var(--color-text-muted)' }}>
-        Nothing to preview yet. Paste Markdown or upload a .md file.
+        {emptyLabel}
       </p>
     );
   }
@@ -192,6 +193,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
 }
 
 export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
+  const { locale, t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [markdown, setMarkdown] = useState('');
   const [mobileTab, setMobileTab] = useState<'write' | 'preview'>('write');
@@ -234,7 +236,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
       })
       .catch((err) => {
         setStatus('error');
-        setStatusMessage(getFriendlyErrorMessage(err));
+        setStatusMessage(getFriendlyErrorMessage(err, locale));
       });
   };
 
@@ -249,7 +251,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(35);
-    setStatusMessage('Building PDF with pdf-lib…');
+    setStatusMessage(t('markdownToPdf.statusBuilding'));
 
     try {
       const output = await markdownToPdf(markdown, {
@@ -261,14 +263,20 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
       });
       setResult(output);
       setProgress(100);
+      const statusTemplate =
+        output.pageCount === 1
+          ? t('markdownToPdf.statusCreatedOne')
+          : t('markdownToPdf.statusCreatedMany');
       setStatusMessage(
-        `Created ${output.name} (${output.pageCount} ${output.pageCount === 1 ? 'page' : 'pages'})`
+        statusTemplate
+          .replace('{name}', output.name)
+          .replace('{count}', String(output.pageCount))
       );
       setStatus('success');
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -281,10 +289,10 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
 
   return (
     <ToolLayout
-      title="Markdown to PDF"
-      description="Paste Markdown or upload a .md file, preview it live, and export a clean PDF locally with pdf-lib."
+      title={t('markdownToPdf.title')}
+      description={t('markdownToPdf.description')}
       onBack={onBack}
-      backLabel="Convert"
+      backLabel={t('nav.convert')}
       onReset={hasContent || files.length > 0 || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -300,9 +308,8 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
           >
             <Info size={16} className="mt-0.5 shrink-0" style={{ color: 'var(--color-accent)' }} aria-hidden="true" />
             <span>
-              <strong style={{ color: 'var(--color-text)' }}>Basic layout.</strong> Supports
-              headings, bold/italic, lists, code blocks, blockquotes, horizontal rules, and
-              clickable links. Complex elements like tables or raw HTML are not rendered.
+              <strong style={{ color: 'var(--color-text)' }}>{t('markdownToPdf.noticeTitle')}</strong>{' '}
+              {t('markdownToPdf.noticeBody')}
             </span>
           </div>
 
@@ -312,8 +319,8 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
             accept=".md,.markdown,.txt,text/markdown,text/plain"
             multiple={false}
             disabled={isProcessing}
-            label="Upload a .md file (optional)"
-            hint="Or paste/type your Markdown directly in the editor below."
+            label={t('markdownToPdf.dropzone.label')}
+            hint={t('markdownToPdf.dropzone.hint')}
             showFileList={true}
           />
         </div>
@@ -341,7 +348,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
                   }}
                 >
                   <PenLine size={13} aria-hidden="true" />
-                  <span>Write</span>
+                  <span>{t('markdownToPdf.tabWrite')}</span>
                 </button>
                 <button
                   type="button"
@@ -354,14 +361,14 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
                   }}
                 >
                   <Eye size={13} aria-hidden="true" />
-                  <span>Preview</span>
+                  <span>{t('markdownToPdf.tabPreview')}</span>
                 </button>
               </div>
               <span
                 className="hidden text-[var(--text-sm)] font-medium sm:inline"
                 style={{ color: 'var(--color-text)' }}
               >
-                Markdown editor &amp; live preview
+                {t('markdownToPdf.editorTitle')}
               </span>
 
               <div className="flex items-center gap-2">
@@ -377,7 +384,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
                   }}
                 >
                   <FileText size={13} aria-hidden="true" />
-                  <span>Load sample</span>
+                  <span>{t('markdownToPdf.loadSample')}</span>
                 </button>
               </div>
             </div>
@@ -385,7 +392,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
             <div className="grid min-w-0 gap-[var(--space-4)] sm:grid-cols-2">
               <div className={`min-w-0 ${mobileTab === 'preview' ? 'hidden sm:block' : 'block'}`}>
                 <label htmlFor="md-input" className="sr-only">
-                  Markdown input
+                  {t('markdownToPdf.inputLabel')}
                 </label>
                 <textarea
                   id="md-input"
@@ -395,7 +402,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
                     clearResult();
                   }}
                   disabled={isProcessing}
-                  placeholder="# Heading&#10;&#10;Write **bold**, *italic*, [links](https://example.com), lists, or `code`..."
+                  placeholder={t('markdownToPdf.inputPlaceholder')}
                   className="min-h-[300px] w-full resize-y rounded-[var(--radius-md)] border p-3 font-mono text-[var(--text-xs)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{
                     backgroundColor: 'var(--color-bg)',
@@ -412,9 +419,9 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
                   backgroundColor: 'var(--color-bg)',
                   borderColor: 'var(--color-border)',
                 }}
-                aria-label="Live Markdown preview"
+                aria-label={t('markdownToPdf.previewAria')}
               >
-                <MarkdownPreview markdown={markdown} />
+                <MarkdownPreview markdown={markdown} emptyLabel={t('markdownToPdf.previewEmpty')} />
               </div>
             </div>
           </div>
@@ -429,7 +436,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
           >
             <div className="space-y-1.5">
               <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                Page size
+                {t('markdownToPdf.pageSizeLabel')}
               </span>
               <div className="flex flex-wrap gap-2">
                 {(['a4', 'letter'] as const).map((sz) => (
@@ -449,7 +456,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
                       color: pageSize === sz ? '#ffffff' : 'var(--color-text)',
                     }}
                   >
-                    {sz === 'a4' ? 'A4' : 'US Letter'}
+                    {sz === 'a4' ? t('markdownToPdf.pageSize.a4') : t('markdownToPdf.pageSize.letter')}
                   </button>
                 ))}
               </div>
@@ -457,7 +464,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
 
             <div className="space-y-1.5">
               <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                Margins
+                {t('markdownToPdf.marginsLabel')}
               </span>
               <div className="flex flex-wrap gap-2">
                 {(['narrow', 'normal', 'wide'] as const).map((preset) => (
@@ -470,14 +477,14 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
                     }}
                     disabled={isProcessing}
                     aria-pressed={marginPreset === preset}
-                    className="inline-flex min-h-[38px] items-center rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)] font-medium capitalize"
+                    className="inline-flex min-h-[38px] items-center rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)] font-medium"
                     style={{
                       backgroundColor: marginPreset === preset ? 'var(--color-accent)' : 'var(--color-bg)',
                       borderColor: marginPreset === preset ? 'var(--color-accent)' : 'var(--color-border)',
                       color: marginPreset === preset ? '#ffffff' : 'var(--color-text)',
                     }}
                   >
-                    {preset}
+                    {t(`markdownToPdf.margin.${preset}`)}
                   </button>
                 ))}
               </div>
@@ -485,7 +492,10 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
 
             <div className="space-y-1">
               <label htmlFor="md-font-size" className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                Body font size: <span className="tabular-nums">{fontSize} pt</span>
+                {t('markdownToPdf.fontSizeLabel')}:{' '}
+                <span className="tabular-nums">
+                  {fontSize} {t('markdownToPdf.unitPt')}
+                </span>
               </label>
               <input
                 id="md-font-size"
@@ -505,7 +515,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
 
             <div className="space-y-1.5">
               <label htmlFor="md-filename" className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                Output filename
+                {t('markdownToPdf.outputFilenameLabel')}
               </label>
               <input
                 id="md-filename"
@@ -516,7 +526,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
                   clearResult();
                 }}
                 disabled={isProcessing}
-                placeholder="markdown-document"
+                placeholder={t('markdownToPdf.outputFilenamePlaceholder')}
                 className="min-h-[38px] w-full rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)]"
                 style={{
                   backgroundColor: 'var(--color-bg)',
@@ -537,7 +547,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
                 disabled={isProcessing}
                 className="h-4 w-4 accent-[var(--color-accent)]"
               />
-              <span>Add page numbers at the bottom</span>
+              <span>{t('markdownToPdf.pageNumbersLabel')}</span>
             </label>
           </div>
         </div>
@@ -554,11 +564,13 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
               fontSize: 'var(--text-sm)',
             }}
           >
-            <span>{isProcessing ? 'Exporting…' : 'Export PDF'}</span>
+            <span>
+              {isProcessing ? t('markdownToPdf.actionExporting') : t('markdownToPdf.actionExport')}
+            </span>
           </button>
           {!hasContent && (
             <span className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
-              Paste Markdown or upload a .md file to export.
+              {t('markdownToPdf.emptyHint')}
             </span>
           )}
         </div>
@@ -580,14 +592,17 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
                     {result.name}
                   </p>
                   <p className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                    {result.pageCount} {result.pageCount === 1 ? 'page' : 'pages'} ·{' '}
-                    {formatFileSize(result.blob.size)}
+                    {result.pageCount}{' '}
+                    {result.pageCount === 1
+                      ? t('markdownToPdf.pageSingular')
+                      : t('markdownToPdf.pagePlural')}{' '}
+                    · {formatFileSize(result.blob.size)}
                   </p>
                 </div>
                 <DownloadButton
                   blob={result.blob}
                   filename={result.name}
-                  label="Download PDF"
+                  label={t('markdownToPdf.downloadPdf')}
                   showSize={true}
                 />
               </div>
@@ -604,10 +619,12 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
                 >
                   <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
                   <span>
-                    {result.replacedUnsupportedChars} unsupported character
-                    {result.replacedUnsupportedChars === 1 ? '' : 's'} (such as emoji or non-Latin
-                    scripts) were replaced with “?” because standard PDF fonts support Latin text
-                    only.
+                    {result.replacedUnsupportedChars === 1
+                      ? t('markdownToPdf.replacedCharsOne')
+                      : t('markdownToPdf.replacedCharsMany').replace(
+                          '{count}',
+                          String(result.replacedUnsupportedChars)
+                        )}
                   </span>
                 </div>
               )}

@@ -1,6 +1,6 @@
+import { useI18n, type TranslationKey } from '../../../i18n';
 import {
   PASSPORT_COPY_COUNTS,
-  PASSPORT_SHEET_SIZES,
   PASSPORT_SIZE_PRESETS,
   type PassportCopyCount,
   type PassportOutputFormat,
@@ -43,12 +43,14 @@ export function PassportSettingsPanel({
   onCutGuidesChange,
   onFormatChange,
 }: PassportSettingsPanelProps) {
+  const { t } = useI18n();
+
   return (
     <div className="space-y-[var(--space-5)]">
       {/* Photo size presets */}
       <fieldset className="space-y-[var(--space-2)]">
         <legend className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-          2. Photo size
+          {t('passportSheet.size.heading')}
         </legend>
         <div className="grid grid-cols-2 gap-[var(--space-2)] sm:grid-cols-3">
           {PASSPORT_SIZE_PRESETS.map((preset) => {
@@ -67,9 +69,11 @@ export function PassportSettingsPanel({
                   outlineColor: 'var(--color-accent)',
                 }}
               >
-                <span className="text-[var(--text-sm)] font-medium tabular-nums">{preset.label}</span>
+                <span className="text-[var(--text-sm)] font-medium tabular-nums">
+                  {t(`passportSheet.preset.${preset.id}Label` as TranslationKey)}
+                </span>
                 <span className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  {preset.hint}
+                  {t(`passportSheet.preset.${preset.id}Hint` as TranslationKey)}
                 </span>
               </button>
             );
@@ -87,9 +91,11 @@ export function PassportSettingsPanel({
               outlineColor: 'var(--color-accent)',
             }}
           >
-            <span className="text-[var(--text-sm)] font-medium">Custom</span>
+            <span className="text-[var(--text-sm)] font-medium">
+              {t('passportSheet.preset.customLabel')}
+            </span>
             <span className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-              Any size in mm
+              {t('passportSheet.preset.customHint')}
             </span>
           </button>
         </div>
@@ -98,7 +104,7 @@ export function PassportSettingsPanel({
           <div className="mt-[var(--space-2)] grid grid-cols-2 gap-[var(--space-3)] sm:max-w-xs">
             <label className="space-y-1">
               <span className="block text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-text-muted)' }}>
-                Width (mm)
+                {t('passportSheet.customWidth')}
               </span>
               <input
                 type="number"
@@ -118,7 +124,7 @@ export function PassportSettingsPanel({
             </label>
             <label className="space-y-1">
               <span className="block text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-text-muted)' }}>
-                Height (mm)
+                {t('passportSheet.customHeight')}
               </span>
               <input
                 type="number"
@@ -144,11 +150,10 @@ export function PassportSettingsPanel({
       <div className="grid gap-[var(--space-4)] sm:grid-cols-2">
         <fieldset className="space-y-[var(--space-2)]">
           <legend className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-            Sheet size
+            {t('passportSheet.sheetSizeHeading')}
           </legend>
           <div className="grid grid-cols-2 gap-[var(--space-2)]">
             {(['4x6in', 'a4'] as const).map((id) => {
-              const info = PASSPORT_SHEET_SIZES[id];
               const active = sheetId === id;
               return (
                 <button
@@ -164,9 +169,11 @@ export function PassportSettingsPanel({
                     outlineColor: 'var(--color-accent)',
                   }}
                 >
-                  <span className="text-[var(--text-sm)] font-medium">{info.label}</span>
+                  <span className="text-[var(--text-sm)] font-medium">
+                    {t(`passportSheet.sheet.${id}Label` as TranslationKey)}
+                  </span>
                   <span className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                    {info.hint}
+                    {t(`passportSheet.sheet.${id}Hint` as TranslationKey)}
                   </span>
                 </button>
               );
@@ -176,7 +183,7 @@ export function PassportSettingsPanel({
 
         <fieldset className="space-y-[var(--space-2)]">
           <legend className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-            Copies on sheet
+            {t('passportSheet.copiesHeading')}
           </legend>
           <div className="grid grid-cols-3 gap-[var(--space-2)]">
             {PASSPORT_COPY_COUNTS.map((count) => {
@@ -216,12 +223,12 @@ export function PassportSettingsPanel({
             onChange={(e) => onCutGuidesChange(e.target.checked)}
             className="h-4 w-4 accent-[var(--color-accent)]"
           />
-          <span>Show cut guides</span>
+          <span>{t('passportSheet.cutGuides')}</span>
         </label>
 
         <div className="flex items-center gap-[var(--space-2)]">
           <span className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-            Format:
+            {t('passportSheet.formatLabel')}
           </span>
           {(['pdf', 'png'] as const).map((fmt) => {
             const active = format === fmt;

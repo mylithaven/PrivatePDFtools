@@ -10,6 +10,7 @@ import {
   Unlock,
 } from 'lucide-react';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
+import { useI18n } from '../../i18n';
 import { getFriendlyErrorMessage } from '../../lib';
 import {
   TEXT_ENVELOPE_PREFIX,
@@ -30,6 +31,7 @@ const TEXTAREA_CLASS =
   'w-full rounded-[var(--radius-md)] border p-[var(--space-3)] font-mono text-[var(--text-xs)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 sm:text-[var(--text-sm)]';
 
 export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanelProps) {
+  const { locale, t } = useI18n();
   const [textMode, setTextMode] = useState<TextCryptoMode>('encrypt');
   const [inputText, setInputText] = useState('');
   const [passphrase, setPassphrase] = useState('');
@@ -131,8 +133,8 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
     setProgress(35);
     setStatusMessage(
       textMode === 'encrypt'
-        ? 'Deriving 256-bit key (PBKDF2 600,000 iterations) & encrypting…'
-        : 'Deriving 256-bit key (PBKDF2 600,000 iterations) & decrypting…'
+        ? t('lockFile.text.derivingEncrypt')
+        : t('lockFile.text.derivingDecrypt')
     );
 
     try {
@@ -141,7 +143,7 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
         setOutputText(encrypted);
         setProgress(100);
         setStatus('success');
-        setStatusMessage('Text encrypted locally with AES-256-GCM. Copy the output below and store your passphrase separately.');
+        setStatusMessage(t('lockFile.text.encryptedSuccess'));
       } else {
         const decrypted = await decryptTextWithPassphrase(currentInput, currentPassphrase);
         setOutputText(decrypted);
@@ -150,12 +152,12 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
         setShowPassphrase(false);
         setProgress(100);
         setStatus('success');
-        setStatusMessage('Text decrypted and authenticated in browser memory.');
+        setStatusMessage(t('lockFile.text.decryptedSuccess'));
       }
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -177,16 +179,17 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
           aria-hidden="true"
         />
         <p className="leading-snug">
-          <strong>If you forget the passphrase, nothing can recover it.</strong>{' '}
-          Encrypted text uses a random salt and IV per encryption, Web Crypto{' '}
-          <strong>AES-256-GCM</strong>, and <strong>PBKDF2-SHA256 (600,000 iterations)</strong>.
-          Nothing is saved or sent anywhere.
+          <strong>{t('lockFile.text.warningStrong')}</strong>{' '}
+          {t('lockFile.text.warningBeforeAlgo')}{' '}
+          <strong>AES-256-GCM</strong>, {t('lockFile.text.warningAnd')}{' '}
+          <strong>{t('lockFile.text.algoIterations')}</strong>.{' '}
+          {t('lockFile.text.warningAfterAlgo')}
         </p>
       </div>
 
       <div
         role="tablist"
-        aria-label="Text encryption action"
+        aria-label={t('lockFile.text.actionAriaLabel')}
         className="grid max-w-xs grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
         style={{
           backgroundColor: 'var(--color-bg)',
@@ -195,8 +198,8 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
       >
         {(
           [
-            { id: 'encrypt', label: 'Encrypt text' },
-            { id: 'decrypt', label: 'Decrypt text' },
+            { id: 'encrypt', label: t('lockFile.text.encrypt') },
+            { id: 'decrypt', label: t('lockFile.text.decrypt') },
           ] as const
         ).map((opt) => {
           const active = textMode === opt.id;
@@ -228,10 +231,14 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
             className="text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            {textMode === 'encrypt' ? 'Text to encrypt' : 'Encrypted text to decrypt'}
+            {textMode === 'encrypt'
+              ? t('lockFile.text.inputEncryptLabel')
+              : t('lockFile.text.inputDecryptLabel')}
           </label>
           <div className="flex items-center gap-3 text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-            <span className="tabular-nums">{inputText.length.toLocaleString('en-US')} chars</span>
+            <span className="tabular-nums">
+              {t('lockFile.text.charCount').replace('{count}', inputText.length.toLocaleString('en-US'))}
+            </span>
             {inputText && (
               <button
                 type="button"
@@ -243,7 +250,7 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
                 className="font-medium underline-offset-2 hover:underline disabled:opacity-50"
                 style={{ color: 'var(--color-accent)' }}
               >
-                Clear
+                {t('lockFile.text.clear')}
               </button>
             )}
           </div>
@@ -260,8 +267,8 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
           }}
           placeholder={
             textMode === 'encrypt'
-              ? 'Paste or type private notes, recovery codes, or sensitive text…'
-              : `Paste encrypted text starting with ${TEXT_ENVELOPE_PREFIX}`
+              ? t('lockFile.text.inputEncryptPlaceholder')
+              : t('lockFile.text.inputDecryptPlaceholder').replace('{prefix}', TEXT_ENVELOPE_PREFIX)
           }
           className={TEXTAREA_CLASS}
           style={{
@@ -280,14 +287,16 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
               color: 'var(--color-text)',
             }}
           >
-            <span>This looks like encrypted text ({TEXT_ENVELOPE_PREFIX}…).</span>
+            <span>
+              {t('lockFile.text.detectedEncrypted').replace('{prefix}', TEXT_ENVELOPE_PREFIX)}
+            </span>
             <button
               type="button"
               onClick={() => handleModeSwitch('decrypt')}
               className="font-semibold underline underline-offset-2"
               style={{ color: 'var(--color-accent)' }}
             >
-              Switch to Decrypt text
+              {t('lockFile.text.switchToDecrypt')}
             </button>
           </div>
         )}
@@ -296,7 +305,7 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
       <div className="space-y-[var(--space-3)]">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-            Passphrase
+            {t('lockFile.text.passphraseHeading')}
           </span>
           {textMode === 'encrypt' && (
             <div className="flex items-center gap-2">
@@ -317,7 +326,11 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
                   ) : (
                     <Copy size={13} aria-hidden="true" />
                   )}
-                  <span>{passphraseCopied ? 'Copied' : 'Copy passphrase'}</span>
+                  <span>
+                    {passphraseCopied
+                      ? t('lockFile.fields.copied')
+                      : t('lockFile.text.copyPassphrase')}
+                  </span>
                 </button>
               )}
               <button
@@ -332,7 +345,7 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
                 }}
               >
                 <KeyRound size={13} aria-hidden="true" />
-                <span>Generate strong</span>
+                <span>{t('lockFile.fields.generateStrong')}</span>
               </button>
             </div>
           )}
@@ -351,7 +364,9 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
               className="block text-[var(--text-xs)] font-medium"
               style={{ color: 'var(--color-text-muted)' }}
             >
-              {textMode === 'encrypt' ? 'Enter passphrase' : 'Passphrase used to encrypt'}
+              {textMode === 'encrypt'
+                ? t('lockFile.text.enterPassphrase')
+                : t('lockFile.text.passphraseUsed')}
             </label>
             <div className="relative flex items-center">
               <input
@@ -367,7 +382,9 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
                   if (status === 'error') clearOutput();
                 }}
                 placeholder={
-                  textMode === 'encrypt' ? 'Enter a strong passphrase' : 'Enter passphrase'
+                  textMode === 'encrypt'
+                    ? t('lockFile.text.enterStrongPassphrase')
+                    : t('lockFile.text.enterPassphrase')
                 }
                 className="min-h-[44px] w-full rounded-[var(--radius-md)] border py-2 pr-11 pl-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                 style={{
@@ -380,7 +397,11 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
               <button
                 type="button"
                 onClick={() => setShowPassphrase((prev) => !prev)}
-                aria-label={showPassphrase ? 'Hide passphrase' : 'Show passphrase'}
+                aria-label={
+                  showPassphrase
+                    ? t('lockFile.text.hidePassphrase')
+                    : t('lockFile.text.showPassphrase')
+                }
                 className="absolute right-1.5 flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
               >
@@ -400,7 +421,7 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
                 className="block text-[var(--text-xs)] font-medium"
                 style={{ color: 'var(--color-text-muted)' }}
               >
-                Confirm passphrase
+                {t('lockFile.text.confirmPassphrase')}
               </label>
               <input
                 id="lock-text-confirm-passphrase"
@@ -413,7 +434,7 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
                   setConfirmPassphrase(e.target.value);
                   if (status === 'error') clearOutput();
                 }}
-                placeholder="Re-enter passphrase"
+                placeholder={t('lockFile.text.reenterPassphrase')}
                 className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                 style={{
                   backgroundColor: 'var(--color-bg)',
@@ -424,7 +445,7 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
               />
               {mismatch && (
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-error)' }}>
-                  Passphrases do not match.
+                  {t('lockFile.text.passphrasesMismatch')}
                 </p>
               )}
             </div>
@@ -452,11 +473,11 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
           <span>
             {isProcessing
               ? textMode === 'encrypt'
-                ? 'Encrypting text…'
-                : 'Decrypting text…'
+                ? t('lockFile.text.encrypting')
+                : t('lockFile.text.decrypting')
               : textMode === 'encrypt'
-                ? 'Encrypt text'
-                : 'Decrypt text'}
+                ? t('lockFile.text.encrypt')
+                : t('lockFile.text.decrypt')}
           </span>
         </button>
       </div>
@@ -479,8 +500,8 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
                   style={{ color: 'var(--color-text)' }}
                 >
                   {textMode === 'encrypt'
-                    ? 'Encrypted output (copyable text)'
-                    : 'Decrypted text'}
+                    ? t('lockFile.text.outputEncryptLabel')
+                    : t('lockFile.text.outputDecryptLabel')}
                 </label>
                 <button
                   type="button"
@@ -497,7 +518,9 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
                   ) : (
                     <Copy size={14} aria-hidden="true" />
                   )}
-                  <span>{outputCopied ? 'Copied' : 'Copy output'}</span>
+                  <span>
+                    {outputCopied ? t('lockFile.fields.copied') : t('lockFile.text.copyOutput')}
+                  </span>
                 </button>
               </div>
               <textarea
@@ -516,7 +539,8 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
               />
               {textMode === 'encrypt' && (
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  Keep this entire text starting with <code>{TEXT_ENVELOPE_PREFIX}</code>. If you forget the passphrase, nothing can recover it.
+                  {t('lockFile.text.keepPrefixBefore')} <code>{TEXT_ENVELOPE_PREFIX}</code>.{' '}
+                  {t('lockFile.text.keepPrefixAfter')}
                 </p>
               )}
             </div>

@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import { getBaseName } from '../../lib/fileNames';
 import {
@@ -22,6 +23,7 @@ export interface PdfToImagesToolProps {
 
 
 export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
+  const { t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
@@ -121,7 +123,7 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing PDF…');
+    setStatusMessage(t('pdfToImages.statusPreparing'));
 
     try {
       const results = await pdfToImages(
@@ -146,7 +148,7 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
         setDownloadName(results[0].name);
         setIsZipOutput(false);
         setProgress(100);
-        setStatusMessage('Ready to download');
+        setStatusMessage(t('pdfToImages.statusReady'));
       } else {
         const zipBlob = await createZipBlob(
           results.map((item) => ({ name: item.name, blob: item.blob })),
@@ -161,7 +163,11 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
         setDownloadName(`${getBaseName(file.name, { extension: '.pdf', fallback: 'document' })}-${extLabel}-${dpi}dpi.zip`);
         setIsZipOutput(true);
         setProgress(100);
-        setStatusMessage(`Converted ${results.length} pages to ${extLabel.toUpperCase()} (ZIP)`);
+        setStatusMessage(
+          t('pdfToImages.statusZip')
+            .replace('{count}', String(results.length))
+            .replace('{format}', extLabel.toUpperCase())
+        );
       }
 
       setStatus('success');
@@ -191,10 +197,10 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
 
   return (
     <ToolLayout
-      title="PDF to Images"
-      description="Convert PDF pages to JPG, PNG, or WebP at your chosen resolution. Pages render one at a time to keep memory usage low."
+      title={t('pdfToImages.title')}
+      description={t('pdfToImages.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -205,8 +211,8 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={file ? t('pdfToImages.dropzone.replace') : t('pdfToImages.dropzone.choose')}
+            hint={t('pdfToImages.dropzone.hint')}
           />
 
           {file && (
@@ -236,7 +242,7 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
                 {!metaLoading && thumbnailUrl && (
                   <img
                     src={thumbnailUrl}
-                    alt={`First page preview of ${file.name}`}
+                    alt={t('pdfToImages.previewAlt').replace('{name}', file.name)}
                     className="h-full w-full object-cover"
                     referrerPolicy="no-referrer"
                   />
@@ -275,7 +281,10 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
                   {pageCount !== null && (
                     <>
                       {' · '}
-                      {pageCount} page{pageCount === 1 ? '' : 's'}
+                      {pageCount}{' '}
+                      {pageCount === 1
+                        ? t('pdfToImages.pageSingular')
+                        : t('pdfToImages.pagePlural')}
                     </>
                   )}
                 </p>
@@ -305,11 +314,11 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
                 className="block font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Image format
+                {t('pdfToImages.imageFormatLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Image format"
+                aria-label={t('pdfToImages.imageFormatLabel')}
                 className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
@@ -349,11 +358,11 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
                 className="block font-medium"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Resolution (DPI)
+                {t('pdfToImages.dpiLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Resolution in DPI"
+                aria-label={t('pdfToImages.dpiAriaLabel')}
                 className="grid grid-cols-4 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
@@ -386,7 +395,7 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
                 className="text-[var(--text-xs)]"
                 style={{ color: 'var(--color-text-muted)' }}
               >
-                72 for web preview, 150 for everyday use, 300 for sharp print quality.
+                {t('pdfToImages.dpiHint')}
               </p>
             </div>
 
@@ -398,7 +407,7 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
                     className="font-medium"
                     style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                   >
-                    {formatLabel} quality
+                    {t('pdfToImages.qualityLabel').replace('{format}', formatLabel)}
                   </label>
                   <span
                     className="tabular-nums font-medium"
@@ -440,7 +449,9 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {isProcessing ? 'Converting…' : `Convert to ${formatLabel}`}
+            {isProcessing
+              ? t('pdfToImages.actionConverting')
+              : t('pdfToImages.actionConvert').replace('{format}', formatLabel)}
           </button>
         ) : undefined
       }
@@ -454,13 +465,20 @@ export function PdfToImagesTool({ onBack }: PdfToImagesToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
-                  {downloadName} · {convertedCount} {formatLabel} image
-                  {convertedCount === 1 ? '' : 's'} · {formatFileSize(downloadBlob.size)}
+                  {downloadName} · {convertedCount} {formatLabel}{' '}
+                  {convertedCount === 1
+                    ? t('pdfToImages.imageSingular')
+                    : t('pdfToImages.imagePlural')}{' '}
+                  · {formatFileSize(downloadBlob.size)}
                 </p>
                 <DownloadButton
                   blob={downloadBlob}
                   filename={downloadName}
-                  label={isZipOutput ? 'Download ZIP' : `Download ${formatLabel}`}
+                  label={
+                    isZipOutput
+                      ? t('pdfToImages.downloadZip')
+                      : t('pdfToImages.downloadFormat').replace('{format}', formatLabel)
+                  }
                 />
               </div>
             )}

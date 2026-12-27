@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { localizePath, useI18n } from '../../i18n';
 import {
   formatFileSize,
   getFriendlyErrorMessage,
@@ -21,6 +22,7 @@ export interface PdfToWordToolProps {
 }
 
 export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
+  const { locale, t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [needsPassword, setNeedsPassword] = useState(false);
   const [passwordError, setPasswordError] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
   ) => {
     setStatus('processing');
     setProgress(4);
-    setStatusMessage('Preparing PDF…');
+    setStatusMessage(t('pdfToWord.statusPreparing'));
     setPasswordError(null);
 
     try {
@@ -65,7 +67,7 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
       setResult(nextResult);
       setStatus('success');
     } catch (err) {
-      const message = getFriendlyErrorMessage(err);
+      const message = getFriendlyErrorMessage(err, locale);
       if (isPasswordRequiredError(err)) {
         setNeedsPassword(true);
         setPasswordError(opts?.password ? message : null);
@@ -89,7 +91,7 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
     if (!file || !result || !result.hasText || isProcessing) return;
     setStatus('processing');
     setProgress(78);
-    setStatusMessage('Updating .docx…');
+    setStatusMessage(t('pdfToWord.statusUpdating'));
     try {
       const rebuilt = await buildDocxFromExtractedText(
         result.extracted,
@@ -109,7 +111,7 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -160,10 +162,10 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
 
   return (
     <ToolLayout
-      title="PDF to Word"
-      description="Extract selectable text from a PDF and save it as a .docx Word file directly in your browser."
+      title={t('pdfToWord.title')}
+      description={t('pdfToWord.description')}
       onBack={onBack}
-      backLabel="Convert"
+      backLabel={t('nav.convert')}
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -185,7 +187,7 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
                 aria-hidden="true"
               />
               <p className="text-[var(--text-sm)] font-medium leading-snug">
-                Text only; layout and images are not preserved.
+                {t('pdfToWord.noticeTextOnly')}
               </p>
             </div>
 
@@ -200,15 +202,15 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
             >
               <AlertTriangle size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p className="leading-snug">
-                Scanned PDFs have no text and cannot be converted here. For scanned or photo-based PDFs, use{' '}
+                {t('pdfToWord.noticeScannedBefore')}{' '}
                 <a
-                  href="/pdf/ocr"
+                  href={localizePath('/pdf/ocr', locale)}
                   className="font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{ outlineColor: 'var(--color-accent)' }}
                 >
-                  Scanned PDF to Text (OCR)
-                </a>
-                .
+                  {t('pdfToWord.noticeScannedLink')}
+                </a>{' '}
+                {t('pdfToWord.noticeScannedAfter')}
               </p>
             </div>
           </div>
@@ -220,8 +222,8 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF (no uploads)"
+            label={file ? t('pdfToWord.dropzone.replace') : t('pdfToWord.dropzone.choose')}
+            hint={t('pdfToWord.dropzone.hint')}
           />
 
           {file && (
@@ -270,7 +272,8 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
                   {result && (
                     <>
                       {' · '}
-                      {result.pageCount} page{result.pageCount === 1 ? '' : 's'}
+                      {result.pageCount}{' '}
+                      {result.pageCount === 1 ? t('pdfToWord.pageSingular') : t('pdfToWord.pagePlural')}
                     </>
                   )}
                 </p>
@@ -282,7 +285,7 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
             <PdfPasswordPrompt
               error={passwordError}
               busy={isProcessing}
-              note="Used only in memory to unlock this file for text extraction."
+              note={t('pdfToWord.passwordNote')}
               onSubmit={(pwd) => void runConversion(file, { password: pwd })}
             />
           )}
@@ -299,10 +302,10 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
                       className="font-medium"
                       style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                     >
-                      Page breaks
+                      {t('pdfToWord.pageBreaksTitle')}
                     </p>
                     <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                      Keep each PDF page on its own Word page.
+                      {t('pdfToWord.pageBreaksHint')}
                     </p>
                   </div>
                   <button
@@ -322,7 +325,7 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
                       outlineColor: 'var(--color-accent)',
                     }}
                   >
-                    {pageBreaks ? 'On' : 'Off'}
+                    {pageBreaks ? t('pdfToWord.toggleOn') : t('pdfToWord.toggleOff')}
                   </button>
                 </div>
 
@@ -332,10 +335,10 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
                       className="font-medium"
                       style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
                     >
-                      Include page labels
+                      {t('pdfToWord.includePageLabelsTitle')}
                     </p>
                     <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                      Add &ldquo;Page N&rdquo; before each page’s text.
+                      {t('pdfToWord.includePageLabelsHint')}
                     </p>
                   </div>
                   <button
@@ -355,7 +358,7 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
                       outlineColor: 'var(--color-accent)',
                     }}
                   >
-                    {includePageLabels ? 'On' : 'Off'}
+                    {includePageLabels ? t('pdfToWord.toggleOn') : t('pdfToWord.toggleOff')}
                   </button>
                 </div>
               </div>
@@ -367,7 +370,7 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
                 className="block text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Output filename
+                {t('pdfToWord.outputFilenameLabel')}
               </label>
               <input
                 id="pdf-word-filename"
@@ -376,7 +379,7 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
                 disabled={isProcessing}
                 onChange={(e) => setFilename(e.target.value)}
                 onBlur={() => void rebuildDocx({ outputFilename: filename })}
-                placeholder="document"
+                placeholder={t('pdfToWord.outputFilenamePlaceholder')}
                 className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                 style={{
                   backgroundColor: 'var(--color-bg)',
@@ -405,15 +408,15 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
               >
                 <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <p className="leading-snug">
-                  No selectable text was found in this PDF. Scanned PDFs have no text layer—try{' '}
+                  {t('pdfToWord.noTextBefore')}{' '}
                   <a
-                    href="/pdf/ocr"
+                    href={localizePath('/pdf/ocr', locale)}
                     className="font-medium underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2"
                     style={{ outlineColor: 'var(--color-accent)' }}
                   >
-                    Scanned PDF to Text (OCR)
+                    {t('pdfToWord.noticeScannedLink')}
                   </a>{' '}
-                  instead.
+                  {t('pdfToWord.noTextAfter')}
                 </p>
               </div>
             )}
@@ -432,17 +435,28 @@ export function PdfToWordTool({ onBack }: PdfToWordToolProps) {
                       className="tabular-nums"
                       style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                     >
-                      {result.wordCount.toLocaleString()} word{result.wordCount === 1 ? '' : 's'} ·{' '}
-                      {result.characterCount.toLocaleString()} chars · Text only
+                      {result.wordCount.toLocaleString()}{' '}
+                      {result.wordCount === 1
+                        ? t('pdfToWord.wordSingular')
+                        : t('pdfToWord.wordPlural')}{' '}
+                      ·{' '}
+                      {t('pdfToWord.statsCharsAndMode').replace(
+                        '{chars}',
+                        result.characterCount.toLocaleString()
+                      )}
                     </p>
                   </div>
-                  <DownloadButton blob={result.blob} filename={result.name} label="Download .docx" />
+                  <DownloadButton
+                    blob={result.blob}
+                    filename={result.name}
+                    label={t('pdfToWord.downloadDocx')}
+                  />
                 </div>
 
                 <textarea
                   readOnly
                   value={previewText}
-                  aria-label="Extracted text preview"
+                  aria-label={t('pdfToWord.previewTextareaAria')}
                   rows={10}
                   className="w-full resize-y rounded-[var(--radius-md)] border p-[var(--space-3)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{

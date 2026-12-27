@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Calendar, Plus, Type } from 'lucide-react';
+import { useI18n } from '../../../i18n';
 import { SIGN_INK_HEX, type SignInkColor } from '../../../services/signPdfService';
 import { INK_OPTIONS, formatTodayDate } from './signatureStrokes';
 
@@ -16,6 +17,7 @@ export function TextDatePanel({
   resetCount,
   onAdd,
 }: TextDatePanelProps) {
+  const { t } = useI18n();
   const [textInput, setTextInput] = useState('');
   const [textColor, setTextColor] = useState<SignInkColor>('black');
   const [textFontSize, setTextFontSize] = useState(14);
@@ -41,7 +43,7 @@ export function TextDatePanel({
           className="font-semibold"
           style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
         >
-          Add typed text or date
+          {t('signPdf.textPanelTitle')}
         </h2>
       </div>
 
@@ -56,8 +58,8 @@ export function TextDatePanel({
               handleAddText();
             }
           }}
-          placeholder="Type your name, initials, or note…"
-          aria-label="Text to add to PDF"
+          placeholder={t('signPdf.textPlaceholder')}
+          aria-label={t('signPdf.textInputAria')}
           disabled={disabled}
           className="min-h-[42px] flex-1 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
           style={{
@@ -79,7 +81,7 @@ export function TextDatePanel({
           }}
         >
           <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
-          <span>Add text</span>
+          <span>{t('signPdf.addText')}</span>
         </button>
         <button
           type="button"
@@ -93,23 +95,23 @@ export function TextDatePanel({
           }}
         >
           <Calendar size={15} strokeWidth={1.75} aria-hidden="true" />
-          <span>Add today’s date</span>
+          <span>{t('signPdf.addDate')}</span>
         </button>
       </div>
 
       <div className="flex flex-wrap items-center gap-[var(--space-4)]">
         <div className="flex items-center gap-2">
           <span className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-            Color
+            {t('signPdf.colorLabel')}
           </span>
-          <div className="flex items-center gap-1" role="group" aria-label="Text color">
+          <div className="flex items-center gap-1" role="group" aria-label={t('signPdf.textColorAria')}>
             {INK_OPTIONS.map((opt) => {
               const active = textColor === opt.id;
               return (
                 <button
                   key={opt.id}
                   type="button"
-                  aria-label={`${opt.label} text`}
+                  aria-label={t('signPdf.textColorBtnAria').replace('{color}', t(opt.labelKey))}
                   aria-pressed={active}
                   onClick={() => setTextColor(opt.id)}
                   className="flex h-6 w-6 items-center justify-center rounded-full border-2"
@@ -133,7 +135,7 @@ export function TextDatePanel({
             className="text-[var(--text-xs)]"
             style={{ color: 'var(--color-text-muted)' }}
           >
-            Size
+            {t('signPdf.sizeLabel')}
           </label>
           <input
             id="sign-text-size"

@@ -4,6 +4,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { CropCanvas } from './crop/CropCanvas';
 import { CropPresetButtons } from './crop/CropPresetButtons';
@@ -15,6 +16,7 @@ export interface CropPdfToolProps {
 }
 
 export function CropPdfTool({ onBack }: CropPdfToolProps) {
+  const { t } = useI18n();
   const {
     files,
     file,
@@ -49,10 +51,10 @@ export function CropPdfTool({ onBack }: CropPdfToolProps) {
 
   return (
     <ToolLayout
-      title="Crop PDF"
-      description="Drag a crop box over a page thumbnail to trim margins on all pages or a chosen page range, with live before/after previews."
+      title={t('cropPdf.title')}
+      description={t('cropPdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -73,7 +75,9 @@ export function CropPdfTool({ onBack }: CropPdfToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              Uses PDF <code>CropBox</code> directly in your browser to preserve crisp text and vector quality. Cropping hides content outside the box visually—it does not permanently redact hidden objects.
+              {t('cropPdf.infoBeforeCode')}
+              <code>CropBox</code>
+              {t('cropPdf.infoAfterCode')}
             </p>
           </div>
 
@@ -84,8 +88,8 @@ export function CropPdfTool({ onBack }: CropPdfToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a PDF (no uploads)"
+            label={file ? t('cropPdf.dropzone.replace') : t('cropPdf.dropzone.choose')}
+            hint={t('cropPdf.dropzone.hint')}
           />
 
           {file && (
@@ -134,7 +138,7 @@ export function CropPdfTool({ onBack }: CropPdfToolProps) {
                   {totalPages > 0 && (
                     <>
                       {' · '}
-                      {totalPages} page{totalPages === 1 ? '' : 's'}
+                      {totalPages} {t(totalPages === 1 ? 'cropPdf.pageSingular' : 'cropPdf.pagePlural')}
                     </>
                   )}
                 </p>
@@ -151,7 +155,7 @@ export function CropPdfTool({ onBack }: CropPdfToolProps) {
             <PdfPasswordPrompt
               error={passwordError}
               busy={pageLoading}
-              note="Used only in memory to open and crop this PDF."
+              note={t('cropPdf.passwordNote')}
               onSubmit={(pwd) => void loadPage(file, 1, pwd)}
             />
           )}
@@ -203,7 +207,7 @@ export function CropPdfTool({ onBack }: CropPdfToolProps) {
             outlineColor: 'var(--color-accent)',
           }}
         >
-          {isProcessing ? 'Cropping PDF…' : 'Crop PDF'}
+          {isProcessing ? t('cropPdf.actionCropping') : t('cropPdf.actionCrop')}
         </button>
       }
       result={
@@ -220,11 +224,14 @@ export function CropPdfTool({ onBack }: CropPdfToolProps) {
                   {croppedCount !== null && (
                     <>
                       {' · '}
-                      {croppedCount} page{croppedCount === 1 ? '' : 's'} cropped
+                      {t(croppedCount === 1 ? 'cropPdf.croppedCountOne' : 'cropPdf.croppedCountMany').replace(
+                        '{count}',
+                        String(croppedCount)
+                      )}
                     </>
                   )}
                 </p>
-                <DownloadButton blob={downloadBlob} filename={downloadName} label="Download cropped PDF" />
+                <DownloadButton blob={downloadBlob} filename={downloadName} label={t('cropPdf.downloadPdf')} />
               </div>
             )}
           </div>

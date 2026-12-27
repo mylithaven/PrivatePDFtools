@@ -59,6 +59,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Select specific PDF pages by preview thumbnail and save them as a new PDF or ZIP file directly in your browser.',
     staticDescription:
       'Browse page previews and pick the exact pages you want to keep as one combined PDF or separate files in a ZIP. All rendering and saving runs locally on your device.',
+    hi: {
+      heading: 'PDF से पेज निकालें (Extract Pages)',
+      staticDescription:
+        'पेज प्रीव्यू देखकर मनचाहे पेज चुनें और उन्हें एक नई PDF या अलग-अलग ZIP file में सेव करें। सारा काम सीधे आपके डिवाइस पर होता है, बिना upload के।',
+    },
+    mr: {
+      heading: 'PDF मधून पानं काढा (Extract Pages)',
+      staticDescription:
+        'पानांचा प्रिव्ह्यू पाहून हवी ती पानं निवडा आणि एक नवीन PDF किंवा वेगळ्या ZIP file मध्ये सेव्ह करा. सगळं काम थेट तुमच्या डिवाइसवर होतं, अपलोडशिवाय.',
+    },
   },
   {
     path: '/pdf/rotate',
@@ -118,6 +128,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Drag and move PDF pages into the exact order you want directly in your browser. Free and fast. Your file stays on your device.',
     staticDescription:
       'Drag page previews or use arrow buttons to move PDF pages into the exact sequence you want. Changes stay on your device from start to finish.',
+    hi: {
+      heading: 'PDF पेजों का क्रम बदलें',
+      staticDescription:
+        'पेज प्रीव्यू को खींचकर या तीर बटन से PDF पेजों को सही क्रम में लगाएँ। शुरू से आखिर तक सारा काम आपके डिवाइस पर ही रहता है।',
+    },
+    mr: {
+      heading: 'PDF पानांचा क्रम बदला',
+      staticDescription:
+        'पानांचा प्रिव्ह्यू ड्रॅग करून किंवा बाण बटणांनी PDF ची पानं हव्या त्या क्रमाने लावा. सुरुवातीपासून शेवटपर्यंत सगळं काम तुमच्या डिवाइसवरच राहतं.',
+    },
   },
   {
     path: '/pdf/duplicate-pages',
@@ -131,6 +151,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Make extra copies of any page inside your PDF directly in your browser. Click to repeat pages and save with zero uploads.',
     staticDescription:
       'Repeat or insert extra copies of any page inside your PDF document with a click. Everything runs locally in your browser memory.',
+    hi: {
+      heading: 'PDF पेज कॉपी करें (Duplicate)',
+      staticDescription:
+        'एक क्लिक में अपनी PDF के किसी भी पेज की एक या ज़्यादा अतिरिक्त कॉपी जोड़ें। पूरा काम सीधे आपके browser की मेमोरी में होता है।',
+    },
+    mr: {
+      heading: 'PDF पानं कॉपी करा (Duplicate)',
+      staticDescription:
+        'एका क्लिकमध्ये तुमच्या PDF मधील कोणत्याही पानाची एक किंवा जास्त जास्तीच्या कॉपी जोडा. सगळं काम थेट तुमच्या browser मेमरीमध्ये होतं.',
+    },
   },
   {
     path: '/pdf/reverse',
@@ -144,6 +174,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Flip a PDF so the last page comes first in one click. Reverse PDF page order locally in your browser without uploading files.',
     staticDescription:
       'Flip the entire page order of your PDF backwards so the last page becomes page 1. Runs locally in browser memory with no file uploads.',
+    hi: {
+      heading: 'PDF पेजों को उल्टा करें (Reverse)',
+      staticDescription:
+        'अपनी PDF के पूरे पेज क्रम को उल्टा करें ताकि आखिरी पेज नंबर 1 बन जाए। बिना file upload के सीधे browser की मेमोरी में चलता है।',
+    },
+    mr: {
+      heading: 'PDF पानं उलटी करा (Reverse)',
+      staticDescription:
+        'तुमच्या PDF मधील सर्व पानांचा क्रम उलटा करा जेणेकरून शेवटचे पान पान 1 होईल. अपलोडशिवाय थेट browser मेमरीमध्ये चालतं.',
+    },
   },
   {
     path: '/pdf/editor',
@@ -157,6 +197,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Delete, copy, rotate, reverse, and reorder PDF pages together in one place locally in your browser with no file uploads.',
     staticDescription:
       'Combine multiple page edits in a single view: reorder, rotate, copy, delete, or reverse PDF pages visually. Changes are applied locally and never leave your device.',
+    hi: {
+      heading: 'PDF पेज एडिटर (एक ही जगह सब काम)',
+      staticDescription:
+        'एक ही जगह पर PDF के पेज हटाएँ, घुमाएँ, कॉपी करें, क्रम बदलें या उल्टा करें। सारे बदलाव सीधे आपके browser में होते हैं और file कभी डिवाइस से बाहर नहीं जाती।',
+    },
+    mr: {
+      heading: 'PDF पान एडिटर (एकाच ठिकाणी सर्व कामे)',
+      staticDescription:
+        'एकाच ठिकाणी PDF ची पानं काढा, फिरवा, कॉपी करा, क्रम बदला किंवा उलटवा. सगळे बदल थेट तुमच्या browser मध्ये होतात आणि file कधीही डिवाइसच्या बाहेर जात नाही.',
+    },
   },
   {
     path: '/pdf/page-tools',
@@ -170,6 +220,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Insert blank pages at any spot and resize existing PDF pages to standard A4 or Letter paper size locally in your browser.',
     staticDescription:
       'Insert blank pages at the start, end, or around a specific page, and resize existing PDF pages to A4 or Letter dimensions. Runs locally in your browser with no uploads.',
+    hi: {
+      heading: 'खाली पेज जोड़ें और PDF साइज़ बदलें',
+      staticDescription:
+        'PDF के शुरू, आखिर या किसी तय पेज के पहले/बाद में खाली पेज जोड़ें, और मौजूदा पेजों को A4 या Letter साइज़ में बदलें। बिना upload के browser में काम।',
+    },
+    mr: {
+      heading: 'रिकामी पानं जोडा आणि PDF साइज बदला',
+      staticDescription:
+        'PDF च्या सुरुवातीला, शेवटी किंवा ठरावीक पानाआधी/नंतर रिकामी पानं जोडा आणि विद्यमान पानं A4 किंवा Letter साइजमध्ये बदला. अपलोडशिवाय browser मध्ये काम.',
+    },
   },
   {
     path: '/pdf/crop',
@@ -183,6 +243,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Crop PDF margins visually by dragging a touch-friendly box over a page thumbnail. Apply to all pages or a chosen range locally with pdf-lib setCropBox.',
     staticDescription:
       'Trim white borders and page margins by dragging a touch-friendly crop box over a page thumbnail with live before-and-after previews. Applied to all pages or a chosen range locally using pdf-lib setCropBox.',
+    hi: {
+      heading: 'PDF क्रॉप करें (मार्जिन काटें)',
+      staticDescription:
+        'लाइव पहले-और-बाद प्रीव्यू के साथ पेज पर क्रॉप बॉक्स खींचकर सफ़ेद किनारे और मार्जिन काटें। सभी पेज या चुने हुए पेजों पर pdf-lib setCropBox से सीधे browser में लागू करें।',
+    },
+    mr: {
+      heading: 'PDF क्रॉप करा (मार्जिन कापा)',
+      staticDescription:
+        'लाइव्ह आधी-आणि-नंतरच्या प्रिव्ह्यूसह पानावर क्रॉप बॉक्स ड्रॅग करून पांढऱ्या कडा व मार्जिन कापा. सर्व किंवा निवडक पानांवर pdf-lib setCropBox वापरून थेट browser मध्ये लागू करा.',
+    },
   },
   {
     path: '/pdf/images-to-pdf',
@@ -311,6 +381,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Draw black redaction boxes on PDF pages locally. Every page is flattened to an image on export so hidden text and shared resources cannot remain.',
     staticDescription:
       'Draw solid black boxes on PDF pages directly in your browser. On export, every page is re-rendered one at a time as a fresh image with black boxes burned in, so hidden text, shared resources, links, comments, and interactive form fields cannot carry over into the saved file. Text is no longer selectable on any page.',
+    hi: {
+      heading: 'PDF रिडैक्ट करें (निजी जानकारी हमेशा के लिए ढकें)',
+      staticDescription:
+        'सीधे अपने browser में PDF पेजों पर ठोस काले बॉक्स बनाएँ। सेव करते समय हर पेज को एक-एक करके नई image के रूप में बनाया जाता है और काले बॉक्स उसी में जुड़ जाते हैं, इसलिए छुपा text, shared डेटा, लिंक, कमेंट और फॉर्म फ़ील्ड नई file में नहीं आते। किसी भी पेज का text सेलेक्ट नहीं रहता।',
+    },
+    mr: {
+      heading: 'PDF रिडॅक्ट करा (खाजगी माहिती कायमची झाका)',
+      staticDescription:
+        'थेट तुमच्या browser मध्ये PDF पानांवर गडद काळे बॉक्स काढा. सेव्ह करताना प्रत्येक पान एक-एक करून नवीन image म्हणून तयार केले जाते आणि काळे बॉक्स त्यात मिसळले जातात, त्यामुळे लपलेले text, shared डेटा, लिंक, कमेंट आणि फॉर्म फील्ड नवीन file मध्ये येत नाहीत. कोणत्याही पानावरील text निवडता येत नाही.',
+    },
   },
   {
     path: '/pdf/lock',
@@ -370,6 +450,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Copy selectable text out of PDF documents locally in your browser or download it as a plain .txt file with no uploads.',
     staticDescription:
       'Pull embedded selectable text from a PDF page by page to copy to your clipboard or save as a .txt file. Runs completely in your browser with no server processing.',
+    hi: {
+      heading: 'PDF से text निकालें (.txt)',
+      staticDescription:
+        'PDF के अंदर से सेलेक्ट होने वाला text पेज दर पेज निकालें और कॉपी करें या .txt file के रूप में सेव करें। पूरा काम आपके browser में होता है, बिना सर्वर के।',
+    },
+    mr: {
+      heading: 'PDF मधून text काढा (.txt)',
+      staticDescription:
+        'PDF मधील निवडता येणारे text पान-दर-पान काढा आणि कॉपी करा किंवा .txt file म्हणून सेव्ह करा. सगळं काम तुमच्या browser मध्ये होतं, सर्व्हरशिवाय.',
+    },
   },
   {
     path: '/pdf/ocr',
@@ -468,6 +558,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Convert typed text or uploaded .txt files into a clean paginated A4 or Letter PDF locally in your browser with no uploads.',
     staticDescription:
       'Turn pasted plain text or a .txt file into a cleanly formatted A4 or Letter PDF with customisable font size and margins. Generated directly inside your browser.',
+    hi: {
+      heading: 'Text से PDF बनाएँ (.txt)',
+      staticDescription:
+        'पेस्ट किए गए text या .txt file को अपनी पसंद के फ़ॉन्ट साइज़ और मार्जिन के साथ साफ़ A4 या Letter PDF में बदलें। सीधे आपके browser में बनता है।',
+    },
+    mr: {
+      heading: 'Text मधून PDF बनवा (.txt)',
+      staticDescription:
+        'पेस्ट केलेले text किंवा .txt file आवडीच्या फॉन्ट साइज व मार्जिनसह स्वच्छ A4 किंवा Letter PDF मध्ये बदला. थेट तुमच्या browser मध्ये तयार होते.',
+    },
   },
   {
     path: '/pdf/metadata',
@@ -481,6 +581,16 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'Inspect and clear hidden PDF author, title, subject, creator, and date details locally in your browser with no uploads.',
     staticDescription:
       'Check or clear hidden document details stored inside a PDF such as author, title, subject, creator, and creation date. Processing stays completely on your device.',
+    hi: {
+      heading: 'PDF की जानकारी (Metadata) देखें व हटाएँ',
+      staticDescription:
+        'PDF में छुपी Author, Title, Subject, Creator और तारीख जैसी जानकारी देखें या साफ़ करें। पूरा काम आपके डिवाइस पर ही रहता है।',
+    },
+    mr: {
+      heading: 'PDF ची माहिती (Metadata) पहा आणि काढा',
+      staticDescription:
+        'PDF मधील लपलेली Author, Title, Subject, Creator आणि तारीख अशी माहिती पहा किंवा साफ करा. सगळं काम तुमच्या डिवाइसवरच राहते.',
+    },
   },
   {
     path: '/pdf/compare',

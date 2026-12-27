@@ -13,6 +13,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import {
   ToolkitError,
   formatFileSize,
@@ -36,6 +37,7 @@ function buildOutputFilename(originalName: string): string {
 }
 
 export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [pdfPassword, setPdfPassword] = useState<string | undefined>(undefined);
   const [needsPassword, setNeedsPassword] = useState(false);
@@ -71,7 +73,7 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
   const loadBookmarks = async (target: File, password?: string) => {
     clearSaved();
     setReadStatus('processing');
-    setReadMessage('Reading PDF bookmarks…');
+    setReadMessage(t('pdfBookmarks.statusReading'));
     setPasswordError(null);
 
     try {
@@ -92,13 +94,15 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
       setReadStatus('success');
       setReadMessage(
         res.bookmarks.length === 0
-          ? `Opened ${res.pageCount}-page PDF — no existing bookmarks found.`
-          : `Found ${res.bookmarks.length} existing bookmark${res.bookmarks.length === 1 ? '' : 's'} across ${res.pageCount} pages.`
+          ? t('pdfBookmarks.statusReadNone').replace('{pages}', String(res.pageCount))
+          : t(res.bookmarks.length === 1 ? 'pdfBookmarks.statusReadOne' : 'pdfBookmarks.statusReadMany')
+              .replace('{count}', String(res.bookmarks.length))
+              .replace('{pages}', String(res.pageCount))
       );
     } catch (err) {
       if (err instanceof ToolkitError && (err.code === 'ENCRYPTED_PDF' || err.code === 'WRONG_PASSWORD')) {
         setNeedsPassword(true);
-        setPasswordError(err.code === 'WRONG_PASSWORD' ? 'Incorrect password. Please try again.' : null);
+        setPasswordError(err.code === 'WRONG_PASSWORD' ? t('error.wrongPassword') : null);
         setPdfPassword(undefined);
         setReadStatus('idle');
         setReadMessage('');
@@ -107,7 +111,7 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
       setNeedsPassword(false);
       setHasLoadedPdf(false);
       setReadStatus('error');
-      setReadMessage(getFriendlyErrorMessage(err));
+      setReadMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -188,7 +192,7 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
     clearSaved();
     setSaveStatus('processing');
     setSaveProgress(5);
-    setSaveMessage('Preparing PDF…');
+    setSaveMessage(t('pdfBookmarks.statusPreparing'));
 
     try {
       const res = await savePdfWithBookmarks(file, editableBookmarks, {
@@ -202,13 +206,16 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
       setSaveStatus('success');
       setSaveMessage(
         res.bookmarkCount === 0
-          ? 'Saved a new PDF with all bookmarks removed.'
-          : `Saved a new PDF with ${res.bookmarkCount} bookmark${res.bookmarkCount === 1 ? '' : 's'}.`
+          ? t('pdfBookmarks.statusSavedCleared')
+          : t(res.bookmarkCount === 1 ? 'pdfBookmarks.statusSavedOne' : 'pdfBookmarks.statusSavedMany').replace(
+              '{count}',
+              String(res.bookmarkCount)
+            )
       );
     } catch (err) {
       setSaveStatus('error');
       setSaveProgress(0);
-      setSaveMessage(getFriendlyErrorMessage(err));
+      setSaveMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -231,10 +238,10 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
 
   return (
     <ToolLayout
-      title="PDF Bookmarks (Outline)"
-      description="View existing PDF bookmarks, edit the list with Unicode titles (including Hindi and Marathi), and save a copy with a fresh bookmark tree."
+      title={t('pdfBookmarks.title')}
+      description={t('pdfBookmarks.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || hasLoadedPdf ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -249,7 +256,8 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
           >
             <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
             <span>
-              <strong>Honest limits:</strong> Saving replaces the entire bookmark tree (non-page actions like external links in old bookmarks are dropped) and <strong>breaks existing digital signatures</strong>. Password-protected PDFs must be unlocked first (if unlocked in memory here, pages are rebuilt as images; use Unlock PDF first to keep text selectable).
+              <strong>{t('pdfBookmarks.honestLimitsLead')}</strong>
+              {t('pdfBookmarks.honestLimitsBody')}
             </span>
           </div>
 
@@ -260,11 +268,15 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
             multiple={false}
             disabled={isBusy}
             showFileList={false}
-            label={file ? file.name : 'Choose a PDF file'}
+            label={file ? file.name : t('pdfBookmarks.dropzone.choose')}
             hint={
               file
-                ? `${formatFileSize(file.size)}${pageCount ? ` · ${pageCount} page${pageCount === 1 ? '' : 's'}` : ''}`
-                : 'Tap to browse or drag and drop one PDF'
+                ? `${formatFileSize(file.size)}${
+                    pageCount
+                      ? ` · ${pageCount} ${t(pageCount === 1 ? 'pdfBookmarks.pageSingular' : 'pdfBookmarks.pagePlural')}`
+                      : ''
+                  }`
+                : t('pdfBookmarks.dropzone.hint')
             }
           />
 
@@ -273,7 +285,7 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
               fileName={file.name}
               error={passwordError}
               busy={readStatus === 'processing'}
-              note="Enter the password to read bookmarks in memory. To keep selectable text when saving, unlock the PDF first with Unlock PDF."
+              note={t('pdfBookmarks.passwordNote')}
               onSubmit={(pw) => void loadBookmarks(file, pw)}
             />
           )}
@@ -293,7 +305,7 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                  Existing bookmarks ({existingBookmarks.length})
+                  {t('pdfBookmarks.existingHeading').replace('{count}', String(existingBookmarks.length))}
                 </h2>
                 {existingBookmarks.length > 0 && (
                   <button
@@ -307,14 +319,14 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
                       color: 'var(--color-text)',
                     }}
                   >
-                    Import existing as starting point
+                    {t('pdfBookmarks.importExisting')}
                   </button>
                 )}
               </div>
 
               {existingBookmarks.length === 0 ? (
                 <p className="mt-2 text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  This PDF has no existing bookmarks (outline).
+                  {t('pdfBookmarks.noExisting')}
                 </p>
               ) : (
                 <ul className="mt-3 max-h-[200px] space-y-1 overflow-auto text-[var(--text-xs)]">
@@ -330,7 +342,9 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
                     >
                       <span className="truncate">{bm.title}</span>
                       <span className="shrink-0 tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                        p. {bm.pageNumber} · L{bm.level}
+                        {t('pdfBookmarks.pageShort')
+                          .replace('{page}', String(bm.pageNumber))
+                          .replace('{level}', String(bm.level))}
                       </span>
                     </li>
                   ))}
@@ -346,10 +360,10 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h2 className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                    New bookmark tree ({nonEmptyCount})
+                    {t('pdfBookmarks.newTreeHeading').replace('{count}', String(nonEmptyCount))}
                   </h2>
                   <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                    Edit titles (Hindi, Marathi, English supported), target pages (1–{pageCount}), and indent level. Blank titles are skipped.
+                    {t('pdfBookmarks.newTreeHint').replace('{total}', String(pageCount))}
                   </p>
                 </div>
                 <button
@@ -364,13 +378,13 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
                   }}
                 >
                   <Plus size={14} aria-hidden="true" />
-                  <span>Add bookmark</span>
+                  <span>{t('pdfBookmarks.addBookmark')}</span>
                 </button>
               </div>
 
               {editableBookmarks.length === 0 ? (
                 <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  No bookmarks queued. Click &ldquo;Add bookmark&rdquo; to build one, or save now to remove existing bookmarks.
+                  {t('pdfBookmarks.emptyEditable')}
                 </p>
               ) : (
                 <ul className="space-y-2">
@@ -388,8 +402,8 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
                         type="text"
                         value={bm.title}
                         disabled={isBusy}
-                        aria-label={`Bookmark ${index + 1} title`}
-                        placeholder="Bookmark title (e.g. Chapter 1 or अध्याय १)"
+                        aria-label={t('pdfBookmarks.titleAria').replace('{index}', String(index + 1))}
+                        placeholder={t('pdfBookmarks.titlePlaceholder')}
                         onChange={(e) => updateRow(bm.id, { title: e.target.value })}
                         className="min-h-[38px] min-w-[160px] flex-1 rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)]"
                         style={{
@@ -399,14 +413,14 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
                         }}
                       />
                       <label className="flex shrink-0 items-center gap-1 text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                        <span>Page</span>
+                        <span>{t('pdfBookmarks.pageLabel')}</span>
                         <input
                           type="number"
                           min={1}
                           max={pageCount}
                           value={bm.pageNumber}
                           disabled={isBusy}
-                          aria-label={`Bookmark ${index + 1} page number`}
+                          aria-label={t('pdfBookmarks.pageAria').replace('{index}', String(index + 1))}
                           onChange={(e) =>
                             updateRow(bm.id, {
                               pageNumber: Math.max(1, Math.min(pageCount, Number(e.target.value) || 1)),
@@ -424,8 +438,8 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
                         <button
                           type="button"
                           disabled={isBusy || bm.level <= 0}
-                          aria-label="Decrease indent"
-                          title="Outdent"
+                          aria-label={t('pdfBookmarks.outdentAria')}
+                          title={t('pdfBookmarks.outdentTitle')}
                           onClick={() => updateRow(bm.id, { level: bm.level - 1 })}
                           className="inline-flex h-9 w-8 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-35"
                           style={{ borderColor: 'var(--color-border)', color: 'var(--color-text)' }}
@@ -435,8 +449,8 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
                         <button
                           type="button"
                           disabled={isBusy || index === 0 || bm.level > editableBookmarks[index - 1].level}
-                          aria-label="Increase indent"
-                          title="Indent"
+                          aria-label={t('pdfBookmarks.indentAria')}
+                          title={t('pdfBookmarks.indentTitle')}
                           onClick={() => updateRow(bm.id, { level: bm.level + 1 })}
                           className="inline-flex h-9 w-8 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-35"
                           style={{ borderColor: 'var(--color-border)', color: 'var(--color-text)' }}
@@ -446,7 +460,7 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
                         <button
                           type="button"
                           disabled={isBusy || index === 0}
-                          aria-label="Move up"
+                          aria-label={t('pdfBookmarks.moveUpAria')}
                           onClick={() => moveRow(index, -1)}
                           className="inline-flex h-9 w-8 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-35"
                           style={{ borderColor: 'var(--color-border)', color: 'var(--color-text)' }}
@@ -456,7 +470,7 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
                         <button
                           type="button"
                           disabled={isBusy || index === editableBookmarks.length - 1}
-                          aria-label="Move down"
+                          aria-label={t('pdfBookmarks.moveDownAria')}
                           onClick={() => moveRow(index, 1)}
                           className="inline-flex h-9 w-8 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-35"
                           style={{ borderColor: 'var(--color-border)', color: 'var(--color-text)' }}
@@ -466,7 +480,7 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
                         <button
                           type="button"
                           disabled={isBusy}
-                          aria-label="Remove bookmark"
+                          aria-label={t('pdfBookmarks.removeAria')}
                           onClick={() => removeRow(bm.id)}
                           className="inline-flex h-9 w-8 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-35"
                           style={{ borderColor: 'var(--color-border)', color: 'var(--color-error)' }}
@@ -492,10 +506,13 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
             style={{ backgroundColor: 'var(--color-accent)' }}
           >
             {saveStatus === 'processing'
-              ? 'Saving PDF…'
+              ? t('pdfBookmarks.actionSaving')
               : nonEmptyCount === 0
-                ? 'Save PDF (Remove Bookmarks)'
-                : `Save PDF with ${nonEmptyCount} Bookmark${nonEmptyCount === 1 ? '' : 's'}`}
+                ? t('pdfBookmarks.actionSaveRemove')
+                : t(nonEmptyCount === 1 ? 'pdfBookmarks.actionSaveOne' : 'pdfBookmarks.actionSaveMany').replace(
+                    '{count}',
+                    String(nonEmptyCount)
+                  )}
           </button>
         ) : undefined
       }
@@ -506,19 +523,20 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
             {savedResult && file && saveStatus === 'success' && (
               <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-[var(--text-xs)] tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                  {buildOutputFilename(file.name)} · {formatFileSize(savedResult.blob.size)} · {savedResult.pageCount} page{savedResult.pageCount === 1 ? '' : 's'}
+                  {buildOutputFilename(file.name)} · {formatFileSize(savedResult.blob.size)} · {savedResult.pageCount}{' '}
+                  {t(savedResult.pageCount === 1 ? 'pdfBookmarks.pageSingular' : 'pdfBookmarks.pagePlural')}
                 </p>
                 <DownloadButton
                   blob={savedResult.blob}
                   filename={buildOutputFilename(file.name)}
-                  label="Download PDF"
+                  label={t('pdfBookmarks.downloadPdf')}
                 />
               </div>
             )}
           </div>
         ) : undefined
       }
-      privacyNote="Bookmarks are read with pdf.js and written with pdf-lib low-level Outlines objects strictly in your browser memory. Nothing is uploaded or stored."
+      privacyNote={t('pdfBookmarks.privacyNote')}
     />
   );
 }

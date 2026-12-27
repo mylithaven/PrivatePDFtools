@@ -2,6 +2,7 @@ import { CONVERT_TOOL_CONTENT } from './pdfToolContent/convert';
 import { EDIT_SECURE_PDF_TOOL_CONTENT } from './pdfToolContent/editAndSecure';
 import { OPTIMIZE_OCR_PDF_TOOL_CONTENT } from './pdfToolContent/optimizeAndOcr';
 import { ORGANIZE_PDF_TOOL_CONTENT } from './pdfToolContent/organize';
+import { PRIVATE_TOOL_CONTENT } from './pdfToolContent/private';
 import { QR_TOOL_CONTENT } from './pdfToolContent/qr';
 import type { ToolFaqItem, ToolGuideContent } from './pdfToolContent/types';
 import { UTILITIES_PRIVATE_TOOL_CONTENT } from './pdfToolContent/utilitiesAndPrivate';
@@ -15,4 +16,5 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
   ...CONVERT_TOOL_CONTENT,
   ...QR_TOOL_CONTENT,
   ...UTILITIES_PRIVATE_TOOL_CONTENT,
+  ...PRIVATE_TOOL_CONTENT,
 };

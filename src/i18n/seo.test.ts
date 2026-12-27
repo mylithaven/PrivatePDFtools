@@ -2,8 +2,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { IMAGE_TOOL_CONTENT } from '../features/image/imageToolContent';
 import { PDF_TOOL_CONTENT } from '../features/pdf/pdfToolContent';
-import { GUIDE_META_LIST } from '../guides/meta';
-import { SITE_URL, TOOL_ROUTE_META } from '../routeMeta';
+import { SITE_URL, TOOL_ROUTE_META, buildToolBreadcrumbJsonLd } from '../routeMeta';
+import {
+  GUIDE_META_LIST,
+  buildGuideBreadcrumbJsonLd,
+  buildGuidesIndexBreadcrumbJsonLd,
+  getLocalizedGuideMeta,
+} from '../guides/meta';
 import { hiSeo } from './hiSeo';
 import { mrSeo } from './mrSeo';
 import { buildHreflangAlternates, isRouteIndexable } from './seo';
@@ -34,6 +39,68 @@ const BATCH_3_TOOL_PATHS = [
   '/utilities/zip',
 ] as const;
 
+const PHASE_2A_TOOL_PATHS = [
+  '/pdf/redact',
+  '/pdf/editor',
+  '/image/id-card-merger',
+  '/image/passport-photo-sheet',
+  '/image/watermark',
+  '/image/screenshot-splitter',
+  '/qr/qr-reader',
+  '/qr/wifi-qr',
+  '/qr/contact-qr',
+  '/qr/barcode-generator',
+] as const;
+
+const PHASE_2B_TOOL_PATHS = [
+  '/private/password-generator',
+  '/private/sha256',
+  '/private/clean-url',
+  '/private/lock-file',
+  '/private/email-header',
+] as const;
+
+const PHASE_2C_TOOL_PATHS = [
+  '/convert/markdown-to-pdf',
+  '/image/hindi-ocr',
+  '/image/marathi-ocr',
+  '/image/favicon',
+] as const;
+
+const PHASE_3A_TOOL_PATHS = [
+  '/pdf/extract',
+  '/pdf/reorder',
+  '/pdf/duplicate-pages',
+  '/pdf/reverse',
+  '/pdf/page-tools',
+  '/pdf/crop',
+  '/pdf/to-text',
+  '/pdf/text-to-pdf',
+  '/pdf/metadata',
+  '/pdf/compare',
+  '/pdf/bookmarks',
+] as const;
+
+const PHASE_3B_TOOL_PATHS = [
+  '/utilities/diff-checker',
+  '/developer/base64',
+  '/developer/csv-json',
+  '/developer/jwt-decoder',
+  '/developer/uuid-ulid',
+  '/developer/timestamp-converter',
+] as const;
+
+const HUB_AND_GUIDES_PATHS = [
+  '/pdf',
+  '/convert',
+  '/image',
+  '/qr',
+  '/utilities',
+  '/developer',
+  '/private',
+  '/guides',
+] as const;
+
 test('all Hindi and Marathi SEO titles are <= 60 chars and descriptions are <= 155 chars', () => {
   for (const [localeName, entries] of [
     ['hi', hiSeo],
@@ -55,12 +122,12 @@ test('all Hindi and Marathi SEO titles are <= 60 chars and descriptions are <= 1
 });
 
 test('all indexable localized tool routes have complete heading, intro, steps, privacyLines, and FAQs', () => {
-  const staticPaths = new Set(['/', '/about', '/privacy']);
+  const nonToolPaths = new Set<string>(['/', '/about', '/privacy', ...HUB_AND_GUIDES_PATHS]);
   const guideMap = { ...PDF_TOOL_CONTENT, ...IMAGE_TOOL_CONTENT };
   const routeMetaMap = new Map(TOOL_ROUTE_META.map((item) => [item.path, item]));
 
   for (const routePath of Object.keys(hiSeo)) {
-    if (staticPaths.has(routePath) || routePath.startsWith('/guides/')) continue;
+    if (nonToolPaths.has(routePath) || routePath.startsWith('/guides/')) continue;
     assert.ok(mrSeo[routePath]?.title && mrSeo[routePath]?.description, `Missing mrSeo for ${routePath}`);
 
     const meta = routeMetaMap.get(routePath);
@@ -80,8 +147,20 @@ test('all indexable localized tool routes have complete heading, intro, steps, p
   }
 });
 
-test('the translated Batch 2 and Batch 3 tool pages are indexable in hi/mr and emit full hreflang alternates', () => {
-  for (const routePath of [...BATCH_2_TOOL_PATHS, ...BATCH_3_TOOL_PATHS]) {
+test('all 7 hubs, /guides, /image/heic-converter, and Batch 2/3 + Phase 2A/2B/2C/3A/3B tool pages are indexable in hi/mr with full hreflang', () => {
+  for (const routePath of [
+    ...HUB_AND_GUIDES_PATHS,
+    '/image/heic-converter',
+    ...BATCH_2_TOOL_PATHS,
+    ...BATCH_3_TOOL_PATHS,
+    ...PHASE_2A_TOOL_PATHS,
+    ...PHASE_2B_TOOL_PATHS,
+    ...PHASE_2C_TOOL_PATHS,
+    ...PHASE_3A_TOOL_PATHS,
+    ...PHASE_3B_TOOL_PATHS,
+  ]) {
+    assert.ok(hiSeo[routePath]?.title && hiSeo[routePath]?.description, `Missing hiSeo for ${routePath}`);
+    assert.ok(mrSeo[routePath]?.title && mrSeo[routePath]?.description, `Missing mrSeo for ${routePath}`);
     assert.equal(isRouteIndexable(routePath, 'en'), true);
     assert.equal(isRouteIndexable(routePath, 'hi'), true);
     assert.equal(isRouteIndexable(routePath, 'mr'), true);
@@ -94,11 +173,21 @@ test('the translated Batch 2 and Batch 3 tool pages are indexable in hi/mr and e
   }
 });
 
-test('the 3 translated Hindi and Marathi guides are indexable, emit hreflang alternates, and use Devanagari titles', () => {
+test('all 13 translated Hindi and Marathi guides are indexable, emit hreflang alternates, and use Devanagari titles', () => {
   const translatedGuidePaths = [
     '/guides/reduce-photo-size-to-50kb',
     '/guides/reduce-pdf-under-200kb',
     '/guides/join-pdfs-for-job-application',
+    '/guides/compress-pdf-privately',
+    '/guides/is-it-safe-to-use-online-pdf-tools',
+    '/guides/resize-signature-image-exam-forms',
+    '/guides/hindi-ocr-pdf-and-images',
+    '/guides/marathi-ocr-pdf-and-images',
+    '/guides/merge-pdfs-without-uploading',
+    '/guides/remove-photo-location-gps',
+    '/guides/convert-word-to-pdf-offline',
+    '/guides/remove-background-from-photo',
+    '/guides/create-and-scan-qr-codes-privately',
   ] as const;
 
   const devanagariPattern = /[\u0900-\u097F]/;
@@ -123,5 +212,53 @@ test('the 3 translated Hindi and Marathi guides are indexable, emit hreflang alt
       assert.match(localized.seoTitle, devanagariPattern, `${loc} ${routePath} seoTitle must be Devanagari`);
       assert.ok(localized.keywords && localized.keywords.length > 0, `${loc} ${routePath} should retain search keywords`);
     }
+  }
+});
+
+test('tool, guides index, and guide article BreadcrumbList JSON-LD localize root labels and URLs for hi and mr', () => {
+  const mergeTool = TOOL_ROUTE_META.find((tool) => tool.path === '/pdf/merge');
+  assert.ok(mergeTool, 'Missing /pdf/merge route metadata');
+
+  for (const locale of ['en', 'hi', 'mr'] as const) {
+    const toolLd = buildToolBreadcrumbJsonLd(mergeTool, locale) as {
+      itemListElement: Array<{ position: number; name: string; item: string }>;
+    };
+    assert.equal(toolLd.itemListElement.length, 3);
+    assert.equal(toolLd.itemListElement[0].name, locale === 'en' ? 'Home' : 'होम');
+    assert.equal(
+      toolLd.itemListElement[0].item,
+      locale === 'en' ? `${SITE_URL}/` : `${SITE_URL}/${locale}`
+    );
+    assert.equal(toolLd.itemListElement[1].name, locale === 'en' ? 'PDF Tools' : 'PDF टूल्स');
+    assert.equal(
+      toolLd.itemListElement[2].item,
+      locale === 'en' ? `${SITE_URL}/pdf/merge` : `${SITE_URL}/${locale}/pdf/merge`
+    );
+
+    const guidesIndexLd = buildGuidesIndexBreadcrumbJsonLd(SITE_URL, locale) as {
+      itemListElement: Array<{ position: number; name: string; item: string }>;
+    };
+    assert.equal(guidesIndexLd.itemListElement[0].name, locale === 'en' ? 'Home' : 'होम');
+    assert.equal(guidesIndexLd.itemListElement[1].name, locale === 'en' ? 'Guides' : 'गाइड्स');
+    assert.equal(
+      guidesIndexLd.itemListElement[1].item,
+      locale === 'en' ? `${SITE_URL}/guides` : `${SITE_URL}/${locale}/guides`
+    );
+
+    const guide = GUIDE_META_LIST.find((g) => g.path === '/guides/reduce-photo-size-to-50kb');
+    assert.ok(guide, 'Missing /guides/reduce-photo-size-to-50kb meta');
+    const localizedGuide = getLocalizedGuideMeta(guide, locale);
+    const guideLd = buildGuideBreadcrumbJsonLd(SITE_URL, localizedGuide, locale) as {
+      itemListElement: Array<{ position: number; name: string; item: string }>;
+    };
+    assert.equal(guideLd.itemListElement[0].name, locale === 'en' ? 'Home' : 'होम');
+    assert.equal(guideLd.itemListElement[1].name, locale === 'en' ? 'Guides' : 'गाइड्स');
+    assert.equal(guideLd.itemListElement[2].name, localizedGuide.title);
+    assert.equal(
+      guideLd.itemListElement[2].item,
+      locale === 'en'
+        ? `${SITE_URL}/guides/reduce-photo-size-to-50kb`
+        : `${SITE_URL}/${locale}/guides/reduce-photo-size-to-50kb`
+    );
   }
 });

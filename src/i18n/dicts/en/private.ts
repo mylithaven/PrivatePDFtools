@@ -1,0 +1,140 @@
+export const enPrivate = {
+  'private.backLabel': 'Privacy Tools',
+
+  // Password Generator
+  'passwordGen.title': 'Password Generator',
+  'passwordGen.description':
+    'Generate strong random passwords or readable passphrases using crypto.getRandomValues right inside your browser.',
+  'passwordGen.privacyNote':
+    'Passwords are made in browser memory and are never saved, logged, or sent anywhere.',
+  'passwordGen.modeAriaLabel': 'Password generator mode',
+  'passwordGen.mode.password': 'Random password',
+  'passwordGen.mode.passphrase': 'Passphrase',
+  'passwordGen.outputAriaLabel': 'Generated password',
+  'passwordGen.new': 'New',
+  'passwordGen.copy': 'Copy',
+  'passwordGen.copied': 'Copied',
+  'passwordGen.strength.veryStrong': 'Very strong',
+  'passwordGen.strength.strong': 'Strong',
+  'passwordGen.strength.good': 'Good',
+  'passwordGen.strength.weak': 'Weak — increase length',
+  'passwordGen.entropyBits': '~{bits} bits of entropy (crypto.getRandomValues)',
+  'passwordGen.lengthLabel': 'Length',
+  'passwordGen.lengthValue': '{count} characters',
+  'passwordGen.opt.uppercase': 'Uppercase (A–Z)',
+  'passwordGen.opt.lowercase': 'Lowercase (a–z)',
+  'passwordGen.opt.numbers': 'Numbers (0–9)',
+  'passwordGen.opt.symbols': 'Symbols (!@#$…)',
+  'passwordGen.opt.avoidAmbiguous': 'Avoid ambiguous (0 O 1 l I)',
+  'passwordGen.wordCountLabel': 'Number of words',
+  'passwordGen.wordCountValue': '{count} words',
+  'passwordGen.separatorLabel': 'Word separator',
+  'passwordGen.sep.hyphen': 'Hyphen (-)',
+  'passwordGen.sep.space': 'Space',
+  'passwordGen.sep.dot': 'Dot (.)',
+  'passwordGen.sep.underscore': 'Underscore (_)',
+  'passwordGen.sep.none': 'None',
+  'passwordGen.capitalizeWords': 'Capitalize words',
+  'passwordGen.appendNumber': 'Append a 2-digit number',
+  'passwordGen.error.selectCharType': 'Select at least one character type.',
+  'passwordGen.error.cryptoUnavailable':
+    'Secure browser randomness (crypto.getRandomValues) is unavailable.',
+  'passwordGen.error.invalidRange': 'Invalid random range.',
+  'passwordGen.error.fallback': 'Could not generate password.',
+
+  // SHA-256 Hash Generator & Verifier
+  'sha256.title': 'SHA-256 Hash Generator & Verifier',
+  'sha256.description':
+    'Pick a file or paste text to compute its SHA-256 checksum locally with Web Crypto (crypto.subtle.digest), compare two files, or verify against an expected hash.',
+  'sha256.modeAriaLabel': 'Hash input type',
+  'sha256.mode.file': 'File',
+  'sha256.mode.text': 'Text',
+  'sha256.mode.compare': 'Compare two files',
+  'sha256.largeMemoryNote':
+    'Very large files are loaded into device memory at once and may be slow or fail on phones.',
+  'sha256.dropzone.choose': 'Choose a file to hash',
+  'sha256.dropzone.hint': 'Any file type · Hashed locally with crypto.subtle.digest',
+  'sha256.largeFileHeading': 'Large file ({size})',
+  'sha256.largeFileWarning':
+    'This file is over 250 MB. Hashing it loads the entire file into browser memory — it may fail on phones, try a computer.',
+  'sha256.continueAnyway': 'Continue anyway',
+  'sha256.removeFile': 'Remove file',
+  'sha256.textLabel': 'Paste or type text (UTF-8)',
+  'sha256.textBytes': '{count} bytes',
+  'sha256.textPlaceholder': 'Paste text to calculate its SHA-256 hash…',
+  'sha256.outputLabel': 'SHA-256 hash',
+  'sha256.uppercase': 'Uppercase',
+  'sha256.outputAriaLabel': 'Computed SHA-256 hash',
+  'sha256.computing': 'Computing SHA-256…',
+  'sha256.emptyLargeFile': 'Confirm the large-file warning above to start hashing.',
+  'sha256.emptyFile': 'Choose a file above to compute its SHA-256 hash.',
+  'sha256.emptyText': 'Paste or type text above to compute its SHA-256 hash.',
+  'sha256.copy': 'Copy',
+  'sha256.copied': 'Copied',
+  'sha256.verifyLabel': 'Verify against expected hash (optional)',
+  'sha256.verifyPlaceholder': 'Paste expected 64-character SHA-256 hash…',
+  'sha256.match': 'Match',
+  'sha256.noMatch': 'Does not match',
+  'sha256.invalidHex': 'Expected a 64-character hexadecimal SHA-256 hash.',
+  'sha256.trustNote':
+    'A match is meaningful only if the expected hash came from a trusted source.',
+  'sha256.error.webCryptoUnavailable':
+    'Web Crypto (crypto.subtle.digest) is unavailable in this browser.',
+  'sha256.error.fileMemory':
+    'Your device ran out of memory while hashing this file. Try again on a computer or use a smaller file.',
+  'sha256.error.textMemory':
+    'Your device ran out of memory while hashing this text. Try shorter text or a computer.',
+  'sha256.error.fileFailed':
+    'Could not hash this file. It may be too large for your device memory — try a computer.',
+  'sha256.error.textFailed': 'Could not compute the SHA-256 hash for this text.',
+  'sha256.compare.note':
+    'Both files are hashed entirely in your browser memory using Web Crypto. Very large files may be slow or fail on phones.',
+  'sha256.compare.fileA': 'File A',
+  'sha256.compare.fileB': 'File B',
+  'sha256.compare.chooseSlot': 'Choose {label}',
+  'sha256.compare.replaceSlot': 'Replace {label}',
+  'sha256.compare.dropHint': 'Any file type · Hashed locally',
+  'sha256.compare.largeWarning': 'Large file ({size}). Over 250 MB may fail on phones.',
+  'sha256.compare.remove': 'Remove',
+  'sha256.compare.sizeBytes': '{size} ({bytes} bytes)',
+  'sha256.compare.slotHashAria': '{label} SHA-256 hash',
+  'sha256.compare.copySlotAria': 'Copy {label} SHA-256 hash',
+  'sha256.compare.confirmAbove': 'Confirm large-file warning above to hash.',
+  'sha256.compare.identical': 'Identical',
+  'sha256.compare.different': 'Different',
+  'sha256.compare.identicalDetail': 'Exact byte size ({bytes} bytes) and SHA-256 hash match.',
+  'sha256.compare.sizeDifferDetail':
+    'File sizes differ ({bytesA} vs {bytesB} bytes) and SHA-256 hashes differ.',
+  'sha256.compare.hashDifferDetail':
+    'File sizes match ({bytes} bytes), but SHA-256 hashes differ.',
+
+  // Clean URL
+  'cleanUrl.title': 'Clean URL (Remove Tracking)',
+  'cleanUrl.description':
+    'Paste a link to strip tracking parameters like utm_*, fbclid, gclid, msclkid, igshid, mc_cid, and mc_eid as plain text in your browser.',
+  'cleanUrl.textOnlyLead': 'Everything is processed as text only.',
+  'cleanUrl.textOnlyTail': 'This tool never opens, previews, or fetches the link.',
+  'cleanUrl.shortenerNote':
+    'Shortened links (like bit.ly) cannot be unwrapped without a network request, so they are not supported.',
+  'cleanUrl.inputLabel': 'Paste a link',
+  'cleanUrl.inputPlaceholder':
+    'https://example.com/article?utm_source=newsletter&utm_medium=email&fbclid=IwAR…&id=42',
+  'cleanUrl.shortenerWarnAfterHost':
+    'looks like a shortened link. Shortened links (like bit.ly) cannot be unwrapped without a network request, so only visible query parameters on this URL can be removed.',
+  'cleanUrl.cleanedHeading': 'Cleaned link',
+  'cleanUrl.noneRemoved': 'No tracking parameters removed',
+  'cleanUrl.removedOne': 'Removed {count} parameter',
+  'cleanUrl.removedMany': 'Removed {count} parameters',
+  'cleanUrl.outputAriaLabel': 'Cleaned URL',
+  'cleanUrl.copy': 'Copy',
+  'cleanUrl.copied': 'Copied',
+  'cleanUrl.removedHeading': 'Removed ({count})',
+  'cleanUrl.allKept': 'All detected tracking parameters are currently kept.',
+  'cleanUrl.noneFound': 'No known tracking parameters found.',
+  'cleanUrl.keep': 'Keep',
+  'cleanUrl.keptHeading': 'Kept ({count})',
+  'cleanUrl.noneRemain': 'No parameters remain on the cleaned link.',
+  'cleanUrl.error.invalidUrl':
+    'Please paste a valid web link (for example, https://example.com/page?utm_source=news).',
+  'cleanUrl.error.missingDomain': 'Please paste a valid web link with a domain name.',
+} as const;

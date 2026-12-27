@@ -4,6 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n, type TranslationKey } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   convertWordToPdf,
@@ -15,12 +16,13 @@ export interface WordToPdfToolProps {
   onBack: () => void;
 }
 
-const PAGE_SIZES: Array<{ id: WordToPdfPageSize; label: string }> = [
-  { id: 'a4', label: 'A4' },
-  { id: 'letter', label: 'Letter' },
+const PAGE_SIZES: Array<{ id: WordToPdfPageSize; labelKey: TranslationKey }> = [
+  { id: 'a4', labelKey: 'wordToPdf.pageSize.a4' },
+  { id: 'letter', labelKey: 'wordToPdf.pageSize.letter' },
 ];
 
 export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
+  const { locale, t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [pageSize, setPageSize] = useState<WordToPdfPageSize>('a4');
   const [marginPt, setMarginPt] = useState(48);
@@ -70,7 +72,7 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(4);
-    setStatusMessage('Preparing conversion…');
+    setStatusMessage(t('wordToPdf.statusPreparing'));
 
     try {
       const output = await convertWordToPdf(
@@ -96,7 +98,7 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -112,28 +114,38 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
   const summaryParts: string[] = [];
   if (stats) {
     if (stats.headings > 0) {
-      summaryParts.push(`${stats.headings} heading${stats.headings === 1 ? '' : 's'}`);
+      summaryParts.push(
+        `${stats.headings} ${stats.headings === 1 ? t('wordToPdf.headingSingular') : t('wordToPdf.headingPlural')}`
+      );
     }
     if (stats.paragraphs > 0) {
-      summaryParts.push(`${stats.paragraphs} paragraph${stats.paragraphs === 1 ? '' : 's'}`);
+      summaryParts.push(
+        `${stats.paragraphs} ${stats.paragraphs === 1 ? t('wordToPdf.paragraphSingular') : t('wordToPdf.paragraphPlural')}`
+      );
     }
     if (stats.lists > 0) {
-      summaryParts.push(`${stats.lists} list${stats.lists === 1 ? '' : 's'}`);
+      summaryParts.push(
+        `${stats.lists} ${stats.lists === 1 ? t('wordToPdf.listSingular') : t('wordToPdf.listPlural')}`
+      );
     }
     if (stats.tables > 0) {
-      summaryParts.push(`${stats.tables} table${stats.tables === 1 ? '' : 's'}`);
+      summaryParts.push(
+        `${stats.tables} ${stats.tables === 1 ? t('wordToPdf.tableSingular') : t('wordToPdf.tablePlural')}`
+      );
     }
     if (stats.images > 0) {
-      summaryParts.push(`${stats.images} image${stats.images === 1 ? '' : 's'}`);
+      summaryParts.push(
+        `${stats.images} ${stats.images === 1 ? t('wordToPdf.imageSingular') : t('wordToPdf.imagePlural')}`
+      );
     }
   }
 
   return (
     <ToolLayout
-      title="Word to PDF"
-      description="Convert a .docx Word document into a PDF locally in your browser—supporting headings, paragraphs, lists, tables, and images."
+      title={t('wordToPdf.title')}
+      description={t('wordToPdf.description')}
       onBack={onBack}
-      backLabel="Convert"
+      backLabel={t('nav.convert')}
       onReset={file || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -148,7 +160,7 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
           >
             <Info size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
             <p className="text-[var(--text-sm)] font-medium leading-snug">
-              Basic conversion; complex layouts may differ.
+              {t('wordToPdf.noticeBasic')}
             </p>
           </div>
 
@@ -159,8 +171,8 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace .docx file' : 'Select a .docx file'}
-            hint="Tap to browse or drag and drop a Word document (.docx only, no uploads)"
+            label={file ? t('wordToPdf.dropzone.replace') : t('wordToPdf.dropzone.choose')}
+            hint={t('wordToPdf.dropzone.hint')}
           />
 
           {file && (
@@ -213,10 +225,10 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
                   className="font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Body text size
+                  {t('wordToPdf.bodyFontSizeLabel')}
                 </label>
                 <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                  {baseFontSize} pt
+                  {baseFontSize} {t('wordToPdf.unitPt')}
                 </span>
               </div>
               <input
@@ -242,10 +254,10 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
                   className="font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Margins
+                  {t('wordToPdf.marginsLabel')}
                 </label>
                 <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                  {marginPt} pt
+                  {marginPt} {t('wordToPdf.unitPt')}
                 </span>
               </div>
               <input
@@ -271,11 +283,11 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
                 className="block text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Page size
+                {t('wordToPdf.pageSizeLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Page size"
+                aria-label={t('wordToPdf.pageSizeLabel')}
                 className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
@@ -299,7 +311,7 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
                         outlineColor: 'var(--color-accent)',
                       }}
                     >
-                      {option.label}
+                      {t(option.labelKey)}
                     </button>
                   );
                 })}
@@ -312,7 +324,7 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
                 className="block text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Output filename
+                {t('wordToPdf.outputFilenameLabel')}
               </label>
               <input
                 id="word-pdf-filename"
@@ -323,7 +335,7 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
                   setFilename(e.target.value);
                   clearResult();
                 }}
-                placeholder="document"
+                placeholder={t('wordToPdf.outputFilenamePlaceholder')}
                 className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                 style={{
                   backgroundColor: 'var(--color-bg)',
@@ -336,7 +348,7 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
           </div>
 
           <p className="text-[var(--text-xs)] leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>
-            Uses standard Helvetica fonts locally in your browser. Non-Latin scripts or emojis may appear as &ldquo;?&rdquo;.
+            {t('wordToPdf.fontHint')}
           </p>
         </div>
       }
@@ -353,7 +365,7 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
             outlineColor: 'var(--color-accent)',
           }}
         >
-          {isProcessing ? 'Converting to PDF…' : 'Convert to PDF'}
+          {isProcessing ? t('wordToPdf.actionConverting') : t('wordToPdf.actionConvert')}
         </button>
       }
       result={
@@ -371,8 +383,12 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
               >
                 <AlertTriangle size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <p className="leading-snug">
-                  {stats.replacedCharacters} character
-                  {stats.replacedCharacters === 1 ? ' was' : 's were'} not supported by the built-in Helvetica font and replaced with &ldquo;?&rdquo;.
+                  {stats.replacedCharacters === 1
+                    ? t('wordToPdf.replacedCharsOne')
+                    : t('wordToPdf.replacedCharsMany').replace(
+                        '{count}',
+                        String(stats.replacedCharacters)
+                      )}
                 </p>
               </div>
             )}
@@ -386,7 +402,7 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
                 }}
               >
                 <p className="font-medium" style={{ color: 'var(--color-text)' }}>
-                  Conversion notes
+                  {t('wordToPdf.conversionNotesTitle')}
                 </p>
                 <ul className="mt-1 list-disc space-y-0.5 pl-4">
                   {warnings.map((w, idx) => (
@@ -406,7 +422,8 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
                     {pageCount !== null && (
                       <>
                         {' · '}
-                        {pageCount} page{pageCount === 1 ? '' : 's'}
+                        {pageCount}{' '}
+                        {pageCount === 1 ? t('wordToPdf.pageSingular') : t('wordToPdf.pagePlural')}
                       </>
                     )}
                   </p>
@@ -415,11 +432,15 @@ export function WordToPdfTool({ onBack }: WordToPdfToolProps) {
                       className="tabular-nums"
                       style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                     >
-                      Converted: {summaryParts.join(', ')}
+                      {t('wordToPdf.convertedPrefix').replace('{parts}', summaryParts.join(', '))}
                     </p>
                   )}
                 </div>
-                <DownloadButton blob={downloadBlob} filename={downloadName} label="Download PDF" />
+                <DownloadButton
+                  blob={downloadBlob}
+                  filename={downloadName}
+                  label={t('wordToPdf.downloadPdf')}
+                />
               </div>
             )}
           </div>

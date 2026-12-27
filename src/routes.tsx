@@ -18,6 +18,7 @@ import {
   buildGuideBreadcrumbJsonLd,
   buildGuidesIndexBreadcrumbJsonLd,
   findGuideMetaByPath,
+  getLocalizedGuideMeta,
 } from './guides/meta';
 import {
   OG_LOCALES,
@@ -250,12 +251,17 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
       ogLocale,
       noindex: !indexable,
       alternates,
-      jsonLd: [buildToolWebAppJsonLd(matchedTool), buildToolBreadcrumbJsonLd(matchedTool)],
+      jsonLd: [buildToolWebAppJsonLd(matchedTool), buildToolBreadcrumbJsonLd(matchedTool, locale)],
     };
   }
 
   const matchedGuide = findGuideMetaByPath(basePath);
   if (matchedGuide) {
+    const localizedGuide = getLocalizedGuideMeta(matchedGuide, locale);
+    const localizedGuideObj = {
+      ...localizedGuide,
+      path: localizePath(matchedGuide.path, locale) as `/guides/${string}`,
+    };
     const { title, description } = resolveLocalizedSeo(
       basePath,
       locale,
@@ -270,8 +276,8 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
       noindex: !indexable,
       alternates,
       jsonLd: [
-        buildGuideArticleJsonLd(SITE_URL, matchedGuide),
-        buildGuideBreadcrumbJsonLd(SITE_URL, matchedGuide),
+        buildGuideArticleJsonLd(SITE_URL, localizedGuideObj),
+        buildGuideBreadcrumbJsonLd(SITE_URL, localizedGuideObj, locale),
       ],
     };
   }
@@ -297,7 +303,7 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
           : isHubPath(staticPage.path)
             ? buildHubJsonLd(SITE_URL, staticPage.path, locale)
             : staticPage.path === GUIDES_INDEX_PATH
-              ? buildGuidesIndexBreadcrumbJsonLd(SITE_URL)
+              ? buildGuidesIndexBreadcrumbJsonLd(SITE_URL, locale)
               : undefined,
     };
   }

@@ -1,0 +1,150 @@
+export const enCommon = {
+  // Brand
+  'brand.name': 'Private Toolkit',
+
+  // Navigation bar
+  'nav.ariaLabel': 'Primary',
+  'nav.mobileAriaLabel': 'Primary mobile',
+  'nav.home': 'Home',
+  'nav.pdf': 'PDF Tools',
+  'nav.convert': 'Convert',
+  'nav.image': 'Image Tools',
+  'nav.qr': 'QR Tools',
+  'nav.private': 'Privacy Tools',
+  'nav.more': 'More Tools',
+  'nav.privacy': 'Privacy',
+  'nav.about': 'About',
+  'nav.search': 'Search tools',
+  'nav.openMenu': 'Open navigation menu',
+  'nav.closeMenu': 'Close navigation menu',
+  'nav.language': 'Language',
+
+  // Brand splash screen
+  'splash.tagline': 'Your files. Your device. Your privacy.',
+
+  // Footer
+  'footer.ariaLabel': 'Footer',
+  'footer.pdf': 'PDF Tools',
+  'footer.convert': 'Convert',
+  'footer.image': 'Image Tools',
+  'footer.qr': 'QR Tools',
+  'footer.more': 'More Tools',
+  'footer.developer': 'Developer Tools',
+  'footer.guides': 'Guides',
+  'footer.privacy': 'Privacy',
+  'footer.about': 'About',
+
+  // DownloadButton
+  'downloadButton.label': 'Download',
+
+  // ToolLayout
+  'toolLayout.defaultPrivacyNote':
+    'Processed locally in your browser. Your files never leave this device.',
+  'toolLayout.reset': 'Reset',
+  'toolLayout.back': 'Back',
+
+  // FileDropzone
+  'dropzone.chooseFiles': 'Choose files',
+  'dropzone.unsupportedPrefix': 'Unsupported file type: ',
+  'dropzone.unsupportedMoreBefore': ' and ',
+  'dropzone.unsupportedMoreAfter': ' more',
+  'dropzone.unsupportedSuffix': '.',
+  'dropzone.hintMultiple': 'Tap to browse or drag and drop files',
+  'dropzone.hintSingle': 'Tap to browse or drag and drop a file',
+  'dropzone.continueAnyway': 'Continue anyway',
+  'dropzone.cancel': 'Cancel',
+  'dropzone.removePrefix': 'Remove ',
+
+  // PdfPasswordPrompt
+  'passwordPrompt.defaultNote':
+    'The password is used only in memory to unlock this file and is never stored or logged.',
+  'passwordPrompt.labelWithFilePrefix': 'Password required for ',
+  'passwordPrompt.labelDefault': 'This PDF is password-protected',
+  'passwordPrompt.placeholder': 'Enter PDF password',
+  'passwordPrompt.hidePassword': 'Hide password',
+  'passwordPrompt.showPassword': 'Show password',
+  'passwordPrompt.unlocking': 'Unlocking…',
+  'passwordPrompt.unlock': 'Unlock',
+
+  // PWAInstallButton
+  'pwa.install': 'Install',
+  'pwa.iosTitle': 'Add to Home Screen',
+  'pwa.close': 'Close',
+  'pwa.iosStep1Before': 'Tap the',
+  'pwa.iosStep1Bold': 'Share',
+  'pwa.iosStep1After': 'button in Safari.',
+  'pwa.iosStep2Before': 'Scroll down and tap',
+  'pwa.iosStep2Bold': 'Add to Home Screen',
+  'pwa.iosStep2After': '.',
+
+  // OfflineIndicator
+  'offline.status': 'Offline — no internet connection',
+
+  // NotFoundPage
+  'notFound.code': '404',
+  'notFound.title': 'Page not found',
+  'notFound.bodyBeforeCode': 'No tool or page exists at',
+  'notFound.bodyAfterCode': '.',
+  'notFound.backHome': 'Back to home',
+
+  // RelatedTools
+  'relatedTools.heading': 'Related tools',
+
+  // ProcessingStatus
+  'processing.processing': 'Processing…',
+  'processing.done': 'Done',
+  'processing.error': 'Something went wrong',
+
+  // RouteFallback
+  'routeFallback.loading': 'Loading tool…',
+
+  // ErrorBoundary
+  'errorBoundary.title': 'Something went wrong loading this tool',
+  'errorBoundary.body':
+    'A cached file may be out of date. Reload to clear cached app data and try again.',
+  'errorBoundary.reloading': 'Reloading…',
+  'errorBoundary.reload': 'Reload',
+
+  // OcrOfflineCard
+  'ocrOffline.lang.eng': 'English',
+  'ocrOffline.lang.hin': 'Hindi',
+  'ocrOffline.lang.mar': 'Marathi',
+  'ocrOffline.preparing': 'Preparing OCR files…',
+  'ocrOffline.readyBadge': 'Ready offline',
+  'ocrOffline.caching': 'Caching…',
+  'ocrOffline.makeOffline': 'Make OCR available offline',
+  'ocrOffline.cachingFile': 'Caching {filename} ({index}/{total})…',
+  'ocrOffline.cachedFile': 'Cached {filename} ({index}/{total})',
+  'ocrOffline.readyDesc':
+    'OCR worker, WASM cores, and {lang} language data ({size}) are cached on this device. Connect to the internet the first time you use this tool. Your files are not uploaded.',
+  'ocrOffline.notReadyDesc':
+    'Connect to the internet the first time you use this tool. Your files are not uploaded. Cache the local {lang} OCR files ({size}) in browser storage for use without a connection.',
+
+  // Search
+  'search.barPlaceholder':
+    'Search tools in plain words (e.g. "rotate pdf", "make smaller", "jpg to pdf")…',
+  'search.barAriaLabel': 'Search tools',
+  'search.clear': 'Clear search',
+  'search.dialogAriaLabel': 'Search site',
+  'search.dialogInputLabel': 'Search all tools, guides, and pages',
+  'search.dialogPlaceholder':
+    'Search tools, guides, or tasks (e.g. 50 KB, rotate, privacy)…',
+  'search.close': 'Close search',
+  'search.tryLabel': 'Try:',
+  'search.noMatch': 'No exact match for “{query}”',
+  'search.popularFallbackHint': 'Here are 6 popular tools you can open instead:',
+
+  // Friendly errors
+  'error.invalidFile':
+    'This file could not be read. Please choose a valid file and try again.',
+  'error.corruptedPdf':
+    'This PDF appears to be damaged or unreadable. Try another copy of the file.',
+  'error.encryptedPdf':
+    'This PDF is password-protected. Enter the password to unlock it.',
+  'error.wrongPassword': 'Incorrect password. Please try again.',
+  'error.fileTooLarge':
+    'This file is too large to process safely in your browser. Try a smaller file.',
+  'error.unsupportedFormat': 'This file format is not supported by this tool.',
+  'error.unknown':
+    'Something went wrong while processing your file. Please try again.',
+} as const;

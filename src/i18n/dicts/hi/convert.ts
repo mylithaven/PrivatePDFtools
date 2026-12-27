@@ -1,0 +1,128 @@
+import type { TranslationKey } from '../../en';
+
+export const hiConvert: Partial<Record<TranslationKey, string>> = {
+  // PDF to Word (/convert/pdf-to-word)
+  'pdfToWord.title': 'PDF से Word (.docx)',
+  'pdfToWord.description':
+    'PDF से चुना जाने वाला text निकालें और सीधे अपने ब्राउज़र में .docx Word फ़ाइल के रूप में सेव करें।',
+  'pdfToWord.noticeTextOnly': 'केवल text निकलता है; लेआउट और फ़ोटो सुरक्षित नहीं रहते।',
+  'pdfToWord.noticeScannedBefore':
+    'स्कैन की हुई PDF में text नहीं होता और वे यहाँ कन्वर्ट नहीं होंगी। स्कैन या फ़ोटो वाली PDF के लिए',
+  'pdfToWord.noticeScannedLink': 'स्कैन PDF से Text (OCR)',
+  'pdfToWord.noticeScannedAfter': 'इस्तेमाल करें।',
+  'pdfToWord.dropzone.choose': 'PDF फ़ाइल चुनें',
+  'pdfToWord.dropzone.replace': 'दूसरी PDF फ़ाइल चुनें',
+  'pdfToWord.dropzone.hint': 'एक PDF चुनने के लिए टैप करें या खींचकर छोड़ें (कोई अपलोड नहीं)',
+  'pdfToWord.pageSingular': 'पेज',
+  'pdfToWord.pagePlural': 'पेज',
+  'pdfToWord.passwordNote':
+    'text निकालने के लिए यह फ़ाइल सिर्फ़ आपके ब्राउज़र की मेमोरी में खोली जाती है।',
+  'pdfToWord.statusPreparing': 'PDF तैयार हो रही है…',
+  'pdfToWord.statusUpdating': '.docx अपडेट हो रहा है…',
+  'pdfToWord.pageBreaksTitle': 'पेज ब्रेक',
+  'pdfToWord.pageBreaksHint': 'हर PDF पेज को Word में अलग पेज पर रखें।',
+  'pdfToWord.includePageLabelsTitle': 'पेज नंबर लेबल जोड़ें',
+  'pdfToWord.includePageLabelsHint': 'हर पेज के text से पहले “Page N” जोड़ें।',
+  'pdfToWord.toggleOn': 'चालू',
+  'pdfToWord.toggleOff': 'बंद',
+  'pdfToWord.outputFilenameLabel': 'नई फ़ाइल का नाम',
+  'pdfToWord.outputFilenamePlaceholder': 'document',
+  'pdfToWord.previewPageLabel': 'पेज {page}',
+  'pdfToWord.noTextBefore':
+    'इस PDF में कोई चुना जाने वाला text नहीं मिला। स्कैन की हुई PDF में text लेयर नहीं होती — इसके बजाय',
+  'pdfToWord.noTextAfter': 'आज़माएँ।',
+  'pdfToWord.wordSingular': 'शब्द',
+  'pdfToWord.wordPlural': 'शब्द',
+  'pdfToWord.statsCharsAndMode': '{chars} अक्षर · केवल text',
+  'pdfToWord.downloadDocx': '.docx डाउनलोड करें',
+  'pdfToWord.previewTextareaAria': 'निकाले गए text का प्रीव्यू',
+
+  // Word to PDF (/convert/word-to-pdf)
+  'wordToPdf.title': 'Word से PDF (.docx)',
+  'wordToPdf.description':
+    'अपने ब्राउज़र में .docx Word डॉक्यूमेंट को PDF में बदलें — हेडिंग, पैराग्राफ, लिस्ट, टेबल और फ़ोटो सपोर्ट के साथ।',
+  'wordToPdf.noticeBasic': 'बेसिक कन्वर्ज़न; जटिल लेआउट थोड़ा बदल सकता है।',
+  'wordToPdf.dropzone.choose': '.docx फ़ाइल चुनें',
+  'wordToPdf.dropzone.replace': 'दूसरी .docx फ़ाइल चुनें',
+  'wordToPdf.dropzone.hint': 'Word डॉक्यूमेंट चुनने के लिए टैप करें या खींचकर छोड़ें (सिर्फ़ .docx, कोई अपलोड नहीं)',
+  'wordToPdf.bodyFontSizeLabel': 'मुख्य text का साइज़',
+  'wordToPdf.marginsLabel': 'मार्जिन',
+  'wordToPdf.unitPt': 'pt',
+  'wordToPdf.pageSizeLabel': 'पेज का साइज़',
+  'wordToPdf.pageSize.a4': 'A4',
+  'wordToPdf.pageSize.letter': 'Letter',
+  'wordToPdf.outputFilenameLabel': 'नई फ़ाइल का नाम',
+  'wordToPdf.outputFilenamePlaceholder': 'document',
+  'wordToPdf.fontHint':
+    'आपके ब्राउज़र में मानक Helvetica फ़ॉन्ट इस्तेमाल होते हैं। गैर-लैटिन लिपि या इमोजी “?” के रूप में दिख सकते हैं।',
+  'wordToPdf.statusPreparing': 'कन्वर्ज़न तैयार हो रहा है…',
+  'wordToPdf.actionConverting': 'PDF बन रही है…',
+  'wordToPdf.actionConvert': 'PDF बनाएँ',
+  'wordToPdf.replacedCharsOne':
+    '1 अक्षर बिल्ट-इन Helvetica फ़ॉन्ट में सपोर्ट नहीं था, इसलिए उसकी जगह “?” रखा गया।',
+  'wordToPdf.replacedCharsMany':
+    '{count} अक्षर बिल्ट-इन Helvetica फ़ॉन्ट में सपोर्ट नहीं थे, इसलिए उनकी जगह “?” रखा गया।',
+  'wordToPdf.conversionNotesTitle': 'कन्वर्ज़न नोट्स',
+  'wordToPdf.pageSingular': 'पेज',
+  'wordToPdf.pagePlural': 'पेज',
+  'wordToPdf.headingSingular': 'हेडिंग',
+  'wordToPdf.headingPlural': 'हेडिंग',
+  'wordToPdf.paragraphSingular': 'पैराग्राफ',
+  'wordToPdf.paragraphPlural': 'पैराग्राफ',
+  'wordToPdf.listSingular': 'लिस्ट',
+  'wordToPdf.listPlural': 'लिस्ट',
+  'wordToPdf.tableSingular': 'टेबल',
+  'wordToPdf.tablePlural': 'टेबल',
+  'wordToPdf.imageSingular': 'फ़ोटो',
+  'wordToPdf.imagePlural': 'फ़ोटो',
+  'wordToPdf.convertedPrefix': 'कन्वर्ट हुआ: {parts}',
+  'wordToPdf.downloadPdf': 'PDF डाउनलोड करें',
+
+  // Markdown to PDF (/convert/markdown-to-pdf)
+  'markdownToPdf.title': 'Markdown से PDF (.md)',
+  'markdownToPdf.description':
+    'Markdown पेस्ट करें या .md file चुनें, लाइव प्रीव्यू देखें और pdf-lib से सीधे अपने browser में PDF डाउनलोड करें।',
+  'markdownToPdf.noticeTitle': 'बेसिक लेआउट।',
+  'markdownToPdf.noticeBody':
+    'हेडिंग, बोल्ड/इटैलिक, लिस्ट, कोड ब्लॉक, कोट (blockquote), सीधी लाइन और क्लिक होने वाले लिंक सपोर्ट होते हैं। टेबल या कच्चे HTML जैसे जटिल हिस्से नहीं बनते।',
+  'markdownToPdf.dropzone.label': '.md file चुनें (वैकल्पिक)',
+  'markdownToPdf.dropzone.hint':
+    'या नीचे दिए गए एडिटर में सीधे अपना Markdown पेस्ट या टाइप करें।',
+  'markdownToPdf.tabWrite': 'लिखें',
+  'markdownToPdf.tabPreview': 'प्रीव्यू',
+  'markdownToPdf.editorTitle': 'Markdown एडिटर और लाइव प्रीव्यू',
+  'markdownToPdf.loadSample': 'सैंपल लोड करें',
+  'markdownToPdf.inputLabel': 'Markdown इनपुट',
+  'markdownToPdf.inputPlaceholder':
+    '# हेडिंग\n\nयहाँ **बोल्ड**, *इटैलिक*, [लिंक](https://example.com), लिस्ट या `कोड` लिखें...',
+  'markdownToPdf.previewAria': 'लाइव Markdown प्रीव्यू',
+  'markdownToPdf.previewEmpty':
+    'अभी प्रीव्यू के लिए कुछ नहीं है। Markdown पेस्ट करें या .md file चुनें।',
+  'markdownToPdf.pageSizeLabel': 'पेज का साइज़',
+  'markdownToPdf.pageSize.a4': 'A4',
+  'markdownToPdf.pageSize.letter': 'US Letter',
+  'markdownToPdf.marginsLabel': 'मार्जिन',
+  'markdownToPdf.margin.narrow': 'कम (Narrow)',
+  'markdownToPdf.margin.normal': 'सामान्य (Normal)',
+  'markdownToPdf.margin.wide': 'चौड़ा (Wide)',
+  'markdownToPdf.fontSizeLabel': 'मुख्य text का साइज़',
+  'markdownToPdf.unitPt': 'pt',
+  'markdownToPdf.outputFilenameLabel': 'नई file का नाम',
+  'markdownToPdf.outputFilenamePlaceholder': 'markdown-document',
+  'markdownToPdf.pageNumbersLabel': 'नीचे पेज नंबर जोड़ें',
+  'markdownToPdf.actionExporting': 'PDF बन रही है…',
+  'markdownToPdf.actionExport': 'PDF एक्सपोर्ट करें',
+  'markdownToPdf.emptyHint': 'PDF बनाने के लिए Markdown पेस्ट करें या .md file चुनें।',
+  'markdownToPdf.statusBuilding': 'pdf-lib से PDF बन रही है…',
+  'markdownToPdf.statusCreatedOne': '{name} तैयार है ({count} पेज)',
+  'markdownToPdf.statusCreatedMany': '{name} तैयार है ({count} पेज)',
+  'markdownToPdf.pageSingular': 'पेज',
+  'markdownToPdf.pagePlural': 'पेज',
+  'markdownToPdf.downloadPdf': 'PDF डाउनलोड करें',
+  'markdownToPdf.replacedCharsOne':
+    '1 असपोर्टेड अक्षर (जैसे इमोजी या गैर-लैटिन लिपि) को “?” से बदला गया क्योंकि मानक PDF फ़ॉन्ट केवल लैटिन text सपोर्ट करते हैं।',
+  'markdownToPdf.replacedCharsMany':
+    '{count} असपोर्टेड अक्षर (जैसे इमोजी या गैर-लैटिन लिपि) को “?” से बदला गया क्योंकि मानक PDF फ़ॉन्ट केवल लैटिन text सपोर्ट करते हैं।',
+  'markdownToPdf.errorEmpty': 'कृपया पहले कोई Markdown लिखें या file चुनें।',
+  'markdownToPdf.errorNoContent': 'पढ़ने लायक कोई Markdown text नहीं मिला।',
+};

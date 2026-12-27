@@ -4,6 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import { textToPdf, type TextToPdfPageSize } from '../../services/pdfService';
 
@@ -17,6 +18,7 @@ const PAGE_SIZES: Array<{ id: TextToPdfPageSize; label: string }> = [
 ];
 
 export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [text, setText] = useState('');
   const [fileError, setFileError] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
         setText(content);
       })
       .catch(() => {
-        setFileError('Could not read this text file.');
+        setFileError(t('textToPdf.fileReadError'));
       });
   };
 
@@ -78,7 +80,7 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(4);
-    setStatusMessage('Preparing document…');
+    setStatusMessage(t('textToPdf.statusPreparing'));
 
     try {
       const output = await textToPdf(
@@ -103,7 +105,7 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -123,10 +125,10 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
 
   return (
     <ToolLayout
-      title="Text to PDF"
-      description="Paste plain text or upload a .txt file to create a PDF with automatic line wrapping and page breaks."
+      title={t('textToPdf.title')}
+      description={t('textToPdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={text || file || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -137,8 +139,8 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace .txt file' : 'Upload a .txt file (optional)'}
-            hint="Tap to browse or drag and drop a plain text file"
+            label={file ? t('textToPdf.dropzone.replace') : t('textToPdf.dropzone.choose')}
+            hint={t('textToPdf.dropzone.hint')}
           />
 
           {file && (
@@ -207,14 +209,14 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
                 className="font-semibold"
                 style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
               >
-                Text content
+                {t('textToPdf.contentLabel')}
               </label>
               <span
                 className="tabular-nums text-[var(--text-xs)]"
                 style={{ color: 'var(--color-text-muted)' }}
               >
-                {wordCount.toLocaleString()} word{wordCount === 1 ? '' : 's'} ·{' '}
-                {text.length.toLocaleString()} chars
+                {wordCount.toLocaleString()} {t(wordCount === 1 ? 'textToPdf.wordSingular' : 'textToPdf.wordPlural')} ·{' '}
+                {text.length.toLocaleString()} {t('textToPdf.charsLabel')}
               </span>
             </div>
 
@@ -227,7 +229,7 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
               }}
               disabled={isProcessing}
               rows={9}
-              placeholder="Paste or type your text here…"
+              placeholder={t('textToPdf.placeholder')}
               className="w-full resize-y rounded-[var(--radius-md)] border p-[var(--space-3)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
               style={{
                 backgroundColor: 'var(--color-bg)',
@@ -239,7 +241,7 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
               }}
             />
             <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-              Uses the standard Helvetica PDF font. Non-Latin scripts or emojis may appear as &ldquo;?&rdquo;.
+              {t('textToPdf.fontNote')}
             </p>
           </div>
         </div>
@@ -250,7 +252,7 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
             <div className="space-y-1.5">
               <div className="flex justify-between text-[var(--text-sm)]">
                 <label htmlFor="txt-pdf-size" className="font-medium" style={{ color: 'var(--color-text)' }}>
-                  Font size
+                  {t('textToPdf.fontSizeLabel')}
                 </label>
                 <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                   {fontSize} pt
@@ -275,7 +277,7 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
             <div className="space-y-1.5">
               <div className="flex justify-between text-[var(--text-sm)]">
                 <label htmlFor="txt-pdf-margin" className="font-medium" style={{ color: 'var(--color-text)' }}>
-                  Margins
+                  {t('textToPdf.marginsLabel')}
                 </label>
                 <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                   {marginPt} pt
@@ -304,11 +306,11 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
                 className="block text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Page size
+                {t('textToPdf.pageSizeLabel')}
               </span>
               <div
                 role="group"
-                aria-label="Page size"
+                aria-label={t('textToPdf.pageSizeAria')}
                 className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
                 style={{ backgroundColor: 'var(--color-bg)' }}
               >
@@ -345,7 +347,7 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
                 className="block text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Output filename
+                {t('textToPdf.outputFilenameLabel')}
               </label>
               <input
                 id="txt-pdf-filename"
@@ -356,7 +358,7 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
                   setFilename(e.target.value);
                   clearResult();
                 }}
-                placeholder="document"
+                placeholder={t('textToPdf.outputFilenamePlaceholder')}
                 className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                 style={{
                   backgroundColor: 'var(--color-bg)',
@@ -382,7 +384,7 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
             outlineColor: 'var(--color-accent)',
           }}
         >
-          {isProcessing ? 'Creating PDF…' : 'Create PDF'}
+          {isProcessing ? t('textToPdf.actionCreating') : t('textToPdf.actionCreate')}
         </button>
       }
       result={
@@ -400,7 +402,10 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
               >
                 <AlertTriangle size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <p className="leading-snug">
-                  {replacedChars} character{replacedChars === 1 ? ' was' : 's were'} not supported by the built-in Helvetica font and replaced with &ldquo;?&rdquo;.
+                  {t(replacedChars === 1 ? 'textToPdf.replacedOne' : 'textToPdf.replacedMany').replace(
+                    '{count}',
+                    String(replacedChars)
+                  )}
                 </p>
               </div>
             )}
@@ -414,11 +419,11 @@ export function TextToPdfTool({ onBack }: TextToPdfToolProps) {
                   {pageCount !== null && (
                     <>
                       {' · '}
-                      {pageCount} page{pageCount === 1 ? '' : 's'}
+                      {pageCount} {t(pageCount === 1 ? 'textToPdf.pageSingular' : 'textToPdf.pagePlural')}
                     </>
                   )}
                 </p>
-                <DownloadButton blob={downloadBlob} filename={downloadName} label="Download PDF" />
+                <DownloadButton blob={downloadBlob} filename={downloadName} label={t('textToPdf.downloadPdf')} />
               </div>
             )}
           </div>

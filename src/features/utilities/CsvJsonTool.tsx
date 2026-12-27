@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { AlertCircle, AlertTriangle, ArrowLeftRight, FileUp } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import {
   CsvJsonError,
   csvToJson,
@@ -14,6 +15,7 @@ import {
 import { formatFileSize } from '../../lib/format';
 import { CsvJsonOptionsBar } from './CsvJsonOptionsBar';
 import { CsvJsonOutputPanel } from './CsvJsonOutputPanel';
+import { localizeCsvJsonError } from './devI18nHelpers';
 
 export interface CsvJsonToolProps {
   onBack: () => void;
@@ -32,6 +34,7 @@ function toOutputFilename(sourceName: string | null, direction: Direction): stri
 }
 
 export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
+  const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [direction, setDirection] = useState<Direction>('csv-to-json');
   const [input, setInput] = useState('');
@@ -90,7 +93,7 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
       return {
         result: null,
         error: {
-          message: err instanceof Error ? err.message : 'Conversion failed.',
+          message: err instanceof Error ? err.message : t('csvJson.errorFallback'),
           line: null,
           column: null,
           snippet: null,
@@ -107,6 +110,7 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
     jsonCsvDelimiter,
     flattenNested,
     includeHeader,
+    t,
   ]);
 
   const outputText = conversion.result?.output ?? '';
@@ -179,17 +183,17 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
 
   return (
     <ToolLayout
-      title="CSV ↔ JSON Converter"
-      description="Convert CSV to JSON and JSON to CSV in browser memory with delimiter detection, nested object flattening, table preview, and .csv or .json download."
+      title={t('csvJson.title')}
+      description={t('csvJson.description')}
       onBack={onBack}
-      backLabel="More Tools"
+      backLabel={t('nav.more')}
       onReset={input || sourceFilename ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               role="tablist"
-              aria-label="Conversion direction"
+              aria-label={t('csvJson.directionAriaLabel')}
               className="grid w-full max-w-xs grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
               style={{
                 backgroundColor: 'var(--color-bg)',
@@ -198,8 +202,8 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
             >
               {(
                 [
-                  { id: 'csv-to-json', label: 'CSV → JSON' },
-                  { id: 'json-to-csv', label: 'JSON → CSV' },
+                  { id: 'csv-to-json', label: t('csvJson.dir.csvToJson') },
+                  { id: 'json-to-csv', label: t('csvJson.dir.jsonToCsv') },
                 ] as const
               ).map((opt) => {
                 const active = direction === opt.id;
@@ -233,7 +237,7 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
                 accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json,text/plain"
                 onChange={handleFileChange}
                 className="sr-only"
-                aria-label="Load local CSV or JSON file"
+                aria-label={t('csvJson.loadFileAria')}
               />
               <button
                 type="button"
@@ -246,7 +250,7 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
                 }}
               >
                 <FileUp size={15} aria-hidden="true" />
-                <span>Load file</span>
+                <span>{t('csvJson.loadFile')}</span>
               </button>
               <button
                 type="button"
@@ -259,7 +263,7 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
                 }}
               >
                 <ArrowLeftRight size={14} aria-hidden="true" />
-                <span>Swap</span>
+                <span>{t('csvJson.swap')}</span>
               </button>
             </div>
           </div>
@@ -276,7 +280,7 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
             >
               <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p className="leading-snug">
-                Large input ({formatFileSize(inputBytes)}). Converting or rendering very large datasets may be slow on phones.
+                {t('csvJson.largeWarning').replace('{size}', formatFileSize(inputBytes))}
               </p>
             </div>
           )}
@@ -297,8 +301,8 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
                 style={{ color: 'var(--color-text)' }}
               >
                 {direction === 'csv-to-json'
-                  ? 'CSV / TSV input (paste or drop a .csv file)'
-                  : 'JSON input (paste or drop a .json file)'}
+                  ? t('csvJson.inputLabelCsv')
+                  : t('csvJson.inputLabelJson')}
               </label>
               <span
                 className="text-[var(--text-xs)] tabular-nums"
@@ -368,12 +372,20 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
                 <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <div>
                   <p>
-                    Conversion error
                     {conversion.error.line !== null
-                      ? ` (line ${conversion.error.line}${conversion.error.column !== null ? `, column ${conversion.error.column}` : ''})`
-                      : ''}
+                      ? conversion.error.column !== null
+                        ? t('csvJson.errorHeadingLineCol')
+                            .replace('{line}', String(conversion.error.line))
+                            .replace('{col}', String(conversion.error.column))
+                        : t('csvJson.errorHeadingLine').replace(
+                            '{line}',
+                            String(conversion.error.line)
+                          )
+                      : t('csvJson.errorHeading')}
                   </p>
-                  <p className="mt-0.5 font-normal">{conversion.error.message}</p>
+                  <p className="mt-0.5 font-normal">
+                    {localizeCsvJsonError(conversion.error.message, t)}
+                  </p>
                 </div>
               </div>
               {conversion.error.snippet !== null && (

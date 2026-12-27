@@ -1,4 +1,5 @@
 import { AlertTriangle, File as FileIcon, Lock } from 'lucide-react';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 
 interface LockFileSelectedInfoProps {
@@ -16,6 +17,7 @@ export function LockFileSelectedInfo({
   onContinueLargeFile,
   onRemoveFile,
 }: LockFileSelectedInfoProps) {
+  const { t } = useI18n();
   return (
     <>
       <div
@@ -44,8 +46,8 @@ export function LockFileSelectedInfo({
           </p>
           <p className="mt-0.5 tabular-nums" style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}>
             {formatFileSize(file.size)}
-            {detectedLocked === true && ' · Encrypted .locked file detected'}
-            {detectedLocked === false && ' · Standard file ready to lock'}
+            {detectedLocked === true && ` · ${t('lockFile.detectedLocked')}`}
+            {detectedLocked === false && ` · ${t('lockFile.detectedPlain')}`}
           </p>
         </div>
       </div>
@@ -68,9 +70,11 @@ export function LockFileSelectedInfo({
               aria-hidden="true"
             />
             <div className="space-y-1 text-[var(--text-sm)]">
-              <p className="font-semibold">Large file ({formatFileSize(file.size)})</p>
+              <p className="font-semibold">
+                {t('lockFile.largeFileHeading').replace('{size}', formatFileSize(file.size))}
+              </p>
               <p className="text-[var(--text-xs)] leading-relaxed" style={{ color: 'var(--color-text-muted)' }}>
-                This file is over 250 MB. Encrypting or decrypting loads the whole file into browser memory and may fail on phones.
+                {t('lockFile.largeFileBody')}
               </p>
             </div>
           </div>
@@ -81,7 +85,7 @@ export function LockFileSelectedInfo({
               className="inline-flex min-h-[40px] items-center justify-center rounded-[var(--radius-md)] px-4 text-[var(--text-sm)] font-semibold text-white"
               style={{ backgroundColor: 'var(--color-accent)' }}
             >
-              Continue anyway
+              {t('lockFile.continueAnyway')}
             </button>
             <button
               type="button"
@@ -93,7 +97,7 @@ export function LockFileSelectedInfo({
                 color: 'var(--color-text)',
               }}
             >
-              Remove file
+              {t('lockFile.removeFile')}
             </button>
           </div>
         </div>

@@ -1,0 +1,30 @@
+export const enDeveloper = {
+  // JSON Formatter & Validator
+  'jsonFormatter.title': 'JSON Formatter & Validator',
+  'jsonFormatter.description':
+    'Format, minify, and validate JSON locally with exact error line and column numbers, optional key sorting, and copy or download. Uses JSON.parse only.',
+  'jsonFormatter.largeWarning':
+    'Large JSON input ({size}). Formatting, sorting keys, or rendering very large JSON may be slow on phones.',
+  'jsonFormatter.inputLabel': 'JSON input',
+  'jsonFormatter.action.format': 'Format',
+  'jsonFormatter.action.minify': 'Minify',
+  'jsonFormatter.action.validate': 'Validate',
+  'jsonFormatter.indentLabel': 'Indent',
+  'jsonFormatter.indent.two': '2 spaces',
+  'jsonFormatter.indent.four': '4 spaces',
+  'jsonFormatter.indent.tab': 'Tab',
+  'jsonFormatter.sortKeysLabel': 'Sort keys (A–Z)',
+  'jsonFormatter.status.valid': 'Valid JSON.',
+  'jsonFormatter.status.validFormatted': 'Valid JSON — formatted.',
+  'jsonFormatter.status.validFormattedSorted': 'Valid JSON — formatted with sorted keys.',
+  'jsonFormatter.status.validMinified': 'Valid JSON — minified.',
+  'jsonFormatter.status.validMinifiedSorted': 'Valid JSON — minified with sorted keys.',
+  'jsonFormatter.status.invalid': 'Invalid JSON',
+  'jsonFormatter.status.invalidLine': 'Invalid JSON (line {line})',
+  'jsonFormatter.status.invalidLineCol': 'Invalid JSON (line {line}, column {col})',
+  'jsonFormatter.status.invalidFallback': 'Invalid JSON.',
+  'jsonFormatter.outputLabel': 'Output',
+  'jsonFormatter.action.copy': 'Copy',
+  'jsonFormatter.action.copied': 'Copied',
+  'jsonFormatter.download': 'Download .json',
+} as const;

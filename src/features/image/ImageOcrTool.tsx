@@ -11,6 +11,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { OcrOfflineCard } from '../../components/OcrOfflineCard';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n, type TranslationKey } from '../../i18n';
 import { checkMegapixelLimit, formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import { getImageDimensions } from '../../services/imageService';
 import {
@@ -22,24 +23,29 @@ import {
 
 const IMAGE_OCR_TOOL_COPY: Record<
   OcrLanguage,
-  { title: string; description: string; downloadSuffix: string }
+  {
+    titleKey: TranslationKey;
+    descriptionKey: TranslationKey;
+    langNameKey: TranslationKey;
+    downloadSuffix: string;
+  }
 > = {
   eng: {
-    title: 'Image OCR',
-    description:
-      'Extract text from images locally using Tesseract.js (English). The OCR engine and language data are bundled locally and loaded only on this page.',
+    titleKey: 'imageOcr.eng.title',
+    descriptionKey: 'imageOcr.eng.description',
+    langNameKey: 'ocrOffline.lang.eng',
     downloadSuffix: '.txt',
   },
   hin: {
-    title: 'Hindi Image OCR (हिन्दी)',
-    description:
-      'Extract Hindi (Devanagari) text from photos and screenshots locally using Tesseract.js. The OCR engine and Hindi language data are bundled locally and loaded only on this page.',
+    titleKey: 'imageOcr.hin.title',
+    descriptionKey: 'imageOcr.hin.description',
+    langNameKey: 'ocrOffline.lang.hin',
     downloadSuffix: '-hindi.txt',
   },
   mar: {
-    title: 'Marathi Image OCR (मराठी)',
-    description:
-      'Extract Marathi (Devanagari) text from photos and screenshots locally using Tesseract.js. The OCR engine and Marathi language data are bundled locally and loaded only on this page.',
+    titleKey: 'imageOcr.mar.title',
+    descriptionKey: 'imageOcr.mar.description',
+    langNameKey: 'ocrOffline.lang.mar',
     downloadSuffix: '-marathi.txt',
   },
 };
@@ -50,8 +56,14 @@ export interface ImageOcrToolProps {
 }
 
 export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
+  const { locale, t } = useI18n();
   const langConfig = OCR_LANGUAGES[language];
   const copy = IMAGE_OCR_TOOL_COPY[language];
+  const localizedLangName = t(copy.langNameKey);
+  const displayLangLabel =
+    langConfig.nativeLabel !== localizedLangName && langConfig.nativeLabel !== langConfig.label
+      ? `${localizedLangName} (${langConfig.nativeLabel})`
+      : localizedLangName;
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null);
@@ -122,7 +134,7 @@ export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(1);
-    setStatusMessage('Starting OCR worker…');
+    setStatusMessage(t('imageOcr.statusStarting'));
 
     try {
       const output = await runImageOcr(file, {
@@ -144,7 +156,7 @@ export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
       }
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
@@ -209,10 +221,10 @@ export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
 
   return (
     <ToolLayout
-      title={copy.title}
-      description={copy.description}
+      title={t(copy.titleKey)}
+      description={t(copy.descriptionKey)}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={file || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -225,8 +237,8 @@ export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace image' : 'Choose an image'}
-            hint="Clear, high-contrast scans and screenshots give the best accuracy"
+            label={file ? t('imageOcr.dropzone.replace') : t('imageOcr.dropzone.choose')}
+            hint={t('imageOcr.dropzone.hint')}
           />
 
           {file && (
@@ -308,10 +320,12 @@ export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
               className="font-medium"
               style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
             >
-              Language: {langConfig.label}{langConfig.nativeLabel !== langConfig.label ? ` (${langConfig.nativeLabel})` : ''} (bundled locally)
+              {t('imageOcr.languageLine').replace('{lang}', displayLangLabel)}
             </p>
             <p className="text-[var(--text-xs)] leading-snug" style={{ color: 'var(--color-text-muted)' }}>
-              Runs in a Web Worker using local worker, WASM core (~3.8 MB), and {langConfig.label} trained data ({langConfig.traineddataSizeLabel}) served from this host with no CDN calls. The first run takes a few seconds to initialize.
+              {t('imageOcr.workerHint')
+                .replace('{lang}', localizedLangName)
+                .replace('{size}', langConfig.traineddataSizeLabel)}
             </p>
           </div>
         ) : undefined
@@ -331,7 +345,7 @@ export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
                 outlineColor: 'var(--color-accent)',
               }}
             >
-              {isProcessing ? 'Extracting text…' : 'Extract text'}
+              {isProcessing ? t('imageOcr.actionRunning') : t('imageOcr.actionRun')}
             </button>
             {isProcessing && (
               <button
@@ -346,7 +360,7 @@ export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
                   outlineColor: 'var(--color-accent)',
                 }}
               >
-                Cancel
+                {t('imageOcr.cancel')}
               </button>
             )}
           </>
@@ -368,7 +382,7 @@ export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
               >
                 <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
                 <p className="leading-snug">
-                  No readable {langConfig.label} text was detected in this image. Try a sharper, higher-contrast image or crop closer to the text.
+                  {t('imageOcr.noText').replace('{lang}', localizedLangName)}
                 </p>
               </div>
             )}
@@ -380,9 +394,12 @@ export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
                     className="tabular-nums"
                     style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                   >
-                    {result.wordCount.toLocaleString()} word{result.wordCount === 1 ? '' : 's'}
+                    {result.wordCount.toLocaleString()}{' '}
+                    {result.wordCount === 1
+                      ? t('imageOcr.wordSingular')
+                      : t('imageOcr.wordPlural')}
                     {' · '}
-                    {result.confidence}% confidence
+                    {t('imageOcr.confidence').replace('{confidence}', String(result.confidence))}
                   </p>
                   <div className="flex flex-col gap-[var(--space-2)] sm:flex-row">
                     <button
@@ -399,17 +416,21 @@ export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
                       {copied ? (
                         <>
                           <Check size={16} strokeWidth={1.75} aria-hidden="true" />
-                          <span>Copied</span>
+                          <span>{t('imageOcr.copied')}</span>
                         </>
                       ) : (
                         <>
                           <Copy size={16} strokeWidth={1.75} aria-hidden="true" />
-                          <span>Copy text</span>
+                          <span>{t('imageOcr.copyText')}</span>
                         </>
                       )}
                     </button>
                     {txtBlob && (
-                      <DownloadButton blob={txtBlob} filename={downloadName} label="Download .txt" />
+                      <DownloadButton
+                        blob={txtBlob}
+                        filename={downloadName}
+                        label={t('imageOcr.downloadTxt')}
+                      />
                     )}
                   </div>
                 </div>
@@ -417,7 +438,7 @@ export function ImageOcrTool({ onBack, language = 'eng' }: ImageOcrToolProps) {
                 <textarea
                   readOnly
                   value={result.text}
-                  aria-label="Recognized OCR text"
+                  aria-label={t('imageOcr.textareaAria')}
                   rows={12}
                   className="w-full resize-y rounded-[var(--radius-md)] border p-[var(--space-3)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{

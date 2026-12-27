@@ -7,6 +7,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { FileDropzone } from '../../../components/FileDropzone';
+import { useI18n, type Locale } from '../../../i18n';
+import { t as translateRuntime } from '../../../i18n/runtime';
 import { formatFileSize } from '../../../lib/format';
 
 export const LARGE_FILE_THRESHOLD_BYTES = 250 * 1024 * 1024;
@@ -32,15 +34,15 @@ export function isMemoryError(err: unknown): boolean {
   return false;
 }
 
-export function formatHashError(err: unknown, isFile: boolean): string {
+export function formatHashError(err: unknown, isFile: boolean, locale?: Locale): string {
   if (isMemoryError(err)) {
     return isFile
-      ? 'Your device ran out of memory while hashing this file. Try again on a computer or use a smaller file.'
-      : 'Your device ran out of memory while hashing this text. Try shorter text or a computer.';
+      ? translateRuntime('sha256.error.fileMemory', locale)
+      : translateRuntime('sha256.error.textMemory', locale);
   }
   return isFile
-    ? 'Could not hash this file. It may be too large for your device memory — try a computer.'
-    : 'Could not compute the SHA-256 hash for this text.';
+    ? translateRuntime('sha256.error.fileFailed', locale)
+    : translateRuntime('sha256.error.textFailed', locale);
 }
 
 interface SlotState {
@@ -59,7 +61,7 @@ const EMPTY_SLOT: SlotState = {
   confirmedLarge: false,
 };
 
-function useFileSha256Slot() {
+function useFileSha256Slot(locale: Locale) {
   const [slot, setSlot] = useState<SlotState>(EMPTY_SLOT);
   const file = slot.files[0] ?? null;
 
@@ -83,7 +85,7 @@ function useFileSha256Slot() {
           ...prev,
           hash: '',
           computing: false,
-          error: 'Web Crypto (crypto.subtle.digest) is unavailable in this browser.',
+          error: translateRuntime('sha256.error.webCryptoUnavailable', locale),
         }));
         return;
       }
@@ -106,7 +108,7 @@ function useFileSha256Slot() {
             ...prev,
             hash: '',
             computing: false,
-            error: formatHashError(err, true),
+            error: formatHashError(err, true, locale),
           }));
         }
       }
@@ -115,7 +117,7 @@ function useFileSha256Slot() {
     return () => {
       cancelled = true;
     };
-  }, [file, slot.confirmedLarge]);
+  }, [file, slot.confirmedLarge, locale]);
 
   const setFiles = (files: File[]) => {
     setSlot({
@@ -151,8 +153,9 @@ export function CompareTwoFilesPanel({
   onHasFilesChange,
   resetSignal = 0,
 }: CompareTwoFilesPanelProps) {
-  const slotA = useFileSha256Slot();
-  const slotB = useFileSha256Slot();
+  const { locale, t } = useI18n();
+  const slotA = useFileSha256Slot(locale);
+  const slotB = useFileSha256Slot(locale);
   const [copiedSide, setCopiedSide] = useState<'a' | 'b' | null>(null);
 
   useEffect(() => {
@@ -211,8 +214,12 @@ export function CompareTwoFilesPanel({
           files={state.files}
           onFilesChange={onFiles}
           multiple={false}
-          label={file ? `Replace ${label}` : `Choose ${label}`}
-          hint="Any file type · Hashed locally"
+          label={
+            file
+              ? t('sha256.compare.replaceSlot').replace('{label}', label)
+              : t('sha256.compare.chooseSlot').replace('{label}', label)
+          }
+          hint={t('sha256.compare.dropHint')}
         />
 
         {awaitingLarge && file && (
@@ -226,7 +233,7 @@ export function CompareTwoFilesPanel({
             }}
           >
             <p className="font-medium">
-              Large file ({formatFileSize(file.size)}). Over 250 MB may fail on phones.
+              {t('sha256.compare.largeWarning').replace('{size}', formatFileSize(file.size))}
             </p>
             <div className="flex gap-2">
               <button
@@ -235,7 +242,7 @@ export function CompareTwoFilesPanel({
                 className="min-h-[34px] rounded-[var(--radius-sm)] px-3 font-medium text-white"
                 style={{ backgroundColor: 'var(--color-accent)' }}
               >
-                Continue anyway
+                {t('sha256.continueAnyway')}
               </button>
               <button
                 type="button"
@@ -247,7 +254,7 @@ export function CompareTwoFilesPanel({
                   color: 'var(--color-text)',
                 }}
               >
-                Remove
+                {t('sha256.compare.remove')}
               </button>
             </div>
           </div>
@@ -266,7 +273,9 @@ export function CompareTwoFilesPanel({
                 {file.name}
               </span>
               <span className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                {formatFileSize(file.size)} ({file.size.toLocaleString()} bytes)
+                {t('sha256.compare.sizeBytes')
+                  .replace('{size}', formatFileSize(file.size))
+                  .replace('{bytes}', file.size.toLocaleString())}
               </span>
             </div>
 
@@ -281,7 +290,7 @@ export function CompareTwoFilesPanel({
             ) : (
               <div className="flex items-start gap-2">
                 <output
-                  aria-label={`${label} SHA-256 hash`}
+                  aria-label={t('sha256.compare.slotHashAria').replace('{label}', label)}
                   className="min-w-0 flex-1 break-all rounded border px-2.5 py-1.5 font-mono text-[var(--text-xs)]"
                   style={{
                     backgroundColor: 'var(--color-bg)',
@@ -290,14 +299,14 @@ export function CompareTwoFilesPanel({
                   }}
                 >
                   {state.computing
-                    ? 'Computing SHA-256…'
-                    : displayed || 'Confirm large-file warning above to hash.'}
+                    ? t('sha256.computing')
+                    : displayed || t('sha256.compare.confirmAbove')}
                 </output>
                 <button
                   type="button"
                   disabled={!displayed || state.computing}
                   onClick={() => void handleCopy(side, state.hash)}
-                  aria-label={`Copy ${label} SHA-256 hash`}
+                  aria-label={t('sha256.compare.copySlotAria').replace('{label}', label)}
                   className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium disabled:opacity-45"
                   style={{
                     backgroundColor: 'var(--color-bg)',
@@ -306,7 +315,7 @@ export function CompareTwoFilesPanel({
                   }}
                 >
                   {copiedSide === side ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                  <span>{copiedSide === side ? 'Copied' : 'Copy'}</span>
+                  <span>{copiedSide === side ? t('sha256.copied') : t('sha256.copy')}</span>
                 </button>
               </div>
             )}
@@ -328,14 +337,12 @@ export function CompareTwoFilesPanel({
         }}
       >
         <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-        <p className="leading-snug">
-          Both files are hashed entirely in your browser memory using Web Crypto. Very large files may be slow or fail on phones.
-        </p>
+        <p className="leading-snug">{t('sha256.compare.note')}</p>
       </div>
 
       <div className="grid gap-[var(--space-4)] md:grid-cols-2">
-        {renderSlotCard('a', 'File A', slotA.file, slotA.slot, slotA.setFiles, slotA.confirmLarge)}
-        {renderSlotCard('b', 'File B', slotB.file, slotB.slot, slotB.setFiles, slotB.confirmLarge)}
+        {renderSlotCard('a', t('sha256.compare.fileA'), slotA.file, slotA.slot, slotA.setFiles, slotA.confirmLarge)}
+        {renderSlotCard('b', t('sha256.compare.fileB'), slotB.file, slotB.slot, slotB.setFiles, slotB.confirmLarge)}
       </div>
 
       <div className="flex items-center justify-end">
@@ -349,7 +356,7 @@ export function CompareTwoFilesPanel({
             onChange={(e) => onUppercaseChange(e.target.checked)}
             className="h-3.5 w-3.5 accent-[var(--color-accent)]"
           />
-          <span>Uppercase</span>
+          <span>{t('sha256.uppercase')}</span>
         </label>
       </div>
 
@@ -374,14 +381,16 @@ export function CompareTwoFilesPanel({
             )}
             <div>
               <p className="text-[var(--text-base)] font-semibold">
-                {areIdentical ? 'Identical' : 'Different'}
+                {areIdentical ? t('sha256.compare.identical') : t('sha256.compare.different')}
               </p>
               <p className="text-[var(--text-xs)] opacity-90">
                 {areIdentical
-                  ? `Exact byte size (${slotA.file.size.toLocaleString()} bytes) and SHA-256 hash match.`
+                  ? t('sha256.compare.identicalDetail').replace('{bytes}', slotA.file.size.toLocaleString())
                   : slotA.file.size !== slotB.file.size
-                    ? `File sizes differ (${slotA.file.size.toLocaleString()} vs ${slotB.file.size.toLocaleString()} bytes) and SHA-256 hashes differ.`
-                    : `File sizes match (${slotA.file.size.toLocaleString()} bytes), but SHA-256 hashes differ.`}
+                    ? t('sha256.compare.sizeDifferDetail')
+                        .replace('{bytesA}', slotA.file.size.toLocaleString())
+                        .replace('{bytesB}', slotB.file.size.toLocaleString())
+                    : t('sha256.compare.hashDifferDetail').replace('{bytes}', slotA.file.size.toLocaleString())}
               </p>
             </div>
           </div>

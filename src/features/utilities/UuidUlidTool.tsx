@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Check, Copy, RefreshCw } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { generateIdBatch, type IdType } from './idGenerator/idGenerators';
 
 export interface UuidUlidToolProps {
@@ -10,6 +11,7 @@ export interface UuidUlidToolProps {
 const COUNT_PRESETS = [1, 5, 10, 25, 50, 100] as const;
 
 export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
+  const { t } = useI18n();
   const [idType, setIdType] = useState<IdType>('uuid-v4');
   const [count, setCount] = useState<number>(5);
   const [uppercase, setUppercase] = useState<boolean>(false);
@@ -78,11 +80,11 @@ export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
 
   return (
     <ToolLayout
-      title="UUID / ULID Generator"
-      description="Generate cryptographically random RFC 4122 UUID v4 identifiers and sortable ULIDs in bulk using crypto.getRandomValues."
+      title={t('uuidUlid.title')}
+      description={t('uuidUlid.description')}
       onBack={onBack}
-      backLabel="More Tools"
-      privacyNote="Generated locally using Web Crypto (crypto.getRandomValues). Zero network calls, nothing saved."
+      backLabel={t('nav.more')}
+      privacyNote={t('uuidUlid.privacyNote')}
       dropzone={
         <div
           className="space-y-[var(--space-5)] rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)]"
@@ -94,13 +96,13 @@ export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
           {/* Format switch */}
           <fieldset className="space-y-[var(--space-2)]">
             <legend className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-              ID type
+              {t('uuidUlid.typeLegend')}
             </legend>
             <div className="grid grid-cols-2 gap-[var(--space-2)]">
               {(
                 [
-                  { id: 'uuid-v4', label: 'UUID v4', hint: '36 chars · random RFC 4122' },
-                  { id: 'ulid', label: 'ULID', hint: '26 chars · sortable + timestamp' },
+                  { id: 'uuid-v4', label: 'UUID v4', hint: t('uuidUlid.type.uuidHint') },
+                  { id: 'ulid', label: 'ULID', hint: t('uuidUlid.type.ulidHint') },
                 ] as const
               ).map((option) => {
                 const active = idType === option.id;
@@ -131,7 +133,7 @@ export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
           <div className="space-y-[var(--space-2)]">
             <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
               <label htmlFor="id-count" className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                How many (1–500)
+                {t('uuidUlid.countLabel')}
               </label>
               <input
                 id="id-count"
@@ -180,7 +182,7 @@ export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
                 onChange={(e) => handleUppercaseToggle(e.target.checked)}
                 className="h-4 w-4 accent-[var(--color-accent)]"
               />
-              <span>Uppercase</span>
+              <span>{t('uuidUlid.uppercase')}</span>
             </label>
 
             {idType === 'uuid-v4' && (
@@ -191,7 +193,7 @@ export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
                   onChange={(e) => handleNoHyphensToggle(e.target.checked)}
                   className="h-4 w-4 accent-[var(--color-accent)]"
                 />
-                <span>Without hyphens</span>
+                <span>{t('uuidUlid.noHyphens')}</span>
               </label>
             )}
           </div>
@@ -209,7 +211,11 @@ export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
               }}
             >
               <RefreshCw size={16} aria-hidden="true" />
-              <span>Generate {count === 1 ? '1 ID' : `${count} IDs`}</span>
+              <span>
+                {count === 1
+                  ? t('uuidUlid.generateOne')
+                  : t('uuidUlid.generateMany').replace('{count}', String(count))}
+              </span>
             </button>
 
             <button
@@ -225,7 +231,7 @@ export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
               }}
             >
               {copiedAll ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-              <span>{copiedAll ? 'Copied all' : 'Copy all'}</span>
+              <span>{copiedAll ? t('uuidUlid.copiedAll') : t('uuidUlid.copyAll')}</span>
             </button>
           </div>
         </div>
@@ -234,11 +240,13 @@ export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
         <div className="space-y-[var(--space-3)]">
           <div className="flex items-center justify-between gap-[var(--space-2)]">
             <p className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-              Generated {idType === 'uuid-v4' ? 'UUID v4' : 'ULID'} list ({ids.length})
+              {t('uuidUlid.listHeading')
+                .replace('{type}', idType === 'uuid-v4' ? 'UUID v4' : 'ULID')
+                .replace('{count}', String(ids.length))}
             </p>
             {idType === 'ulid' && (
               <span className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                Monotonically sorted
+                {t('uuidUlid.monotonicHint')}
               </span>
             )}
           </div>
@@ -266,7 +274,7 @@ export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
                   <button
                     type="button"
                     onClick={() => void handleCopyOne(id, idx)}
-                    aria-label={`Copy ${id}`}
+                    aria-label={t('uuidUlid.copyOneAria').replace('{id}', id)}
                     className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border px-2 text-[var(--text-xs)] transition-colors hover:border-[var(--color-accent)]"
                     style={{
                       backgroundColor: 'var(--color-surface)',
@@ -275,7 +283,7 @@ export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
                     }}
                   >
                     {copiedIndex === idx ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
-                    <span>{copiedIndex === idx ? 'Copied' : 'Copy'}</span>
+                    <span>{copiedIndex === idx ? t('uuidUlid.copied') : t('uuidUlid.copy')}</span>
                   </button>
                 </li>
               ))}
@@ -285,7 +293,7 @@ export function UuidUlidTool({ onBack }: UuidUlidToolProps) {
               readOnly
               rows={12}
               value={allText}
-              aria-label="Generated IDs"
+              aria-label={t('uuidUlid.textareaAria')}
               className="w-full rounded-[var(--radius-md)] border p-[var(--space-3)] font-mono text-[var(--text-xs)] leading-relaxed"
               style={{
                 backgroundColor: 'var(--color-bg)',

@@ -26,7 +26,7 @@ export function GuideArticlePage({ guide, onNavigate }: GuideArticlePageProps) {
   };
 
   const renderLinkedText = (text: string) =>
-    splitGuideTextWithToolLinks(text).map((segment, sIdx) =>
+    splitGuideTextWithToolLinks(text, locale).map((segment, sIdx) =>
       segment.href ? (
         <a
           key={`${segment.href}-${sIdx}`}

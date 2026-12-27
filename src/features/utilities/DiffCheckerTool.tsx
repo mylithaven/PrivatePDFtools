@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeftRight, Info } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { computeDiff, type DiffToken } from '../../lib/textDiff';
 
 export interface DiffCheckerToolProps {
@@ -25,6 +26,7 @@ function renderTokens(tokens: DiffToken[], highlightColor: string): ReactNode {
 }
 
 export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
+  const { t } = useI18n();
   const [original, setOriginal] = useState('');
   const [modified, setModified] = useState('');
   const [ignoreCase, setIgnoreCase] = useState(false);
@@ -50,10 +52,10 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
 
   return (
     <ToolLayout
-      title="Text Diff Checker"
-      description="Compare two texts side by side to spot added and removed lines with word-level highlights, plus ignore-case and ignore-whitespace toggles."
+      title={t('diffChecker.title')}
+      description={t('diffChecker.description')}
       onBack={onBack}
-      backLabel="More Tools"
+      backLabel={t('nav.more')}
       onReset={hasText ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
@@ -65,7 +67,7 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
                 className="block text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Original text
+                {t('diffChecker.originalLabel')}
               </label>
               <textarea
                 id="diff-original"
@@ -73,7 +75,7 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
                 value={original}
                 onChange={(e) => setOriginal(e.target.value)}
                 spellCheck={false}
-                placeholder="Paste the original version here…"
+                placeholder={t('diffChecker.originalPlaceholder')}
                 className="w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-3)] font-mono text-[var(--text-xs)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[var(--text-sm)]"
                 style={{
                   backgroundColor: 'var(--color-surface)',
@@ -90,7 +92,7 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
                 className="block text-[var(--text-sm)] font-medium"
                 style={{ color: 'var(--color-text)' }}
               >
-                Modified text
+                {t('diffChecker.modifiedLabel')}
               </label>
               <textarea
                 id="diff-modified"
@@ -98,7 +100,7 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
                 value={modified}
                 onChange={(e) => setModified(e.target.value)}
                 spellCheck={false}
-                placeholder="Paste the modified version here…"
+                placeholder={t('diffChecker.modifiedPlaceholder')}
                 className="w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-3)] font-mono text-[var(--text-xs)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[var(--text-sm)]"
                 style={{
                   backgroundColor: 'var(--color-surface)',
@@ -129,7 +131,7 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
                   onChange={(e) => setIgnoreCase(e.target.checked)}
                   className="h-4 w-4 accent-[var(--color-accent)]"
                 />
-                <span>Ignore case</span>
+                <span>{t('diffChecker.ignoreCase')}</span>
               </label>
 
               <label
@@ -142,7 +144,7 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
                   onChange={(e) => setIgnoreWhitespace(e.target.checked)}
                   className="h-4 w-4 accent-[var(--color-accent)]"
                 />
-                <span>Ignore whitespace</span>
+                <span>{t('diffChecker.ignoreWhitespace')}</span>
               </label>
             </div>
 
@@ -158,7 +160,7 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
               }}
             >
               <ArrowLeftRight size={14} aria-hidden="true" />
-              <span>Swap</span>
+              <span>{t('diffChecker.swap')}</span>
             </button>
           </div>
 
@@ -173,9 +175,7 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
               }}
             >
               <Info size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>
-                Input is very large, so a fast line-by-line comparison was used to keep your browser responsive.
-              </span>
+              <span>{t('diffChecker.largeFallbackNotice')}</span>
             </div>
           )}
 
@@ -196,13 +196,19 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
                 }}
               >
                 <span style={{ color: 'var(--color-text)' }}>
-                  {hasDifferences ? 'Differences' : 'No differences found'}
+                  {hasDifferences
+                    ? t('diffChecker.differencesHeading')
+                    : t('diffChecker.noDifferences')}
                 </span>
-                <div className="flex items-center gap-3 tabular-nums">
-                  <span style={{ color: '#15803d' }}>+{summary.added} added</span>
-                  <span style={{ color: 'var(--color-error)' }}>−{summary.removed} removed</span>
+                <div className="flex flex-wrap items-center gap-3 tabular-nums">
+                  <span style={{ color: '#15803d' }}>
+                    {t('diffChecker.addedCount').replace('{count}', String(summary.added))}
+                  </span>
+                  <span style={{ color: 'var(--color-error)' }}>
+                    {t('diffChecker.removedCount').replace('{count}', String(summary.removed))}
+                  </span>
                   <span style={{ color: 'var(--color-text-muted)' }}>
-                    {summary.unchanged} unchanged
+                    {t('diffChecker.unchangedCount').replace('{count}', String(summary.unchanged))}
                   </span>
                 </div>
               </div>

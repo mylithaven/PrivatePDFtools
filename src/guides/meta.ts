@@ -1,79 +1,14 @@
-import type { GuideMeta, GuideTextSegment } from './types';
+import { localizePath, type Locale } from '../i18n/seo';
+import {
+  GUIDE_TOOL_LINKS,
+  getLocalizedGuideToolLabel,
+  splitGuideTextWithToolLinks,
+} from './toolLinks';
+import type { GuideMeta } from './types';
 
 export const GUIDES_INDEX_PATH = '/guides';
 
-const GUIDE_TOOL_LINKS: ReadonlyArray<{ label: string; path: string }> = [
-  { label: 'Remove Photo Location & Info', path: '/image/metadata' },
-  { label: 'View or Remove PDF Info', path: '/pdf/metadata' },
-  { label: 'Scanned PDF to Text', path: '/pdf/ocr' },
-  { label: 'Hindi PDF OCR', path: '/pdf/hindi-ocr' },
-  { label: 'Marathi PDF OCR', path: '/pdf/marathi-ocr' },
-  { label: 'Image to Text', path: '/image/ocr' },
-  { label: 'Hindi Image to Text', path: '/image/hindi-ocr' },
-  { label: 'Marathi Image to Text', path: '/image/marathi-ocr' },
-  { label: 'Reorder PDF Pages', path: '/pdf/reorder' },
-  { label: 'Delete PDF Pages', path: '/pdf/delete-pages' },
-  { label: 'Duplicate PDF Pages', path: '/pdf/duplicate-pages' },
-  { label: 'Reverse PDF Pages', path: '/pdf/reverse' },
-  { label: 'Extract PDF Pages', path: '/pdf/extract' },
-  { label: 'Crop & Edit Image', path: '/image/editor' },
-  { label: 'Blur & Redact Image', path: '/image/blur' },
-  { label: 'Remove Background', path: '/image/remove-background' },
-  { label: 'QR Code Generator', path: '/qr/qr-generator' },
-  { label: 'QR Code Reader', path: '/qr/qr-reader' },
-  { label: 'Favicon Generator', path: '/image/favicon' },
-  { label: 'Images to PDF', path: '/pdf/images-to-pdf' },
-  { label: 'PDF to Images', path: '/pdf/to-images' },
-  { label: 'Markdown to PDF', path: '/convert/markdown-to-pdf' },
-  { label: 'Word to PDF', path: '/convert/word-to-pdf' },
-  { label: 'PDF to Word', path: '/convert/pdf-to-word' },
-  { label: 'Text to PDF', path: '/pdf/text-to-pdf' },
-  { label: 'PDF to Text', path: '/pdf/to-text' },
-  { label: 'Compress Image', path: '/image/compress' },
-  { label: 'Image Compress', path: '/image/compress' },
-  { label: 'Resize Image', path: '/image/resize' },
-  { label: 'Image Resize', path: '/image/resize' },
-  { label: 'Compress PDF', path: '/pdf/compress' },
-  { label: 'Merge PDF', path: '/pdf/merge' },
-  { label: 'Split PDF', path: '/pdf/split' },
-  { label: 'Rotate PDF', path: '/pdf/rotate' },
-  { label: 'Crop PDF', path: '/pdf/crop' },
-  { label: 'Sign PDF', path: '/pdf/sign' },
-  { label: 'Redact PDF', path: '/pdf/redact' },
-  { label: 'Unlock PDF', path: '/pdf/unlock' },
-  { label: 'Watermark Image', path: '/image/watermark' },
-];
-
-const TOOL_LINK_MAP = new Map(GUIDE_TOOL_LINKS.map((item) => [item.label, item.path]));
-
-const TOOL_LINK_REGEX = new RegExp(
-  `\\b(${GUIDE_TOOL_LINKS.map((item) => item.label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})\\b`,
-  'g'
-);
-
-export function splitGuideTextWithToolLinks(text: string): GuideTextSegment[] {
-  const segments: GuideTextSegment[] = [];
-  let lastIndex = 0;
-
-  for (const match of text.matchAll(TOOL_LINK_REGEX)) {
-    const start = match.index ?? 0;
-    const label = match[0];
-    const href = TOOL_LINK_MAP.get(label);
-    if (!href) continue;
-
-    if (start > lastIndex) {
-      segments.push({ text: text.slice(lastIndex, start) });
-    }
-    segments.push({ text: label, href });
-    lastIndex = start + label.length;
-  }
-
-  if (lastIndex < text.length) {
-    segments.push({ text: text.slice(lastIndex) });
-  }
-
-  return segments.length > 0 ? segments : [{ text }];
-}
+export { GUIDE_TOOL_LINKS, getLocalizedGuideToolLabel, splitGuideTextWithToolLinks };
 
 export const GUIDE_META_LIST: GuideMeta[] = [
   {
@@ -94,7 +29,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/pdf/split",
         "label": "Split PDF"
       }
-    ]
+    ],
+    "hi": {
+      "title": "बिना upload किए PDF कैसे जोड़ें",
+      "seoTitle": "बिना अपलोड किए PDF कैसे जोड़ें | Private Toolkit",
+      "seoDescription": "बिना किसी server पर upload किए सीधे अपने browser में कई PDF फ़ाइलें जोड़ें। आसान चरण, प्राइवेसी जाँच और व्यावहारिक सीमाएँ।",
+      "summary": "कॉन्ट्रैक्ट, रसीद या स्टडी नोट्स को सीधे browser मेमोरी में जोड़ें ताकि फ़ाइलें कभी आपके डिवाइस से बाहर न जाएँ।",
+      "toolLabel": "Merge PDF खोलें",
+      "keywords": [
+        "bina upload kiye pdf merge kaise kare",
+        "offline pdf kaise jode browser me",
+        "private pdf merge hindi",
+        "pdf join without upload"
+      ]
+    },
+    "mr": {
+      "title": "Upload न करता PDF कशा जोडाव्यात",
+      "seoTitle": "अपलोड न करता PDF कशा जोडाव्यात | Private Toolkit",
+      "seoDescription": "कोणत्याही server वर upload न करता थेट तुमच्या browser मध्ये अनेक PDF फाइल्स जोडा. सोप्या पायऱ्या, प्रायव्हसी तपासणी व मर्यादा.",
+      "summary": "करार, पावत्या किंवा अभ्यासाच्या नोट्स थेट browser मेमरीमध्ये जोडा म्हणजे फाइल्स तुमच्या डिवाइसबाहेर जाणार नाहीत.",
+      "toolLabel": "Merge PDF उघडा",
+      "keywords": [
+        "upload na karta pdf merge kashi karavi",
+        "offline pdf jodaychi paddhat",
+        "private pdf merge marathi",
+        "pdf ekatra kashi karavi"
+      ]
+    }
   },
   {
     "slug": "compress-pdf-privately",
@@ -114,7 +75,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/pdf/to-images",
         "label": "PDF to Images"
       }
-    ]
+    ],
+    "hi": {
+      "title": "PDF को बिना upload किए छोटा कैसे करें",
+      "seoTitle": "PDF को बिना अपलोड किए छोटा करें | Private Toolkit",
+      "seoDescription": "बिना upload किए सीधे अपने browser में बड़ी PDF का साइज़ कम करें। जानें कि कंप्रेस कैसे काम करता है, क्या बदलता है, और इसे कब इस्तेमाल करें।",
+      "summary": "ईमेल या upload पोर्टल के लिए अपने device पर ही PDF का साइज़ छोटा करें, और साइज़ व साफ़-सफ़ाई के अंतर को समझें।",
+      "toolLabel": "Compress PDF खोलें",
+      "keywords": [
+        "bina upload kiye pdf chota kaise kare",
+        "pdf compress kaise kare offline",
+        "private pdf compressor hindi",
+        "pdf file size kam kare browser me"
+      ]
+    },
+    "mr": {
+      "title": "PDF upload न करता लहान कशी करावी",
+      "seoTitle": "PDF अपलोड न करता लहान करा | Private Toolkit",
+      "seoDescription": "Upload न करता थेट तुमच्या browser मध्ये मोठ्या PDF चा साइज कमी करा. कॉम्प्रेशन कसे चालते, काय बदलते आणि ते कधी वापरावे ते जाणून घ्या.",
+      "summary": "ईमेल किंवा upload पोर्टलसाठी तुमच्याच device वर PDF चा साइज कमी करा आणि साइज व स्पष्टतेमधील फरक समजून घ्या.",
+      "toolLabel": "Compress PDF उघडा",
+      "keywords": [
+        "upload na karta pdf lahan kashi karavi",
+        "pdf compress offline marathi",
+        "pdf file size kami kara browser madhe",
+        "private pdf compressor marathi"
+      ]
+    }
   },
   {
     "slug": "remove-photo-location-gps",
@@ -134,7 +121,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/image/compress",
         "label": "Compress Image"
       }
-    ]
+    ],
+    "hi": {
+      "title": "फ़ोटो की लोकेशन (GPS) डेटा कैसे हटाएँ",
+      "seoTitle": "फ़ोटो की GPS लोकेशन कैसे हटाएँ | Private Toolkit",
+      "seoDescription": "ऑनलाइन शेयर करने से पहले सीधे browser में फ़ोटो से छुपी GPS लोकेशन और कैमरा EXIF जानकारी देखें और हटाएँ। बिना upload के।",
+      "summary": "फ़ोटो के अंदर छुपी GPS लोकेशन और कैमरा जानकारी जाँचें, फिर शेयर करने से पहले उसे लोकल तरीके से हटा दें।",
+      "toolLabel": "Remove Photo Location & Info खोलें",
+      "keywords": [
+        "photo se gps location kaise hataye",
+        "photo exif data remove hindi",
+        "remove photo metadata browser",
+        "tasveer ki location kaise hataye"
+      ]
+    },
+    "mr": {
+      "title": "फोटोमधील लोकेशन (GPS) डेटा कसा काढावा",
+      "seoTitle": "फोटोची GPS लोकेशन कशी काढावी | Private Toolkit",
+      "seoDescription": "ऑनलाइन शेअर करण्यापूर्वी थेट browser मध्ये फोटोमधील लपलेली GPS लोकेशन व कॅमेरा EXIF माहिती पहा आणि काढा. अपलोडशिवाय.",
+      "summary": "फोटोमध्ये लपलेले GPS कोऑर्डिनेट्स आणि कॅमेऱ्याची माहिती तपासा, आणि शेअर करण्यापूर्वी ती लोकल पद्धतीने काढा.",
+      "toolLabel": "Remove Photo Location & Info उघडा",
+      "keywords": [
+        "photo madhun gps location kashi kadhavi",
+        "photo exif data remove marathi",
+        "photo metadata kasa kadhaycha",
+        "photo location data remove offline"
+      ]
+    }
   },
   {
     "slug": "convert-word-to-pdf-offline",
@@ -154,7 +167,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/convert/markdown-to-pdf",
         "label": "Markdown to PDF"
       }
-    ]
+    ],
+    "hi": {
+      "title": "Word को PDF में ऑफ़लाइन कैसे बदलें",
+      "seoTitle": "Word को PDF में ऑफ़लाइन बदलें | Private Toolkit",
+      "seoDescription": "बिना upload किए सीधे browser में .docx Word फ़ाइलों को PDF बनाएँ। जानें कि कौन-सा लेआउट सही रहता है और कहाँ अंतर आ सकता है।",
+      "summary": "दस्तावेज़ को किसी ऑनलाइन कन्वर्टर पर भेजे बिना browser में ही .docx फ़ाइल को PDF बनाएँ, ईमानदार लेआउट जानकारी के साथ।",
+      "toolLabel": "Word to PDF खोलें",
+      "keywords": [
+        "word to pdf offline kaise kare",
+        "docx to pdf bina upload",
+        "word file pdf kaise banaye hindi",
+        "local word to pdf browser"
+      ]
+    },
+    "mr": {
+      "title": "Word चे PDF मध्ये ऑफलाइन रूपांतर कसे करावे",
+      "seoTitle": "Word चे PDF मध्ये ऑफलाइन रूपांतर | Private Toolkit",
+      "seoDescription": "Upload न करता थेट browser मध्ये .docx Word फाइल्सचे PDF करा. कोणते लेआउट चांगले दिसते आणि कुठे बदल होऊ शकतो ते जाणा.",
+      "summary": "कागदपत्र कोणत्याही ऑनलाइन कन्व्हर्टरवर न पाठवता browser मध्येच .docx फाइलचे PDF करा, स्पष्ट लेआउट टिप्ससह.",
+      "toolLabel": "Word to PDF उघडा",
+      "keywords": [
+        "word to pdf offline marathi",
+        "docx to pdf upload shivay",
+        "word file pdf kashi banvaychi",
+        "local word to pdf converter"
+      ]
+    }
   },
   {
     "slug": "remove-background-from-photo",
@@ -174,7 +213,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/image/blur",
         "label": "Blur & Redact Image"
       }
-    ]
+    ],
+    "hi": {
+      "title": "फ़ोटो का बैकग्राउंड कैसे हटाएँ",
+      "seoTitle": "फ़ोटो का बैकग्राउंड लोकल हटाएँ | Private Toolkit",
+      "seoDescription": "लोकल कैश्ड AI मॉडल से सीधे browser में पोर्ट्रेट फ़ोटो का बैकग्राउंड हटाएँ। बिना upload, साफ़ साइज़ जानकारी और ईमानदार सीमाएँ।",
+      "summary": "क्लाउड upload के बिना, इसी साइट पर रखे गए मॉडल की मदद से अपने डिवाइस पर ही पोर्ट्रेट फ़ोटो से पारदर्शी PNG कटआउट बनाएँ।",
+      "toolLabel": "Remove Background खोलें",
+      "keywords": [
+        "photo ka background kaise hataye",
+        "background remove bina upload ke",
+        "offline ai background remover hindi",
+        "transparent png photo kaise banaye"
+      ]
+    },
+    "mr": {
+      "title": "फोटोचा background कसा काढावा",
+      "seoTitle": "फोटोचा background लोकल काढा | Private Toolkit",
+      "seoDescription": "लोकल कॅश्ड AI मॉडेलने थेट browser मध्ये पोर्ट्रेट फोटोचा background काढा. अपलोड नाही, स्पष्ट साइज माहिती व महत्त्वाच्या मर्यादा.",
+      "summary": "क्लाउड upload शिवाय याच साइटवर ठेवलेल्या मॉडेलने तुमच्या डिवाइसवरच पोर्ट्रेट फोटोंचा पारदर्शक PNG कटआउट बनवा.",
+      "toolLabel": "Remove Background उघडा",
+      "keywords": [
+        "photo cha background kasa kadhava",
+        "background remove offline marathi",
+        "ai background remover bina upload",
+        "transparent png photo marathi"
+      ]
+    }
   },
   {
     "slug": "is-it-safe-to-use-online-pdf-tools",
@@ -194,7 +259,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/pdf/compress",
         "label": "Compress PDF"
       }
-    ]
+    ],
+    "hi": {
+      "title": "क्या online PDF टूल इस्तेमाल करना सुरक्षित है?",
+      "seoTitle": "क्या Online PDF टूल सुरक्षित हैं? | Private Toolkit",
+      "seoDescription": "Upload वाले PDF टूल और browser-local टूल में प्राइवेसी का अंतर समझें, और जानें कि किसी भी साइट को खुद एक मिनट में कैसे जाँचें।",
+      "summary": "जानें कि कोई PDF वेबसाइट आपकी file upload करती है या सीधे आपके डिवाइस पर प्रोसेस करती है, और कौन-से जोखिम फिर भी रहते हैं।",
+      "toolLabel": "प्राइवेसी और सीमाएँ पढ़ें",
+      "keywords": [
+        "online pdf tool safe hai kya",
+        "kya pdf website surakshit hoti hai",
+        "local vs online pdf tools hindi",
+        "pdf privacy check kaise kare"
+      ]
+    },
+    "mr": {
+      "title": "Online PDF टूल वापरणे सुरक्षित आहे का?",
+      "seoTitle": "Online PDF टूल सुरक्षित आहेत का? | Private Toolkit",
+      "seoDescription": "Upload होणारे PDF टूल आणि browser-local टूलमधील प्रायव्हसीचा फरक जाणा आणि कोणतीही साइट स्वतः एका मिनिटात कशी तपासावी ते शिका.",
+      "summary": "कोणतीही PDF वेबसाइट तुमची file upload करते की तुमच्याच डिवाइसवर प्रोसेस करते ते ओळखा आणि कोणते धोके तरीही असतात ते जाणा.",
+      "toolLabel": "प्रायव्हसी आणि मर्यादा वाचा",
+      "keywords": [
+        "online pdf tool surakshit aahe ka",
+        "pdf website safe aahe ka marathi",
+        "local vs online pdf privacy marathi",
+        "pdf site check kashi karavi"
+      ]
+    }
   },
   {
     "slug": "reduce-photo-size-to-50kb",
@@ -356,7 +447,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/image/compress",
         "label": "Image Compress"
       }
-    ]
+    ],
+    "hi": {
+      "title": "एग्जाम फॉर्म के लिए साइन की फ़ोटो रीसाइज़ कैसे करें",
+      "seoTitle": "एग्जाम फॉर्म के लिए साइन रीसाइज़ करें | Private Toolkit",
+      "seoDescription": "बिना upload किए browser में ही एग्जाम फॉर्म के लिए साइन की फ़ोटो को सही pixels और JPG में रीसाइज़ करें। आसान चरण और ज़रूरी सीमाएँ।",
+      "summary": "फ़ालतू सफ़ेद कागज़ काटें, सही pixel चौड़ाई व ऊँचाई सेट करें, और भारतीय परीक्षा व भर्ती फॉर्म के लिए KB सीमा सुरक्षित रूप से पूरी करें।",
+      "toolLabel": "Image Resize खोलें",
+      "keywords": [
+        "signature resize kaise kare exam form",
+        "sign photo 10kb 20kb kaise banaye",
+        "signature image pixels resize hindi",
+        "exam form ke liye sign photo kaise banaye"
+      ]
+    },
+    "mr": {
+      "title": "परीक्षा फॉर्मसाठी सहीचा फोटो रिसाइज कसा करावा",
+      "seoTitle": "परीक्षा फॉर्मसाठी सही रिसाइज करा | Private Toolkit",
+      "seoDescription": "Upload न करता थेट browser मध्ये परीक्षा फॉर्मसाठी सहीचा फोटो अचूक pixels आणि JPG मध्ये रिसाइज करा. सोप्या पायऱ्या आणि मर्यादा.",
+      "summary": "जास्तीचा पांढरा कागद क्रॉप करा, अचूक pixel रुंदी व उंची सेट करा आणि परीक्षा व भरती फॉर्मसाठी KB मर्यादा सुरक्षितपणे पूर्ण करा.",
+      "toolLabel": "Image Resize उघडा",
+      "keywords": [
+        "signature resize kashi karavi marathi",
+        "sahi photo 10kb 20kb kasa banvaycha",
+        "exam form signature pixel size marathi",
+        "bharti form sahi photo resize"
+      ]
+    }
   },
   {
     "slug": "hindi-ocr-pdf-and-images",
@@ -380,7 +497,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/pdf/ocr",
         "label": "Scanned PDF to Text"
       }
-    ]
+    ],
+    "hi": {
+      "title": "स्कैन PDF और फ़ोटो से हिंदी text कैसे निकालें",
+      "seoTitle": "स्कैन PDF व फ़ोटो से हिंदी text निकालें | Private Toolkit",
+      "seoDescription": "बिना file upload किए सीधे अपने browser में स्कैन PDF, नोटिस और फ़ोटो से देवनागरी हिंदी text निकालें। आसान चरण और ऑफ़लाइन कैश जानकारी।",
+      "summary": "Hindi PDF OCR और Hindi Image to Text से सीधे अपने डिवाइस पर स्कैन PDF या फ़ोटो का छपा हुआ देवनागरी हिंदी text निकालें।",
+      "toolLabel": "Hindi PDF OCR खोलें",
+      "keywords": [
+        "hindi ocr pdf to text kaise kare",
+        "scanned pdf se hindi text kaise nikale",
+        "photo se hindi text copy kaise kare",
+        "devanagari ocr offline browser"
+      ]
+    },
+    "mr": {
+      "title": "स्कॅन PDF आणि फोटोतून हिंदी text कसे काढावे",
+      "seoTitle": "स्कॅन PDF व फोटोतून हिंदी text काढा | Private Toolkit",
+      "seoDescription": "File upload न करता थेट तुमच्या browser मध्ये स्कॅन PDF, नोटीस आणि फोटोमधून देवनागरी हिंदी text काढा. सोप्या पायऱ्या आणि मर्यादा.",
+      "summary": "Hindi PDF OCR आणि Hindi Image to Text वापरून थेट तुमच्या डिवाइसवर स्कॅन PDF किंवा फोटोमधील छापलेले हिंदी (देवनागरी) text काढा.",
+      "toolLabel": "Hindi PDF OCR उघडा",
+      "keywords": [
+        "hindi ocr marathi guide",
+        "scan pdf madhun hindi text kase kadhave",
+        "photo madhun hindi text copy",
+        "devanagari hindi ocr browser"
+      ]
+    }
   },
   {
     "slug": "marathi-ocr-pdf-and-images",
@@ -404,7 +547,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/pdf/ocr",
         "label": "Scanned PDF to Text"
       }
-    ]
+    ],
+    "hi": {
+      "title": "स्कैन PDF और फ़ोटो से मराठी text कैसे निकालें",
+      "seoTitle": "स्कैन PDF व फ़ोटो से मराठी text निकालें | Private Toolkit",
+      "seoDescription": "बिना file upload किए सीधे अपने browser में स्कैन PDF, परिपत्र और फ़ोटो से देवनागरी मराठी text निकालें। आसान चरण और सीमाएँ।",
+      "summary": "Marathi PDF OCR और Marathi Image to Text की मदद से सीधे अपने डिवाइस पर स्कैन मराठी परिपत्र, फ़ॉर्म और फ़ोटो को एडिटेबल text में बदलें।",
+      "toolLabel": "Marathi PDF OCR खोलें",
+      "keywords": [
+        "marathi ocr pdf to text kaise kare",
+        "scanned pdf se marathi text kaise nikale",
+        "photo se marathi text copy",
+        "marathi devanagari ocr offline"
+      ]
+    },
+    "mr": {
+      "title": "स्कॅन PDF आणि फोटोतून मराठी text कसे काढावे",
+      "seoTitle": "स्कॅन PDF व फोटोतून मराठी text काढा | Private Toolkit",
+      "seoDescription": "File upload न करता थेट तुमच्या browser मध्ये स्कॅन PDF, परिपत्रके आणि फोटोमधून देवनागरी मराठी text काढा. सोप्या पायऱ्या व मर्यादा.",
+      "summary": "Marathi PDF OCR आणि Marathi Image to Text वापरून थेट तुमच्या डिवाइसवर स्कॅन मराठी परिपत्रके, फॉर्म आणि फोटो एडिट करण्यायोग्य text मध्ये बदला.",
+      "toolLabel": "Marathi PDF OCR उघडा",
+      "keywords": [
+        "marathi ocr pdf to text kase karave",
+        "scan pdf madhun marathi text kase kadhave",
+        "photo madhun marathi text copy",
+        "marathi devanagari ocr offline"
+      ]
+    }
   },
   {
     "slug": "create-and-scan-qr-codes-privately",
@@ -424,7 +593,33 @@ export const GUIDE_META_LIST: GuideMeta[] = [
         "path": "/image/compress",
         "label": "Image Compress"
       }
-    ]
+    ],
+    "hi": {
+      "title": "अपने browser में निजी तौर पर QR कोड कैसे बनाएँ और स्कैन करें",
+      "seoTitle": "निजी तौर पर QR कोड बनाएँ व स्कैन करें | Private Toolkit",
+      "seoDescription": "बिना ट्रैकिंग रीडायरेक्ट वाले PNG QR कोड बनाएँ और सीधे अपने डिवाइस पर फ़ोटो या कैमरे से QR कोड स्कैन करें।",
+      "summary": "QR Code Generator से बिना ट्रैकिंग या एक्सपायरी वाले स्टैटिक QR कोड बनाएँ और QR Code Reader से फ़ोटो या लाइव कैमरे से स्कैन करें।",
+      "toolLabel": "QR Code Generator खोलें",
+      "keywords": [
+        "qr code kaise banaye offline",
+        "qr code scan kaise kare browser me",
+        "private qr generator hindi",
+        "no tracking qr code png"
+      ]
+    },
+    "mr": {
+      "title": "तुमच्या browser मध्ये खाजगीपणे QR कोड कसा बनवावा व स्कॅन करावा",
+      "seoTitle": "खाजगीपणे QR कोड बनवा व स्कॅन करा | Private Toolkit",
+      "seoDescription": "ट्रॅकिंग रीडायरेक्टशिवाय PNG QR कोड बनवा आणि थेट तुमच्या डिवाइसवर फोटो किंवा कॅमेऱ्याने QR कोड स्कॅन करा.",
+      "summary": "QR Code Generator ने ट्रॅकिंग किंवा एक्सपायरीशिवाय स्टॅटिक QR कोड बनवा आणि QR Code Reader ने फोटो किंवा लाइव कॅमेऱ्याने स्कॅन करा.",
+      "toolLabel": "QR Code Generator उघडा",
+      "keywords": [
+        "qr code kasa banvaycha offline",
+        "qr code scan kasa karava marathi",
+        "private qr code generator marathi",
+        "no tracking qr code png"
+      ]
+    }
   }
 ];
 
@@ -440,6 +635,12 @@ export function getLocalizedGuideMeta(
   if (!localized) {
     return guide;
   }
+  const secondaryLinks =
+    localized.secondaryLinks ??
+    guide.secondaryLinks?.map((link) => ({
+      ...link,
+      label: getLocalizedGuideToolLabel(link.path, link.label, locale),
+    }));
   return {
     ...guide,
     title: localized.title,
@@ -447,10 +648,17 @@ export function getLocalizedGuideMeta(
     seoDescription: localized.seoDescription,
     summary: localized.summary,
     toolLabel: localized.toolLabel,
+    ...(secondaryLinks ? { secondaryLinks } : {}),
   };
 }
 
-export function buildGuidesIndexBreadcrumbJsonLd(siteUrl: string): Record<string, unknown> {
+export function buildGuidesIndexBreadcrumbJsonLd(
+  siteUrl: string,
+  locale: Locale = 'en'
+): Record<string, unknown> {
+  const cleanUrl = siteUrl.replace(/\/+$/, '');
+  const homeLabel = locale === 'en' ? 'Home' : 'होम';
+  const guidesLabel = locale === 'en' ? 'Guides' : 'गाइड्स';
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -458,14 +666,14 @@ export function buildGuidesIndexBreadcrumbJsonLd(siteUrl: string): Record<string
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Home',
-        item: `${siteUrl}/`,
+        name: homeLabel,
+        item: `${cleanUrl}${localizePath('/', locale)}`,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Guides',
-        item: `${siteUrl}${GUIDES_INDEX_PATH}`,
+        name: guidesLabel,
+        item: `${cleanUrl}${localizePath(GUIDES_INDEX_PATH, locale)}`,
       },
     ],
   };
@@ -509,8 +717,12 @@ export function buildGuideArticleJsonLd(
 
 export function buildGuideBreadcrumbJsonLd(
   siteUrl: string,
-  guide: Pick<GuideMeta, 'title' | 'path'>
+  guide: Pick<GuideMeta, 'title' | 'path'>,
+  locale: Locale = 'en'
 ): Record<string, unknown> {
+  const cleanUrl = siteUrl.replace(/\/+$/, '');
+  const homeLabel = locale === 'en' ? 'Home' : 'होम';
+  const guidesLabel = locale === 'en' ? 'Guides' : 'गाइड्स';
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -518,20 +730,20 @@ export function buildGuideBreadcrumbJsonLd(
       {
         '@type': 'ListItem',
         position: 1,
-        name: 'Home',
-        item: `${siteUrl}/`,
+        name: homeLabel,
+        item: `${cleanUrl}${localizePath('/', locale)}`,
       },
       {
         '@type': 'ListItem',
         position: 2,
-        name: 'Guides',
-        item: `${siteUrl}${GUIDES_INDEX_PATH}`,
+        name: guidesLabel,
+        item: `${cleanUrl}${localizePath(GUIDES_INDEX_PATH, locale)}`,
       },
       {
         '@type': 'ListItem',
         position: 3,
         name: guide.title,
-        item: `${siteUrl}${guide.path}`,
+        item: `${cleanUrl}${localizePath(guide.path, locale)}`,
       },
     ],
   };

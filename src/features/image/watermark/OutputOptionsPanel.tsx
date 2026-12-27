@@ -1,5 +1,13 @@
+import { useI18n, type TranslationKey } from '../../../i18n';
 import type { WatermarkOutputFormat } from '../../../services/watermarkImageService';
 import { FORMAT_OPTIONS } from './constants';
+
+const FORMAT_LABEL_KEYS: Record<WatermarkOutputFormat, TranslationKey> = {
+  original: 'imageWatermark.format.original',
+  'image/png': 'imageWatermark.format.png',
+  'image/jpeg': 'imageWatermark.format.jpg',
+  'image/webp': 'imageWatermark.format.webp',
+};
 
 export interface OutputOptionsPanelProps {
   outputFormat: WatermarkOutputFormat;
@@ -18,6 +26,8 @@ export function OutputOptionsPanel({
   onFormatChange,
   onQualityChange,
 }: OutputOptionsPanelProps) {
+  const { t } = useI18n();
+
   return (
     <div
       className="space-y-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
@@ -27,7 +37,7 @@ export function OutputOptionsPanel({
       }}
     >
       <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-        Output format
+        {t('imageWatermark.outputFormatLabel')}
       </span>
       <div className="flex flex-wrap gap-[var(--space-2)]">
         {FORMAT_OPTIONS.map((fmt) => {
@@ -46,7 +56,7 @@ export function OutputOptionsPanel({
                 color: active ? '#ffffff' : 'var(--color-text)',
               }}
             >
-              {fmt.label}
+              {t(FORMAT_LABEL_KEYS[fmt.id])}
             </button>
           );
         })}
@@ -58,7 +68,7 @@ export function OutputOptionsPanel({
             className="block text-[var(--text-sm)] font-medium"
             style={{ color: 'var(--color-text)' }}
           >
-            Quality: <span className="tabular-nums">{quality}%</span>
+            {t('imageWatermark.qualityLabel')} <span className="tabular-nums">{quality}%</span>
           </label>
           <input
             id="wm-quality"

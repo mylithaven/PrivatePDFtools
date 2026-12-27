@@ -3,6 +3,7 @@ import { DownloadButton } from '../../../components/DownloadButton';
 import { FileDropzone } from '../../../components/FileDropzone';
 import { ProcessingStatus } from '../../../components/ProcessingStatus';
 import { ToolLayout } from '../../../components/ToolLayout';
+import { useI18n } from '../../../i18n';
 import { formatFileSize } from '../../../lib';
 import { PassportCropper } from './PassportCropper';
 import { PassportSettingsPanel } from './PassportSettingsPanel';
@@ -14,6 +15,7 @@ export interface PassportPhotoSheetToolViewProps {
 }
 
 export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolViewProps) {
+  const { t } = useI18n();
   const {
     files,
     sourceImg,
@@ -52,10 +54,10 @@ export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolVie
 
   return (
     <ToolLayout
-      title="Passport Photo Sheet"
-      description="Crop one portrait to 35×45 mm, 2×2 inch, or a custom size and tile 6, 8, or 12 copies on a 300 DPI 4×6 inch or A4 sheet."
+      title={t('passportSheet.title')}
+      description={t('passportSheet.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={sourceImg || result ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -75,8 +77,10 @@ export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolVie
               aria-hidden="true"
             />
             <p>
-              <strong>Check the size your form requires.</strong> Print at <strong>Actual size / 100%</strong>{' '}
-              (do not scale to fit) so the photos match exact millimetre dimensions.
+              <strong>{t('passportSheet.printNoteStrong')}</strong>{' '}
+              {t('passportSheet.printNoteBeforeStrong')}{' '}
+              <strong>{t('passportSheet.printNotePrintScaleStrong')}</strong>{' '}
+              {t('passportSheet.printNoteAfterStrong')}
             </p>
           </div>
 
@@ -86,8 +90,8 @@ export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolVie
             accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp"
             multiple={false}
             disabled={isProcessing}
-            label={sourceImg ? 'Replace photo' : 'Choose a photo'}
-            hint="Supports JPG, PNG, WebP, and BMP. Processed locally at 300 DPI."
+            label={sourceImg ? t('passportSheet.dropzone.replace') : t('passportSheet.dropzone.choose')}
+            hint={t('passportSheet.dropzone.hint')}
             showFileList={true}
           />
 
@@ -101,7 +105,7 @@ export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolVie
               }}
             >
               <Loader2 size={16} className="shrink-0 animate-spin" aria-hidden="true" />
-              <span>Loading photo…</span>
+              <span>{t('passportSheet.loadingImage')}</span>
             </div>
           )}
 
@@ -176,10 +180,12 @@ export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolVie
             {isProcessing ? (
               <>
                 <Loader2 size={18} className="shrink-0 animate-spin" aria-hidden="true" />
-                <span>Generating…</span>
+                <span>{t('passportSheet.actionBusy')}</span>
               </>
             ) : (
-              <span>Download {format.toUpperCase()} (300 DPI)</span>
+              <span>
+                {t('passportSheet.actionIdle').replace('{format}', format.toUpperCase())}
+              </span>
             )}
           </button>
         ) : null
@@ -200,14 +206,17 @@ export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolVie
                   {result.name}
                 </p>
                 <p className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                  {result.placedCopies} copies · {result.widthPx} × {result.heightPx} px (300 DPI) ·{' '}
-                  {formatFileSize(result.blob.size)}
+                  {t('passportSheet.resultSummary')
+                    .replace('{count}', String(result.placedCopies))
+                    .replace('{w}', String(result.widthPx))
+                    .replace('{h}', String(result.heightPx))}{' '}
+                  · {formatFileSize(result.blob.size)}
                 </p>
               </div>
               <DownloadButton
                 blob={result.blob}
                 filename={result.name}
-                label="Download again"
+                label={t('passportSheet.downloadAgain')}
                 showSize={true}
               />
             </div>

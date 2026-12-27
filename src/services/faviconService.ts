@@ -1,3 +1,4 @@
+import { t } from '../i18n/runtime';
 import { ToolkitError } from '../lib/errors';
 import { createZipBlob, type ZipEntry } from './zipService';
 
@@ -79,7 +80,7 @@ function createResizedSquareSource(
   const srcW = sourceImage.naturalWidth;
   const srcH = sourceImage.naturalHeight;
   if (srcW < 1 || srcH < 1) {
-    throw new ToolkitError('INVALID_FILE', 'Image dimensions are invalid.');
+    throw new ToolkitError('INVALID_FILE', t('favicon.errorInvalidDimensions'));
   }
 
   // Render high-res master square first so rounding & cropping stay crisp
@@ -90,7 +91,7 @@ function createResizedSquareSource(
   const mctx = master.getContext('2d');
   if (!mctx) {
     master.width = 0;
-    throw new ToolkitError('UNKNOWN', 'Could not initialize canvas rendering context.');
+    throw new ToolkitError('UNKNOWN', t('favicon.errorCanvasInit'));
   }
 
   mctx.clearRect(0, 0, masterSize, masterSize);
@@ -156,7 +157,7 @@ function createResizedSquareSource(
     if (!fctx) {
       finalCanvas.width = 0;
       current.width = 0;
-      throw new ToolkitError('UNKNOWN', 'Could not finalize icon canvas.');
+      throw new ToolkitError('UNKNOWN', t('favicon.errorCanvasFinalize'));
     }
     fctx.imageSmoothingEnabled = true;
     fctx.imageSmoothingQuality = 'high';
@@ -198,7 +199,7 @@ export async function generateFaviconPack(
   for (let i = 0; i < FAVICON_SPECS.length; i += 1) {
     const spec = FAVICON_SPECS[i];
     const pct = Math.round(((i + 0.5) / FAVICON_SPECS.length) * 80);
-    onProgress?.(pct, `Rendering ${spec.filename}…`);
+    onProgress?.(pct, t('favicon.statusRendering').replace('{filename}', spec.filename));
 
     const canvas = createResizedSquareSource(sourceImage, spec.size, options);
     try {
@@ -207,7 +208,12 @@ export async function generateFaviconPack(
           (b) =>
             b
               ? resolve(b)
-              : reject(new ToolkitError('UNKNOWN', `Could not encode ${spec.filename}.`)),
+              : reject(
+                  new ToolkitError(
+                    'UNKNOWN',
+                    t('favicon.errorEncode').replace('{filename}', spec.filename)
+                  )
+                ),
           'image/png'
         );
       });
@@ -224,8 +230,10 @@ export async function generateFaviconPack(
     }
   }
 
-  const zipBlob = await createZipBlob(entries, onProgress);
-  onProgress?.(100, 'Favicon pack ready to download');
+  const zipBlob = await createZipBlob(entries, (pct) => {
+    onProgress?.(pct, t('favicon.statusCreatingZip'));
+  });
+  onProgress?.(100, t('favicon.statusReady'));
 
   return {
     icons,

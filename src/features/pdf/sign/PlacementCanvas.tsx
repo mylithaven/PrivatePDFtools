@@ -7,6 +7,7 @@ import {
   type SetStateAction,
 } from 'react';
 import { ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
+import { useI18n } from '../../../i18n';
 import {
   SIGN_INK_HEX,
   type RenderedSignPage,
@@ -62,6 +63,7 @@ export function PlacementCanvas({
   onOutputFilenameChange,
   onMutate,
 }: PlacementCanvasProps) {
+  const { t } = useI18n();
   const stageRef = useRef<HTMLDivElement | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const [pageRenderSize, setPageRenderSize] = useState({ width: 0, height: 0 });
@@ -180,10 +182,10 @@ export function PlacementCanvas({
             className="font-semibold"
             style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
           >
-            Place &amp; resize on page
+            {t('signPdf.placeTitle')}
           </h2>
           <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-            Drag an item to move it. Drag its bottom-right corner to resize.
+            {t('signPdf.placeHint')}
           </p>
         </div>
 
@@ -191,7 +193,7 @@ export function PlacementCanvas({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              aria-label="Previous page"
+              aria-label={t('signPdf.prevPageAria')}
               disabled={currentPage <= 1 || pageLoading}
               onClick={() => onPageChange(currentPage - 1)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
@@ -207,11 +209,13 @@ export function PlacementCanvas({
               className="min-w-[78px] text-center tabular-nums text-[var(--text-xs)] font-medium"
               style={{ color: 'var(--color-text)' }}
             >
-              Page {currentPage} / {totalPages}
+              {t('signPdf.pageOfTotal')
+                .replace('{current}', String(currentPage))
+                .replace('{total}', String(totalPages))}
             </span>
             <button
               type="button"
-              aria-label="Next page"
+              aria-label={t('signPdf.nextPageAria')}
               disabled={currentPage >= totalPages || pageLoading}
               onClick={() => onPageChange(currentPage + 1)}
               className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
@@ -237,7 +241,7 @@ export function PlacementCanvas({
         {pageLoading && !pagePreview ? (
           <div className="flex min-h-[280px] items-center justify-center gap-2 text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
             <Loader2 size={18} className="animate-spin" aria-hidden="true" />
-            <span>Rendering page…</span>
+            <span>{t('signPdf.renderingPage')}</span>
           </div>
         ) : pagePreview ? (
           <div
@@ -247,7 +251,7 @@ export function PlacementCanvas({
           >
             <img
               src={pagePreview.dataUrl}
-              alt={`PDF page ${currentPage} preview`}
+              alt={t('signPdf.pagePreviewAlt').replace('{page}', String(currentPage))}
               draggable={false}
               className="block h-auto w-full select-none"
             />
@@ -265,7 +269,7 @@ export function PlacementCanvas({
                   <div
                     key={item.id}
                     role="group"
-                    aria-label="Signature placement"
+                    aria-label={t('signPdf.signaturePlacementAria')}
                     onClick={(e) => {
                       e.stopPropagation();
                       setSelectedId(item.id);
@@ -288,14 +292,14 @@ export function PlacementCanvas({
                   >
                     <img
                       src={item.dataUrl}
-                      alt="Placed signature"
+                      alt={t('signPdf.placedSignatureAlt')}
                       draggable={false}
                       className="pointer-events-none block h-full w-full select-none object-fill"
                     />
                     {isSelected && (
                       <button
                         type="button"
-                        aria-label="Resize signature"
+                        aria-label={t('signPdf.resizeSignatureAria')}
                         onPointerDown={(e) => startOverlayDrag(e, item, 'resize')}
                         onPointerMove={handleOverlayPointerMove}
                         onPointerUp={endOverlayDrag}
@@ -313,7 +317,11 @@ export function PlacementCanvas({
                 <div
                   key={item.id}
                   role="group"
-                  aria-label={`${item.kind === 'date' ? 'Date' : 'Text'} placement`}
+                  aria-label={
+                    item.kind === 'date'
+                      ? t('signPdf.datePlacementAria')
+                      : t('signPdf.textPlacementAria')
+                  }
                   onClick={(e) => {
                     e.stopPropagation();
                     setSelectedId(item.id);
@@ -339,7 +347,7 @@ export function PlacementCanvas({
                   {isSelected && (
                     <button
                       type="button"
-                      aria-label="Resize text"
+                      aria-label={t('signPdf.resizeTextAria')}
                       onPointerDown={(e) => startOverlayDrag(e, item, 'resize')}
                       onPointerMove={handleOverlayPointerMove}
                       onPointerUp={endOverlayDrag}

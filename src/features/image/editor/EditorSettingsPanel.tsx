@@ -1,3 +1,4 @@
+import { useI18n, type TranslationKey } from '../../../i18n';
 import {
   type AspectOption,
   type EditorTab,
@@ -35,10 +36,10 @@ export interface EditorSettingsPanelProps {
   onFormatChange: (format: ExportFormat) => void;
 }
 
-const EDITOR_TABS: ReadonlyArray<{ id: EditorTab; label: string }> = [
-  { id: 'crop', label: 'Crop' },
-  { id: 'transform', label: 'Transform' },
-  { id: 'adjust', label: 'Adjust' },
+const EDITOR_TABS: ReadonlyArray<{ id: EditorTab; labelKey: TranslationKey }> = [
+  { id: 'crop', labelKey: 'imageEditor.tab.crop' },
+  { id: 'transform', labelKey: 'imageEditor.tab.transform' },
+  { id: 'adjust', labelKey: 'imageEditor.tab.adjust' },
 ];
 
 export function EditorSettingsPanel({
@@ -66,11 +67,12 @@ export function EditorSettingsPanel({
   onToggleGrayscale,
   onFormatChange,
 }: EditorSettingsPanelProps) {
+  const { t } = useI18n();
   return (
     <div className="space-y-[var(--space-4)]">
       <div
         role="tablist"
-        aria-label="Editor tools"
+        aria-label={t('imageEditor.tabsAriaLabel')}
         className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] p-1"
         style={{ backgroundColor: 'var(--color-bg)' }}
       >
@@ -91,7 +93,7 @@ export function EditorSettingsPanel({
                 outlineColor: 'var(--color-accent)',
               }}
             >
-              {item.label}
+              {t(item.labelKey)}
             </button>
           );
         })}
@@ -141,11 +143,11 @@ export function EditorSettingsPanel({
           className="block font-medium"
           style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
         >
-          Export format
+          {t('imageEditor.exportFormatLabel')}
         </span>
         <div
           role="group"
-          aria-label="Export format"
+          aria-label={t('imageEditor.exportFormatAriaLabel')}
           className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] p-1"
           style={{ backgroundColor: 'var(--color-bg)' }}
         >

@@ -1,6 +1,12 @@
 import type { PointerEvent as ReactPointerEvent } from 'react';
-import type { BlurRegion } from '../../../services/blurImageService';
-import { describeRegionAriaLabel } from './regionGeometry';
+import { useI18n, type TranslationKey } from '../../../i18n';
+import type { BlurEffectMode, BlurRegion } from '../../../services/blurImageService';
+
+const REGION_ARIA_KEYS: Record<BlurEffectMode, TranslationKey> = {
+  blur: 'imageBlur.regionAria.blur',
+  pixelate: 'imageBlur.regionAria.pixelate',
+  black: 'imageBlur.regionAria.black',
+};
 
 export interface RegionListProps {
   regions: BlurRegion[];
@@ -15,6 +21,7 @@ export function RegionList({
   onSelectRegion,
   onRegionPointerDown,
 }: RegionListProps) {
+  const { t } = useI18n();
   return (
     <>
       {regions.map((region) => {
@@ -24,7 +31,7 @@ export function RegionList({
             key={region.id}
             role="button"
             tabIndex={0}
-            aria-label={describeRegionAriaLabel(region)}
+            aria-label={t(REGION_ARIA_KEYS[region.mode])}
             onPointerDown={(e) => onRegionPointerDown(e, region)}
             onClick={(e) => e.stopPropagation()}
             onKeyDown={(e) => {

@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { parsePageRanges } from '../../services/pdfService';
 import { usePdfPagesLoader } from './usePdfPagesLoader';
@@ -14,6 +15,7 @@ export interface DeletePdfPagesToolProps {
 }
 
 export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
+  const { t } = useI18n();
   const [removedPages, setRemovedPages] = useState<Set<number>>(new Set());
   const [rangeInput, setRangeInput] = useState('');
   const [rangeError, setRangeError] = useState<string | null>(null);
@@ -73,7 +75,7 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
       setRemovedPages(toRemove);
       setRangeInput('');
     } catch (err) {
-      setRangeError(err instanceof Error ? err.message : 'Enter valid page numbers like 2, 4-6.');
+      setRangeError(err instanceof Error ? err.message : t('deletePdf.invalidRangeError'));
     }
   };
 
@@ -81,10 +83,10 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
 
   return (
     <ToolLayout
-      title="Delete PDF Pages"
-      description="Click any pages you do not want, or type page numbers to remove them from your PDF."
+      title={t('deletePdf.title')}
+      description={t('deletePdf.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={loader.file || loader.downloadBlob ? loader.resetAll : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -95,8 +97,8 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
             multiple={false}
             disabled={loader.isProcessing}
             showFileList={false}
-            label={loader.file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={loader.file ? t('deletePdf.dropzone.replace') : t('deletePdf.dropzone.choose')}
+            hint={t('deletePdf.dropzone.hint')}
           />
 
           {loader.thumbStatus !== 'idle' && (
@@ -112,7 +114,7 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
               fileName={loader.file.name}
               error={loader.passwordError}
               busy={loader.thumbStatus === 'processing'}
-              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              note={t('deletePdf.passwordNote')}
               onSubmit={(pwd) => loader.loadThumbnails(loader.file!, pwd)}
             />
           )}
@@ -131,11 +133,12 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
                     className="tabular-nums"
                     style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                   >
-                    <strong style={{ color: 'var(--color-text)' }}>{keptPages.length}</strong> kept ·{' '}
+                    <strong style={{ color: 'var(--color-text)' }}>{keptPages.length}</strong>{' '}
+                    {t('deletePdf.keptLabel')} ·{' '}
                     <strong style={{ color: removedCount > 0 ? 'var(--color-error)' : 'var(--color-text)' }}>
                       {removedCount}
                     </strong>{' '}
-                    marked to delete
+                    {t('deletePdf.markedDeleteLabel')}
                   </span>
                   {removedCount > 0 && (
                     <button
@@ -146,14 +149,14 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
                       style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
                     >
                       <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
-                      <span>Keep all pages</span>
+                      <span>{t('deletePdf.keepAllPages')}</span>
                     </button>
                   )}
                 </div>
 
                 <form onSubmit={handleRangeMark} className="flex flex-col gap-2 sm:flex-row">
                   <label htmlFor="delete-range-input" className="sr-only">
-                    Pages to mark for removal
+                    {t('deletePdf.rangeInputLabel')}
                   </label>
                   <input
                     id="delete-range-input"
@@ -164,7 +167,7 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
                       setRangeError(null);
                     }}
                     disabled={loader.isProcessing}
-                    placeholder={`Enter pages to remove (e.g. 2, 4-6 out of ${totalPages})`}
+                    placeholder={t('deletePdf.rangeInputPlaceholder').replace('{total}', String(totalPages))}
                     className="min-h-[42px] flex-1 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                     style={{
                       backgroundColor: 'var(--color-bg)',
@@ -184,7 +187,7 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
                       outlineColor: 'var(--color-accent)',
                     }}
                   >
-                    Mark for removal
+                    {t('deletePdf.markRemoval')}
                   </button>
                 </form>
 
@@ -196,7 +199,7 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
 
                 {keptPages.length === 0 && (
                   <p className="text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-error)' }}>
-                    At least 1 page must be kept to save a PDF. Click any page to restore it.
+                    {t('deletePdf.minOnePageError')}
                   </p>
                 )}
               </div>
@@ -213,8 +216,8 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
                       aria-pressed={isRemoved}
                       aria-label={
                         isRemoved
-                          ? `Page ${thumb.pageNumber} marked for deletion. Click to keep.`
-                          : `Page ${thumb.pageNumber}. Click to mark for deletion.`
+                          ? t('deletePdf.ariaRemoved').replace('{page}', String(thumb.pageNumber))
+                          : t('deletePdf.ariaKeep').replace('{page}', String(thumb.pageNumber))
                       }
                       className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border text-left transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                       style={{
@@ -229,7 +232,7 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
                       >
                         <img
                           src={thumb.thumbnailUrl}
-                          alt={`Page ${thumb.pageNumber}`}
+                          alt={t('deletePdf.pageLabel').replace('{page}', String(thumb.pageNumber))}
                           className={`max-h-full max-w-full rounded-[var(--radius-sm)] object-contain transition-opacity duration-150 ${
                             isRemoved ? 'opacity-30' : 'opacity-100'
                           }`}
@@ -249,7 +252,7 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
                             textDecoration: isRemoved ? 'line-through' : 'none',
                           }}
                         >
-                          Page {thumb.pageNumber}
+                          {t('deletePdf.pageLabel').replace('{page}', String(thumb.pageNumber))}
                         </span>
                         <span
                           className="inline-flex items-center gap-1 text-[var(--text-xs)] font-medium"
@@ -260,12 +263,12 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
                           {isRemoved ? (
                             <>
                               <RotateCcw size={13} strokeWidth={1.75} aria-hidden="true" />
-                              <span>Removed · Undo</span>
+                              <span>{t('deletePdf.removedUndo')}</span>
                             </>
                           ) : (
                             <>
                               <Trash2 size={13} strokeWidth={1.75} aria-hidden="true" />
-                              <span>Remove</span>
+                              <span>{t('deletePdf.remove')}</span>
                             </>
                           )}
                         </span>
@@ -286,7 +289,7 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
               className="block font-medium"
               style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
             >
-              Output filename
+              {t('deletePdf.outputFilenameLabel')}
             </label>
             <div className="flex items-center gap-[var(--space-2)]">
               <input
@@ -336,8 +339,11 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
             }}
           >
             {loader.isProcessing
-              ? 'Saving…'
-              : `Save PDF (${keptPages.length} page${keptPages.length === 1 ? '' : 's'})`}
+              ? t('deletePdf.actionSaving')
+              : (keptPages.length === 1
+                  ? t('deletePdf.actionSaveOne')
+                  : t('deletePdf.actionSaveMany')
+                ).replace('{count}', String(keptPages.length))}
           </button>
         ) : undefined
       }
@@ -355,10 +361,15 @@ export function DeletePdfPagesTool({ onBack }: DeletePdfPagesToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
-                  {loader.downloadName} · {loader.resultPages} page{loader.resultPages === 1 ? '' : 's'} ·{' '}
+                  {loader.downloadName} · {loader.resultPages}{' '}
+                  {loader.resultPages === 1 ? t('deletePdf.pageSingular') : t('deletePdf.pagePlural')} ·{' '}
                   {formatFileSize(loader.downloadBlob.size)}
                 </p>
-                <DownloadButton blob={loader.downloadBlob} filename={loader.downloadName} label="Download PDF" />
+                <DownloadButton
+                  blob={loader.downloadBlob}
+                  filename={loader.downloadName}
+                  label={t('deletePdf.downloadPdf')}
+                />
               </div>
             )}
           </div>

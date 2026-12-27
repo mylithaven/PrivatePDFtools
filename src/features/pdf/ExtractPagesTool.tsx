@@ -5,6 +5,7 @@ import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import { getBaseName } from '../../lib/fileNames';
 import {
@@ -23,6 +24,7 @@ export interface ExtractPagesToolProps {
 
 
 export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [thumbnails, setThumbnails] = useState<PdfPageThumbnail[]>([]);
   const [thumbStatus, setThumbStatus] = useState<ProcessingState>('idle');
@@ -64,7 +66,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
 
     setThumbStatus('processing');
     setThumbProgress(5);
-    setThumbMessage('Rendering page thumbnails…');
+    setThumbMessage(t('extractPages.statusRendering'));
     setPasswordError(null);
 
     void renderPdfPageThumbnails(target, {
@@ -74,7 +76,11 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
       onProgress: (done, total) => {
         const pct = Math.round((done / total) * 100);
         setThumbProgress(pct);
-        setThumbMessage(`Rendering page ${done} of ${total}…`);
+        setThumbMessage(
+          t('extractPages.statusRenderingPage')
+            .replace('{done}', String(done))
+            .replace('{total}', String(total))
+        );
       },
     })
       .then((rendered) => {
@@ -89,7 +95,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
-        const message = getFriendlyErrorMessage(err);
+        const message = getFriendlyErrorMessage(err, locale);
         if (isPasswordRequiredError(err)) {
           setNeedsPassword(true);
           setPasswordError(password ? message : null);
@@ -158,7 +164,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(2);
-    setStatusMessage('Preparing pages…');
+    setStatusMessage(t('extractPages.statusPreparing'));
 
     try {
       if (outputMode === 'zip' && sortedPages.length > 1) {
@@ -181,7 +187,9 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
         setDownloadBlob(zipBlob);
         setDownloadName(`${getBaseName(file.name, { extension: '.pdf', fallback: 'document' })}-pages.zip`);
         setProgress(100);
-        setStatusMessage(`Extracted ${sortedPages.length} PDFs into a ZIP archive`);
+        setStatusMessage(
+          t('extractPages.statusExtractedZip').replace('{count}', String(sortedPages.length))
+        );
       } else {
         const output = await extractPdfPages(
           file,
@@ -197,7 +205,11 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
         setDownloadName(output.name);
         setProgress(100);
         setStatusMessage(
-          `Extracted ${output.pageCount} page${output.pageCount === 1 ? '' : 's'}`
+          t(
+            output.pageCount === 1
+              ? 'extractPages.statusExtractedOne'
+              : 'extractPages.statusExtractedMany'
+          ).replace('{count}', String(output.pageCount))
         );
       }
 
@@ -205,7 +217,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -229,10 +241,10 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
 
   return (
     <ToolLayout
-      title="Extract Pages"
-      description="Tap page thumbnails to pick the pages you want to save as a new PDF or ZIP."
+      title={t('extractPages.title')}
+      description={t('extractPages.description')}
       onBack={onBack}
-      backLabel="PDF Tools"
+      backLabel={t('nav.pdf')}
       onReset={file || downloadBlob ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -243,8 +255,8 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
             multiple={false}
             disabled={isProcessing}
             showFileList={false}
-            label={file ? 'Replace PDF file' : 'Choose a PDF file'}
-            hint="Tap to browse or drag and drop a single PDF"
+            label={file ? t('extractPages.dropzone.replace') : t('extractPages.dropzone.choose')}
+            hint={t('extractPages.dropzone.hint')}
           />
 
           {thumbStatus !== 'idle' && (
@@ -260,7 +272,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
               fileName={file.name}
               error={passwordError}
               busy={thumbStatus === 'processing'}
-              note="Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving."
+              note={t('extractPages.passwordNote')}
               onSubmit={(pwd) => loadThumbnails(file, pwd)}
             />
           )}
@@ -272,7 +284,9 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
                 >
-                  {selectedPages.size} of {thumbnails.length} selected
+                  {t('extractPages.selectedCount')
+                    .replace('{selected}', String(selectedPages.size))
+                    .replace('{total}', String(thumbnails.length))}
                 </p>
                 <div className="flex items-center gap-[var(--space-2)]">
                   <button
@@ -282,7 +296,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
                     className="min-h-[36px] rounded-[var(--radius-sm)] px-[var(--space-2)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                     style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
                   >
-                    Select all
+                    {t('extractPages.selectAll')}
                   </button>
                   <button
                     type="button"
@@ -291,7 +305,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
                     className="min-h-[36px] rounded-[var(--radius-sm)] px-[var(--space-2)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
                     style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
                   >
-                    Clear
+                    {t('extractPages.clear')}
                   </button>
                 </div>
               </div>
@@ -304,7 +318,9 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
                       key={thumb.pageNumber}
                       type="button"
                       aria-pressed={isSelected}
-                      aria-label={`Page ${thumb.pageNumber}${isSelected ? ', selected' : ''}`}
+                      aria-label={t(
+                        isSelected ? 'extractPages.pageAriaSelected' : 'extractPages.pageAria'
+                      ).replace('{page}', String(thumb.pageNumber))}
                       disabled={isProcessing}
                       onClick={() => togglePage(thumb.pageNumber)}
                       className="group relative flex flex-col overflow-hidden rounded-[var(--radius-md)] border p-1.5 text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
@@ -322,7 +338,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
                       >
                         <img
                           src={thumb.thumbnailUrl}
-                          alt={`Page ${thumb.pageNumber}`}
+                          alt={t('extractPages.pageLabel').replace('{page}', String(thumb.pageNumber))}
                           className="h-full w-full object-contain"
                           referrerPolicy="no-referrer"
                         />
@@ -342,7 +358,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
                           color: isSelected ? 'var(--color-accent)' : 'var(--color-text-muted)',
                         }}
                       >
-                        Page {thumb.pageNumber}
+                        {t('extractPages.pageLabel').replace('{page}', String(thumb.pageNumber))}
                       </span>
                     </button>
                   );
@@ -359,17 +375,17 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
               className="block font-medium"
               style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
             >
-              Output format
+              {t('extractPages.outputFormatLabel')}
             </span>
             <div
               role="group"
-              aria-label="Output format"
+              aria-label={t('extractPages.outputFormatLabel')}
               className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] p-1"
               style={{ backgroundColor: 'var(--color-bg)' }}
             >
               {([
-                { id: 'single', label: 'Single PDF' },
-                { id: 'zip', label: 'Separate (ZIP)' },
+                { id: 'single', label: t('extractPages.modeSingle') },
+                { id: 'zip', label: t('extractPages.modeZip') },
               ] as const).map((option) => {
                 const active = outputMode === option.id;
                 return (
@@ -413,10 +429,14 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
             }}
           >
             {isProcessing
-              ? 'Extracting…'
+              ? t('extractPages.actionExtracting')
               : selectedPages.size === 0
-                ? 'Select pages to extract'
-                : `Extract ${selectedPages.size} page${selectedPages.size === 1 ? '' : 's'}`}
+                ? t('extractPages.actionSelectFirst')
+                : t(
+                    selectedPages.size === 1
+                      ? 'extractPages.actionExtractOne'
+                      : 'extractPages.actionExtractMany'
+                  ).replace('{count}', String(selectedPages.size))}
           </button>
         ) : undefined
       }
@@ -435,7 +455,7 @@ export function ExtractPagesTool({ onBack }: ExtractPagesToolProps) {
                 <DownloadButton
                   blob={downloadBlob}
                   filename={downloadName}
-                  label={showZipOutput ? 'Download ZIP' : 'Download PDF'}
+                  label={showZipOutput ? t('extractPages.downloadZip') : t('extractPages.downloadPdf')}
                 />
               </div>
             )}

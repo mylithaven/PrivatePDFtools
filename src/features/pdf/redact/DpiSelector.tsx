@@ -1,3 +1,4 @@
+import { useI18n } from '../../../i18n';
 import type { RedactDpi } from '../../../services/redactPdfService';
 import { DPI_OPTIONS } from './redactGeometry';
 
@@ -8,14 +9,16 @@ export interface DpiSelectorProps {
 }
 
 export function DpiSelector({ dpi, disabled, onDpiChange }: DpiSelectorProps) {
+  const { t } = useI18n();
+
   return (
     <div className="space-y-1.5">
       <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-        Redacted page resolution
+        {t('redactPdf.dpiLabel')}
       </span>
       <div
         role="group"
-        aria-label="Redacted page DPI"
+        aria-label={t('redactPdf.dpiAriaLabel')}
         className="grid grid-cols-3 gap-1 rounded-[var(--radius-md)] p-1"
         style={{ backgroundColor: 'var(--color-bg)' }}
       >
@@ -35,7 +38,7 @@ export function DpiSelector({ dpi, disabled, onDpiChange }: DpiSelectorProps) {
                 boxShadow: active ? '0 1px 2px rgba(0, 0, 0, 0.06)' : 'none',
               }}
             >
-              {opt} DPI
+              {t('redactPdf.dpiOption').replace('{dpi}', String(opt))}
             </button>
           );
         })}

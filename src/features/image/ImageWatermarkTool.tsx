@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n } from '../../i18n';
 import { LogoWatermarkPanel } from './watermark/LogoWatermarkPanel';
 import { OutputOptionsPanel } from './watermark/OutputOptionsPanel';
 import { PositionGrid } from './watermark/PositionGrid';
@@ -21,6 +22,7 @@ export interface ImageWatermarkToolProps {
 }
 
 export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
+  const { t } = useI18n();
   const {
     files,
     previewIndex,
@@ -71,10 +73,10 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
 
   return (
     <ToolLayout
-      title="Watermark Image"
-      description="Add a text or logo watermark with custom position, size, opacity, and rotation. Batch process multiple images and download as a ZIP."
+      title={t('imageWatermark.title')}
+      description={t('imageWatermark.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={files.length > 0 || batchResult ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -84,8 +86,8 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
             accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp"
             multiple={true}
             disabled={isProcessing}
-            label="Choose images to watermark"
-            hint="Select one or multiple JPG, PNG, WebP, or BMP files. Batch exports bundle into a ZIP."
+            label={t('imageWatermark.dropzone.label')}
+            hint={t('imageWatermark.dropzone.hint')}
             showFileList={true}
           />
 
@@ -99,7 +101,7 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
               }}
             >
               <Loader2 size={16} className="animate-spin shrink-0" aria-hidden="true" />
-              <span>Loading preview…</span>
+              <span>{t('imageWatermark.previewLoading')}</span>
             </div>
           )}
 
@@ -159,7 +161,7 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
                   aria-pressed={mode === 'text'}
                 >
                   <Type size={16} aria-hidden="true" />
-                  <span>Text watermark</span>
+                  <span>{t('imageWatermark.mode.text')}</span>
                 </button>
                 <button
                   type="button"
@@ -174,7 +176,7 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
                   aria-pressed={mode === 'logo'}
                 >
                   <ImageIcon size={16} aria-hidden="true" />
-                  <span>Logo image</span>
+                  <span>{t('imageWatermark.mode.logo')}</span>
                 </button>
               </div>
 
@@ -226,13 +228,16 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
                   style={{ color: 'var(--color-text-muted)' }}
                 >
                   <span className="truncate font-medium" style={{ color: 'var(--color-text)' }}>
-                    Preview: {previewImage.name} ({previewImage.width} × {previewImage.height} px)
+                    {t('imageWatermark.previewHeader')
+                      .replace('{name}', previewImage.name)
+                      .replace('{w}', String(previewImage.width))
+                      .replace('{h}', String(previewImage.height))}
                   </span>
                   {files.length > 1 && (
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
-                        aria-label="Previous preview image"
+                        aria-label={t('imageWatermark.prevPreviewAria')}
                         onClick={handlePrevPreview}
                         disabled={previewIndex === 0}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
@@ -245,7 +250,7 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
                       </span>
                       <button
                         type="button"
-                        aria-label="Next preview image"
+                        aria-label={t('imageWatermark.nextPreviewAria')}
                         onClick={handleNextPreview}
                         disabled={previewIndex >= files.length - 1}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
@@ -263,7 +268,7 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
                   <canvas
                     ref={canvasRef}
                     className="block max-h-[60vh] max-w-full h-auto w-auto"
-                    aria-label="Live watermark preview"
+                    aria-label={t('imageWatermark.previewCanvasAria')}
                   />
                 </div>
               </div>
@@ -296,19 +301,19 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
               {isProcessing ? (
                 <>
                   <Loader2 size={18} className="animate-spin shrink-0" aria-hidden="true" />
-                  <span>Watermarking…</span>
+                  <span>{t('imageWatermark.actionBusy')}</span>
                 </>
               ) : (
                 <span>
                   {files.length === 1
-                    ? 'Apply watermark'
-                    : `Apply watermark to ${files.length} images`}
+                    ? t('imageWatermark.actionSingle')
+                    : t('imageWatermark.actionMultiple').replace('{count}', String(files.length))}
                 </span>
               )}
             </button>
             {mode === 'logo' && !logoImage && (
               <span className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
-                Upload a logo image to continue.
+                {t('imageWatermark.needLogoHint')}
               </span>
             )}
           </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ProcessingState } from '../../components/ProcessingStatus';
+import { useI18n } from '../../i18n';
 import { getFriendlyErrorMessage, isPasswordRequiredError } from '../../lib';
 import {
   applyPdfPageEdits,
@@ -23,6 +24,7 @@ export function usePdfPagesLoader({
   onLoaded,
   onCleared,
 }: UsePdfPagesLoaderOptions) {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [originalThumbnails, setOriginalThumbnails] = useState<PdfPageThumbnail[]>([]);
   const [thumbStatus, setThumbStatus] = useState<ProcessingState>('idle');
@@ -70,7 +72,7 @@ export function usePdfPagesLoader({
 
     setThumbStatus('processing');
     setThumbProgress(5);
-    setThumbMessage('Rendering page previews…');
+    setThumbMessage(t('pdfPagesLoader.rendering'));
     setPasswordError(null);
 
     void renderPdfPageThumbnails(target, {
@@ -79,7 +81,11 @@ export function usePdfPagesLoader({
       password,
       onProgress: (done, total) => {
         setThumbProgress(Math.round((done / total) * 100));
-        setThumbMessage(`Loading page ${done} of ${total}…`);
+        setThumbMessage(
+          t('pdfPagesLoader.loadingPage')
+            .replace('{done}', String(done))
+            .replace('{total}', String(total))
+        );
       },
     })
       .then((rendered) => {
@@ -95,7 +101,7 @@ export function usePdfPagesLoader({
       })
       .catch((err) => {
         if (controller.signal.aborted) return;
-        const message = getFriendlyErrorMessage(err);
+        const message = getFriendlyErrorMessage(err, locale);
         if (isPasswordRequiredError(err)) {
           setNeedsPassword(true);
           setPasswordError(password ? message : null);
@@ -142,7 +148,7 @@ export function usePdfPagesLoader({
     clearResult();
     setSaveStatus('processing');
     setSaveProgress(2);
-    setSaveMessage('Preparing PDF…');
+    setSaveMessage(t('pdfPagesLoader.preparing'));
 
     try {
       const output = await applyPdfPageEdits(
@@ -162,7 +168,7 @@ export function usePdfPagesLoader({
     } catch (err) {
       setSaveStatus('error');
       setSaveProgress(0);
-      setSaveMessage(getFriendlyErrorMessage(err));
+      setSaveMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 

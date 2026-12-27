@@ -1,3 +1,4 @@
+import { t } from '../../i18n/runtime';
 import { ToolkitError, normalizeError } from '../../lib/errors';
 import { getBaseName } from '../../lib/fileNames';
 import {
@@ -343,7 +344,12 @@ export async function applyPdfPageTools(
       }
 
       const pct = 42 + Math.round(((i + 1) / Math.max(1, totalOutputEstimate)) * 46);
-      onProgress?.(pct, `Processing page ${i + 1} of ${totalSourcePages}…`);
+      onProgress?.(
+        pct,
+        t('pageTools.statusProcessingPage')
+          .replace('{done}', String(i + 1))
+          .replace('{total}', String(totalSourcePages))
+      );
 
       const srcPage = sourcePdf.getPage(i);
 
@@ -405,12 +411,18 @@ export async function applyPdfPageTools(
       appendBlankPages();
     }
 
-    onProgress?.(92, 'Saving PDF…');
+    onProgress?.(92, t('pageTools.statusSaving'));
     const saved = await outDoc.save();
     const baseName = getBaseName(file.name, { extension: '.pdf', fallback: 'document' });
     const outCount = outDoc.getPageCount();
 
-    onProgress?.(100, `Saved PDF with ${outCount} page${outCount === 1 ? '' : 's'}`);
+    onProgress?.(
+      100,
+      t(outCount === 1 ? 'pageTools.statusSavedOne' : 'pageTools.statusSavedMany').replace(
+        '{count}',
+        String(outCount)
+      )
+    );
     return {
       name: `${baseName}-pages.pdf`,
       blob: uint8ToPdfBlob(saved),

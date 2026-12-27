@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
+import { useI18n } from '../../../i18n';
 import { getFriendlyErrorMessage, isPasswordRequiredError } from '../../../lib';
 import {
   cropPdfPages,
@@ -10,6 +11,7 @@ import {
 import { DEFAULT_CROP } from './cropBoxGeometry';
 
 export function useCropPdfState() {
+  const { t, locale } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [pdfPassword, setPdfPassword] = useState<string | undefined>(undefined);
   const [needsPassword, setNeedsPassword] = useState(false);
@@ -59,7 +61,7 @@ export function useCropPdfState() {
         setPdfPassword(password);
         setRangeInput((prev) => prev || (rendered.pageCount > 1 ? `1-${rendered.pageCount}` : '1'));
       } catch (err) {
-        const message = getFriendlyErrorMessage(err);
+        const message = getFriendlyErrorMessage(err, locale);
         if (isPasswordRequiredError(err)) {
           setNeedsPassword(true);
           setPasswordError(password ? message : null);
@@ -72,7 +74,7 @@ export function useCropPdfState() {
         setPageLoading(false);
       }
     },
-    []
+    [locale]
   );
 
   const handleFilesChange = (nextFiles: File[]) => {
@@ -131,7 +133,7 @@ export function useCropPdfState() {
     clearResult();
     setStatus('processing');
     setProgress(5);
-    setStatusMessage('Preparing PDF…');
+    setStatusMessage(t('cropPdf.statusPreparing'));
 
     try {
       const output = await cropPdfPages(
@@ -155,7 +157,7 @@ export function useCropPdfState() {
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 

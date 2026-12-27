@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import { Search, X } from 'lucide-react';
+import { useI18n } from '../i18n';
 
 export interface ToolSearchBarProps {
   id?: string;
@@ -20,18 +21,22 @@ export function ToolSearchBar({
   value,
   onChange,
   onKeyDown,
-  placeholder = 'Search tools in plain words (e.g. "rotate pdf", "make smaller", "jpg to pdf")…',
-  ariaLabel = 'Search tools',
+  placeholder,
+  ariaLabel,
   ariaControls,
   ariaExpanded,
   ariaActiveDescendant,
   autoFocus = false,
   className = '',
 }: ToolSearchBarProps) {
+  const { t } = useI18n();
+  const resolvedPlaceholder = placeholder ?? t('search.barPlaceholder');
+  const resolvedAriaLabel = ariaLabel ?? t('search.barAriaLabel');
+
   return (
     <div role="search" className={`relative w-full ${className}`}>
       <label htmlFor={id} className="sr-only">
-        {ariaLabel}
+        {resolvedAriaLabel}
       </label>
       <Search
         size={18}
@@ -57,7 +62,7 @@ export function ToolSearchBar({
             onChange('');
           }
         }}
-        placeholder={placeholder}
+        placeholder={resolvedPlaceholder}
         className="min-h-[46px] w-full rounded-[var(--radius-md)] border pl-10 pr-10 text-[var(--text-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-search-cancel-button]:hidden"
         style={{
           backgroundColor: 'var(--color-surface)',
@@ -70,7 +75,7 @@ export function ToolSearchBar({
         <button
           type="button"
           onClick={() => onChange('')}
-          aria-label="Clear search"
+          aria-label={t('search.clear')}
           className="absolute right-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             color: 'var(--color-text-muted)',

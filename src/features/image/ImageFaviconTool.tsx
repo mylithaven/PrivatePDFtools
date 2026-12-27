@@ -4,6 +4,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus, type ProcessingState } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
+import { useI18n, type TranslationKey } from '../../i18n';
 import { formatFileSize, getFriendlyErrorMessage } from '../../lib';
 import {
   FAVICON_HTML_SNIPPET,
@@ -20,12 +21,20 @@ export interface ImageFaviconToolProps {
   onBack: () => void;
 }
 
-const BG_SWATCHES: Array<{ id: string; label: string }> = [
-  { id: 'transparent', label: 'Transparent' },
-  { id: '#ffffff', label: 'White' },
-  { id: '#0f172a', label: 'Dark slate' },
-  { id: '#000000', label: 'Black' },
+const BG_SWATCHES: Array<{ id: string; labelKey: TranslationKey }> = [
+  { id: 'transparent', labelKey: 'favicon.bg.transparent' },
+  { id: '#ffffff', labelKey: 'favicon.bg.white' },
+  { id: '#0f172a', labelKey: 'favicon.bg.darkSlate' },
+  { id: '#000000', labelKey: 'favicon.bg.black' },
 ];
+
+const FAVICON_SPEC_LABEL_KEYS: Record<number, TranslationKey> = {
+  16: 'favicon.spec.16',
+  32: 'favicon.spec.32',
+  180: 'favicon.spec.180',
+  192: 'favicon.spec.192',
+  512: 'favicon.spec.512',
+};
 
 const CHECKER_BG_STYLE = {
   backgroundImage:
@@ -39,11 +48,13 @@ function FaviconPreviewCanvas({
   size,
   displaySize,
   options,
+  ariaLabel,
 }: {
   sourceImage: HTMLImageElement;
   size: number;
   displaySize: number;
   options: FaviconOptions;
+  ariaLabel: string;
 }) {
   const ref = useRef<HTMLCanvasElement | null>(null);
 
@@ -57,12 +68,13 @@ function FaviconPreviewCanvas({
       ref={ref}
       style={{ width: displaySize, height: displaySize }}
       className="block"
-      aria-label={`Favicon preview ${size} by ${size} pixels`}
+      aria-label={ariaLabel}
     />
   );
 }
 
 export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
+  const { locale, t } = useI18n();
   const [files, setFiles] = useState<File[]>([]);
   const [loadedImage, setLoadedImage] = useState<{
     img: HTMLImageElement;
@@ -151,7 +163,7 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
         setLoading(false);
       })
       .catch((err) => {
-        setLoadError(getFriendlyErrorMessage(err));
+        setLoadError(getFriendlyErrorMessage(err, locale));
         setLoading(false);
       });
   };
@@ -161,7 +173,7 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
     clearResult();
     setStatus('processing');
     setProgress(10);
-    setStatusMessage('Generating PNG favicons…');
+    setStatusMessage(t('favicon.statusGenerating'));
 
     try {
       const output = await generateFaviconPack(loadedImage.img, options, (pct, msg) => {
@@ -171,12 +183,12 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
       resultUrlsRef.current = output.icons.map((i) => i.previewUrl);
       setPackResult(output);
       setProgress(100);
-      setStatusMessage('Generated 5 PNG favicons and bundled favicons.zip');
+      setStatusMessage(t('favicon.statusDone'));
       setStatus('success');
     } catch (err) {
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 
@@ -214,10 +226,10 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
 
   return (
     <ToolLayout
-      title="Favicon Generator"
-      description="Turn one logo or image into 16, 32, 180, 192, and 512 px PNG favicons packaged in a ZIP—plus a ready-to-copy HTML snippet."
+      title={t('favicon.title')}
+      description={t('favicon.description')}
       onBack={onBack}
-      backLabel="Image Tools"
+      backLabel={t('nav.image')}
       onReset={files.length > 0 || packResult ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
@@ -227,8 +239,8 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
             accept="image/png,image/jpeg,image/webp,image/svg+xml,.png,.jpg,.jpeg,.webp,.svg"
             multiple={false}
             disabled={isProcessing}
-            label="Choose a square logo or image"
-            hint="PNG or SVG at 512×512 or larger gives the sharpest results."
+            label={t('favicon.dropzone.label')}
+            hint={t('favicon.dropzone.hint')}
             showFileList={true}
           />
 
@@ -242,7 +254,7 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
               }}
             >
               <Loader2 size={16} className="animate-spin shrink-0" aria-hidden="true" />
-              <span>Loading image…</span>
+              <span>{t('favicon.loadingImage')}</span>
             </div>
           )}
 
@@ -276,7 +288,7 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
               <div className="grid gap-[var(--space-4)] sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                    Fit mode
+                    {t('favicon.fitModeLabel')}
                   </span>
                   <div className="flex flex-wrap gap-[var(--space-2)]">
                     {(['contain', 'cover'] as const).map((modeOption) => {
@@ -298,7 +310,7 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
                             color: active ? '#ffffff' : 'var(--color-text)',
                           }}
                         >
-                          {modeOption === 'contain' ? 'Contain (fit inside)' : 'Cover (fill square)'}
+                          {modeOption === 'contain' ? t('favicon.fit.contain') : t('favicon.fit.cover')}
                         </button>
                       );
                     })}
@@ -307,17 +319,18 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
 
                 <div className="space-y-1.5">
                   <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                    Background
+                    {t('favicon.backgroundLabel')}
                   </span>
                   <div className="flex flex-wrap items-center gap-[var(--space-2)]">
                     {BG_SWATCHES.map((swatch) => {
                       const active = background === swatch.id;
+                      const swatchLabel = t(swatch.labelKey);
                       return (
                         <button
                           key={swatch.id}
                           type="button"
-                          title={swatch.label}
-                          aria-label={swatch.label}
+                          title={swatchLabel}
+                          aria-label={swatchLabel}
                           aria-pressed={active}
                           onClick={() => {
                             setBackground(swatch.id);
@@ -337,7 +350,7 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
                     })}
                     <input
                       type="color"
-                      aria-label="Custom background color"
+                      aria-label={t('favicon.bg.customAria')}
                       value={customColor}
                       onChange={(e) => {
                         setCustomColor(e.target.value);
@@ -360,7 +373,7 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
                       className="block text-[var(--text-sm)] font-medium"
                       style={{ color: 'var(--color-text)' }}
                     >
-                      Padding: <span className="tabular-nums">{paddingPercent}%</span>
+                      {t('favicon.paddingLabel')}: <span className="tabular-nums">{paddingPercent}%</span>
                     </label>
                     <input
                       id="fav-padding"
@@ -385,7 +398,7 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
                     className="block text-[var(--text-sm)] font-medium"
                     style={{ color: 'var(--color-text)' }}
                   >
-                    Rounded corners: <span className="tabular-nums">{borderRadiusPercent}%</span>
+                    {t('favicon.radiusLabel')}: <span className="tabular-nums">{borderRadiusPercent}%</span>
                   </label>
                   <input
                     id="fav-radius"
@@ -415,10 +428,12 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                  Preview (all 5 generated PNGs)
+                  {t('favicon.previewTitle')}
                 </h2>
                 <span className="text-[var(--text-xs)] tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                  Source: {loadedImage.width} × {loadedImage.height} px
+                  {t('favicon.previewSource')
+                    .replace('{width}', String(loadedImage.width))
+                    .replace('{height}', String(loadedImage.height))}
                 </span>
               </div>
 
@@ -439,6 +454,7 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
                           size={spec.size}
                           displaySize={displaySize}
                           options={options}
+                          ariaLabel={t('favicon.previewCanvasAria').replaceAll('{size}', String(spec.size))}
                         />
                       </div>
                       <span className="text-[var(--text-xs)] tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
@@ -452,7 +468,7 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
               {/* Tiny browser tab preview */}
               <div className="pt-1">
                 <span className="mb-1.5 block text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  Browser tab preview
+                  {t('favicon.tabPreviewLabel')}
                 </span>
                 <div
                   className="inline-flex items-center gap-2 rounded-t-[var(--radius-md)] border border-b-0 px-3 py-2 text-[var(--text-xs)]"
@@ -467,8 +483,9 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
                     size={16}
                     displaySize={16}
                     options={options}
+                    ariaLabel={t('favicon.previewCanvasAria').replaceAll('{size}', '16')}
                   />
-                  <span className="max-w-[160px] truncate font-medium">Your Site Title</span>
+                  <span className="max-w-[160px] truncate font-medium">{t('favicon.tabSampleTitle')}</span>
                 </div>
               </div>
             </div>
@@ -483,7 +500,7 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
-                  HTML snippet for your &lt;head&gt;
+                  {t('favicon.htmlSnippetTitle')}
                 </span>
                 <button
                   type="button"
@@ -498,12 +515,12 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
                   {copied ? (
                     <>
                       <Check size={14} aria-hidden="true" />
-                      <span>Copied</span>
+                      <span>{t('favicon.copied')}</span>
                     </>
                   ) : (
                     <>
                       <Copy size={14} aria-hidden="true" />
-                      <span>Copy HTML</span>
+                      <span>{t('favicon.copyHtml')}</span>
                     </>
                   )}
                 </button>
@@ -537,10 +554,10 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
             {isProcessing ? (
               <>
                 <Loader2 size={18} className="animate-spin shrink-0" aria-hidden="true" />
-                <span>Generating…</span>
+                <span>{t('favicon.actionGenerating')}</span>
               </>
             ) : (
-              <span>Generate favicon ZIP</span>
+              <span>{t('favicon.actionGenerate')}</span>
             )}
           </button>
         ) : null
@@ -562,54 +579,58 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
                     {packResult.zipName}
                   </p>
                   <p className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                    5 PNG icons (16, 32, 180, 192, 512 px) · {formatFileSize(packResult.zipBlob.size)}
+                    {t('favicon.zipSubtitle')} · {formatFileSize(packResult.zipBlob.size)}
                   </p>
                 </div>
                 <DownloadButton
                   blob={packResult.zipBlob}
                   filename={packResult.zipName}
-                  label="Download ZIP"
+                  label={t('favicon.downloadZip')}
                   showSize={true}
                 />
               </div>
 
               <ul className="space-y-[var(--space-2)]">
-                {packResult.icons.map((icon) => (
-                  <li
-                    key={icon.filename}
-                    className="flex flex-col gap-[var(--space-2)] rounded-[var(--radius-md)] border p-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between"
-                    style={{
-                      backgroundColor: 'var(--color-surface)',
-                      borderColor: 'var(--color-border)',
-                    }}
-                  >
-                    <div className="flex items-center gap-[var(--space-3)] min-w-0">
-                      <img
-                        src={icon.previewUrl}
-                        alt={icon.label}
-                        className="h-9 w-9 shrink-0 rounded-[var(--radius-sm)] border object-contain p-0.5"
-                        style={{
-                          ...CHECKER_BG_STYLE,
-                          borderColor: 'var(--color-border)',
-                        }}
-                      />
-                      <div className="min-w-0 text-[var(--text-sm)]">
-                        <p className="truncate font-medium" style={{ color: 'var(--color-text)' }}>
-                          {icon.filename}
-                        </p>
-                        <p className="tabular-nums text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                          {icon.label} · {formatFileSize(icon.blob.size)}
-                        </p>
+                {packResult.icons.map((icon) => {
+                  const specLabelKey = FAVICON_SPEC_LABEL_KEYS[icon.size];
+                  const localizedLabel = specLabelKey ? t(specLabelKey) : icon.label;
+                  return (
+                    <li
+                      key={icon.filename}
+                      className="flex flex-col gap-[var(--space-2)] rounded-[var(--radius-md)] border p-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between"
+                      style={{
+                        backgroundColor: 'var(--color-surface)',
+                        borderColor: 'var(--color-border)',
+                      }}
+                    >
+                      <div className="flex items-center gap-[var(--space-3)] min-w-0">
+                        <img
+                          src={icon.previewUrl}
+                          alt={localizedLabel}
+                          className="h-9 w-9 shrink-0 rounded-[var(--radius-sm)] border object-contain p-0.5"
+                          style={{
+                            ...CHECKER_BG_STYLE,
+                            borderColor: 'var(--color-border)',
+                          }}
+                        />
+                        <div className="min-w-0 text-[var(--text-sm)]">
+                          <p className="truncate font-medium" style={{ color: 'var(--color-text)' }}>
+                            {icon.filename}
+                          </p>
+                          <p className="tabular-nums text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+                            {localizedLabel} · {formatFileSize(icon.blob.size)}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                    <DownloadButton
-                      blob={icon.blob}
-                      filename={icon.filename}
-                      label="Download"
-                      variant="secondary"
-                    />
-                  </li>
-                ))}
+                      <DownloadButton
+                        blob={icon.blob}
+                        filename={icon.filename}
+                        label={t('favicon.downloadIcon')}
+                        variant="secondary"
+                      />
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           )}

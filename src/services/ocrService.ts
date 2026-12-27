@@ -443,9 +443,18 @@ export async function areOcrAssetsCached(language: OcrLanguage = 'eng'): Promise
   }
 }
 
+export interface OcrCacheProgressMeta {
+  phase: 'caching' | 'cached' | 'ready';
+  filename?: string;
+  index: number;
+  total: number;
+}
+
 export async function cacheOcrAssetsOffline(
-  languageOrProgress?: OcrLanguage | ((progress: number, message: string) => void),
-  maybeProgress?: (progress: number, message: string) => void
+  languageOrProgress?:
+    | OcrLanguage
+    | ((progress: number, message: string, meta?: OcrCacheProgressMeta) => void),
+  maybeProgress?: (progress: number, message: string, meta?: OcrCacheProgressMeta) => void
 ): Promise<void> {
   const language: OcrLanguage =
     typeof languageOrProgress === 'string' ? languageOrProgress : 'eng';
@@ -467,7 +476,12 @@ export async function cacheOcrAssetsOffline(
     const url = assets[i];
     const filename = url.split('/').pop() ?? url;
     const basePct = Math.round((i / total) * 100);
-    onProgress?.(basePct, `Caching ${filename} (${i + 1}/${total})…`);
+    onProgress?.(basePct, `Caching ${filename} (${i + 1}/${total})…`, {
+      phase: 'caching',
+      filename,
+      index: i + 1,
+      total,
+    });
 
     const existing = await cache.match(url);
     if (existing) {
@@ -483,9 +497,18 @@ export async function cacheOcrAssetsOffline(
     }
 
     await cache.put(url, response.clone());
-    onProgress?.(Math.round(((i + 1) / total) * 100), `Cached ${filename} (${i + 1}/${total})`);
+    onProgress?.(Math.round(((i + 1) / total) * 100), `Cached ${filename} (${i + 1}/${total})`, {
+      phase: 'cached',
+      filename,
+      index: i + 1,
+      total,
+    });
   }
 
-  onProgress?.(100, 'Ready offline');
+  onProgress?.(100, 'Ready offline', {
+    phase: 'ready',
+    index: total,
+    total,
+  });
 }
 
