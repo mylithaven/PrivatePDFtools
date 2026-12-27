@@ -129,6 +129,7 @@ export const hiPrivate = {
   'cleanUrl.outputAriaLabel': 'साफ़ किया गया URL',
   'cleanUrl.copy': 'कॉपी करें',
   'cleanUrl.copied': 'कॉपी हो गया',
+  'cleanUrl.copyFailed': 'अपने-आप कॉपी नहीं हो सका। कृपया लिंक चुनकर हाथ से कॉपी करें।',
   'cleanUrl.removedHeading': 'हटाए गए ({count})',
   'cleanUrl.allKept': 'मिले हुए सभी ट्रैकिंग पैरामीटर अभी रखे गए हैं।',
   'cleanUrl.noneFound': 'कोई जाना-पहचाना ट्रैकिंग पैरामीटर नहीं मिला।',

@@ -129,6 +129,7 @@ export const mrPrivate = {
   'cleanUrl.outputAriaLabel': 'स्वच्छ केलेला URL',
   'cleanUrl.copy': 'कॉपी करा',
   'cleanUrl.copied': 'कॉपी झाले',
+  'cleanUrl.copyFailed': 'आपोआप कॉपी झाले नाही. कृपया लिंक निवडून हाताने कॉपी करा.',
   'cleanUrl.removedHeading': 'काढलेले ({count})',
   'cleanUrl.allKept': 'सापडलेले सर्व ट्रॅकिंग पॅरामीटर्स सध्या ठेवले आहेत.',
   'cleanUrl.noneFound': 'कोणतेही ज्ञात ट्रॅकिंग पॅरामीटर्स सापडले नाहीत.',

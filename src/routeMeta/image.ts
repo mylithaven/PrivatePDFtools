@@ -272,14 +272,14 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     staticDescription:
       'Remove backgrounds from people and portrait photos directly in your browser using a locally cached MODNet model in a Web Worker. Download a transparent PNG with zero uploads or external CDNs.',
     hi: {
-      heading: 'फ़ोटो का background हटाएँ',
+      heading: 'फ़ोटो का बैकग्राउंड हटाएँ',
       staticDescription:
-        'लोगों और पोर्ट्रेट फ़ोटो का background सीधे अपने browser में हटाएँ और transparent PNG डाउनलोड करें। यह काम लोकल MODNet मॉडल से होता है, आपकी फ़ोटो बाहर नहीं जाती।',
+        'लोगों और पोर्ट्रेट फ़ोटो का बैकग्राउंड सीधे अपने browser में हटाएँ और transparent PNG डाउनलोड करें। यह काम लोकल MODNet मॉडल से होता है, आपकी फ़ोटो बाहर नहीं जाती।',
     },
     mr: {
-      heading: 'फोटोचा background काढा',
+      heading: 'फोटोचा बॅकग्राउंड काढा',
       staticDescription:
-        'माणसांच्या आणि पोर्ट्रेट फोटोचा background थेट तुमच्या browser मध्ये काढा आणि transparent PNG डाउनलोड करा. हे काम लोकल MODNet मॉडेलवर होतं, तुमचा फोटो बाहेर जात नाही.',
+        'माणसांच्या आणि पोर्ट्रेट फोटोचा बॅकग्राउंड थेट तुमच्या browser मध्ये काढा आणि transparent PNG डाउनलोड करा. हे काम लोकल MODNet मॉडेलवर होतं, तुमचा फोटो बाहेर जात नाही.',
     },
   },
   {

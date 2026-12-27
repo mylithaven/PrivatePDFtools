@@ -69,7 +69,7 @@ export const mrImage: Partial<Record<TranslationKey, string>> = {
   'heicConverter.dropzone.hint': 'एक किंवा जास्त .heic, .heif, .avif किंवा .svg files निवडा',
   'heicConverter.qualityLabel': 'JPG क्वालिटी',
   'heicConverter.jpgTransparencyHint':
-    'JPG म्हणून सेव्ह करताना SVG, AVIF किंवा HEIC मधील पारदर्शक (transparent) भाग पांढऱ्या बैकग्राउंडवर ठेवले जातात.',
+    'JPG म्हणून सेव्ह करताना SVG, AVIF किंवा HEIC मधील पारदर्शक (transparent) भाग पांढऱ्या बॅकग्राउंडवर ठेवले जातात.',
   'heicConverter.decoderHint':
     'आधी तुमच्या browser चा बिल्ट-इन डिकोडर वापरला जातो (Safari वर 0 KB). सपोर्ट नसेल तर या साइटवरून 1.4 MB चा लोकल libheif WebAssembly डिकोडर लोड होतो — CDN वरून नाही.',
   'heicConverter.limitsHint':

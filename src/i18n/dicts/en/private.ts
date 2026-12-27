@@ -128,6 +128,7 @@ export const enPrivate = {
   'cleanUrl.outputAriaLabel': 'Cleaned URL',
   'cleanUrl.copy': 'Copy',
   'cleanUrl.copied': 'Copied',
+  'cleanUrl.copyFailed': 'Could not copy automatically. Please select and copy the link manually.',
   'cleanUrl.removedHeading': 'Removed ({count})',
   'cleanUrl.allKept': 'All detected tracking parameters are currently kept.',
   'cleanUrl.noneFound': 'No known tracking parameters found.',

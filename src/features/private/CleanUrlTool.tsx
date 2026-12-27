@@ -133,6 +133,19 @@ export function parseAndCleanUrl(rawInput: string, keptTrackingKeys: Set<string>
     };
   }
 
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return {
+      error: 'Please paste a valid web link (for example, https://example.com/page?utm_source=news).',
+      errorCode: 'invalidUrl',
+      cleanedUrl: '',
+      isShortener: false,
+      hostname: '',
+      params: [],
+      removedParams: [],
+      keptParams: [],
+    };
+  }
+
   if (!parsed.hostname || !parsed.hostname.includes('.')) {
     return {
       error: 'Please paste a valid web link with a domain name.',
@@ -194,7 +207,7 @@ export function parseAndCleanUrl(rawInput: string, keptTrackingKeys: Set<string>
       };
       params.push(param);
 
-      const shouldKeep = !tracking || keptTrackingKeys.has(matchKey);
+      const shouldKeep = !tracking || keptTrackingKeys.has(param.id) || keptTrackingKeys.has(matchKey);
       if (shouldKeep) {
         keptParams.push(param);
         keptRawSegments.push(rawSegment);
@@ -223,42 +236,42 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
   const [input, setInput] = useState('');
   const [keptTrackingKeys, setKeptTrackingKeys] = useState<Set<string>>(() => new Set());
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
 
   const result = useMemo(
     () => parseAndCleanUrl(input, keptTrackingKeys),
     [input, keptTrackingKeys]
   );
 
-  const trackingParamNames = useMemo(() => {
-    const names = new Set<string>();
-    for (const p of result.params) {
-      if (p.isTracking) names.add(p.matchKey);
-    }
-    return names;
-  }, [result.params]);
+  const hasTrackingParams = useMemo(
+    () => result.params.some((p) => p.isTracking),
+    [result.params]
+  );
 
-  const toggleKeepParam = (key: string) => {
-    const lower = key.toLowerCase();
+  const toggleKeepParam = (paramId: string) => {
     setKeptTrackingKeys((prev) => {
       const next = new Set(prev);
-      if (next.has(lower)) {
-        next.delete(lower);
+      if (next.has(paramId)) {
+        next.delete(paramId);
       } else {
-        next.add(lower);
+        next.add(paramId);
       }
       return next;
     });
     setCopied(false);
+    setCopyError(false);
   };
 
   const handleCopy = async () => {
     if (!result.cleanedUrl) return;
     try {
       await navigator.clipboard.writeText(result.cleanedUrl);
+      setCopyError(false);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
       setCopied(false);
+      setCopyError(true);
     }
   };
 
@@ -266,6 +279,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
     setInput('');
     setKeptTrackingKeys(new Set());
     setCopied(false);
+    setCopyError(false);
   };
 
   const localizedError =
@@ -335,6 +349,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                 setInput(e.target.value);
                 setKeptTrackingKeys(new Set());
                 setCopied(false);
+                setCopyError(false);
               }}
               spellCheck={false}
               autoComplete="off"
@@ -432,6 +447,15 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                   <span>{copied ? t('cleanUrl.copied') : t('cleanUrl.copy')}</span>
                 </button>
               </div>
+              {copyError && (
+                <p
+                  role="alert"
+                  className="text-[var(--text-xs)] font-medium"
+                  style={{ color: 'var(--color-error)' }}
+                >
+                  {t('cleanUrl.copyFailed')}
+                </p>
+              )}
             </div>
           )}
 
@@ -460,7 +484,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                 </div>
                 {result.removedParams.length === 0 ? (
                   <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                    {trackingParamNames.size > 0
+                    {hasTrackingParams
                       ? t('cleanUrl.allKept')
                       : t('cleanUrl.noneFound')}
                   </p>
@@ -490,7 +514,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                           <input
                             type="checkbox"
                             checked={false}
-                            onChange={() => toggleKeepParam(p.matchKey)}
+                            onChange={() => toggleKeepParam(p.id)}
                             className="h-3.5 w-3.5 accent-[var(--color-accent)]"
                           />
                           <span>{t('cleanUrl.keep')}</span>
@@ -545,7 +569,7 @@ export function CleanUrlTool({ onBack }: CleanUrlToolProps) {
                             <input
                               type="checkbox"
                               checked
-                              onChange={() => toggleKeepParam(p.matchKey)}
+                              onChange={() => toggleKeepParam(p.id)}
                               className="h-3.5 w-3.5 accent-[var(--color-accent)]"
                             />
                             <span>{t('cleanUrl.keep')}</span>

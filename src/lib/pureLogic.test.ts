@@ -69,6 +69,27 @@ test('parseAndCleanUrl respects keptTrackingKeys and preserves schemeless links 
   assert.equal(short.cleanedUrl, 'https://bit.ly/abc123');
 });
 
+test('parseAndCleanUrl rejects non-http(s) schemes and toggles duplicate tracking keys per occurrence', () => {
+  const jsUrl = parseAndCleanUrl('javascript://example.com/%0aalert(1)?utm_source=x');
+  assert.equal(jsUrl.errorCode, 'invalidUrl');
+  assert.equal(jsUrl.cleanedUrl, '');
+
+  const ftpUrl = parseAndCleanUrl('ftp://files.example.com/doc.pdf?utm_source=x');
+  assert.equal(ftpUrl.errorCode, 'invalidUrl');
+  assert.equal(ftpUrl.cleanedUrl, '');
+
+  const dup = parseAndCleanUrl(
+    'https://example.com/item?utm_source=first&utm_source=second&id=42',
+    new Set(['0-utm_source'])
+  );
+  assert.equal(dup.error, null);
+  assert.equal(dup.cleanedUrl, 'https://example.com/item?utm_source=first&id=42');
+  assert.deepEqual(
+    dup.removedParams.map((p) => p.id),
+    ['1-utm_source']
+  );
+});
+
 // --- Age calculation ---
 test('age helpers handle leap years, date parsing, and birthday flags', () => {
   assert.equal(isLeapYear(2000), true);

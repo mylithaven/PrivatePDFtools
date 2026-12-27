@@ -32,9 +32,9 @@ Private Toolkit is a client-side React + Vite + TypeScript app. All file process
     │   ├── image/              # Image tool screens + imageToolContent.ts
     │   ├── utilities/          # QR, barcode, ZIP, word counter, Base64, age calculator, JSON, diff screens
     │   └── private/            # Password generator, SHA-256, Clean URL screens
-    ├── guides/                 # types.ts, meta.ts (lightweight index + breadcrumbs), loadGuide.ts, articles/*.ts (13 lazy guides)
-    ├── i18n/                   # Thin barrels (en.ts, lazy hi.ts & mr.ts), runtime.ts, dicts/{en,hi,mr}/ modules, hiSeo.ts & mrSeo.ts, seo.ts, index.tsx
-    ├── lib/                    # Shared helpers (fileNames.ts, download.ts, limits.ts, format.ts, errors.ts, seo.ts, toolSearch*.ts) + *.test.ts
+    ├── guides/                 # types.ts, meta.ts barrel + meta/ (guide slices & JSON-LD), toolLinks.ts, loadGuide.ts, articles/*.ts (13 lazy guides)
+    ├── i18n/                   # Thin barrels (en.ts, lazy hi.ts & mr.ts, hiSeo.ts + hiSeo/, mrSeo.ts + mrSeo/), runtime.ts, dicts/{en,hi,mr}/ modules, seo.ts, index.tsx
+    ├── lib/                    # Shared helpers (fileNames.ts, download.ts, limits.ts, format.ts, errors.ts, seo.ts, hubToolLabels.ts + hubToolLabels/, toolSearch*.ts) + *.test.ts
     ├── services/               # Processing engines (OCR, image, EXIF, favicon, blur, watermark, redact, sign, unlock, zip, conversions)
     │   └── pdf/                # Modular PDF engine (loaders, merge, split, pages, convert, metadata, watermark, compress, text)
     ├── workers/                # Web Workers (image.worker.ts, removeBg.worker.ts)
