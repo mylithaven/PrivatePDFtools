@@ -24,7 +24,7 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
       style={{ maxWidth: 'var(--container-max)' }}
     >
       <footer
-        className="flex flex-col gap-[var(--space-3)] border-t py-[var(--space-6)] sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-[var(--space-3)] border-t py-[var(--space-6)] lg:flex-row lg:items-center lg:justify-between"
         style={{
           borderColor: 'var(--color-border)',
           color: 'var(--color-text-muted)',
@@ -43,12 +43,12 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
         </span>
         <nav
           aria-label={t('footer.ariaLabel')}
-          className="flex flex-wrap items-center gap-x-[var(--space-5)] gap-y-[var(--space-2)]"
+          className="flex flex-wrap items-center gap-x-[var(--space-5)] gap-y-0 sm:gap-y-[var(--space-2)]"
         >
           <a
             href={localHref('/pdf')}
             onClick={(e) => handleLinkClick(e, '/pdf')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             {t('footer.pdf')}
@@ -56,7 +56,7 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
           <a
             href={localHref('/convert')}
             onClick={(e) => handleLinkClick(e, '/convert')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             {t('footer.convert')}
@@ -64,7 +64,7 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
           <a
             href={localHref('/image')}
             onClick={(e) => handleLinkClick(e, '/image')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             {t('footer.image')}
@@ -72,7 +72,7 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
           <a
             href={localHref('/qr')}
             onClick={(e) => handleLinkClick(e, '/qr')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             {t('footer.qr')}
@@ -80,7 +80,7 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
           <a
             href={localHref('/utilities')}
             onClick={(e) => handleLinkClick(e, '/utilities')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             {t('footer.more')}
@@ -88,7 +88,7 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
           <a
             href={localHref('/developer')}
             onClick={(e) => handleLinkClick(e, '/developer')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             {t('footer.developer')}
@@ -96,7 +96,7 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
           <a
             href={localHref('/private')}
             onClick={(e) => handleLinkClick(e, '/private')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             {t('nav.private')}
@@ -104,7 +104,7 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
           <a
             href={localHref('/guides')}
             onClick={(e) => handleLinkClick(e, '/guides')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             {t('footer.guides')}
@@ -112,7 +112,7 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
           <a
             href={localHref('/privacy')}
             onClick={(e) => handleLinkClick(e, '/privacy')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             {t('footer.privacy')}
@@ -120,7 +120,7 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
           <a
             href={localHref('/about')}
             onClick={(e) => handleLinkClick(e, '/about')}
-            className="whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
             style={{ outlineColor: 'var(--color-accent)' }}
           >
             {t('footer.about')}

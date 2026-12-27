@@ -93,9 +93,12 @@ export function Navbar({ activeItem, onSelect, onOpenSearch, onSelectLocale }: N
                 href={localizePath(getPathForNavItem(item.id), locale)}
                 onClick={(e) => handleLinkClick(e, item.id)}
                 aria-current={isActive ? 'page' : undefined}
-                className="relative shrink-0 whitespace-nowrap py-1 text-[var(--text-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4"
+                className={`relative shrink-0 whitespace-nowrap py-1 text-[var(--text-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 ${
+                  isActive
+                    ? 'text-[var(--color-text)]'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
+                }`}
                 style={{
-                  color: isActive ? 'var(--color-text)' : 'var(--color-text-muted)',
                   fontWeight: isActive ? 600 : 400,
                   outlineColor: 'var(--color-accent)',
                 }}

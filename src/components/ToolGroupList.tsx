@@ -29,7 +29,7 @@ export function ToolGroupList({
 }: ToolGroupListProps) {
   const { locale } = useI18n();
   const gridClass = pairedOnDesktop
-    ? 'grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-2'
+    ? 'grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2'
     : 'grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4';
 
   const handleLinkClick = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
@@ -47,10 +47,9 @@ export function ToolGroupList({
         key={tool.path}
         href={href}
         onClick={(e) => handleLinkClick(e, tool.path)}
-        className="flex min-h-[78px] w-full items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)] text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="group flex min-h-[78px] w-full items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-lg)] border border-[var(--color-border)] p-[var(--space-4)] text-left transition-[border-color,box-shadow] duration-150 hover:border-[var(--color-accent)] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2"
         style={{
           backgroundColor: 'var(--color-surface)',
-          borderColor: 'var(--color-border)',
           outlineColor: 'var(--color-accent)',
         }}
       >
@@ -83,8 +82,7 @@ export function ToolGroupList({
         <ChevronRight
           size={18}
           strokeWidth={1.75}
-          className="shrink-0"
-          style={{ color: 'var(--color-text-muted)' }}
+          className="shrink-0 text-[var(--color-text-muted)] transition-colors duration-150 group-hover:text-[var(--color-accent)]"
           aria-hidden="true"
         />
       </a>

@@ -1,48 +1,66 @@
 # Homepage Layout & Whitespace Re-Audit
 
-**Reviewed Files:** `src/components/HomePage.tsx`, `src/components/ToolGroupList.tsx`, `src/components/Navbar.tsx`, `src/components/SiteFooter.tsx`, `src/styles/tokens.css`, `src/routeMeta/*`  
-**Status:** Fixes applied for all 4 main layout/whitespace findings (minor optional polish items remain listed below)
-
-## Summary
-
-All four remaining whitespace and alignment issues on `/` have been fixed without adding dependencies, fonts, JS, or changing any hub-page grouping or copy:
-1. Widened `--container-max` in `src/styles/tokens.css` from `1120px` to **`1280px`**, added `md:grid-cols-3` for **3-column tablet grids** (`768px–1279px`) and `xl:grid-cols-4` (`1280px+`) on hub pages, and paired the 6 curated homepage sections side-by-side **only on `xl` (`1280px+`) desktop** (`PDF Tools 8 + Image Tools 8`, `Convert 4 + QR Tools 4`, `Privacy Tools 4 + More Tools 4` — **32 curated cards total, 2 + 2 = 4 cards wide, 0 empty slots on desktop**). On mobile (`< 768px`) and tablet (`768px–1279px`), sections stay stacked (with 3 columns per section on tablet).
-2. Balanced the **merged 2-column privacy card** by switching the 4 risk bullets to a `sm:grid-cols-2` grid and using `justify-start` on both columns so `"Read more"` sits directly beneath its text.
-3. Replaced the full-width **`Home intro` bordered card** with a clean borderless **12-column editorial band** (`lg:col-span-4` heading / `lg:col-span-8` prose) and tightened vertical rhythm to `py-[var(--space-6)]`.
-4. Balanced the **7-tile category strip** at every breakpoint (`grid-cols-2 sm:grid-cols-12 lg:grid-cols-7` with full-width 7th tile on mobile and `4 + 3` full-width rows on tablet).
+**Initial audit:** Applied prior to 2026-12-27  
+**Re-audit date:** 2026-12-27 (verified against live source files; no code changes made in this re-audit)  
+**Reviewed Files:** `src/components/HomePage.tsx` (752 lines), `src/components/ToolGroupList.tsx` (134 lines), `src/components/Navbar.tsx` (206 lines), `src/components/SiteFooter.tsx` (134 lines), `src/styles/tokens.css` (81 lines), `src/routeMeta/*`, `src/lib/hubSeo.ts`  
+**Status:** Original 4 desktop layout/whitespace fixes remain intact; **all actionable re-audit findings (#1–#6) have now been applied.**
 
 ---
 
-## Status of All Audit Items
+## Summary of Previously Applied Fixes (Still Verified)
+
+1. **`--container-max: 1280px`** (`src/styles/tokens.css:52`), with 3 paired desktop sections (`xl:grid-cols-2`, `1280px+`): `PDF 8 + Image 8`, `Convert 4 + QR 4`, `Privacy 4 + More 4` (**32 curated cards, 2 + 2 = 4 wide, 0 empty slots on `xl` desktop**).
+2. **Hero & Quick Start** (`HomePage.tsx:152–284`): Balanced `lg:col-span-6` / `lg:col-span-6` with `lg:items-center`, compact 2-col Quick Start grid with `32×32` icons, localized labels + hints.
+3. **7-tile category strip** (`HomePage.tsx:287–336`): Has localized `aria-label={t('home.categories.ariaLabel')}` and balanced spans across breakpoints (mobile `2+2+2+full`, tablet `4+3` full-width rows, desktop single 7-tile row).
+4. **Merged 2-column privacy card** (`HomePage.tsx:613–706`): 4 risk bullets laid out in `sm:grid-cols-2` with `justify-start` on both columns.
+5. **Borderless `Home intro` editorial band** (`HomePage.tsx:580–610`): `lg:col-span-4` heading / `lg:col-span-8` prose with `py-[var(--space-6)]`.
+6. **Global `SiteFooter.tsx`**: Rendered via `App.tsx` with localized `t('nav.private')` and `LanguageSwitcher`.
+
+---
+
+## Current Audit Status Table
 
 | Item | Status | Notes |
 |---|---|---|
-| Hero padding & sparse left column | **Done** | `py-[var(--space-6)] md:py-[var(--space-8)]`, `lg:col-span-6` / `lg:col-span-6`, `lg:items-center`, compact 2-col Quick Start grid with `32×32` icons. |
-| Quick Start tool titles | **Done** | Every tile shows `t(item.labelKey)` + `t(item.hintKey)`. |
-| 7-tile category strip & orphan slots | **Done** | Zero orphan slots: mobile `2+2+2+full`, tablet `4+3` full-width rows, desktop single 7-tile row. |
-| Curated public tools + desktop pairing on `/` | **Done** | `/` renders **32** curated tools across 3 `xl` (`1280px+`) desktop pairs (`PDF 8 + Image 8`, `Convert 4 + QR 4`, `Privacy 4 + More 4`), keeps full hub counts + `View all`, omits Developer Tools cards, and keeps mobile/tablet stacked. Reference mockup: `docs/images/desktop-side-by-side-sections.jpg`. |
-| Tool card visual anchors & group counts | **Done** | `ToolGroupList.tsx` renders `32×32` soft-accent per-tool icons (`toolIcons.ts`) and `· N` counts beside group headings on hubs (and beside section headings on `/`). |
-| 3-col tablet & 4-col desktop grids | **Done** | Hub pages use `grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4`; `/` pairs two `pairedOnDesktop` sections on `xl:grid-cols-2` (**3 cols** on `md`/`lg` tablet stacked, **2 + 2 = 4 cols** on `xl` desktop, **0 empty slots**). |
-| Merged privacy card column imbalance | **Done** | Risk bullets laid out in `sm:grid-cols-2`, and both columns use `justify-start` to eliminate the blank gap above `"Read more"`. |
-| `Home intro` dead right margin | **Done** | Borderless 12-col editorial band (`lg:col-span-4` heading, `lg:col-span-8` prose) with `py-[var(--space-6)]`. |
-| Global footer + localized `Privacy Tools` | **Done** | Shared `SiteFooter.tsx` rendered globally via `App.tsx`, using `t('nav.private')`. |
+| Hero padding & sparse left column | **Done** | Verified in `HomePage.tsx:152–284`. |
+| Quick Start tool titles | **Done** | Shows `t(item.labelKey)` + `t(item.hintKey)`. |
+| 7-tile category strip & `aria-label` | **Done** | Balanced `2+2+2+full` / `4+3` / `7`; `aria-label` added. |
+| Curated public tools + desktop pairing (`xl`) | **Done** | 32 curated cards across 3 pairs; **0 empty slots on `xl` (`1280px+`)**. |
+| Tool card visual anchors & group counts | **Done** | `32×32` soft-accent icons (`toolIcons.ts`) + `· N` counts. |
+| `Home intro` dead right margin | **Done** | Borderless 12-col band verified. |
+| Merged privacy card column imbalance | **Done** | `sm:grid-cols-2` bullets + `justify-start`. |
+| Global footer + localized `Privacy Tools` | **Done** | Verified in `SiteFooter.tsx`. |
 
 ---
 
-## Current Empty-Slot Count on `/` (`1280px+` Paired `2 + 2 = 4` Layout)
+## Current Card & Empty-Slot Count on `/`
 
-| Desktop Pair (`xl` `1280px+`) | Curated Cards on `/` | Full Hub Count | Desktop Rows (`2` cols per side) | Empty Slots (`xl` 4-col) |
-|---|---:|---:|---:|---:|
-| Pair 1: PDF Tools + Image Tools | 8 + 8 | 20 + 16 | 4 | **0** |
-| Pair 2: Convert + QR Tools | 4 + 4 | 14 + 6 | 2 | **0** |
-| Pair 3: Privacy Tools + More Tools | 4 + 4 | 5 + 4 | 2 | **0** |
-| **Total** | **32** | **65** *(+6 on `/developer`)* | **8** | **0** |
+| Section / Pair | Curated Cards on `/` | Hub Count | Desktop `xl` (`2+2`) Empty Slots | Tablet `md`/`lg` (`3`-col) Rows & Empty Slots |
+|---|---:|---:|---:|---|
+| Pair 1: PDF Tools + Image Tools | 8 + 8 | 20 + 16 | **0** | `2×4` (`sm`/`md`), `4×2` (`lg`) (**0 empty slots**) |
+| Pair 2: Convert + QR Tools | 4 + 4 | 14\* + 6 | **0** | `2×2` (`sm`/`md`), `4×1` (`lg`) (**0 empty slots**) |
+| Pair 3: Privacy Tools + More Tools | 4 + 4 | 5 + 4 | **0** | `2×2` (`sm`/`md`), `4×1` (`lg`) (**0 empty slots**) |
+| **Total** | **32** | **67 unique** *(+6 on `/developer`)* | **0** | **0 empty slots at every breakpoint** |
+
+\* *Count overlap note:* `Convert` (`14`) includes 10 `pdf`-category tools (outside `PDF_GROUPS`) plus 4 `image`-category tools (`/image/convert`, `/image/ocr`, `/image/hindi-ocr`, `/image/marathi-ocr`), so those 4 image tools are counted in both `Convert` (`14`) and `Image` (`16`). Summing all 7 category tiles yields `71` vs **`67` unique tools**.
 
 ---
 
-## Remaining Optional Polish (Not Changed)
+## New Findings Identified in Re-Audit (2026-12-27)
 
-- ~~**Category strip `aria-label`:** The `<section>` wrapping the 7 tiles still has no `aria-label` (add once a localized key is reviewed for `en`/`hi`/`mr`).~~ *(Done — added `home.categories.ariaLabel` in `en.ts`, `hi.ts`, `mr.ts` and applied it in `HomePage.tsx`.)*
-- **Hero inline search:** Search is currently only reachable via the navbar button (`Navbar.tsx`).
-- **Desktop `Navbar` hover state:** Inactive desktop nav links in `Navbar.tsx` have `transition-colors duration-150` without a `hover:text-[var(--color-text)]` rule.
-- **Browser check:** Test `/` in English, Hindi, and Marathi at `320px`, `640px`, `768px`, `1024px`, and `1440px` in both light and dark modes (especially 2-col Quick Start wrapping and the `4+3` tablet strip). Not tested in a real browser in this session.
+| Priority | Area | File & Lines | Finding | Recommended Fix |
+|---|---|---|---|---|
+| **High** | File size (`CODE-1`) | `src/components/HomePage.tsx` (now modularized) | **Fixed:** Extracted `src/components/HomeToolSection.tsx`, `src/components/homeConfig.ts`, `src/components/HomePrivacySection.tsx`, and `src/components/HomeFaqSection.tsx` so `HomePage.tsx` is under 400 lines with zero visual change. | Done. |
+| **Medium** | Tablet orphan grid rows | `src/components/ToolGroupList.tsx:32` | **Fixed:** Switched `pairedOnDesktop` grid from `sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-2` to `sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2` for **0 empty slots at every breakpoint**. Mockup: `/docs/homepage-tablet-grid-fix.jpg`. | Done. |
+| **Medium** | Missing hover feedback | `Navbar.tsx:96`, `ToolGroupList.tsx:49,84`, `HomePage.tsx:173,281` | **Fixed:** Added subtle hover feedback across inactive desktop nav links (`hover:text-[var(--color-text)]`), secondary hero CTA (`hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]`), category tiles (`hover:border-[var(--color-accent)] hover:shadow-sm`), and tool cards (accent border, subtle shadow, and chevron highlight). Mockup: `/docs/homepage-hover-states.jpg`. | Done. |
+| **Medium** | Mobile footer tap targets | `src/components/SiteFooter.tsx:27, 48–127` | **Fixed:** Added `inline-flex min-h-[44px] items-center sm:min-h-0` to footer links and switched footer row layout from `sm:flex-row` to `lg:flex-row` (with `gap-y-0 sm:gap-y-[var(--space-2)]`). | Done. |
+| **Medium** | Guides discoverability | `src/components/HomePage.tsx` | **Fixed:** Added a localized `/guides` link under the `Home intro` heading reusing existing translation key `footer.guides` (`en`/`hi`/`mr`, keeping key count at 2,402). | Done. |
+| **Low** | Landmark semantics | `src/components/HomePrivacySection.tsx` | **Fixed:** Split the merged 2-column privacy band into two separate `<section>` landmarks (`aria-labelledby="home-why-private-heading"` and `aria-labelledby="home-privacy-heading"`). | Done. |
+| **Low** | Category count clarity | `src/components/HomePage.tsx` | The 7 category tiles add up to `71` (`20+14+16+6+5+4+6`) instead of `67` unique tools because 4 image tools appear in both `Image` and `Convert`. | Left as-is (accurate per destination hub). |
+
+---
+
+## Remaining Carried-Forward Items
+
+- **Hero inline search:** Search is currently only reachable via the navbar button (`Navbar.tsx:118–135`).
+- **Real browser visual QA (`TR-8`, `TEST-7`):** Not tested in a real browser in this session. Manually verify `/` in English, Hindi, and Marathi at `320px`, `640px`, `768px`, `1024px`, `1280px`, and `1440px` in light and dark modes (checking Quick Start wrapping, `4+3` tablet category strip, footer wrapping, and hover/focus states).

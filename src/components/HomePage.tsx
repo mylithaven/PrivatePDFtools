@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react';
 import {
   ArrowLeftRight,
+  ArrowRight,
   Code2,
   FileText,
   Image,
@@ -17,8 +18,20 @@ import {
   QR_GROUPS,
   UTILITY_GROUPS,
 } from '../routeMeta';
-import { TOOL_ROUTES, isModifiedLinkClick, type ToolRoute } from '../routes';
-import { ToolGroupList } from './ToolGroupList';
+import { TOOL_ROUTES, isModifiedLinkClick } from '../routes';
+import { HomeFaqSection } from './HomeFaqSection';
+import { HomePrivacySection } from './HomePrivacySection';
+import { HomeToolSection, type HomeToolSectionConfig } from './HomeToolSection';
+import {
+  HOME_CONVERT_PATHS,
+  HOME_IMAGE_PATHS,
+  HOME_PDF_PATHS,
+  HOME_PRIVATE_PATHS,
+  HOME_QR_PATHS,
+  HOME_UTILITY_PATHS,
+  POPULAR_HERO_TOOLS,
+  pickHomeTools,
+} from './homeConfig';
 import { getToolCardIcon } from './toolIcons';
 import { localizePath, useI18n, type TranslationKey } from '../i18n';
 import { getHomeIntro } from '../lib/homeSeo';
@@ -26,88 +39,6 @@ import { isConvertHubTool } from '../lib/hubSeo';
 
 export interface HomePageProps {
   onNavigate: (path: string) => void;
-}
-
-const HOME_FAQS: ReadonlyArray<{
-  questionKey: TranslationKey;
-  answerKey: TranslationKey;
-}> = [
-  { questionKey: 'home.faq.q1.question', answerKey: 'home.faq.q1.answer' },
-  { questionKey: 'home.faq.q2.question', answerKey: 'home.faq.q2.answer' },
-  { questionKey: 'home.faq.q3.question', answerKey: 'home.faq.q3.answer' },
-  { questionKey: 'home.faq.q4.question', answerKey: 'home.faq.q4.answer' },
-  { questionKey: 'home.faq.q5.question', answerKey: 'home.faq.q5.answer' },
-  { questionKey: 'home.faq.q6.question', answerKey: 'home.faq.q6.answer' },
-];
-
-const POPULAR_HERO_TOOLS: ReadonlyArray<{
-  path: string;
-  labelKey: TranslationKey;
-  hintKey: TranslationKey;
-}> = [
-  { path: '/pdf/merge', labelKey: 'home.quickStart.mergePdf.label', hintKey: 'home.quickStart.mergePdf.hint' },
-  { path: '/pdf/compress', labelKey: 'home.quickStart.compressPdf.label', hintKey: 'home.quickStart.compressPdf.hint' },
-  { path: '/convert/word-to-pdf', labelKey: 'home.quickStart.wordToPdf.label', hintKey: 'home.quickStart.wordToPdf.hint' },
-  { path: '/pdf/sign', labelKey: 'home.quickStart.signPdf.label', hintKey: 'home.quickStart.signPdf.hint' },
-  { path: '/image/compress', labelKey: 'home.quickStart.compressImage.label', hintKey: 'home.quickStart.compressImage.hint' },
-  { path: '/qr/qr-generator', labelKey: 'home.quickStart.qrGenerator.label', hintKey: 'home.quickStart.qrGenerator.hint' },
-];
-
-const HOME_PDF_PATHS: readonly string[] = [
-  '/pdf/merge',
-  '/pdf/split',
-  '/pdf/compress',
-  '/pdf/editor',
-  '/pdf/sign',
-  '/pdf/redact',
-  '/pdf/lock',
-  '/pdf/unlock',
-];
-
-const HOME_CONVERT_PATHS: readonly string[] = [
-  '/convert/pdf-to-word',
-  '/convert/word-to-pdf',
-  '/pdf/images-to-pdf',
-  '/pdf/ocr',
-];
-
-const HOME_IMAGE_PATHS: readonly string[] = [
-  '/image/compress',
-  '/image/resize',
-  '/image/editor',
-  '/image/remove-background',
-  '/image/heic-converter',
-  '/image/id-card-merger',
-  '/image/passport-photo-sheet',
-  '/image/blur',
-];
-
-const HOME_QR_PATHS: readonly string[] = [
-  '/qr/qr-generator',
-  '/qr/qr-reader',
-  '/qr/upi-qr',
-  '/qr/wifi-qr',
-];
-
-const HOME_PRIVATE_PATHS: readonly string[] = [
-  '/private/lock-file',
-  '/private/password-generator',
-  '/private/clean-url',
-  '/private/sha256',
-];
-
-const HOME_UTILITY_PATHS: readonly string[] = [
-  '/utilities/zip',
-  '/utilities/word-counter',
-  '/utilities/age-calculator',
-  '/utilities/diff-checker',
-];
-
-function pickHomeTools(paths: readonly string[]): ToolRoute[] {
-  const byPath = new Map(TOOL_ROUTES.map((route) => [route.path, route]));
-  return paths
-    .map((path) => byPath.get(path))
-    .filter((route): route is ToolRoute => route !== undefined);
 }
 
 export function HomePage({ onNavigate }: HomePageProps) {
@@ -120,12 +51,62 @@ export function HomePage({ onNavigate }: HomePageProps) {
   const developerTools = TOOL_ROUTES.filter((route) => route.category === 'developer');
   const convertToolCount = TOOL_ROUTES.filter(isConvertHubTool).length;
   const pdfGroupCount = pdfTools.filter((route) => PDF_GROUPS.includes(route.group)).length;
-  const homePdfTools = pickHomeTools(HOME_PDF_PATHS);
-  const homeConvertTools = pickHomeTools(HOME_CONVERT_PATHS);
-  const homeImageTools = pickHomeTools(HOME_IMAGE_PATHS);
-  const homeQrTools = pickHomeTools(HOME_QR_PATHS);
-  const homePrivateTools = pickHomeTools(HOME_PRIVATE_PATHS);
-  const homeUtilityTools = pickHomeTools(HOME_UTILITY_PATHS);
+  const toolSectionPairs: ReadonlyArray<[HomeToolSectionConfig, HomeToolSectionConfig]> = [
+    [
+      {
+        headingId: 'home-pdf-heading',
+        title: t('home.sections.pdf'),
+        count: pdfGroupCount,
+        hubPath: '/pdf',
+        groups: PDF_GROUPS,
+        tools: pickHomeTools(HOME_PDF_PATHS),
+      },
+      {
+        headingId: 'home-image-heading',
+        title: t('home.sections.image'),
+        count: imageTools.length,
+        hubPath: '/image',
+        groups: IMAGE_GROUPS,
+        tools: pickHomeTools(HOME_IMAGE_PATHS),
+      },
+    ],
+    [
+      {
+        headingId: 'home-convert-heading',
+        title: t('home.sections.convert'),
+        count: convertToolCount,
+        hubPath: '/convert',
+        groups: CONVERT_GROUPS,
+        tools: pickHomeTools(HOME_CONVERT_PATHS),
+      },
+      {
+        headingId: 'home-qr-heading',
+        title: t('home.sections.qr'),
+        count: qrTools.length,
+        hubPath: '/qr',
+        groups: QR_GROUPS,
+        tools: pickHomeTools(HOME_QR_PATHS),
+      },
+    ],
+    [
+      {
+        headingId: 'home-private-heading',
+        title: t('nav.private'),
+        count: privateTools.length,
+        hubPath: '/private',
+        groups: PRIVACY_TOOL_GROUPS,
+        tools: pickHomeTools(HOME_PRIVATE_PATHS),
+      },
+      {
+        headingId: 'home-utilities-heading',
+        title: t('nav.more'),
+        count: utilityTools.length,
+        hubPath: '/utilities',
+        groups: UTILITY_GROUPS,
+        tools: pickHomeTools(HOME_UTILITY_PATHS),
+      },
+    ],
+  ];
   const categoryTiles = [
     { path: '/pdf', labelKey: 'nav.pdf' as TranslationKey, count: pdfGroupCount, Icon: FileText },
     { path: '/convert', labelKey: 'nav.convert' as TranslationKey, count: convertToolCount, Icon: ArrowLeftRight },
@@ -189,10 +170,8 @@ export function HomePage({ onNavigate }: HomePageProps) {
               <a
                 href={localHref('/image')}
                 onClick={(e) => handleLinkClick(e, '/image')}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[var(--space-5)] text-[var(--text-sm)] font-medium transition-colors duration-150 hover:border-[var(--color-accent)] hover:bg-[var(--color-accent-soft)] focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
-                  backgroundColor: 'var(--color-surface)',
-                  borderColor: 'var(--color-border)',
                   color: 'var(--color-text)',
                   outlineColor: 'var(--color-accent)',
                 }}
@@ -298,10 +277,9 @@ export function HomePage({ onNavigate }: HomePageProps) {
                 key={path}
                 href={localHref(path)}
                 onClick={(e) => handleLinkClick(e, path)}
-                className={`flex min-h-[44px] flex-col items-center justify-center gap-2 rounded-[var(--radius-lg)] border px-[var(--space-3)] py-[var(--space-3)] text-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${spanClass}`}
+                className={`flex min-h-[44px] flex-col items-center justify-center gap-2 rounded-[var(--radius-lg)] border border-[var(--color-border)] px-[var(--space-3)] py-[var(--space-3)] text-center transition-[border-color,box-shadow] duration-150 hover:border-[var(--color-accent)] hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 ${spanClass}`}
                 style={{
                   backgroundColor: 'var(--color-surface)',
-                  borderColor: 'var(--color-border)',
                   outlineColor: 'var(--color-accent)',
                 }}
               >
@@ -335,246 +313,17 @@ export function HomePage({ onNavigate }: HomePageProps) {
         </div>
       </section>
 
-      {/* Category sections: stacked on mobile/tablet (3-col on tablet), paired 2 + 2 = 4 cards wide on xl (1280px+) desktop */}
-      {/* Pair 1: PDF Tools (8) + Image Tools (8) */}
-      <div
-        className="grid grid-cols-1 gap-y-[var(--space-6)] border-t py-[var(--space-6)] xl:grid-cols-2 xl:gap-x-[var(--space-8)]"
-        style={{ borderColor: 'var(--color-border)' }}
-      >
-        <section aria-labelledby="home-pdf-heading" className="min-w-0">
-          <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
-            <h2
-              id="home-pdf-heading"
-              className="font-semibold tracking-tight"
-              style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-            >
-              {t('home.sections.pdf')}
-              <span
-                className="ml-2 font-normal tabular-nums"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-              >
-                · {pdfGroupCount}
-              </span>
-            </h2>
-            <a
-              href={localHref('/pdf')}
-              onClick={(e) => handleLinkClick(e, '/pdf')}
-              className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-            >
-              {t('home.sections.viewAll')}
-            </a>
-          </div>
-
-          <ToolGroupList
-            groups={PDF_GROUPS}
-            tools={homePdfTools}
-            onNavigate={onNavigate}
-            showGroupHeadings={false}
-            preserveOrder
-            pairedOnDesktop
-          />
-        </section>
-
-        <section
-          aria-labelledby="home-image-heading"
-          className="min-w-0 border-t pt-[var(--space-6)] xl:border-t-0 xl:pt-0"
+      {/* Category sections: stacked on mobile/tablet (2-col sm/md, 4-col lg), paired 2 + 2 = 4 cards wide on xl (1280px+) desktop */}
+      {toolSectionPairs.map(([left, right]) => (
+        <div
+          key={`${left.headingId}-${right.headingId}`}
+          className="grid grid-cols-1 gap-y-[var(--space-6)] border-t py-[var(--space-6)] xl:grid-cols-2 xl:gap-x-[var(--space-8)]"
           style={{ borderColor: 'var(--color-border)' }}
         >
-          <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
-            <h2
-              id="home-image-heading"
-              className="font-semibold tracking-tight"
-              style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-            >
-              {t('home.sections.image')}
-              <span
-                className="ml-2 font-normal tabular-nums"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-              >
-                · {imageTools.length}
-              </span>
-            </h2>
-            <a
-              href={localHref('/image')}
-              onClick={(e) => handleLinkClick(e, '/image')}
-              className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-            >
-              {t('home.sections.viewAll')}
-            </a>
-          </div>
-
-          <ToolGroupList
-            groups={IMAGE_GROUPS}
-            tools={homeImageTools}
-            onNavigate={onNavigate}
-            showGroupHeadings={false}
-            preserveOrder
-            pairedOnDesktop
-          />
-        </section>
-      </div>
-
-      {/* Pair 2: Convert (4) + QR Tools (4) */}
-      <div
-        className="grid grid-cols-1 gap-y-[var(--space-6)] border-t py-[var(--space-6)] xl:grid-cols-2 xl:gap-x-[var(--space-8)]"
-        style={{ borderColor: 'var(--color-border)' }}
-      >
-        <section aria-labelledby="home-convert-heading" className="min-w-0">
-          <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
-            <h2
-              id="home-convert-heading"
-              className="font-semibold tracking-tight"
-              style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-            >
-              {t('home.sections.convert')}
-              <span
-                className="ml-2 font-normal tabular-nums"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-              >
-                · {convertToolCount}
-              </span>
-            </h2>
-            <a
-              href={localHref('/convert')}
-              onClick={(e) => handleLinkClick(e, '/convert')}
-              className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-            >
-              {t('home.sections.viewAll')}
-            </a>
-          </div>
-
-          <ToolGroupList
-            groups={CONVERT_GROUPS}
-            tools={homeConvertTools}
-            onNavigate={onNavigate}
-            showGroupHeadings={false}
-            preserveOrder
-            pairedOnDesktop
-          />
-        </section>
-
-        <section
-          aria-labelledby="home-qr-heading"
-          className="min-w-0 border-t pt-[var(--space-6)] xl:border-t-0 xl:pt-0"
-          style={{ borderColor: 'var(--color-border)' }}
-        >
-          <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
-            <h2
-              id="home-qr-heading"
-              className="font-semibold tracking-tight"
-              style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-            >
-              {t('home.sections.qr')}
-              <span
-                className="ml-2 font-normal tabular-nums"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-              >
-                · {qrTools.length}
-              </span>
-            </h2>
-            <a
-              href={localHref('/qr')}
-              onClick={(e) => handleLinkClick(e, '/qr')}
-              className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-            >
-              {t('home.sections.viewAll')}
-            </a>
-          </div>
-
-          <ToolGroupList
-            groups={QR_GROUPS}
-            tools={homeQrTools}
-            onNavigate={onNavigate}
-            showGroupHeadings={false}
-            preserveOrder
-            pairedOnDesktop
-          />
-        </section>
-      </div>
-
-      {/* Pair 3: Privacy Tools (4) + More Tools (4) */}
-      <div
-        className="grid grid-cols-1 gap-y-[var(--space-6)] border-t py-[var(--space-6)] xl:grid-cols-2 xl:gap-x-[var(--space-8)]"
-        style={{ borderColor: 'var(--color-border)' }}
-      >
-        <section aria-labelledby="home-private-heading" className="min-w-0">
-          <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
-            <h2
-              id="home-private-heading"
-              className="font-semibold tracking-tight"
-              style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-            >
-              {t('nav.private')}
-              <span
-                className="ml-2 font-normal tabular-nums"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-              >
-                · {privateTools.length}
-              </span>
-            </h2>
-            <a
-              href={localHref('/private')}
-              onClick={(e) => handleLinkClick(e, '/private')}
-              className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-            >
-              {t('home.sections.viewAll')}
-            </a>
-          </div>
-
-          <ToolGroupList
-            groups={PRIVACY_TOOL_GROUPS}
-            tools={homePrivateTools}
-            onNavigate={onNavigate}
-            showGroupHeadings={false}
-            preserveOrder
-            pairedOnDesktop
-          />
-        </section>
-
-        <section
-          aria-labelledby="home-utilities-heading"
-          className="min-w-0 border-t pt-[var(--space-6)] xl:border-t-0 xl:pt-0"
-          style={{ borderColor: 'var(--color-border)' }}
-        >
-          <div className="mb-[var(--space-4)] flex items-baseline justify-between gap-[var(--space-4)]">
-            <h2
-              id="home-utilities-heading"
-              className="font-semibold tracking-tight"
-              style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-            >
-              {t('nav.more')}
-              <span
-                className="ml-2 font-normal tabular-nums"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-              >
-                · {utilityTools.length}
-              </span>
-            </h2>
-            <a
-              href={localHref('/utilities')}
-              onClick={(e) => handleLinkClick(e, '/utilities')}
-              className="shrink-0 whitespace-nowrap text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-            >
-              {t('home.sections.viewAll')}
-            </a>
-          </div>
-
-          <ToolGroupList
-            groups={UTILITY_GROUPS}
-            tools={homeUtilityTools}
-            onNavigate={onNavigate}
-            showGroupHeadings={false}
-            preserveOrder
-            pairedOnDesktop
-          />
-        </section>
-      </div>
+          <HomeToolSection section={left} onNavigate={onNavigate} />
+          <HomeToolSection section={right} isSecondInPair onNavigate={onNavigate} />
+        </div>
+      ))}
 
       {/* Home introduction */}
       {(() => {
@@ -586,13 +335,24 @@ export function HomePage({ onNavigate }: HomePageProps) {
             style={{ borderColor: 'var(--color-border)' }}
           >
             <div className="grid grid-cols-1 gap-[var(--space-4)] lg:grid-cols-12 lg:gap-[var(--space-8)]">
-              <h2
-                id="home-intro-heading"
-                className="font-semibold tracking-tight lg:col-span-4"
-                style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-              >
-                {homeIntro.heading}
-              </h2>
+              <div className="flex flex-col items-start gap-[var(--space-2)] lg:col-span-4">
+                <h2
+                  id="home-intro-heading"
+                  className="font-semibold tracking-tight"
+                  style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
+                >
+                  {homeIntro.heading}
+                </h2>
+                <a
+                  href={localHref('/guides')}
+                  onClick={(e) => handleLinkClick(e, '/guides')}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
+                  style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+                >
+                  <span>{t('footer.guides')}</span>
+                  <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
+                </a>
+              </div>
               <div className="space-y-[var(--space-3)] lg:col-span-8">
                 {homeIntro.paragraphs.map((paragraph, index) => (
                   <p
@@ -610,140 +370,10 @@ export function HomePage({ onNavigate }: HomePageProps) {
       })()}
 
       {/* Why use private tools + Privacy explainer */}
-      <section
-        aria-labelledby="home-why-private-heading"
-        className="border-t py-[var(--space-6)]"
-        style={{ borderColor: 'var(--color-border)' }}
-      >
-        <div
-          className="grid grid-cols-1 gap-[var(--space-6)] rounded-[var(--radius-lg)] border p-[var(--space-5)] md:grid-cols-2 md:gap-[var(--space-8)]"
-          style={{
-            backgroundColor: 'var(--color-surface)',
-            borderColor: 'var(--color-border)',
-          }}
-        >
-          <div className="flex min-w-0 flex-col justify-start gap-[var(--space-4)]">
-            <div className="space-y-[var(--space-3)]">
-              <h2
-                id="home-why-private-heading"
-                className="font-semibold tracking-tight"
-                style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-              >
-                {t('home.whyPrivate.title')}
-              </h2>
-              <p
-                className="leading-relaxed"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-              >
-                {t('home.whyPrivate.intro')}
-              </p>
-              <ul
-                className="grid list-disc grid-cols-1 gap-x-6 gap-y-1.5 pl-5 leading-relaxed sm:grid-cols-2"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-              >
-                <li>{t('home.whyPrivate.risk1')}</li>
-                <li>{t('home.whyPrivate.risk2')}</li>
-                <li>{t('home.whyPrivate.risk3')}</li>
-                <li>{t('home.whyPrivate.risk4')}</li>
-              </ul>
-              <p
-                className="leading-relaxed"
-                style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
-              >
-                {t('home.whyPrivate.summary')}
-              </p>
-            </div>
-
-            <a
-              href={localHref('/about')}
-              onClick={(e) => handleLinkClick(e, '/about')}
-              className="inline-flex min-h-[44px] w-fit items-center rounded-[var(--radius-md)] text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-            >
-              {t('home.whyPrivate.readMore')}
-            </a>
-          </div>
-
-          <div
-            className="flex min-w-0 flex-col justify-start gap-[var(--space-4)] border-t pt-[var(--space-6)] md:border-t-0 md:border-l md:pl-[var(--space-8)] md:pt-0"
-            style={{ borderColor: 'var(--color-border)' }}
-          >
-            <div className="flex items-start gap-[var(--space-3)]">
-              <Lock
-                size={18}
-                strokeWidth={1.75}
-                className="mt-0.5 shrink-0"
-                style={{ color: 'var(--color-accent)' }}
-                aria-hidden="true"
-              />
-              <div className="space-y-2">
-                <h2
-                  id="home-privacy-heading"
-                  className="font-semibold tracking-tight"
-                  style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-                >
-                  {t('home.privacy.title')}
-                </h2>
-                <p
-                  className="leading-relaxed"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-                >
-                  {t('home.privacy.body')}
-                </p>
-              </div>
-            </div>
-
-            <a
-              href={localHref('/privacy')}
-              onClick={(e) => handleLinkClick(e, '/privacy')}
-              className="inline-flex min-h-[44px] w-fit items-center rounded-[var(--radius-md)] text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-            >
-              {t('home.privacy.readMore')}
-            </a>
-          </div>
-        </div>
-      </section>
+      <HomePrivacySection onNavigate={onNavigate} />
 
       {/* FAQ */}
-      <section
-        aria-labelledby="home-faq-heading"
-        className="border-t py-[var(--space-8)]"
-        style={{ borderColor: 'var(--color-border)' }}
-      >
-        <h2
-          id="home-faq-heading"
-          className="mb-[var(--space-5)] font-semibold tracking-tight"
-          style={{ color: 'var(--color-text)', fontSize: 'var(--text-xl)' }}
-        >
-          {t('home.faq.title')}
-        </h2>
-        <dl className="grid grid-cols-1 gap-[var(--space-5)] md:grid-cols-2">
-          {HOME_FAQS.map((faq) => (
-            <div
-              key={faq.questionKey}
-              className="rounded-[var(--radius-lg)] border p-[var(--space-4)]"
-              style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: 'var(--color-border)',
-              }}
-            >
-              <dt
-                className="font-semibold"
-                style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
-              >
-                {t(faq.questionKey)}
-              </dt>
-              <dd
-                className="mt-1.5 leading-relaxed"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-              >
-                {t(faq.answerKey)}
-              </dd>
-            </div>
-          ))}
-        </dl>
-      </section>
+      <HomeFaqSection />
     </div>
   );
 }
