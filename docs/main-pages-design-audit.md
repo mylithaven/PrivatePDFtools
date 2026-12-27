@@ -1,111 +1,113 @@
 # Main Pages Design Audit & Zero-Speed-Impact Suggestions
 
-Status: Report and design mockups only (no app code changed).  
-Pages reviewed: `/` (`HomePage.tsx`), `/pdf` (`PdfToolsPage.tsx`), `/convert` (`ConvertToolsPage.tsx`), `/image` (`ImageToolsPage.tsx`), `/qr` (`UtilitiesPage.tsx`), `/utilities` (`MoreToolsPage.tsx`), `/private` (`PrivacyToolsPage.tsx`), `/developer` (`DeveloperToolsPage.tsx`), plus shared shell (`Navbar.tsx`, `ToolGroupList.tsx`, `tokens.css`, `App.tsx`).
+**Initial audit:** Prior to 2026-12-27  
+**Re-audit date:** 2026-12-27 (verified against live source files; no app code changed in this re-audit)  
+**Pages reviewed:** `/` (`HomePage.tsx` + `HomeToolSection.tsx`, `HomePrivacySection.tsx`, `HomeFaqSection.tsx`, `homeConfig.ts`), `/pdf` (`PdfToolsPage.tsx`), `/convert` (`ConvertToolsPage.tsx`), `/image` (`ImageToolsPage.tsx`), `/qr` (`UtilitiesPage.tsx`), `/utilities` (`MoreToolsPage.tsx`), `/private` (`PrivacyToolsPage.tsx`), `/developer` (`DeveloperToolsPage.tsx`), plus shared shell (`App.tsx`, `Navbar.tsx`, `SiteFooter.tsx`, `HubPageLayout.tsx`, `RelatedSectionsPanel.tsx`, `ToolGroupList.tsx`, `src/styles/tokens.css`).
 
-> **Performance rule:** Every suggestion below adds **zero** new npm packages, **zero** new fonts, **zero** runtime images, and **zero** scroll/animation JS. Everything uses existing CSS tokens in `src/styles/tokens.css`, Tailwind utilities, and already-bundled `lucide-react` icons.
+> **Performance rule:** Every remaining suggestion adds **zero** new npm packages, **zero** new fonts, **zero** runtime images, and **zero** scroll/animation JS. Everything uses existing CSS tokens in `src/styles/tokens.css`, Tailwind utilities, and already-bundled `lucide-react` icons.
 
 ---
 
 ## 1. Visual Mockups
 
-Mockups generated to illustrate the layout direction (illustrative text in mockups is AI-rendered; use real app copy from `en.ts`/`hi.ts`/`mr.ts` when implementing):
+Mockups in `/docs/` (illustrative card subtitles in AI-rendered mockups are placeholders; use real app copy from `src/i18n/dicts/{en,hi,mr}/` when implementing):
 
-- **Home page (`/`):** `./images/home-redesign-mockup.jpg`
-- **Long hub (`/pdf`):** `./images/pdf-hub-redesign-mockup.jpg`
-- **Compact hub, desktop & mobile (`/qr`):** `./images/qr-hub-responsive-mockup.jpg`
-
----
-
-## 2. Shared Issues Affecting Almost Every Page
-
-### A. Global footer missing on hub pages (`src/App.tsx`) — **Done**
-- **Current:** ~~Only `HomePage` renders the `<footer>` (with links to `/guides`, `/privacy`, `/about`, `/developer`, and the footer `LanguageSwitcher`). Hub pages (`/pdf`, `/convert`, `/image`, `/qr`, `/utilities`, `/developer`, `/private`) stop abruptly after the last tool card.~~
-- **Fix applied:** Extracted into shared `src/components/SiteFooter.tsx` and rendered globally in `src/App.tsx` with a `flex min-h-dvh flex-col` layout (`<main className="flex-1">`).
-- **Bug fixed:** Replaced hardcoded `Privacy Tools` with `t('nav.private')` in `SiteFooter.tsx` so Hindi and Marathi footers are localized.
-
-### B. Dead hover transition on desktop nav (`Navbar.tsx`)
-- **Current:** Desktop `Navbar` links declare `transition-colors duration-150`, but have **no `hover:` color rule**, so nothing visibly responds to pointer hover.
-- **Suggestion:**
-  - Add `hover:text-[var(--color-text)]` on inactive desktop nav links.
-
-### C. Cards lack quick visual anchors (`ToolGroupList.tsx`) — **Done**
-*Reference mockup: `docs/images/card-visual-anchors-comparison.jpg`*
-- **Current:** ~~All 40+ tool cards across hubs look identical (plain title + description + chevron), creating a dense text wall on long pages like `/` and `/pdf`.~~
-- **Fix applied:** Added `src/components/toolIcons.ts` with per-tool `lucide-react` icons (plus per-group fallbacks), rendered a compact `32×32` rounded-square soft-accent icon badge (`--color-accent-soft` / `--color-accent`) on every card in `src/components/ToolGroupList.tsx`, and added the tool count (`· N`) beside each group heading.
-
-### D. Inconsistent "Related tool sections" panel — **Done**
-- **Current:** ~~`/utilities` (`MoreToolsPage.tsx`) and `/pdf` (`PdfToolsPage.tsx`) use the polished two-column header + right-aligned `Related tool sections` card (`<aside>`). `/developer` (`DeveloperToolsPage.tsx`) still shows a bare inline paragraph below the grid. `/convert`, `/image`, `/qr`, and `/private` have no cross-link panel.~~
-- **Fix applied:** Created shared `src/components/RelatedSectionsPanel.tsx`, added localized `en`/`hi`/`mr` cross-links in `src/lib/hubSeo.ts`, and adopted the consistent two-column header across all 7 hubs:
-  - `/pdf` → `/convert` and `/private`
-  - `/convert` → `/pdf` and `/image`
-  - `/image` → `/convert` and `/qr`
-  - `/qr` → `/image` and `/utilities`
-  - `/utilities` → `/developer` and `/private`
-  - `/developer` → `/utilities` and `/private`
-  - `/private` → `/developer` and `/pdf`
+- **Hub jump bars (`/pdf`, `/image`) & info strips (`/qr`, `/private`):** `./hub-jump-bars-and-info-strips.jpg`
+- **Homepage tablet grid fix (`/`):** `./homepage-tablet-grid-fix.jpg` *(implemented)*
+- **Subtle hover states spec:** `./homepage-hover-states.jpg` *(implemented)*
+- **Earlier baseline mockups:** `./images/home-redesign-mockup.jpg`, `./images/pdf-hub-redesign-mockup.jpg`, `./images/qr-hub-responsive-mockup.jpg`, `./images/homepage-improvements-comparison.jpg`
 
 ---
 
-## 3. Page-by-Page Audit & Suggestions
+## 2. Shared Issues Status
 
-### `/` — Home (`src/components/HomePage.tsx`) — **Done**
-*Reference mockups: `docs/images/home-redesign-mockup.jpg`, `docs/images/homepage-improvements-comparison.jpg`*
-- **Fixes applied:**
-  - Added a responsive **7-tile category strip** under the hero linking to all 7 hubs (`/pdf`, `/convert`, `/image`, `/qr`, `/private`, `/utilities`, `/developer`) with existing translated nav/footer labels, `32×32` soft-accent icons, and dynamic tool counts.
-  - Updated **Quick Start** rows to display both `t(item.labelKey)` and muted `t(item.hintKey)`.
-  - Merged `Why use private tools?` and `Private by design` into one responsive two-column card while preserving all existing localized copy and links (`/about`, `/privacy`).
-  - ~~Fix hardcoded `Privacy Tools` in the footer to use `t('nav.private')`.~~ *(Done — fixed in `src/components/SiteFooter.tsx`)*
+### A. Global footer across all pages (`src/App.tsx:256`, `src/components/SiteFooter.tsx`) — **Done**
+- Rendered globally in `src/App.tsx` with `flex min-h-dvh flex-col` and `<main className="flex-1">`.
+- Localized `Privacy Tools` label uses `t('nav.private')`.
+- **Re-audit improvement verified:** Footer links now have `inline-flex min-h-[44px] items-center sm:min-h-0` for comfortable mobile tap targets, and the horizontal layout switches at `lg:flex-row` (so 11 footer items don't crowd the brand on `640px–1023px` tablets in Hindi/Marathi).
 
-### `/pdf` — PDF Tools (`src/features/pdf/PdfToolsPage.tsx`)
-*Reference mockup: `docs/images/pdf-hub-redesign-mockup.jpg`*
-- **Findings:** Already has the strong two-column header + `Related tool sections` box for `/convert`. It is the longest hub (combines `PDF_GROUPS` and `CONVERT_GROUPS`), so users scroll a long way to reach `Security`, `OCR`, or `Convert`.
-- **Zero-speed improvements:**
-  - Add a simple text-only **in-page anchor jump bar** (`Organize · Edit · Pages · Security · OCR · Convert`) right below the header using `href="#group-..."` (zero JS needed).
-  - Add `id="group-..."` + `scroll-mt-[72px]` on each group heading so sticky navbar height does not cover jumped headings.
-  - Use the upgraded `ToolGroupList` icon badges and group counts.
-  - Add the shared `<SiteFooter />`.
+### B. Hover feedback (`Navbar.tsx`, `ToolGroupList.tsx`, `HomePage.tsx`) — **Mostly Done**
+- **Done:** Inactive desktop nav links (`Navbar.tsx:96–101`) now use `text-[var(--color-text-muted)] hover:text-[var(--color-text)]`; tool cards (`ToolGroupList.tsx:49,84`), category tiles (`HomePage.tsx:281`), and the secondary hero button (`HomePage.tsx:173`) now have subtle accent border/background/shadow/chevron hover transitions.
+- **Still open (low priority):** The navbar **Search** button (`Navbar.tsx:125`) and **mobile menu** button (`Navbar.tsx:147`) still declare `transition-colors duration-150` with no `hover:` style change.
 
-### `/convert` — Convert Files (`src/components/ConvertToolsPage.tsx`)
-- **Findings:** Renders two separate `<ToolGroupList>` blocks (`To PDF` / `From PDF` and `Image · Convert`) with no heading separating document conversion from image conversion and no cross-link panel back to `/pdf` or `/image`.
-- **Zero-speed improvements:**
-  - Add the two-column header with `Related tool sections` linking to **PDF Tools** (`/pdf`) and **Image Tools** (`/image`).
-  - Add subtle section headings or a hairline divider separating **Document & PDF Conversion** from **Image Conversion**.
-  - Upgrade card visuals via `ToolGroupList` and add `<SiteFooter />`.
+### C. Tool card visual anchors & group counts (`ToolGroupList.tsx`) — **Done**
+- All cards render a `32×32` rounded-square soft-accent `lucide-react` icon badge (`src/components/toolIcons.ts`) and group headings display `· N` tool counts.
 
-### `/image` — Image Tools (`src/features/image/ImageToolsPage.tsx`)
-- **Findings:** Single-column header with no cross-link panel and no quick jump links across image groups.
-- **Zero-speed improvements:**
-  - Add the two-column header with `Related tool sections` linking to **Convert** (`/convert`) and **QR Tools** (`/qr`).
-  - Add an inline group jump bar if more than 3 groups are visible.
-  - Upgrade card visuals via `ToolGroupList` and add `<SiteFooter />`.
+### D. Consistent hub layout & "Related tool sections" panel (`HubPageLayout.tsx`, `RelatedSectionsPanel.tsx`) — **Done**
+- All **7 hubs** now use shared `HubPageLayout.tsx` (`md:grid-cols-[minmax(0,1fr)_20rem] lg:grid-cols-[minmax(0,1fr)_23rem]`) and `RelatedSectionsPanel.tsx` with localized `en`/`hi`/`mr` cross-links defined in `src/lib/hubSeo.ts`:
+  - `/pdf` → `/convert`, `/private`
+  - `/convert` → `/pdf`, `/image`
+  - `/image` → `/convert`, `/qr`
+  - `/qr` → `/image`, `/utilities`
+  - `/utilities` → `/developer`, `/private`
+  - `/developer` → `/utilities`, `/private`
+  - `/private` → `/developer`, `/pdf`
 
-### `/qr` — QR Tools (`src/components/UtilitiesPage.tsx`)
-*Reference mockup: `docs/images/qr-hub-responsive-mockup.jpg`*
-- **Findings:** Very clean and short, which leaves open space on desktop viewports without balancing right-column context. Important practical notes (no tracking redirects, verify UPI with ₹1, offline after first load) are buried inside the intro paragraph.
-- **Zero-speed improvements:**
-  - Add the two-column header with `Related tool sections` linking to **Image Tools** (`/image`) and **More Tools** (`/utilities`).
-  - Add a compact, single-line bordered trust/hint bar directly above the cards (`Static codes with no tracking redirects · Verify UPI with ₹1 · Works offline after first load`) using tiny `lucide-react` icons.
-  - Upgrade card visuals via `ToolGroupList` and add `<SiteFooter />`.
-  - *(Note for future cleanup, not changed now: `UtilitiesPage.tsx` actually renders `/qr`, while `MoreToolsPage.tsx` renders `/utilities`.)*
+### E. Accessibility — Skip link (`src/App.tsx:251`, `src/components/Navbar.tsx`) — **Open**
+- **Current:** No `"Skip to main content"` link exists before `<header>`, and `<main className="flex-1">` has no `id="main"`.
+- **Zero-speed fix:** Add a localized `sr-only focus:not-sr-only` skip link targeting `#main` before `<header>` and set `id="main"` on `<main>`.
 
-### `/utilities`, `/private`, `/developer`
-- **`/utilities` (`MoreToolsPage.tsx`):** Already the cleanest hub layout. Will automatically benefit from `ToolGroupList` icon upgrades and `<SiteFooter />`.
-- **`/developer` (`DeveloperToolsPage.tsx`):** Move the bottom inline cross-link into the top-right `Related tool sections` card (linking to `/utilities` and `/private`), add a short monospace-hint bar if helpful (e.g., `JSON · JWT · UUID · Timestamp · Base64 · CSV`), and add `<SiteFooter />`.
-- **`/private` (`PrivacyToolsPage.tsx`):** Add the top-right `Related tool sections` card (linking to `/developer` and `/pdf`), add a subtle calm trust strip (`Zero network requests · In-memory AES-256-GCM · No logs or history`), and add `<SiteFooter />`.
-
-### Shared Navigation & Accessibility (`src/components/Navbar.tsx`)
-- Add a visually-hidden **"Skip to main content"** link before `<header>` (keyboard UX, 0 JS).
-- Add `hover:text-[var(--color-text)]` on inactive desktop nav links.
-- Keep `Noto Sans Devanagari` scoped to `html[lang="hi"]` and `html[lang="mr"]` as currently configured in `tokens.css` so English initial loads stay fast.
+### F. Hub card grid breakpoint balance (`ToolGroupList.tsx:31–33`) — **Partial**
+- **Done on `/`:** `pairedOnDesktop` grids now use `sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-2` (**0 empty slots at every breakpoint** on the homepage).
+- **Still open on hubs:** Non-paired hub grids (`ToolGroupList.tsx:33`) use `sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4`, which leaves trailing empty slots on some group counts (e.g., `Edit (5)`, `Privacy (2)`, `To PDF (4)`, `Utilities (4)` on 3-col tablet; `From PDF (6)`, `QR Tools (6)`, `Developer (6)` on 4-col desktop). Because hub group sizes are inherent to each category (5, 6, 7, 8), this is lower priority than the homepage paired sections.
 
 ---
 
-## 4. Suggested Implementation Order (Low Risk, Zero Bloat)
+## 3. Page-by-Page Status & Remaining Suggestions
 
-1. ~~`ToolGroupList.tsx`: add subtle group icon badge and group tool count.~~ *(Done)*
-2. ~~Shared `<SiteFooter />` rendered across all hubs + fix hardcoded `Privacy Tools` string in `HomePage.tsx`.~~ *(Done)*
-3. ~~Shared `<RelatedSectionsPanel />` applied to `/convert`, `/image`, `/qr`, `/developer`, `/private` (reusing the exact layout already on `/utilities` and `/pdf`).~~ *(Done — applied across all 7 hubs)*
-4. ~~`HomePage.tsx`: add Quick Start tool titles, 7-tile category strip, and merge redundant privacy intro boxes.~~ *(Done)*
-5. In-page anchor jump bar on `/pdf` (and optionally `/image`) + subtle one-line info strips on `/qr` and `/private`.
-6. Check every updated page in English, Hindi, and Marathi at `320 px` width and in both light and dark themes.
+### `/` — Home (`src/components/HomePage.tsx` — 384 lines) — **Done**
+- Modularized cleanly into `HomePage.tsx` (384 lines), `HomeToolSection.tsx` (81 lines), `homeConfig.ts` (84 lines), `HomePrivacySection.tsx` (119 lines), and `HomeFaqSection.tsx` (47 lines).
+- Quick Start rows show `t(item.labelKey)` + `t(item.hintKey)`, 7-tile category strip is balanced across breakpoints with localized `aria-label`, paired tool sections have **0 empty slots** at every breakpoint, `Home intro` includes a localized `/guides` link reusing `footer.guides`, and both privacy columns own separate `<section>` landmarks.
+- **No pending items** except real browser visual QA (below).
+
+### `/pdf` — PDF Tools (`src/features/pdf/PdfToolsPage.tsx`) — **Layout Done / Jump Bar Open**
+- Renders 6 groups (`PDF_GROUPS` + `CONVERT_GROUPS`): `Organize (8)`, `Edit (5)`, `Secure (6)`, `Optimize (1)`, `To PDF (4)`, `From PDF (6)` (**30 cards total**).
+- Already uses `HubPageLayout`, `ToolGroupList` (with icon badges + counts), and global `SiteFooter`.
+- **Remaining:**
+  - Add a text-only **in-page anchor jump bar** directly below the header (`Organize · Edit · Secure · Optimize · To PDF · From PDF`) using `href="#group-..."` (0 JS). Reference: `./hub-jump-bars-and-info-strips.jpg`.
+  - Add `id="group-..."` + `scroll-mt-[72px]` on group headings in `ToolGroupList.tsx` so the sticky navbar (`--nav-height: 56px`) does not cover jumped headings.
+
+### `/convert` — Convert Files (`src/components/ConvertToolsPage.tsx`) — **Layout Done / Minor Polish Open**
+- Already uses `HubPageLayout`, `RelatedSectionsPanel` (`/pdf`, `/image`), `ToolGroupList`, and `showGroupPrefix={{ Convert: imagePrefix }}` (`Image` / `फ़ोटो` / `फोटो`) separating PDF conversion from `Image · Convert` with `space-y-[var(--space-8)]`.
+- **Optional minor polish:** Add a subtle top hairline divider (`border-t border-[var(--color-border)] pt-[var(--space-6)]`) before the `Image · Convert` block so the split between document and image conversion reads faster at a glance.
+
+### `/image` — Image Tools (`src/features/image/ImageToolsPage.tsx`) — **Layout Done / Optional Jump Bar Open**
+- Renders 4 groups: `Compress & Resize (2)`, `Convert (5)`, `Edit (7)`, `Privacy (2)` (**16 cards total**).
+- Already uses `HubPageLayout`, `RelatedSectionsPanel` (`/convert`, `/qr`), `ToolGroupList`, and global `SiteFooter`.
+- **Optional remaining:** Reuse the same anchor jump bar (`Compress & Resize · Convert · Edit · Privacy`) once added for `/pdf`. Reference: `./hub-jump-bars-and-info-strips.jpg`.
+
+### `/qr` — QR Tools (`src/components/UtilitiesPage.tsx`) — **Layout Done / Info Strip Open**
+- Renders 1 group: `QR Tools (6)`.
+- Already uses `HubPageLayout`, `RelatedSectionsPanel` (`/image`, `/utilities`), `ToolGroupList`, and global `SiteFooter`.
+- **Remaining:** Add a compact, single-line bordered info strip above the cards (`Static codes with no tracking redirects · Verify UPI with ₹1 · Works offline after first load`) using existing tiny `lucide-react` icons and localized copy. Reference: `./hub-jump-bars-and-info-strips.jpg`.
+- *(Housekeeping note: `UtilitiesPage.tsx` serves `/qr`, while `MoreToolsPage.tsx` serves `/utilities`.)*
+
+### `/private` — Privacy Tools (`src/components/PrivacyToolsPage.tsx`) — **Layout Done / Info Strip Open**
+- Renders 1 group: `Privacy Tools (5)`.
+- Already uses `HubPageLayout`, `RelatedSectionsPanel` (`/developer`, `/pdf`), `ToolGroupList`, and global `SiteFooter`.
+- **Remaining:** Add a calm, single-line bordered trust strip above the cards (`Zero network requests · In-memory AES-256-GCM · No logs or history`) using existing `lucide-react` icons and localized copy. Reference: `./hub-jump-bars-and-info-strips.jpg`.
+
+### `/utilities` — More Tools (`src/components/MoreToolsPage.tsx`) — **Done**
+- Renders 1 group: `Utilities (4)` via `HubPageLayout`, `RelatedSectionsPanel` (`/developer`, `/private`), `ToolGroupList`, and global `SiteFooter`.
+
+### `/developer` — Developer Tools (`src/components/DeveloperToolsPage.tsx`) — **Layout Done / Optional Hint Open**
+- Renders 1 group: `Developer Tools (6)` via `HubPageLayout`, `RelatedSectionsPanel` (`/utilities`, `/private`), `ToolGroupList`, and global `SiteFooter`.
+- **Optional:** Consider a compact monospace hint strip (`JSON · JWT · UUID · Timestamp · Base64 · CSV`) if helpful for quick scanning.
+
+### Fonts & Theme Tokens (`src/styles/tokens.css`) — **Verified Good**
+- `Noto Sans Devanagari` remains scoped strictly to `html[lang="hi"]` and `html[lang="mr"]` (`tokens.css:55–58`), keeping English startup loads fast.
+- Light/dark color tokens and `--container-max: 1280px` are consistent across all shared components.
+
+---
+
+## 4. Updated Priority Checklist
+
+1. ~~`ToolGroupList.tsx`: icon badges, group counts, hover states, and homepage tablet grid balance.~~ *(Done)*
+2. ~~Global `<SiteFooter />` with 44px mobile tap targets and `lg:flex-row` wrapping.~~ *(Done)*
+3. ~~Shared `<HubPageLayout />` + `<RelatedSectionsPanel />` across all 7 hubs.~~ *(Done)*
+4. ~~`HomePage.tsx`: modularization (384 lines), Quick Start hints, 7-tile category strip, `/guides` link, merged privacy card with separate landmarks.~~ *(Done)*
+5. ~~Desktop nav inactive link hover feedback (`Navbar.tsx`).~~ *(Done)*
+6. **Next:** In-page anchor jump bar on `/pdf` (and optionally `/image`) with `id="group-..."` + `scroll-mt-[72px]` on `ToolGroupList.tsx` headings. *(Mockup: `./hub-jump-bars-and-info-strips.jpg`)*
+7. **Next:** Subtle one-line info strips on `/qr` and `/private` (localized in `en`/`hi`/`mr`). *(Mockup: `./hub-jump-bars-and-info-strips.jpg`)*
+8. **Small a11y/polish:** Add `"Skip to main content"` link + `id="main"` (`App.tsx`/`Navbar.tsx`); add subtle hover states on Navbar Search and mobile menu buttons; optional hairline divider on `/convert`.
+9. **Manual QA:** Check every updated page in English, Hindi, and Marathi at `320px`, `640px`, `768px`, `1024px`, `1280px`, and `1440px` in both light and dark themes.

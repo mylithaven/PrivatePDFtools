@@ -116,7 +116,9 @@ function renderGuidesIndexHtml(locale: Locale = 'en'): string {
       return `<li><a href="${escapeHtml(href)}" class="prerender-guide-card"><span class="prerender-guide-card-title">${escapeHtml(entry.title)}</span><span class="prerender-guide-card-summary">${escapeHtml(entry.summary)}</span></a></li>`;
     })
     .join('');
-  return `<nav aria-label="Guides"><ul class="prerender-guides-grid">${items}</ul></nav>`;
+  const dict = locale === 'hi' ? hi : locale === 'mr' ? mr : en;
+  const navLabel = dict['footer.guides'] ?? en['footer.guides'];
+  return `<nav aria-label="${escapeHtml(navLabel)}"><ul class="prerender-guides-grid">${items}</ul></nav>`;
 }
 
 function renderLinkedGuideText(text: string, locale: Locale = 'en'): string {

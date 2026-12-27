@@ -45,6 +45,9 @@
 - **Crop & Edit Image** (`/image/editor`): Live preview crop (aspect presets and bounds), rotate, flip horizontal/vertical, and brightness, contrast, and grayscale adjustments.
 - **Watermark Image** (`/image/watermark`): Add a text or logo watermark with position, size, opacity, and batch ZIP export.
 - **Favicon Generator** (`/image/favicon`): Create 16, 32, 180, 192, and 512 px PNG favicons in a ZIP with an HTML snippet.
+- **ID Card Merger** (`/image/id-card-merger`): Place front and back photos of an ID card (Aadhaar, driving licence, voter ID, or PAN) onto a single A4 page—stacked or side by side—at actual 85.6 × 54 mm card size or fitted to page, with margins and an optional purpose line, exported as PDF or PNG.
+- **Passport Photo Sheet** (`/image/passport-photo-sheet`): Crop and position one photo inside a passport frame (`35×45 mm`, `2×2 inch`, `35×35 mm`, `25×35 mm`, or custom mm) and tile 6, 8, or 12 copies on a 300 DPI `4×6 inch` or A4 sheet with optional cut guides, exported as PDF or PNG.
+- **Screenshot Splitter** (`/image/screenshot-splitter`): Split tall scrolling screenshots or wide panoramic images into equal vertical or horizontal tiles by number of parts or exact pixel height/width, exported as a ZIP archive of PNG/JPG images or a multi-page A4 PDF.
 - **Remove Background** (`/image/remove-background`): Remove backgrounds locally with `Xenova/modnet` (quantized, 6.3 MB) and local ONNX Runtime, exporting a transparent PNG.
 - **Remove Photo Location & Info** (`/image/metadata`): Inspect EXIF/camera/capture/GPS tags in JPG, PNG, and WebP files and remove metadata by re-encoding through a browser canvas.
 - **Blur & Redact Image** (`/image/blur`): Draw rectangles to blur, pixelate, or black out faces, text, or private info with undo and full-resolution export.
@@ -83,6 +86,7 @@
 - **SHA-256 Hash Generator & Verifier** (`/private/sha256`): Compute SHA-256 checksums for files or UTF-8 text using Web Crypto (`crypto.subtle.digest`) and verify against an expected hash; warns before hashing files over 250 MB with a **Continue anyway** option and catches memory errors cleanly.
 - **Clean URL (Remove Tracking)** (`/private/clean-url`): Parse URLs purely as text (never fetched or opened), strip tracking parameters (`utm_*`, `fbclid`, `gclid`, `msclkid`, `igshid`, `mc_cid`, `mc_eid`, and others), keep original parameter encoding, order, and `#fragment` intact, and toggle individual parameters back on.
 - **Lock & Unlock Any File** (`/private/lock-file`): Encrypt and password-protect any file type (Word, Excel, PDF, photos, ZIP, text) locally using Web Crypto AES-256-GCM (600,000 PBKDF2-SHA256 iterations) into a `.locked` file with encrypted filename/MIME metadata, and decrypt back to the exact original file.
+- **Email Header Analyser** (`/private/email-header`): Paste raw email headers or open a `.eml` file locally to view `Received` hops in chronological order, inspect `From`, `Reply-To`, and `Return-Path`, and read SPF, DKIM, and DMARC entries recorded in `Authentication-Results` (does not verify signatures itself).
 
 ## App & Safeguards
 
@@ -111,6 +115,8 @@
 - **Base64 is not encryption:** Anyone can decode Base64 immediately; do not use it to hide passwords or secrets.
 - **Clean URL limits:** Shortened links (like `bit.ly`) cannot be unwrapped without a network request and are not supported.
 - **SHA-256 limits:** Files are read into browser memory (files over 250 MB trigger a warning and may fail on phones). A hash match is meaningful only if the expected hash came from a trusted source.
+- **Email Header Analyser limits:** Displays recorded `Authentication-Results` values only; it cannot perform DNS lookups or cryptographically verify SPF, DKIM, or DMARC signatures locally.
+- **Passport Photo Sheet notice:** Always verify the exact photo dimensions, background, and sheet layout required by your official form before printing.
 - **Age Calculator notice:** Always verify exact cutoff dates, leap-day rules, and relaxations against the official exam or job notification.
 - **Text to PDF / Sign PDF / Word to PDF font:** Uses `pdf-lib`'s standard Helvetica (WinAnsi encoding); unsupported characters (such as non-Latin scripts or emojis) are replaced with `?`.
 - **Untested deployment features:** Live host headers (`public/_headers`) and full offline / airplane-mode behavior require verification on the deployed host.

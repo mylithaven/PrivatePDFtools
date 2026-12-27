@@ -10,8 +10,10 @@
   X-Content-Type-Options: nosniff
   # Prevents sending the page URL in the Referer header when users follow links.
   Referrer-Policy: no-referrer
-  # Disables sensitive browser APIs and sensors by default on every page.
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()
+  # Disables sensitive browser APIs and sensors by default; allows camera on this origin only
+  # for QR Code Reader live scanning (must be set on /* so SPA navigation from other routes
+  # works and Cloudflare Pages does not concatenate conflicting Permissions-Policy headers).
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), accelerometer=(), gyroscope=(), magnetometer=()
 
 # Hashed build assets never change, so browsers can cache them for a full year.
 /assets/*
