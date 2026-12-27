@@ -21,6 +21,7 @@ import { mrPrivate } from './dicts/mr/private';
 import { mrPrivateLockAndEmail } from './dicts/mr/privateLockAndEmail';
 import { mrQr } from './dicts/mr/qr';
 import { mrUtilities } from './dicts/mr/utilities';
+import { mrZipEditor } from './dicts/mr/zipEditor';
 
 // Marathi translations.
 export const mr: Partial<Record<TranslationKey, string>> = {
@@ -41,6 +42,7 @@ export const mr: Partial<Record<TranslationKey, string>> = {
   ...mrOcrAndBg,
   ...mrQr,
   ...mrUtilities,
+  ...mrZipEditor,
   ...mrDeveloper,
   ...mrDevDiffAndBase64,
   ...mrDevCsvJwtIdTime,

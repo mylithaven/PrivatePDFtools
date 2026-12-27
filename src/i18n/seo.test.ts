@@ -2,16 +2,23 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { IMAGE_TOOL_CONTENT } from '../features/image/imageToolContent';
 import { PDF_TOOL_CONTENT } from '../features/pdf/pdfToolContent';
-import { SITE_URL, TOOL_ROUTE_META, buildToolBreadcrumbJsonLd } from '../routeMeta';
+import { SITE_URL, STATIC_PAGE_SEO, TOOL_ROUTE_META, buildToolBreadcrumbJsonLd } from '../routeMeta';
 import {
   GUIDE_META_LIST,
   buildGuideBreadcrumbJsonLd,
   buildGuidesIndexBreadcrumbJsonLd,
   getLocalizedGuideMeta,
 } from '../guides/meta';
+import { buildStaticPageJsonLd } from '../lib/homeSeo';
 import { hiSeo } from './hiSeo';
 import { mrSeo } from './mrSeo';
-import { buildHreflangAlternates, isRouteIndexable } from './seo';
+import {
+  HREFLANG_CODES,
+  buildHreflangAlternates,
+  isRouteIndexable,
+  localizePath,
+  resolveLocalizedSeo,
+} from './seo';
 
 const BATCH_2_TOOL_PATHS = [
   '/pdf/rotate',
@@ -82,6 +89,7 @@ const PHASE_3A_TOOL_PATHS = [
 ] as const;
 
 const PHASE_3B_TOOL_PATHS = [
+  '/utilities/zip-editor',
   '/utilities/diff-checker',
   '/developer/base64',
   '/developer/csv-json',
@@ -260,5 +268,29 @@ test('tool, guides index, and guide article BreadcrumbList JSON-LD localize root
         ? `${SITE_URL}/guides/reduce-photo-size-to-50kb`
         : `${SITE_URL}/${locale}/guides/reduce-photo-size-to-50kb`
     );
+  }
+});
+
+test('/privacy and /about emit localized WebPage and AboutPage JSON-LD in en, hi, and mr', () => {
+  for (const pagePath of ['/privacy', '/about'] as const) {
+    const meta = STATIC_PAGE_SEO.find((page) => page.path === pagePath);
+    assert.ok(meta, `Missing STATIC_PAGE_SEO for ${pagePath}`);
+    const expectedType = pagePath === '/privacy' ? 'WebPage' : 'AboutPage';
+
+    for (const locale of ['en', 'hi', 'mr'] as const) {
+      const { title, description } = resolveLocalizedSeo(
+        pagePath,
+        locale,
+        meta.seoTitle,
+        meta.seoDescription
+      );
+      const ld = buildStaticPageJsonLd(SITE_URL, pagePath, locale, title, description);
+      assert.equal(ld['@context'], 'https://schema.org');
+      assert.equal(ld['@type'], expectedType);
+      assert.equal(ld.name, title);
+      assert.equal(ld.description, description);
+      assert.equal(ld.url, `${SITE_URL}${localizePath(pagePath, locale)}`);
+      assert.equal(ld.inLanguage, HREFLANG_CODES[locale]);
+    }
   }
 });

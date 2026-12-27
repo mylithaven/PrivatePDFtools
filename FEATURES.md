@@ -67,6 +67,7 @@
 ## Utilities
 
 - **ZIP Create & Extract** (`/utilities/zip`): Pack multiple files into a downloadable ZIP archive or open an unencrypted `.zip` to list and download individual files using `JSZip`.
+- **Edit ZIP Online** (`/utilities/zip-editor`): Open an unencrypted `.zip` as a collapsible folder tree, search entries, quick-select by size threshold, glob pattern, or the 10 largest files, save personal removal rules in `localStorage` (patterns only, never filenames or ZIP contents), add files or folders into a chosen path with replace confirmation, undo removals, review the changes list before export, and download `<name>-edited.zip` with a chosen compression level (warns above 300 MB for device memory).
 - **Word & Character Counter** (`/utilities/word-counter`): Live counts for words, characters, sentences, paragraphs, lines, and reading time (Unicode/Devanagari aware), plus UPPER/lower/Title case conversion, extra-space cleanup, and common form-limit meters.
 - **Age Calculator** (`/utilities/age-calculator`): Exact age in years, months, and days on any cutoff date with leap-year handling and optional min/max age checks for exam or job forms.
 - **Text Diff Checker** (`/utilities/diff-checker`): Line and inline word-level diff with ignore-case and ignore-whitespace toggles.
@@ -111,7 +112,7 @@
 - **PDF Bookmarks limits:** Saving replaces the entire outline tree (dropping non-page actions such as external links from old bookmarks) and invalidates existing digital signatures. Password-protected PDFs should be unlocked first with Unlock PDF to keep selectable text.
 - **QR Code Reader browser support:** Relies on the browser's built-in `BarcodeDetector` API, which is not supported in every browser (for example, desktop Firefox).
 - **Barcode Generator limits:** Printed barcodes do not give you a registered retail product number (GS1), and scanning depends on print quality and contrast.
-- **ZIP limits:** Password-protected or encrypted ZIP archives are not supported.
+- **ZIP limits:** Password-protected or encrypted ZIP archives are not supported. Very large ZIP files remain bounded by browser and device memory (Edit ZIP Online warns above 300 MB).
 - **Base64 is not encryption:** Anyone can decode Base64 immediately; do not use it to hide passwords or secrets.
 - **Clean URL limits:** Shortened links (like `bit.ly`) cannot be unwrapped without a network request and are not supported.
 - **SHA-256 limits:** Files are read into browser memory (files over 250 MB trigger a warning and may fail on phones). A hash match is meaningful only if the expected hash came from a trusted source.

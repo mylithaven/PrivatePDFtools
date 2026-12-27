@@ -21,6 +21,7 @@ import { hiPrivate } from './dicts/hi/private';
 import { hiPrivateLockAndEmail } from './dicts/hi/privateLockAndEmail';
 import { hiQr } from './dicts/hi/qr';
 import { hiUtilities } from './dicts/hi/utilities';
+import { hiZipEditor } from './dicts/hi/zipEditor';
 
 // Hindi translations.
 export const hi: Partial<Record<TranslationKey, string>> = {
@@ -41,6 +42,7 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   ...hiOcrAndBg,
   ...hiQr,
   ...hiUtilities,
+  ...hiZipEditor,
   ...hiDeveloper,
   ...hiDevDiffAndBase64,
   ...hiDevCsvJwtIdTime,

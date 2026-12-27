@@ -71,6 +71,11 @@ export const mrSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
     description:
       'अनेक file एकत्र करून एक ZIP बनवा किंवा ZIP file मधील फाइल्स बाहेर काढा. कोणत्याही सर्व्हर अपलोडशिवाय थेट तुमच्या browser मध्ये.',
   },
+  '/utilities/zip-editor': {
+    title: 'ZIP ऑनलाइन एडिट करा – न काढता | Private Toolkit',
+    description:
+      'ZIP फोल्डर ट्रीमध्ये उघडा, न काढता फाइल्स काढा, नवीन फाइल्स जोडा, Undo करा आणि नवीन ZIP सेव्ह करा. पासवर्ड असलेल्या ZIP चालत नाहीत.',
+  },
   '/image/heic-converter': {
     title: 'HEIC, AVIF आणि SVG ते JPG/PNG | Private Toolkit',
     description:

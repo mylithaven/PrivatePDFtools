@@ -71,6 +71,11 @@ export const hiSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
     description:
       'कई file को जोड़कर एक ZIP बनाएँ या किसी ZIP file से अंदर की फ़ाइलें निकालें। बिना server upload के सीधे आपके browser में।',
   },
+  '/utilities/zip-editor': {
+    title: 'ZIP ऑनलाइन एडिट करें – बिना खोले | Private Toolkit',
+    description:
+      'ZIP को फ़ोल्डर ट्री में खोलें, बिना निकाले फ़ाइलें हटाएँ, नई फ़ाइलें जोड़ें, Undo करें और नई ZIP सेव करें। पासवर्ड वाली ZIP सपोर्ट नहीं होतीं।',
+  },
   '/image/heic-converter': {
     title: 'HEIC, AVIF और SVG से JPG/PNG | Private Toolkit',
     description:

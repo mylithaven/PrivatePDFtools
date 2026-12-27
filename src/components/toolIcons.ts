@@ -123,6 +123,7 @@ const TOOL_ICONS: Record<string, LucideIcon> = {
 
   // Utilities
   '/utilities/zip': Archive,
+  '/utilities/zip-editor': SquarePen,
   '/utilities/word-counter': AlignLeft,
   '/utilities/age-calculator': Calendar,
   '/utilities/diff-checker': GitCompareArrows,

@@ -25,6 +25,38 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     },
   },
   {
+    path: '/utilities/zip-editor',
+    category: 'utilities',
+    group: 'Utilities',
+    title: 'Edit ZIP Online',
+    description: 'Browse a ZIP folder tree, remove unwanted files without extracting, undo changes, and export a smaller archive.',
+    keywords: [
+      'edit zip online',
+      'remove files from zip without extracting',
+      'delete files from zip',
+      'zip editor',
+      'trim zip',
+      'reduce zip size',
+      'zip tree',
+      'clean zip',
+    ],
+    seoTitle: 'Edit ZIP Online - No Upload | Private Toolkit',
+    seoDescription:
+      'Open a ZIP in your browser, browse folders, remove or add files without extracting, undo edits, and export a new archive. No encrypted ZIP support.',
+    staticDescription:
+      'Inspect a ZIP as a collapsible folder tree, search inside archives, quick-select large or pattern-matching files, save removal rules locally, add files or folders into a chosen path, undo removals, review changes before export, and download <name>-edited.zip on your device. Files over 300 MB warn about memory, and encrypted ZIPs are not supported.',
+    hi: {
+      heading: 'ZIP ऑनलाइन एडिट करें',
+      staticDescription:
+        'बिना पासवर्ड वाली ZIP को फ़ोल्डर ट्री में खोलें, बिना पूरा निकाले फ़ाइलें हटाएँ, Undo करें, पसंदीदा पैटर्न नियम सेव करें, नई फ़ाइलें या फ़ोल्डर जोड़ें, बदलाव सूची देखें और नई ZIP सेव करें। 300 MB से बड़ी फ़ाइल पर चेतावनी दिखती है और पासवर्ड वाली ZIP सपोर्ट नहीं होतीं।',
+    },
+    mr: {
+      heading: 'ZIP ऑनलाइन एडिट करा',
+      staticDescription:
+        'पासवर्ड नसलेली ZIP फोल्डर ट्रीमध्ये उघडा, पूर्ण न काढता फाइल्स काढा, Undo करा, काढण्याचे पॅटर्न सेव्ह करा, नवीन फाइल्स किंवा फोल्डर जोडा, बदलांची यादी पहा आणि नवीन ZIP सेव्ह करा. 300 MB पेक्षा मोठ्या फाइलवर इशारा दिसतो आणि पासवर्ड असलेल्या ZIP चालत नाहीत.',
+    },
+  },
+  {
     path: '/utilities/word-counter',
     category: 'utilities',
     group: 'Utilities',

@@ -13,6 +13,7 @@ export interface FileDropzoneProps {
   label?: string;
   hint?: string;
   showFileList?: boolean;
+  disableSizeWarning?: boolean;
 }
 
 function matchesAcceptToken(file: File, token: string): boolean {
@@ -48,6 +49,7 @@ export function FileDropzone({
   label,
   hint,
   showFileList = true,
+  disableSizeWarning = false,
 }: FileDropzoneProps) {
   const { t } = useI18n();
   const resolvedLabel = label ?? t('dropzone.chooseFiles');
@@ -87,7 +89,7 @@ export function FileDropzone({
     if (valid.length === 0) return;
 
     const nextSelection = multiple ? [...files, ...valid] : [valid[0]];
-    const warning = checkFileSizeLimits(nextSelection);
+    const warning = disableSizeWarning ? null : checkFileSizeLimits(nextSelection);
 
     if (warning) {
       setPendingFiles(nextSelection);

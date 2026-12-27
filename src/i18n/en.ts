@@ -20,6 +20,7 @@ import { enPrivate } from './dicts/en/private';
 import { enPrivateLockAndEmail } from './dicts/en/privateLockAndEmail';
 import { enQr } from './dicts/en/qr';
 import { enUtilities } from './dicts/en/utilities';
+import { enZipEditor } from './dicts/en/zipEditor';
 
 export const en = {
   ...enCommon,
@@ -39,6 +40,7 @@ export const en = {
   ...enOcrAndBg,
   ...enQr,
   ...enUtilities,
+  ...enZipEditor,
   ...enDeveloper,
   ...enDevDiffAndBase64,
   ...enDevCsvJwtIdTime,

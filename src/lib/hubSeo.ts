@@ -264,7 +264,7 @@ const HUB_CONTENT_BY_LOCALE: Record<HubPath, Record<Locale, LocalizedHubContent>
     en: {
       heading: 'More Tools',
       intro:
-        'Handle everyday archive, text, and date tasks directly in your browser without creating accounts or uploading files. Pack and extract ZIP archives, count words and characters, calculate exact age on any cutoff date, and compare two texts side by side. Everything runs locally on your device so your notes and files stay private.',
+        'Handle everyday archive, text, and date tasks directly in your browser without creating accounts or uploading files. Pack, extract, or edit ZIP archives without full extraction, count words and characters, calculate exact age on any cutoff date, and compare two texts side by side. Everything runs locally on your device so your notes and files stay private.',
       allToolsHeading: 'All utility tools',
       crossLinkBefore: 'Looking for JSON, JWT, UUID, Timestamp, Base64, or CSV converters? Visit ',
       crossLinkLabel: 'Developer Tools',
@@ -278,7 +278,7 @@ const HUB_CONTENT_BY_LOCALE: Record<HubPath, Record<Locale, LocalizedHubContent>
     hi: {
       heading: 'अन्य टूल्स',
       intro:
-        'बिना अकाउंट बनाए या file upload किए रोज़ के ZIP, text और तारीख से जुड़े काम सीधे अपने browser में पूरे करें। ZIP बनाएँ या खोलें, शब्द और अक्षर गिनें, किसी भी तारीख तक सटीक उम्र निकालें और दो text की तुलना करें। सारा काम आपके डिवाइस पर ही चलता है, इसलिए आपके नोट्स और files निजी रहते हैं।',
+        'बिना अकाउंट बनाए या file upload किए रोज़ के ZIP, text और तारीख से जुड़े काम सीधे अपने browser में पूरे करें। ZIP बनाएँ, खोलें या बिना पूरा निकाले एडिट करें, शब्द और अक्षर गिनें, किसी भी तारीख तक सटीक उम्र निकालें और दो text की तुलना करें। सारा काम आपके डिवाइस पर ही चलता है, इसलिए आपके नोट्स और files निजी रहते हैं।',
       allToolsHeading: 'सभी अन्य टूल्स',
       crossLinkBefore: 'JSON, JWT, UUID, Timestamp, Base64 या CSV कन्वर्टर चाहिए? ',
       crossLinkLabel: 'डेवलपर टूल्स',
@@ -292,7 +292,7 @@ const HUB_CONTENT_BY_LOCALE: Record<HubPath, Record<Locale, LocalizedHubContent>
     mr: {
       heading: 'इतर टूल्स',
       intro:
-        'अकाउंट न बनवता किंवा file अपलोड न करता रोजची ZIP, text आणि तारखेशी संबंधित कामे थेट तुमच्या browser मध्ये पूर्ण करा. ZIP बनवा किंवा उघडा, शब्द आणि अक्षरं मोजा, कोणत्याही तारखेपर्यंत अचूक वय काढा आणि दोन text मधील फरक तपासा. सर्व काम तुमच्या डिव्हाइसवरच चालते, त्यामुळे तुमच्या नोट्स आणि files खाजगी राहतात.',
+        'अकाउंट न बनवता किंवा file अपलोड न करता रोजची ZIP, text आणि तारखेशी संबंधित कामे थेट तुमच्या browser मध्ये पूर्ण करा. ZIP बनवा, उघडा किंवा पूर्ण न काढता एडिट करा, शब्द आणि अक्षरं मोजा, कोणत्याही तारखेपर्यंत अचूक वय काढा आणि दोन text मधील फरक तपासा. सर्व काम तुमच्या डिव्हाइसवरच चालते, त्यामुळे तुमच्या नोट्स आणि files खाजगी राहतात.',
       allToolsHeading: 'सर्व इतर टूल्स',
       crossLinkBefore: 'JSON, JWT, UUID, Timestamp, Base64 किंवा CSV कन्व्हर्टर हवे आहेत का? ',
       crossLinkLabel: 'डेव्हलपर टूल्स',

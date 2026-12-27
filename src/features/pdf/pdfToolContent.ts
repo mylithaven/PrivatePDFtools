@@ -6,6 +6,7 @@ import { PRIVATE_TOOL_CONTENT } from './pdfToolContent/private';
 import { QR_TOOL_CONTENT } from './pdfToolContent/qr';
 import type { ToolFaqItem, ToolGuideContent } from './pdfToolContent/types';
 import { UTILITIES_PRIVATE_TOOL_CONTENT } from './pdfToolContent/utilitiesAndPrivate';
+import { ZIP_EDITOR_TOOL_CONTENT } from './pdfToolContent/zipEditor';
 
 export type { ToolFaqItem, ToolGuideContent };
 
@@ -17,4 +18,5 @@ export const PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
   ...QR_TOOL_CONTENT,
   ...UTILITIES_PRIVATE_TOOL_CONTENT,
   ...PRIVATE_TOOL_CONTENT,
+  ...ZIP_EDITOR_TOOL_CONTENT,
 };

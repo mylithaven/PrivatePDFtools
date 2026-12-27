@@ -39,7 +39,7 @@ import {
 import {en} from './src/i18n/en';
 import {hi} from './src/i18n/hi';
 import {mr} from './src/i18n/mr';
-import {buildHomeJsonLd} from './src/lib/homeSeo';
+import {buildHomeJsonLd, buildStaticPageJsonLd} from './src/lib/homeSeo';
 import {
   buildHubJsonLd,
   getHubContent,
@@ -432,9 +432,8 @@ export default defineConfig(() => {
     plugins: [
       react(),
       tailwindcss(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // Copies only src/assets files actually referenced in the built output
+      // (so internal design mockups or unused images are never published in dist/).
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -444,10 +443,52 @@ export default defineConfig(() => {
           }
           const distDir = path.resolve(__dirname, 'dist');
           const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          if (!fs.existsSync(distDir) || !fs.existsSync(srcAssets)) {
+            return;
           }
+
+          const referencedUrls = new Set<string>();
+          const scanForRefs = (dir: string) => {
+            for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                scanForRefs(full);
+                continue;
+              }
+              if (!/\.(?:html|js|css|json)$/i.test(entry.name)) {
+                continue;
+              }
+              const content = fs.readFileSync(full, 'utf8');
+              const matches = content.match(/\/src\/assets\/[A-Za-z0-9._/-]+/g);
+              if (matches) {
+                for (const m of matches) {
+                  referencedUrls.add(m);
+                }
+              }
+            }
+          };
+          scanForRefs(distDir);
+
+          if (referencedUrls.size === 0) {
+            return;
+          }
+
+          const copyUsedFiles = (dir: string) => {
+            for (const entry of fs.readdirSync(dir, {withFileTypes: true})) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) {
+                copyUsedFiles(full);
+                continue;
+              }
+              const rel = path.relative(srcAssets, full).split(path.sep).join('/');
+              if (referencedUrls.has(`/src/assets/${rel}`)) {
+                const target = path.join(distDir, 'src/assets', rel);
+                fs.mkdirSync(path.dirname(target), {recursive: true});
+                fs.copyFileSync(full, target);
+              }
+            }
+          };
+          copyUsedFiles(srcAssets);
         },
       },
       // Prerenders per-route index.html snapshots and sitemap.xml before SW precache runs.
@@ -595,6 +636,10 @@ export default defineConfig(() => {
                       buildToolBreadcrumbJsonLd(base.toolMeta as ToolRouteMeta, locale),
                     ]
                   : undefined;
+              const staticPageJsonLd =
+                base.path === '/privacy' || base.path === '/about'
+                  ? [buildStaticPageJsonLd(SITE_URL, base.path, locale, title, description)]
+                  : undefined;
               return {
                 ...base,
                 basePath: base.path,
@@ -643,6 +688,7 @@ export default defineConfig(() => {
                     }
                   : {}),
                 ...(toolLocalizedJsonLd ? { jsonLd: toolLocalizedJsonLd } : {}),
+                ...(staticPageJsonLd ? { jsonLd: staticPageJsonLd } : {}),
               };
             });
           });

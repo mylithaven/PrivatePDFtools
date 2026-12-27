@@ -23,6 +23,7 @@ import { enPrivate } from './dicts/en/private';
 import { enPrivateLockAndEmail } from './dicts/en/privateLockAndEmail';
 import { enQr } from './dicts/en/qr';
 import { enUtilities } from './dicts/en/utilities';
+import { enZipEditor } from './dicts/en/zipEditor';
 import { hi } from './hi';
 import { hiCommon } from './dicts/hi/common';
 import { hiConvert } from './dicts/hi/convert';
@@ -46,6 +47,7 @@ import { hiPrivate } from './dicts/hi/private';
 import { hiPrivateLockAndEmail } from './dicts/hi/privateLockAndEmail';
 import { hiQr } from './dicts/hi/qr';
 import { hiUtilities } from './dicts/hi/utilities';
+import { hiZipEditor } from './dicts/hi/zipEditor';
 import { mr } from './mr';
 import { mrCommon } from './dicts/mr/common';
 import { mrConvert } from './dicts/mr/convert';
@@ -69,6 +71,7 @@ import { mrPrivate } from './dicts/mr/private';
 import { mrPrivateLockAndEmail } from './dicts/mr/privateLockAndEmail';
 import { mrQr } from './dicts/mr/qr';
 import { mrUtilities } from './dicts/mr/utilities';
+import { mrZipEditor } from './dicts/mr/zipEditor';
 
 function diffKeys(expected: readonly string[], actual: readonly string[]) {
   const expectedSet = new Set(expected);
@@ -94,7 +97,7 @@ function findDuplicateKeys(slices: ReadonlyArray<Record<string, unknown>>): stri
 
 test('hi.ts and mr.ts have the exact same translation keys as en.ts', () => {
   const enKeys = Object.keys(en);
-  assert.equal(enKeys.length, 2403);
+  assert.equal(enKeys.length, 2488);
 
   for (const [locale, dict] of [
     ['hi', hi],
@@ -130,6 +133,7 @@ test('modular dictionary slices have no duplicate keys across domain files', () 
       enOcrAndBg,
       enQr,
       enUtilities,
+      enZipEditor,
       enDeveloper,
       enDevDiffAndBase64,
       enDevCsvJwtIdTime,
@@ -157,6 +161,7 @@ test('modular dictionary slices have no duplicate keys across domain files', () 
       hiOcrAndBg,
       hiQr,
       hiUtilities,
+      hiZipEditor,
       hiDeveloper,
       hiDevDiffAndBase64,
       hiDevCsvJwtIdTime,
@@ -184,6 +189,7 @@ test('modular dictionary slices have no duplicate keys across domain files', () 
       mrOcrAndBg,
       mrQr,
       mrUtilities,
+      mrZipEditor,
       mrDeveloper,
       mrDevDiffAndBase64,
       mrDevCsvJwtIdTime,

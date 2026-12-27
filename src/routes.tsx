@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type ComponentType, type LazyExoticComponent, type MouseEvent } from 'react';
 import type { NavItemId } from './components/Navbar';
 import { lazyWithReload } from './lib/chunkReload';
-import { buildHomeJsonLd } from './lib/homeSeo';
+import { buildHomeJsonLd, buildStaticPageJsonLd } from './lib/homeSeo';
 import { buildHubJsonLd, isHubPath } from './lib/hubSeo';
 import { type UseSeoOptions } from './lib/seo';
 import {
@@ -96,6 +96,7 @@ const TOOL_COMPONENTS: Record<string, LazyExoticComponent<ComponentType<ToolRout
   '/qr/qr-reader': lazyWithReload(() => import('./features/utilities/QrReaderTool')),
   '/qr/barcode-generator': lazyWithReload(() => import('./features/utilities/BarcodeGeneratorTool')),
   '/utilities/zip': lazyWithReload(() => import('./features/utilities/ZipTool')),
+  '/utilities/zip-editor': lazyWithReload(() => import('./features/utilities/ZipEditorTool')),
   '/utilities/word-counter': lazyWithReload(() => import('./features/utilities/WordCounterTool')),
   '/utilities/age-calculator': lazyWithReload(() => import('./features/utilities/AgeCalculatorTool')),
   '/utilities/diff-checker': lazyWithReload(() => import('./features/utilities/DiffCheckerTool')),
@@ -300,11 +301,13 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
       jsonLd:
         staticPage.path === '/' && locale === 'en'
           ? buildHomeJsonLd(SITE_URL)
-          : isHubPath(staticPage.path)
-            ? buildHubJsonLd(SITE_URL, staticPage.path, locale)
-            : staticPage.path === GUIDES_INDEX_PATH
-              ? buildGuidesIndexBreadcrumbJsonLd(SITE_URL, locale)
-              : undefined,
+          : staticPage.path === '/privacy' || staticPage.path === '/about'
+            ? buildStaticPageJsonLd(SITE_URL, staticPage.path, locale, title, description)
+            : isHubPath(staticPage.path)
+              ? buildHubJsonLd(SITE_URL, staticPage.path, locale)
+              : staticPage.path === GUIDES_INDEX_PATH
+                ? buildGuidesIndexBreadcrumbJsonLd(SITE_URL, locale)
+                : undefined,
     };
   }
 

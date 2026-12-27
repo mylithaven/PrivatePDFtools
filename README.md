@@ -52,6 +52,7 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 
 **Utilities**
 - ZIP create and extract
+- Edit ZIP online (folder tree, remove or add files, undo and export)
 - Word and character counter
 - Age calculator
 - Text diff checker

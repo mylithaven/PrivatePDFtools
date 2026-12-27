@@ -1,3 +1,5 @@
+import { HREFLANG_CODES, localizePath, type Locale } from '../i18n/seo';
+
 export interface LocalizedHomeIntro {
   heading: string;
   paragraphs: readonly string[];
@@ -70,4 +72,24 @@ export function buildHomeJsonLd(siteUrl: string): Array<Record<string, unknown>>
       },
     },
   ];
+}
+
+export function buildStaticPageJsonLd(
+  siteUrl: string,
+  basePath: '/privacy' | '/about',
+  locale: Locale,
+  name: string,
+  description: string
+): Record<string, unknown> {
+  const cleanUrl = siteUrl.replace(/\/+$/, '');
+  const pageUrl = `${cleanUrl}${localizePath(basePath, locale)}`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': basePath === '/privacy' ? 'WebPage' : 'AboutPage',
+    name,
+    description,
+    url: pageUrl,
+    inLanguage: HREFLANG_CODES[locale],
+  };
 }

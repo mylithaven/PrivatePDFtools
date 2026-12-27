@@ -14,6 +14,8 @@ const loadQr: GroupLoader = () =>
   import('./qr').then((m) => m.QR_TOOL_CONTENT);
 const loadUtilitiesAndPrivate: GroupLoader = () =>
   import('./utilitiesAndPrivate').then((m) => m.UTILITIES_PRIVATE_TOOL_CONTENT);
+const loadZipEditor: GroupLoader = () =>
+  import('./zipEditor').then((m) => m.ZIP_EDITOR_TOOL_CONTENT);
 const loadPrivate: GroupLoader = () =>
   import('./private').then((m) => m.PRIVATE_TOOL_CONTENT);
 
@@ -61,6 +63,7 @@ const GROUP_LOADERS_BY_PATH: Record<string, GroupLoader> = {
   '/qr/barcode-generator': loadQr,
   // Utilities & private tools
   '/utilities/zip': loadUtilitiesAndPrivate,
+  '/utilities/zip-editor': loadZipEditor,
   '/utilities/word-counter': loadUtilitiesAndPrivate,
   '/utilities/age-calculator': loadUtilitiesAndPrivate,
   '/utilities/diff-checker': loadUtilitiesAndPrivate,

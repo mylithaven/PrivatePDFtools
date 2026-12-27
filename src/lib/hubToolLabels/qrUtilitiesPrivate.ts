@@ -74,6 +74,16 @@ export const QR_UTILITIES_PRIVATE_HUB_TOOL_LABELS: Record<string, LocalizedToolS
       description: 'अनेक file पासून ZIP बनवा किंवा ZIP उघडून फाइल्स डाउनलोड करा.',
     },
   },
+  '/utilities/zip-editor': {
+    hi: {
+      title: 'ZIP ऑनलाइन एडिट करें',
+      description: 'फ़ोल्डर ट्री में फ़ाइलें देखें, बिना खोले हटाएँ, Undo करें और नई ZIP सेव करें।',
+    },
+    mr: {
+      title: 'ZIP ऑनलाइन एडिट करा',
+      description: 'फोल्डर ट्रीमध्ये फाइल्स पहा, न काढता डिलीट करा, Undo करा आणि नवीन ZIP सेव्ह करा.',
+    },
+  },
   '/utilities/word-counter': {
     hi: {
       title: 'शब्द और अक्षर गिनती',
