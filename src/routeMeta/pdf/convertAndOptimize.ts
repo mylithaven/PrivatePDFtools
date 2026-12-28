@@ -1,0 +1,224 @@
+import type { ToolRouteMeta } from '../types';
+
+export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
+  {
+    path: '/pdf/images-to-pdf',
+    category: 'pdf',
+    group: 'To PDF',
+    title: 'Photos & Images to PDF',
+    description: 'Turn JPG, PNG, or WebP pictures into one PDF file.',
+    keywords: ['jpg to pdf', 'jpeg to pdf', 'png to pdf', 'photo to pdf', 'picture to pdf', 'screenshots to pdf'],
+    accepts: ['image'],
+    inputMode: 'multiple',
+    smartDropRank: 1,
+    seoTitle: 'Images to PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Convert and combine JPG, PNG, and WebP pictures into a single A4, Letter, or auto-sized PDF locally in your browser.',
+    staticDescription:
+      'Combine JPG, PNG, and WebP photos into a single PDF with selectable page size, orientation, and margins. Conversion happens locally in your browser without uploading photos.',
+    hi: {
+      heading: 'फ़ोटो से PDF बनाएँ (JPG, PNG, WebP)',
+      staticDescription:
+        'एक या ज़्यादा JPG, PNG या WebP फ़ोटो को एक PDF file में बदलें। पेज साइज़ (A4, Letter या फ़ोटो के बराबर), दिशा और मार्जिन चुनें — बिना file upload के।',
+    },
+    mr: {
+      heading: 'फोटोमधून PDF बनवा (JPG, PNG, WebP)',
+      staticDescription:
+        'एक किंवा जास्त JPG, PNG किंवा WebP फोटो एका PDF file मध्ये बदला. पान साइज (A4, Letter किंवा फोटोएवढा), दिशा आणि मार्जिन निवडा — अपलोडशिवाय.',
+    },
+  },
+  {
+    path: '/pdf/to-images',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'PDF to Images',
+    description: 'Save PDF pages as JPG, PNG, or WebP pictures.',
+    keywords: ['pdf to jpg', 'pdf to png', 'pdf to photo', 'pdf to picture', 'export image', 'dpi'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 9,
+    seoTitle: 'PDF to Images Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Save PDF pages as JPG, PNG, or WebP pictures at 72 to 300 DPI and download as images or a ZIP archive in your browser.',
+    staticDescription:
+      'Save PDF pages as JPG, PNG, or WebP pictures at 72, 150, 200, or 300 DPI and download them individually or in a ZIP archive. All rendering runs locally in your browser.',
+    hi: {
+      heading: 'PDF से फ़ोटो बनाएँ (JPG, PNG, WebP)',
+      staticDescription:
+        'PDF के पेज को 72, 150, 200 या 300 DPI पर साफ़ JPG, PNG या WebP फ़ोटो में सेव करें। एक से ज़्यादा पेज होने पर सभी फ़ोटो एक ZIP file में डाउनलोड होती हैं।',
+    },
+    mr: {
+      heading: 'PDF मधून फोटो बनवा (JPG, PNG, WebP)',
+      staticDescription:
+        'PDF ची पानं 72, 150, 200 किंवा 300 DPI वर स्पष्ट JPG, PNG किंवा WebP फोटोत सेव्ह करा. एकापेक्षा जास्त पानं असल्यास सर्व फोटो एका ZIP file मध्ये डाउनलोड होतात.',
+    },
+  },
+  {
+    path: '/pdf/compress',
+    category: 'pdf',
+    group: 'Optimize',
+    title: 'Compress PDF',
+    description: 'Make one or multiple PDFs smaller by quality or target file size.',
+    keywords: ['shrink pdf', 'reduce pdf size', 'smaller pdf', 'file too big', 'mb', 'kb', 'email', 'optimize', 'target size', 'batch'],
+    accepts: ['pdf'],
+    inputMode: 'multiple',
+    smartDropRank: 3,
+    seoTitle: 'Compress PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Compress one or multiple PDFs locally by DPI and quality or target file size, and download files separately or as a ZIP archive.',
+    staticDescription:
+      'Compress one or multiple PDF files locally by choosing DPI and JPEG quality or setting a target file size in KB/MB, with before-and-after comparison and separate or ZIP downloads.',
+    hi: {
+      heading: 'PDF छोटा करें',
+      staticDescription:
+        'एक या कई PDF फ़ाइलों को DPI और क्वालिटी या तय फ़ाइल साइज़ (KB/MB) के हिसाब से ब्राउज़र मेमोरी में छोटा करें, और अलग-अलग या ZIP के रूप में डाउनलोड करें।',
+    },
+    mr: {
+      heading: 'PDF साइज कमी करा',
+      staticDescription:
+        'एक किंवा अनेक PDF फाइली DPI आणि क्वालिटीनुसार किंवा ठरलेल्या फाइल साइजप्रमाणे (KB/MB) ब्राउझर मेमरीमध्ये लहान करा आणि वेगवेगळ्या किंवा ZIP स्वरूपात डाउनलोड करा.',
+    },
+  },
+  {
+    path: '/pdf/to-text',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'PDF to Text',
+    description: 'Copy text out of a PDF or save it as a .txt file.',
+    keywords: ['extract text', 'copy text', 'pdf to txt', 'get text', 'selectable text'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    seoTitle: 'PDF to Text Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Copy selectable text out of PDF documents locally in your browser or download it as a plain .txt file with no uploads.',
+    staticDescription:
+      'Pull embedded selectable text from a PDF page by page to copy to your clipboard or save as a .txt file. Runs completely in your browser with no server processing.',
+    hi: {
+      heading: 'PDF से text निकालें (.txt)',
+      staticDescription:
+        'PDF के अंदर से सेलेक्ट होने वाला text पेज दर पेज निकालें और कॉपी करें या .txt file के रूप में सेव करें। पूरा काम आपके browser में होता है, बिना सर्वर के।',
+    },
+    mr: {
+      heading: 'PDF मधून text काढा (.txt)',
+      staticDescription:
+        'PDF मधील निवडता येणारे text पान-दर-पान काढा आणि कॉपी करा किंवा .txt file म्हणून सेव्ह करा. सगळं काम तुमच्या browser मध्ये होतं, सर्व्हरशिवाय.',
+    },
+  },
+  {
+    path: '/pdf/ocr',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'Scanned PDF to Text (OCR)',
+    description: 'Read and copy English text from scanned or photo-based PDFs.',
+    keywords: ['ocr', 'scanned pdf', 'read scan', 'photo pdf to text', 'recognize text', 'english ocr'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    seoTitle: 'Scanned PDF to Text (English OCR) | Private Toolkit',
+    seoDescription:
+      'Read and copy English text from scanned PDFs page by page locally using bundled Tesseract.js OCR with zero uploads.',
+    staticDescription:
+      'Read scanned PDF pages one at a time and recognise English text locally in your browser. Copy the combined text or download it as a .txt file with zero uploads.',
+    hi: {
+      heading: 'स्कैन PDF से text निकालें (OCR)',
+      staticDescription:
+        'स्कैन या फ़ोटो वाली PDF के एक-एक पेज से English text सीधे अपने browser में पढ़ें। सारा text कॉपी करें या .txt file डाउनलोड करें, बिना file upload के।',
+    },
+    mr: {
+      heading: 'स्कॅन PDF मधून text काढा (OCR)',
+      staticDescription:
+        'स्कॅन किंवा फोटो असलेल्या PDF च्या एका-एका पानावरून English text थेट तुमच्या browser मध्ये वाचा. सगळं text कॉपी करा किंवा .txt file डाउनलोड करा, अपलोडशिवाय.',
+    },
+  },
+  {
+    path: '/pdf/hindi-ocr',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'Hindi PDF OCR (हिन्दी)',
+    description: 'Read and extract Hindi (Devanagari) text from scanned PDFs locally.',
+    keywords: [
+      'hindi ocr',
+      'hindi pdf to text',
+      'scanned hindi pdf',
+      'devanagari ocr',
+      'हिन्दी ocr',
+      'हिंदी पीडीएफ',
+      'ocr',
+    ],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    seoTitle: 'Hindi PDF OCR (हिन्दी) | Private Toolkit',
+    seoDescription:
+      'Extract Hindi (हिन्दी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
+    staticDescription:
+      'Render scanned Hindi PDF pages one at a time and recognise Devanagari (हिन्दी) text locally inside your browser. Copy the extracted Hindi text or download it as a .txt file without uploading your document.',
+    hi: {
+      heading: 'हिन्दी PDF OCR (स्कैन PDF से text)',
+      staticDescription:
+        'स्कैन की हुई हिन्दी PDF के एक-एक पेज से देवनागरी (हिन्दी) text सीधे अपने browser में पढ़ें। सारा text कॉपी करें या .txt file डाउनलोड करें — बिना file upload के।',
+    },
+    mr: {
+      heading: 'हिंदी PDF OCR (स्कॅन PDF मधून text)',
+      staticDescription:
+        'स्कॅन केलेल्या हिंदी PDF च्या एका-एका पानावरून देवनागरी (हिन्दी) text थेट तुमच्या browser मध्ये वाचा. सगळं text कॉपी करा किंवा .txt file डाउनलोड करा — अपलोडशिवाय.',
+    },
+  },
+  {
+    path: '/pdf/marathi-ocr',
+    category: 'pdf',
+    group: 'From PDF',
+    title: 'Marathi PDF OCR (मराठी)',
+    description: 'Read and extract Marathi (Devanagari) text from scanned PDFs locally.',
+    keywords: [
+      'marathi ocr',
+      'marathi pdf to text',
+      'scanned marathi pdf',
+      'devanagari ocr',
+      'मराठी ocr',
+      'मराठी पीडीएफ',
+      'ocr',
+    ],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    seoTitle: 'Marathi PDF OCR (मराठी) | Private Toolkit',
+    seoDescription:
+      'Extract Marathi (मराठी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
+    staticDescription:
+      'Render scanned Marathi PDF pages one at a time and recognise Devanagari (मराठी) text locally inside your browser. Copy the extracted Marathi text or download it as a .txt file without uploading your document.',
+    hi: {
+      heading: 'मराठी PDF OCR (स्कैन PDF से text)',
+      staticDescription:
+        'स्कैन की हुई मराठी PDF के एक-एक पेज से देवनागरी (मराठी) text सीधे अपने browser में पढ़ें। निकाला गया text कॉपी करें या .txt file डाउनलोड करें — बिना file upload के।',
+    },
+    mr: {
+      heading: 'मराठी PDF OCR (स्कॅन PDF मधून text)',
+      staticDescription:
+        'स्कॅन केलेल्या मराठी PDF च्या एका-एका पानावरून देवनागरी (मराठी) text थेट तुमच्या browser मध्ये वाचा. काढलेलं text कॉपी करा किंवा .txt file डाउनलोड करा — अपलोडशिवाय.',
+    },
+  },
+  {
+    path: '/pdf/text-to-pdf',
+    category: 'pdf',
+    group: 'To PDF',
+    title: 'Text to PDF',
+    description: 'Turn typed text or a .txt note into a clean PDF document.',
+    keywords: ['txt to pdf', 'notes to pdf', 'paste text', 'write pdf', 'plain text'],
+    accepts: ['text'],
+    inputMode: 'single',
+    smartDropRank: 3,
+    seoTitle: 'Text to PDF Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Convert typed text or uploaded .txt files into a clean paginated A4 or Letter PDF locally in your browser with no uploads.',
+    staticDescription:
+      'Turn pasted plain text or a .txt file into a cleanly formatted A4 or Letter PDF with customisable font size and margins. Generated directly inside your browser.',
+    hi: {
+      heading: 'Text से PDF बनाएँ (.txt)',
+      staticDescription:
+        'पेस्ट किए गए text या .txt file को अपनी पसंद के फ़ॉन्ट साइज़ और मार्जिन के साथ साफ़ A4 या Letter PDF में बदलें। सीधे आपके browser में बनता है।',
+    },
+    mr: {
+      heading: 'Text मधून PDF बनवा (.txt)',
+      staticDescription:
+        'पेस्ट केलेले text किंवा .txt file आवडीच्या फॉन्ट साइज व मार्जिनसह स्वच्छ A4 किंवा Letter PDF मध्ये बदला. थेट तुमच्या browser मध्ये तयार होते.',
+    },
+  },
+];

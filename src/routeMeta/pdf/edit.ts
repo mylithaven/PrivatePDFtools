@@ -1,0 +1,131 @@
+import type { ToolRouteMeta } from '../types';
+
+export const PDF_EDIT_META: ToolRouteMeta[] = [
+  {
+    path: '/pdf/rotate',
+    category: 'pdf',
+    group: 'Edit',
+    title: 'Rotate PDF',
+    description: 'Turn sideways or upside-down PDF pages upright.',
+    keywords: ['turn', 'rotate pages', 'sideways', 'upside down', '90 degrees', '180', 'portrait', 'landscape', 'orientation'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 4,
+    seoTitle: 'Rotate PDF Pages Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Turn sideways or upside-down PDF pages upright in seconds. Rotate one page or the whole PDF in your browser with no uploads.',
+    staticDescription:
+      'Rotate individual PDF pages or every page at once by 90° left, 90° right, or 180° using visual previews. Saved right inside your browser without uploading your file.',
+    hi: {
+      heading: 'PDF घुमाएँ (रोटेट करें)',
+      staticDescription:
+        'एक पेज या पूरी PDF को 90° बाएँ, 90° दाएँ या 180° घुमाकर सीधा करें। प्रीव्यू देखकर सेव करें — आपकी file बिना upload के आपके browser में ही रहती है।',
+    },
+    mr: {
+      heading: 'PDF फिरवा (रोटेट करा)',
+      staticDescription:
+        'एक पान किंवा संपूर्ण PDF 90° डावीकडे, 90° उजवीकडे किंवा 180° फिरवून सरळ करा. प्रिव्ह्यू पाहून सेव्ह करा — तुमची file अपलोड न होता तुमच्या browser मध्येच राहते.',
+    },
+  },
+  {
+    path: '/pdf/editor',
+    category: 'pdf',
+    group: 'Edit',
+    title: 'Edit PDF Pages (All-in-One)',
+    description: 'Delete, rotate, reorder, copy, or flip pages in one place.',
+    keywords: ['page editor', 'organize pdf', 'manage pages', 'fix pages', 'all in one'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 7,
+    seoTitle: 'PDF Page Editor Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Delete, copy, rotate, reverse, and reorder PDF pages together in one place locally in your browser with no file uploads.',
+    staticDescription:
+      'Combine multiple page edits in a single view: reorder, rotate, copy, delete, or reverse PDF pages visually. Changes are applied locally and never leave your device.',
+    hi: {
+      heading: 'PDF पेज एडिटर (एक ही जगह सब काम)',
+      staticDescription:
+        'एक ही जगह पर PDF के पेज हटाएँ, घुमाएँ, कॉपी करें, क्रम बदलें या उल्टा करें। सारे बदलाव सीधे आपके browser में होते हैं और file कभी डिवाइस से बाहर नहीं जाती।',
+    },
+    mr: {
+      heading: 'PDF पान एडिटर (एकाच ठिकाणी सर्व कामे)',
+      staticDescription:
+        'एकाच ठिकाणी PDF ची पानं काढा, फिरवा, कॉपी करा, क्रम बदला किंवा उलटवा. सगळे बदल थेट तुमच्या browser मध्ये होतात आणि file कधीही डिवाइसच्या बाहेर जात नाही.',
+    },
+  },
+  {
+    path: '/pdf/page-tools',
+    category: 'pdf',
+    group: 'Edit',
+    title: 'Add Blank Pages & Resize',
+    description: 'Add empty pages anywhere or resize pages to A4 or Letter.',
+    keywords: ['blank page', 'empty page', 'insert page', 'resize pdf', 'a4', 'letter', 'paper size', 'page size'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    seoTitle: 'Add Blank Pages & Resize PDF | Private Toolkit',
+    seoDescription:
+      'Insert blank pages at any spot and resize existing PDF pages to standard A4 or Letter paper size locally in your browser.',
+    staticDescription:
+      'Insert blank pages at the start, end, or around a specific page, and resize existing PDF pages to A4 or Letter dimensions. Runs locally in your browser with no uploads.',
+    hi: {
+      heading: 'खाली पेज जोड़ें और PDF साइज़ बदलें',
+      staticDescription:
+        'PDF के शुरू, आखिर या किसी तय पेज के पहले/बाद में खाली पेज जोड़ें, और मौजूदा पेजों को A4 या Letter साइज़ में बदलें। बिना upload के browser में काम।',
+    },
+    mr: {
+      heading: 'रिकामी पानं जोडा आणि PDF साइज बदला',
+      staticDescription:
+        'PDF च्या सुरुवातीला, शेवटी किंवा ठरावीक पानाआधी/नंतर रिकामी पानं जोडा आणि विद्यमान पानं A4 किंवा Letter साइजमध्ये बदला. अपलोडशिवाय browser मध्ये काम.',
+    },
+  },
+  {
+    path: '/pdf/crop',
+    category: 'pdf',
+    group: 'Edit',
+    title: 'Crop PDF',
+    description: 'Trim page margins visually by dragging a crop box on all pages or a chosen range.',
+    keywords: ['crop pdf', 'trim margins', 'cut borders', 'remove white space', 'crop pages', 'setCropBox'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    seoTitle: 'Crop PDF Pages Online - Free, No Upload | Private Toolkit',
+    seoDescription:
+      'Crop PDF margins visually by dragging a touch-friendly box over a page thumbnail. Apply to all pages or a chosen range locally with pdf-lib setCropBox.',
+    staticDescription:
+      'Trim white borders and page margins by dragging a touch-friendly crop box over a page thumbnail with live before-and-after previews. Applied to all pages or a chosen range locally using pdf-lib setCropBox.',
+    hi: {
+      heading: 'PDF क्रॉप करें (मार्जिन काटें)',
+      staticDescription:
+        'लाइव पहले-और-बाद प्रीव्यू के साथ पेज पर क्रॉप बॉक्स खींचकर सफ़ेद किनारे और मार्जिन काटें। सभी पेज या चुने हुए पेजों पर pdf-lib setCropBox से सीधे browser में लागू करें।',
+    },
+    mr: {
+      heading: 'PDF क्रॉप करा (मार्जिन कापा)',
+      staticDescription:
+        'लाइव्ह आधी-आणि-नंतरच्या प्रिव्ह्यूसह पानावर क्रॉप बॉक्स ड्रॅग करून पांढऱ्या कडा व मार्जिन कापा. सर्व किंवा निवडक पानांवर pdf-lib setCropBox वापरून थेट browser मध्ये लागू करा.',
+    },
+  },
+  {
+    path: '/pdf/bookmarks',
+    category: 'pdf',
+    group: 'Edit',
+    title: 'PDF Bookmarks (Outline)',
+    description: 'View existing bookmarks, edit titles (including Hindi and Marathi), pages, and indent levels, and save a new copy.',
+    keywords: ['pdf bookmarks', 'pdf outline', 'table of contents', 'add bookmarks', 'edit bookmarks', 'toc pdf', 'hindi bookmark', 'marathi bookmark'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    seoTitle: 'PDF Bookmarks Editor Offline | Private Toolkit',
+    seoDescription:
+      'View and replace PDF bookmarks (outline) in your browser with Unicode titles including Hindi and Marathi. Sets PageMode to UseOutlines. No uploads.',
+    staticDescription:
+      'Read existing PDF bookmarks with pdf.js, import them as a starting point, edit titles, page numbers, and indent levels (including Hindi and Marathi via UTF-16BE), and save a new PDF with PageMode set to UseOutlines. Saving breaks existing digital signatures.',
+    hi: {
+      heading: 'PDF बुकमार्क (Outline) संपादित करें',
+      staticDescription:
+        'PDF के मौजूदा बुकमार्क देखें, हिन्दी या मराठी सहित शीर्षक, पेज नंबर और इंडेंट बदलें और नए बुकमार्क के साथ नई कॉपी सेव करें। सेव करने से मौजूदा डिजिटल साइन टूट जाते हैं।',
+    },
+    mr: {
+      heading: 'PDF बुकमार्क (Outline) संपादित करा',
+      staticDescription:
+        'PDF मधील विद्यमान बुकमार्क पहा, मराठी किंवा हिंदीसह शीर्षक, पान नंबर व इंडेंट बदला आणि नवीन बुकमार्कसह कॉपी सेव्ह करा. सेव्ह केल्यास डिजिटल स्वाक्षऱ्या अवैध होतात.',
+    },
+  },
+];
