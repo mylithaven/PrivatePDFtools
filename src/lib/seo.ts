@@ -84,16 +84,20 @@ export function buildCanonicalUrl(path: string): string {
   return `${SITE_URL}${cleanPath}`;
 }
 
-export function useSeo({
-  title,
-  description,
-  path,
-  noindex = false,
-  ogLocale,
-  alternates,
-  jsonLd,
-}: UseSeoOptions): void {
+export function useSeo(options: UseSeoOptions | null): void {
+  const hasOptions = options !== null;
+  const title = options?.title;
+  const description = options?.description;
+  const path = options?.path;
+  const noindex = options?.noindex ?? false;
+  const ogLocale = options?.ogLocale;
+  const alternates = options?.alternates;
+  const jsonLd = options?.jsonLd;
+
   useEffect(() => {
+    if (!hasOptions || title === undefined || description === undefined || path === undefined) {
+      return;
+    }
     const canonicalUrl = buildCanonicalUrl(path);
 
     document.title = title;
@@ -128,5 +132,5 @@ export function useSeo({
     } else {
       removeJsonLd();
     }
-  }, [title, description, path, noindex, ogLocale, alternates, jsonLd]);
+  }, [hasOptions, title, description, path, noindex, ogLocale, alternates, jsonLd]);
 }

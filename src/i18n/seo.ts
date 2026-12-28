@@ -1,6 +1,3 @@
-import { hiSeo } from './hiSeo';
-import { mrSeo } from './mrSeo';
-
 export type Locale = 'en' | 'hi' | 'mr';
 
 export const DEFAULT_LOCALE: Locale = 'en';
@@ -37,12 +34,127 @@ export interface LocaleSeoEntry {
   description?: string;
 }
 
-const NON_DEFAULT_LOCALES: readonly Exclude<Locale, 'en'>[] = ['hi', 'mr'];
+type NonDefaultLocale = Exclude<Locale, 'en'>;
+type LocaleSeoMap = Partial<Record<string, LocaleSeoEntry>>;
 
-const LOCALE_SEO: Record<Exclude<Locale, 'en'>, Partial<Record<string, LocaleSeoEntry>>> = {
-  hi: hiSeo,
-  mr: mrSeo,
+const NON_DEFAULT_LOCALES: readonly NonDefaultLocale[] = ['hi', 'mr'];
+
+const SHARED_TRANSLATED_SEO_PATHS = [
+  '/',
+  '/about',
+  '/convert',
+  '/convert/markdown-to-pdf',
+  '/convert/pdf-to-word',
+  '/convert/word-to-pdf',
+  '/developer',
+  '/developer/base64',
+  '/developer/csv-json',
+  '/developer/json-formatter',
+  '/developer/jwt-decoder',
+  '/developer/timestamp-converter',
+  '/developer/uuid-ulid',
+  '/guides',
+  '/guides/compress-pdf-privately',
+  '/guides/convert-word-to-pdf-offline',
+  '/guides/create-and-scan-qr-codes-privately',
+  '/guides/hindi-ocr-pdf-and-images',
+  '/guides/is-it-safe-to-use-online-pdf-tools',
+  '/guides/join-pdfs-for-job-application',
+  '/guides/marathi-ocr-pdf-and-images',
+  '/guides/merge-pdfs-without-uploading',
+  '/guides/reduce-pdf-under-200kb',
+  '/guides/reduce-photo-size-to-50kb',
+  '/guides/remove-background-from-photo',
+  '/guides/remove-photo-location-gps',
+  '/guides/resize-signature-image-exam-forms',
+  '/image',
+  '/image/blur',
+  '/image/compress',
+  '/image/convert',
+  '/image/editor',
+  '/image/favicon',
+  '/image/heic-converter',
+  '/image/hindi-ocr',
+  '/image/id-card-merger',
+  '/image/marathi-ocr',
+  '/image/metadata',
+  '/image/ocr',
+  '/image/passport-photo-sheet',
+  '/image/remove-background',
+  '/image/resize',
+  '/image/screenshot-splitter',
+  '/image/watermark',
+  '/pdf',
+  '/pdf/bookmarks',
+  '/pdf/compare',
+  '/pdf/compress',
+  '/pdf/crop',
+  '/pdf/delete-pages',
+  '/pdf/duplicate-pages',
+  '/pdf/editor',
+  '/pdf/extract',
+  '/pdf/hindi-ocr',
+  '/pdf/images-to-pdf',
+  '/pdf/lock',
+  '/pdf/marathi-ocr',
+  '/pdf/merge',
+  '/pdf/metadata',
+  '/pdf/ocr',
+  '/pdf/page-tools',
+  '/pdf/redact',
+  '/pdf/reorder',
+  '/pdf/reverse',
+  '/pdf/rotate',
+  '/pdf/sign',
+  '/pdf/split',
+  '/pdf/text-to-pdf',
+  '/pdf/to-images',
+  '/pdf/to-text',
+  '/pdf/unlock',
+  '/pdf/watermark',
+  '/privacy',
+  '/private',
+  '/private/clean-url',
+  '/private/email-header',
+  '/private/lock-file',
+  '/private/password-generator',
+  '/private/sha256',
+  '/qr',
+  '/qr/barcode-generator',
+  '/qr/contact-qr',
+  '/qr/qr-generator',
+  '/qr/qr-reader',
+  '/qr/upi-qr',
+  '/qr/wifi-qr',
+  '/utilities',
+  '/utilities/age-calculator',
+  '/utilities/diff-checker',
+  '/utilities/word-counter',
+  '/utilities/zip',
+  '/utilities/zip-editor',
+] as const;
+
+export const TRANSLATED_SEO_PATHS: Record<NonDefaultLocale, ReadonlySet<string>> = {
+  hi: new Set(SHARED_TRANSLATED_SEO_PATHS),
+  mr: new Set(SHARED_TRANSLATED_SEO_PATHS),
 };
+
+const LOCALE_SEO: Partial<Record<NonDefaultLocale, LocaleSeoMap>> = {};
+
+export function registerLocaleSeo(locale: NonDefaultLocale, entries: LocaleSeoMap): void {
+  LOCALE_SEO[locale] = entries;
+}
+
+export function getLoadedLocaleSeo(locale: Locale): LocaleSeoMap | undefined {
+  if (locale === 'en') {
+    return undefined;
+  }
+  return LOCALE_SEO[locale];
+}
+
+export function hasLoadedLocaleSeo(locale: Locale): boolean {
+  return locale === 'en' || Boolean(LOCALE_SEO[locale]);
+}
 
 export function isLocalePublished(locale: Locale): boolean {
   return LOCALES_PUBLISHED.includes(locale);
@@ -53,8 +165,7 @@ export function hasTranslatedSeo(routePath: string, locale: Locale): boolean {
     return true;
   }
   const bare = stripLocalePrefix(routePath);
-  const entry = LOCALE_SEO[locale][bare];
-  return Boolean(entry?.title?.trim() && entry?.description?.trim());
+  return TRANSLATED_SEO_PATHS[locale].has(bare);
 }
 
 export function isRouteIndexable(routePath: string, locale: Locale): boolean {
@@ -142,7 +253,7 @@ export function resolveLocalizedSeo(
   }
 
   const bare = stripLocalePrefix(routePath);
-  const entry = LOCALE_SEO[locale][bare];
+  const entry = LOCALE_SEO[locale]?.[bare];
   const label = LOCALE_LABELS[locale];
 
   const title = entry?.title?.trim() || formatFallbackTitle(fallbackTitle, label);

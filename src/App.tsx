@@ -14,17 +14,18 @@ import type { ToolSearchDialogProps } from './components/ToolSearchDialog';
 import { hasLazyImageToolContent, loadImageToolContent } from './features/image/imageToolContent/loader';
 import { loadPdfToolContent, hasLazyPdfToolContent } from './features/pdf/pdfToolContent/loader';
 import type { ToolGuideContent } from './features/pdf/pdfToolContent/types';
-import { loadGuideByPath } from './guides/loadGuide';
-import { GUIDES_INDEX_PATH, findGuideMetaByPath } from './guides/meta';
+import { GUIDES_INDEX_PATH } from './guides/meta/jsonLd';
 import type { GuideEntry } from './guides/types';
 import {
   I18nProvider,
   getLocaleFromPath,
+  hasLoadedLocaleSeo,
+  loadLocaleDictionary,
   localizePath,
   stripLocalePrefix,
   type Locale,
 } from './i18n';
-import { useSeo } from './lib';
+import { useSeo } from './lib/seo';
 import { lazyWithReload } from './lib/chunkReload';
 import { getRelatedTools, getToolSection } from './routeMeta';
 import {
@@ -38,6 +39,7 @@ import {
   findToolRoute,
   getNavItemForPath,
   getPathForNavItem,
+  getSeoForGuide,
   getSeoForPath,
   useHashRoute,
 } from './routes';
@@ -69,12 +71,27 @@ export default function App() {
     key: string;
     entry: GuideEntry | undefined;
   } | null>(null);
+  const [, setSeoVersion] = useState(0);
   const locale = getLocaleFromPath(path);
   const routePath = stripLocalePrefix(path);
   const activeNav = getNavItemForPath(routePath);
   const matchedTool = findToolRoute(routePath);
-  const matchedGuideMeta = matchedTool ? undefined : findGuideMetaByPath(routePath);
-  useSeo(getSeoForPath(routePath, locale));
+  const isGuideArticlePath = !matchedTool && routePath.startsWith(`${GUIDES_INDEX_PATH}/`);
+  const guideCacheKey = isGuideArticlePath ? `${locale}:${routePath}` : null;
+  const guideResolved = guideCacheKey !== null && loadedGuide?.key === guideCacheKey;
+  const resolvedGuideEntry = guideResolved ? loadedGuide.entry : undefined;
+  const localeSeoReady = hasLoadedLocaleSeo(locale);
+  useSeo(
+    !localeSeoReady
+      ? null
+      : isGuideArticlePath
+        ? guideResolved
+          ? resolvedGuideEntry
+            ? getSeoForGuide(resolvedGuideEntry, locale)
+            : getSeoForPath(routePath, locale)
+          : null
+        : getSeoForPath(routePath, locale)
+  );
 
   useEffect(() => {
     const toolPath = matchedTool?.path;
@@ -101,24 +118,39 @@ export default function App() {
   }, [matchedTool?.path]);
 
   useEffect(() => {
-    const guidePath = matchedGuideMeta?.path;
-    if (!guidePath) {
+    if (!isGuideArticlePath || !guideCacheKey) {
       return;
     }
-    const cacheKey = `${locale}:${guidePath}`;
     let active = true;
-    loadGuideByPath(guidePath, locale).then((entry) => {
+    import('./guides/loadGuide')
+      .then(({ loadGuideByPath }) => loadGuideByPath(routePath, locale))
+      .then((entry) => {
+        if (active) {
+          setLoadedGuide({ key: guideCacheKey, entry });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [isGuideArticlePath, guideCacheKey, routePath, locale]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+
+  useEffect(() => {
+    if (locale === 'en' || hasLoadedLocaleSeo(locale)) {
+      return;
+    }
+    let active = true;
+    loadLocaleDictionary(locale).then(() => {
       if (active) {
-        setLoadedGuide({ key: cacheKey, entry });
+        setSeoVersion((v) => v + 1);
       }
     });
     return () => {
       active = false;
     };
-  }, [matchedGuideMeta?.path, locale]);
-
-  useEffect(() => {
-    document.documentElement.lang = locale;
   }, [locale]);
 
   const navigateInLocale = useCallback(
@@ -219,13 +251,14 @@ export default function App() {
       return <GuidesPageLazy onNavigate={navigateInLocale} />;
     }
 
-    if (matchedGuideMeta) {
-      const cacheKey = `${locale}:${matchedGuideMeta.path}`;
-      const entry = loadedGuide?.key === cacheKey ? loadedGuide.entry : undefined;
-      if (!entry) {
+    if (isGuideArticlePath) {
+      if (!guideResolved) {
         return <RouteFallback />;
       }
-      return <GuideArticlePageLazy guide={entry} onNavigate={navigateInLocale} />;
+      if (!resolvedGuideEntry) {
+        return <NotFoundPage path={path} onNavigate={navigateInLocale} />;
+      }
+      return <GuideArticlePageLazy guide={resolvedGuideEntry} onNavigate={navigateInLocale} />;
     }
 
     if (routePath === '/privacy') {

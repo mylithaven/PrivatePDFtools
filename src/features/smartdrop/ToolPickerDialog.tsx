@@ -23,6 +23,8 @@ import {
   filterMatchGroupsByQuery,
   getKindTabLabel,
 } from './toolPickerUtils';
+import '../../styles/motion-picker.css';
+import '../../styles/motion-zip.css';
 
 export interface ToolPickerDialogProps {
   open: boolean;

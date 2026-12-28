@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import {
   AlertTriangle,
   Copy,
@@ -83,6 +84,10 @@ export function SmartDropFileList({
         : null;
 
   const kindByFile = new Map(entries.map((entry) => [entry.file, entry.result.kind]));
+  const maxAnimatedChips = 8;
+  const chipStaggerMs = 50;
+  const animatedCount = Math.min(files.length, maxAnimatedChips);
+  const stayInTabDelayMs = animatedCount > 0 ? (animatedCount - 1) * chipStaggerMs + 280 : 0;
 
   return (
     <div className="mt-[var(--space-3)] space-y-[var(--space-2)]">
@@ -221,14 +226,20 @@ export function SmartDropFileList({
           const kind = kindByFile.get(file);
           const kindLabel = kind ? getFileKindLabel(kind, t) : '…';
 
+          const shouldAnimate = index < maxAnimatedChips;
+          const chipStyle = {
+            backgroundColor: 'var(--color-bg)',
+            borderColor: 'var(--color-border)',
+            ...(shouldAnimate ? { '--d': `${index * chipStaggerMs}ms` } : {}),
+          } as CSSProperties;
+
           return (
             <li
               key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
-              className="flex min-w-0 max-w-full items-center gap-[var(--space-2)] rounded-[var(--radius-md)] border pl-[var(--space-2)] pr-0.5"
-              style={{
-                backgroundColor: 'var(--color-bg)',
-                borderColor: 'var(--color-border)',
-              }}
+              className={`flex min-w-0 max-w-full items-center gap-[var(--space-2)] rounded-[var(--radius-md)] border pl-[var(--space-2)] pr-0.5${
+                shouldAnimate ? ' sd-pop' : ''
+              }`}
+              style={chipStyle}
             >
               <span
                 className="shrink-0 rounded-[var(--radius-sm)] px-1.5 py-0.5 text-[11px] font-semibold"
@@ -273,8 +284,13 @@ export function SmartDropFileList({
       </ul>
 
       <p
-        className="flex items-center gap-1.5 text-[var(--text-xs)]"
-        style={{ color: 'var(--color-text-muted)' }}
+        className="sd-pop flex items-center gap-1.5 text-[var(--text-xs)]"
+        style={
+          {
+            color: 'var(--color-text-muted)',
+            '--d': `${stayInTabDelayMs}ms`,
+          } as CSSProperties
+        }
       >
         <ShieldCheck
           size={14}

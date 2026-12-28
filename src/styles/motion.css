@@ -1,0 +1,6 @@
+/* Full motion stylesheet entry (plain CSS, no library).
+ * Import individual parts (motion-hero.css, motion-picker.css, motion-zip.css) to keep the main CSS small.
+ */
+@import "./motion-hero.css";
+@import "./motion-picker.css";
+@import "./motion-zip.css";

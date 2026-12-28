@@ -17,9 +17,8 @@ import {
   buildGuideArticleJsonLd,
   buildGuideBreadcrumbJsonLd,
   buildGuidesIndexBreadcrumbJsonLd,
-  findGuideMetaByPath,
-  getLocalizedGuideMeta,
-} from './guides/meta';
+} from './guides/meta/jsonLd';
+import type { GuideMeta } from './guides/types';
 import {
   OG_LOCALES,
   buildHreflangAlternates,
@@ -230,6 +229,36 @@ export function findToolRoute(path: string): ToolRoute | undefined {
   return TOOL_ROUTES.find((route) => route.path === path);
 }
 
+export function getSeoForGuide(guide: GuideMeta, locale: Locale = 'en'): UseSeoOptions {
+  const basePath = stripLocalePrefix(guide.path);
+  const localizedPath = localizePath(basePath, locale);
+  const indexable = isRouteIndexable(basePath, locale);
+  const alternates = indexable ? buildHreflangAlternates(SITE_URL, basePath) : [];
+  const ogLocale = OG_LOCALES[locale];
+  const localizedGuideObj = {
+    ...guide,
+    path: localizedPath as `/guides/${string}`,
+  };
+  const { title, description } = resolveLocalizedSeo(
+    basePath,
+    locale,
+    guide.seoTitle,
+    guide.seoDescription
+  );
+  return {
+    title,
+    description,
+    path: localizedPath,
+    ogLocale,
+    noindex: !indexable,
+    alternates,
+    jsonLd: [
+      buildGuideArticleJsonLd(SITE_URL, localizedGuideObj),
+      buildGuideBreadcrumbJsonLd(SITE_URL, localizedGuideObj, locale),
+    ],
+  };
+}
+
 export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOptions {
   const basePath = stripLocalePrefix(path);
   const localizedPath = localizePath(basePath, locale);
@@ -253,33 +282,6 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
       noindex: !indexable,
       alternates,
       jsonLd: [buildToolWebAppJsonLd(matchedTool), buildToolBreadcrumbJsonLd(matchedTool, locale)],
-    };
-  }
-
-  const matchedGuide = findGuideMetaByPath(basePath);
-  if (matchedGuide) {
-    const localizedGuide = getLocalizedGuideMeta(matchedGuide, locale);
-    const localizedGuideObj = {
-      ...localizedGuide,
-      path: localizePath(matchedGuide.path, locale) as `/guides/${string}`,
-    };
-    const { title, description } = resolveLocalizedSeo(
-      basePath,
-      locale,
-      matchedGuide.seoTitle,
-      matchedGuide.seoDescription
-    );
-    return {
-      title,
-      description,
-      path: localizedPath,
-      ogLocale,
-      noindex: !indexable,
-      alternates,
-      jsonLd: [
-        buildGuideArticleJsonLd(SITE_URL, localizedGuideObj),
-        buildGuideBreadcrumbJsonLd(SITE_URL, localizedGuideObj, locale),
-      ],
     };
   }
 

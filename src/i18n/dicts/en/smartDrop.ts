@@ -9,6 +9,9 @@ export const enSmartDrop = {
   'smartDrop.detecting': 'Checking file types…',
   'smartDrop.overlay.title': 'Drop files anywhere to add them',
   'smartDrop.overlay.hint': 'Files stay in browser memory on your device.',
+  'smartDrop.dragAddFiles': 'Drop to add files',
+  'smartDrop.dragAddOne': 'Drop to add 1 file',
+  'smartDrop.dragAddMany': 'Drop to add {count} files',
   'smartDrop.removeFilePrefix': 'Remove ',
   'smartDrop.warning.maxFilesOne':
     'You can add up to 100 files at a time. 1 extra file was skipped.',

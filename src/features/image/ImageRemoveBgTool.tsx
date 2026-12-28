@@ -39,8 +39,8 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
 
   return (
     <ToolLayout
-      title="Remove Portrait Background"
-      description="Extract subjects from portraits locally in your browser with AI. No uploads."
+      title={t('removeBg.screenTitle')}
+      description={t('removeBg.screenDescription')}
       onBack={onBack}
       dropzone={
         <div className="space-y-[var(--space-6)]">
@@ -80,7 +80,11 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
               outlineColor: 'var(--color-accent)',
             }}
           >
-            {isProcessing ? 'Removing background…' : modelReady ? 'Remove Background' : 'Download model above first'}
+            {isProcessing
+              ? t('removeBg.actionRemoving')
+              : modelReady
+                ? t('removeBg.actionRemoveLabel')
+                : t('removeBg.downloadModelFirst')}
           </button>
         ) : undefined
       }

@@ -25,6 +25,7 @@ export interface SmartDropZoneState {
   skippedCount: number;
   error: string | null;
   isDraggingOverZone: boolean;
+  draggedItemCount: number | null;
   isPageDragging: boolean;
   pickerOpen: boolean;
   openToolPicker: () => void;
@@ -48,6 +49,7 @@ export function useSmartDropZone(): SmartDropZoneState {
   const [skippedCount, setSkippedCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [isDraggingOverZone, setIsDraggingOverZone] = useState(false);
+  const [draggedItemCount, setDraggedItemCount] = useState<number | null>(null);
   const [isPageDragging, setIsPageDragging] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [addRevision, setAddRevision] = useState(0);
@@ -237,6 +239,7 @@ export function useSmartDropZone(): SmartDropZoneState {
     dragDepthRef.current = 0;
     setIsPageDragging(false);
     setIsDraggingOverZone(false);
+    setDraggedItemCount(null);
   }, []);
 
   useEffect(() => {
@@ -261,6 +264,7 @@ export function useSmartDropZone(): SmartDropZoneState {
       if (dragDepthRef.current === 0) {
         setIsPageDragging(false);
         setIsDraggingOverZone(false);
+        setDraggedItemCount(null);
       }
     };
 
@@ -315,11 +319,15 @@ export function useSmartDropZone(): SmartDropZoneState {
     if (!hasDraggedFiles(e.dataTransfer)) return;
     e.preventDefault();
     setIsDraggingOverZone(true);
+    const rawCount = e.dataTransfer?.items?.length ?? 0;
+    const nextCount = rawCount > 0 ? rawCount : null;
+    setDraggedItemCount((prev) => (prev === nextCount ? prev : nextCount));
   }, []);
 
   const handleZoneDragLeave = useCallback((e: DragEvent<HTMLDivElement>) => {
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
       setIsDraggingOverZone(false);
+      setDraggedItemCount(null);
     }
   }, []);
 
@@ -345,6 +353,7 @@ export function useSmartDropZone(): SmartDropZoneState {
     skippedCount,
     error,
     isDraggingOverZone,
+    draggedItemCount,
     isPageDragging,
     pickerOpen,
     openToolPicker,

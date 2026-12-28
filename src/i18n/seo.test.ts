@@ -14,11 +14,17 @@ import { hiSeo } from './hiSeo';
 import { mrSeo } from './mrSeo';
 import {
   HREFLANG_CODES,
+  TRANSLATED_SEO_PATHS,
   buildHreflangAlternates,
+  hasTranslatedSeo,
   isRouteIndexable,
   localizePath,
+  registerLocaleSeo,
   resolveLocalizedSeo,
 } from './seo';
+
+registerLocaleSeo('hi', hiSeo);
+registerLocaleSeo('mr', mrSeo);
 
 const BATCH_2_TOOL_PATHS = [
   '/pdf/rotate',
@@ -292,5 +298,23 @@ test('/privacy and /about emit localized WebPage and AboutPage JSON-LD in en, hi
       assert.equal(ld.url, `${SITE_URL}${localizePath(pagePath, locale)}`);
       assert.equal(ld.inLanguage, HREFLANG_CODES[locale]);
     }
+  }
+});
+
+test('TRANSLATED_SEO_PATHS matches every hiSeo and mrSeo entry with non-empty title and description', () => {
+  for (const [locale, entries] of [
+    ['hi', hiSeo],
+    ['mr', mrSeo],
+  ] as const) {
+    const expected = Object.keys(entries)
+      .filter((routePath) => Boolean(entries[routePath]?.title?.trim() && entries[routePath]?.description?.trim()))
+      .sort();
+    const actual = Array.from(TRANSLATED_SEO_PATHS[locale]).sort();
+    assert.deepEqual(actual, expected, `TRANSLATED_SEO_PATHS.${locale} drifted from ${locale}Seo`);
+
+    for (const routePath of expected) {
+      assert.equal(hasTranslatedSeo(routePath, locale), true, `hasTranslatedSeo failed for ${locale} ${routePath}`);
+    }
+    assert.equal(hasTranslatedSeo('/does-not-exist', locale), false);
   }
 });

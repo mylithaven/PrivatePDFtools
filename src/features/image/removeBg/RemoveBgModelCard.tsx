@@ -30,6 +30,7 @@ export function RemoveBgModelCard({
   onCancelDownload,
   onResetModel,
 }: RemoveBgModelCardProps) {
+  const { t } = useI18n();
   return (
     <div
       className="mb-[var(--space-6)] rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)]"
@@ -48,14 +49,14 @@ export function RemoveBgModelCard({
           </div>
           <div>
             <h2 className="font-semibold" style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}>
-              Local AI Background Removal ({preferredDevice.toUpperCase()})
+              {t('removeBg.modelCardTitle').replace('{device}', preferredDevice.toUpperCase())}
             </h2>
             <p className="mt-0.5 text-xs" style={{ color: 'var(--color-text-muted)' }}>
               {checkingCache
-                ? 'Checking local model cache…'
+                ? t('removeBg.checkingCache')
                 : modelReady
-                  ? 'AI model is cached locally in browser storage and ready offline.'
-                  : `Model download required (~${formatFileSize(estimatedBytes)} once). Files never leave your device.`}
+                  ? t('removeBg.modelCardReadyDesc')
+                  : t('removeBg.modelCardDownloadDesc').replace('{size}', formatFileSize(estimatedBytes))}
             </p>
           </div>
         </div>
@@ -63,12 +64,12 @@ export function RemoveBgModelCard({
         <div className="flex items-center gap-2">
           {checkingCache ? (
             <span className="inline-flex items-center gap-1.5 text-xs font-medium" style={{ color: 'var(--color-text-muted)' }}>
-              <Loader2 size={14} className="animate-spin" /> Checking…
+              <Loader2 size={14} className="animate-spin" /> {t('removeBg.checkingShort')}
             </span>
           ) : modelReady ? (
             <div className="flex items-center gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                <CheckCircle2 size={14} /> Model Ready
+                <CheckCircle2 size={14} /> {t('removeBg.modelReadyBadge')}
               </span>
               <button
                 type="button"
@@ -76,7 +77,7 @@ export function RemoveBgModelCard({
                 className="text-xs underline transition-opacity hover:opacity-80"
                 style={{ color: 'var(--color-text-muted)' }}
               >
-                Reset Cache
+                {t('removeBg.resetCache')}
               </button>
             </div>
           ) : cacheAvailable ? (
@@ -84,7 +85,9 @@ export function RemoveBgModelCard({
               <div className="flex items-center gap-3">
                 <div className="text-right">
                   <div className="text-xs font-medium tabular-nums" style={{ color: 'var(--color-text)' }}>
-                    {downloadProgress ? `${downloadProgress.percent}% (${formatFileSize(downloadProgress.loadedBytes)} / ${formatFileSize(downloadProgress.totalBytes)})` : 'Downloading…'}
+                    {downloadProgress
+                      ? `${downloadProgress.percent}% (${formatFileSize(downloadProgress.loadedBytes)} / ${formatFileSize(downloadProgress.totalBytes)})`
+                      : t('removeBg.actionDownloading')}
                   </div>
                 </div>
                 <button
@@ -93,7 +96,7 @@ export function RemoveBgModelCard({
                   className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium"
                   style={{ color: 'var(--color-text)' }}
                 >
-                  Cancel
+                  {t('removeBg.cancel')}
                 </button>
               </div>
             ) : (
@@ -103,11 +106,11 @@ export function RemoveBgModelCard({
                 className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[var(--radius-md)] px-4 text-xs font-medium transition-opacity active:opacity-90"
                 style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff' }}
               >
-                <Download size={14} /> Download Model (~{formatFileSize(estimatedBytes)})
+                <Download size={14} /> {t('removeBg.downloadModelBtn').replace('{size}', formatFileSize(estimatedBytes))}
               </button>
             )
           ) : (
-            <span className="text-xs font-medium text-amber-600">Cache API not available in private browsing</span>
+            <span className="text-xs font-medium text-amber-600">{t('removeBg.cacheUnavailableShort')}</span>
           )}
         </div>
       </div>

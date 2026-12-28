@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
+import { useI18n } from '../../../i18n';
 import { formatFileSize, getFriendlyErrorMessage } from '../../../lib';
 import {
   getEstimatedModelBytes,
@@ -16,6 +17,7 @@ import {
 } from '../../../services/removeBgService';
 
 export function useRemoveBgState() {
+  const { t } = useI18n();
   const preferredDevice = useMemo(() => getPreferredLocalDevice(), []);
   const estimatedBytes = useMemo(() => getEstimatedModelBytes(preferredDevice), [preferredDevice]);
   const cacheAvailable = useMemo(() => isCacheApiAvailable(), []);
@@ -103,7 +105,7 @@ export function useRemoveBgState() {
       setDownloadProgress(null);
     } catch (err: unknown) {
       if (err instanceof Error && err.name === 'AbortError') {
-        setDownloadError('Download cancelled.');
+        setDownloadError(t('removeBg.downloadCancelled'));
       } else {
         setDownloadError(getFriendlyErrorMessage(err));
       }
@@ -128,7 +130,7 @@ export function useRemoveBgState() {
     if (!file || isProcessing) return;
     setStatus('processing');
     setProgress(0);
-    setStatusMessage('Loading background removal model…');
+    setStatusMessage(t('removeBg.statusLoadingModel'));
     revokeResultUrls();
     try {
       const res = await removeImageBackground(file, (p, msg) => {
@@ -141,7 +143,7 @@ export function useRemoveBgState() {
       setResult({ ...res, previewUrl });
       setStatus('success');
       setProgress(100);
-      setStatusMessage('Background removed successfully.');
+      setStatusMessage(t('removeBg.statusRemovedSuccess'));
     } catch (err: unknown) {
       setStatus('error');
       setStatusMessage(getFriendlyErrorMessage(err));

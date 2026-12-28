@@ -8,6 +8,7 @@ import { SmartDropFileList } from './SmartDropFileList';
 import type { SmartDropHint } from './smartDropHints';
 import type { ToolPickerDialogProps } from './ToolPickerDialog';
 import { useSmartDropZone } from './useSmartDropZone';
+import '../../styles/motion-hero.css';
 
 const ToolPickerDialogLazy = lazyWithReload<ToolPickerDialogProps>(() =>
   import('./ToolPickerDialog').then((m) => ({ default: m.ToolPickerDialog }))
@@ -31,6 +32,7 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
     skippedCount,
     error,
     isDraggingOverZone,
+    draggedItemCount,
     isPageDragging,
     pickerOpen,
     openToolPicker,
@@ -68,6 +70,12 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
   };
 
   const hasFiles = files.length > 0;
+  const dragLabel =
+    draggedItemCount === 1
+      ? t('smartDrop.dragAddOne')
+      : draggedItemCount !== null && draggedItemCount > 1
+        ? t('smartDrop.dragAddMany').replace('{count}', String(draggedItemCount))
+        : t('smartDrop.dragAddFiles');
 
   return (
     <>
@@ -94,15 +102,21 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
             onDragOver={handleZoneDragOver}
             onDragLeave={handleZoneDragLeave}
             onDrop={handleZoneDrop}
-            className={`flex w-full flex-col items-center justify-center rounded-[var(--radius-md)] border border-dashed text-center transition-colors duration-150 ${
+            className={`flex w-full flex-col items-center justify-center rounded-[var(--radius-md)] border text-center ${
+              isDraggingOverZone ? 'sd-drag' : 'border-dashed transition-colors duration-150'
+            } ${
               hasFiles
                 ? 'px-[var(--space-4)] py-[var(--space-4)]'
                 : 'min-h-[216px] px-[var(--space-5)] py-[var(--space-6)]'
             }`}
-            style={{
-              backgroundColor: isDraggingOverZone ? 'var(--color-accent-soft)' : 'var(--color-bg)',
-              borderColor: isDraggingOverZone ? 'var(--color-accent)' : 'var(--color-border)',
-            }}
+            style={
+              isDraggingOverZone
+                ? undefined
+                : {
+                    backgroundColor: 'var(--color-bg)',
+                    borderColor: 'var(--color-border)',
+                  }
+            }
           >
             <div
               className={
@@ -112,8 +126,10 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
               }
             >
               <span
-                className={`flex shrink-0 items-center justify-center rounded-full ${
-                  hasFiles ? 'h-9 w-9' : 'mb-[var(--space-3)] h-11 w-11'
+                className={`sd-drag-icon flex shrink-0 items-center justify-center rounded-full ${
+                  hasFiles
+                    ? 'h-9 w-9'
+                    : `mb-[var(--space-3)] h-11 w-11 ${isDraggingOverZone ? '' : 'sd-float'}`
                 }`}
                 style={{
                   backgroundColor: 'var(--color-accent-soft)',
@@ -126,13 +142,24 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
 
               <div className={hasFiles ? 'min-w-0 text-left' : 'text-center'}>
                 <h2
-                  className="font-semibold tracking-tight"
+                  className="grid font-semibold tracking-tight"
                   style={{
-                    color: 'var(--color-text)',
+                    color: isDraggingOverZone ? 'var(--color-accent)' : 'var(--color-text)',
                     fontSize: hasFiles ? 'var(--text-sm)' : 'var(--text-base)',
                   }}
                 >
-                  {t('smartDrop.title')}
+                  <span
+                    className={`[grid-area:1/1] ${isDraggingOverZone ? 'invisible' : ''}`}
+                    aria-hidden={isDraggingOverZone || undefined}
+                  >
+                    {t('smartDrop.title')}
+                  </span>
+                  <span
+                    className={`[grid-area:1/1] ${isDraggingOverZone ? '' : 'invisible'}`}
+                    aria-hidden={!isDraggingOverZone || undefined}
+                  >
+                    {dragLabel}
+                  </span>
                 </h2>
                 {!hasFiles && (
                   <p

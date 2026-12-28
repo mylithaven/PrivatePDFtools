@@ -1,8 +1,6 @@
 import { GUIDE_META_LIST, getLocalizedGuideMeta } from '../guides/meta';
 import type { GuideMeta } from '../guides/types';
-import { hiSeo } from '../i18n/hiSeo';
-import { mrSeo } from '../i18n/mrSeo';
-import type { Locale } from '../i18n/seo';
+import { getLoadedLocaleSeo, type Locale } from '../i18n/seo';
 import {
   STATIC_PAGE_SEO,
   TOOL_ROUTE_META,
@@ -175,7 +173,7 @@ function buildStaticPageSearchItem(page: StaticPageSeoMeta, locale: Locale = 'en
       description = hub.intro;
     } else {
       const override = LOCALIZED_STATIC_PAGE_OVERRIDES[page.path]?.[locale];
-      const seoEntry = locale === 'hi' ? hiSeo[page.path] : mrSeo[page.path];
+      const seoEntry = getLoadedLocaleSeo(locale)?.[page.path];
       title = override?.title ?? (seoEntry?.title ? stripTitleBrandSuffix(seoEntry.title) : page.heading);
       description = override?.description ?? seoEntry?.description ?? page.staticDescription;
     }
@@ -197,13 +195,15 @@ function buildStaticPageSearchItem(page: StaticPageSeoMeta, locale: Locale = 'en
 interface LocaleSearchIndex {
   tools: SiteSearchResult[];
   all: SiteSearchResult[];
+  hasLocaleSeo: boolean;
 }
 
 const INDEX_CACHE: Partial<Record<Locale, LocaleSearchIndex>> = {};
 
 function getLocaleSearchIndex(locale: Locale): LocaleSearchIndex {
+  const hasLocaleSeo = Boolean(getLoadedLocaleSeo(locale));
   const cached = INDEX_CACHE[locale];
-  if (cached) {
+  if (cached && cached.hasLocaleSeo === hasLocaleSeo) {
     return cached;
   }
   const tools = TOOL_ROUTE_META.map((tool) => buildToolSearchItem(tool, locale));
@@ -212,6 +212,7 @@ function getLocaleSearchIndex(locale: Locale): LocaleSearchIndex {
   const index: LocaleSearchIndex = {
     tools,
     all: [...tools, ...pages, ...guides],
+    hasLocaleSeo,
   };
   INDEX_CACHE[locale] = index;
   return index;

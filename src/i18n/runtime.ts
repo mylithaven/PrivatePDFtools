@@ -1,5 +1,5 @@
 import { en, type TranslationKey } from './en';
-import { DEFAULT_LOCALE, type Locale } from './seo';
+import { DEFAULT_LOCALE, registerLocaleSeo, type Locale } from './seo';
 
 export type TranslationDictionary = Partial<Record<TranslationKey, string>>;
 
@@ -27,9 +27,15 @@ export function loadLocaleDictionary(locale: Locale): Promise<TranslationDiction
 
   let promise: Promise<TranslationDictionary>;
   if (locale === 'hi') {
-    promise = import('./hi').then((m) => m.hi);
+    promise = import('./hi').then((m) => {
+      registerLocaleSeo('hi', m.hiSeo);
+      return m.hi;
+    });
   } else if (locale === 'mr') {
-    promise = import('./mr').then((m) => m.mr);
+    promise = import('./mr').then((m) => {
+      registerLocaleSeo('mr', m.mrSeo);
+      return m.mr;
+    });
   } else {
     return Promise.resolve(en);
   }

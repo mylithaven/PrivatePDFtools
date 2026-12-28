@@ -118,4 +118,28 @@ export const enOcrAndBg = {
   'removeBg.outputAlt': 'Portrait with transparent background on checkerboard',
   'removeBg.ranWith': 'Ran with {device}',
   'removeBg.downloadPng': 'Download PNG',
+  // ImageRemoveBgTool.tsx & src/features/image/removeBg/* (unreviewed hi/mr drafts in docs/translations/remove-bg.md)
+  'removeBg.screenTitle': 'Remove Portrait Background',
+  'removeBg.screenDescription':
+    'Extract subjects from portraits locally in your browser with AI. No uploads.',
+  'removeBg.actionRemoveLabel': 'Remove Background',
+  'removeBg.downloadModelFirst': 'Download model above first',
+  'removeBg.modelCardTitle': 'Local AI Background Removal ({device})',
+  'removeBg.modelCardReadyDesc':
+    'AI model is cached locally in browser storage and ready offline.',
+  'removeBg.modelCardDownloadDesc':
+    'Model download required (~{size} once). Files never leave your device.',
+  'removeBg.checkingShort': 'Checking…',
+  'removeBg.modelReadyBadge': 'Model Ready',
+  'removeBg.resetCache': 'Reset Cache',
+  'removeBg.downloadModelBtn': 'Download Model (~{size})',
+  'removeBg.cacheUnavailableShort': 'Cache API not available in private browsing',
+  'removeBg.originalPhotoHeading': 'Original Photo',
+  'removeBg.originalImgAlt': 'Original',
+  'removeBg.transparentResultHeading': 'Transparent Result (PNG)',
+  'removeBg.outputImgAlt': 'Background Removed',
+  'removeBg.resultPlaceholder': 'Processing result will appear here…',
+  'removeBg.downloadTransparentPng': 'Download Transparent PNG',
+  'removeBg.statusLoadingModel': 'Loading background removal model…',
+  'removeBg.statusRemovedSuccess': 'Background removed successfully.',
 } as const;

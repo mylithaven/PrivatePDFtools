@@ -32,13 +32,14 @@ import {
   buildHreflangAlternates,
   isRouteIndexable,
   localizePath,
+  registerLocaleSeo,
   resolveLocalizedSeo,
   type AlternateLink,
   type Locale,
 } from './src/i18n/seo';
 import {en} from './src/i18n/en';
-import {hi} from './src/i18n/hi';
-import {mr} from './src/i18n/mr';
+import {hi, hiSeo} from './src/i18n/hi';
+import {mr, mrSeo} from './src/i18n/mr';
 import {buildHomeJsonLd, buildStaticPageJsonLd} from './src/lib/homeSeo';
 import {
   buildHubJsonLd,
@@ -545,6 +546,9 @@ export default defineConfig(() => {
               jsonLd: [buildToolWebAppJsonLd(tool), buildToolBreadcrumbJsonLd(tool, 'en')],
             })),
           ];
+
+          registerLocaleSeo('hi', hiSeo);
+          registerLocaleSeo('mr', mrSeo);
 
           const routes: PrerenderRoute[] = baseRoutes.flatMap((base) => {
             const hreflangAlternates = buildHreflangAlternates(SITE_URL, base.path);

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Download } from 'lucide-react';
 import { useI18n, type TranslationKey } from '../i18n';
-import { getFriendlyErrorMessage } from '../lib';
+import { getFriendlyErrorMessage } from '../lib/errors';
 import {
   OCR_LANGUAGES,
   areOcrAssetsCached,
