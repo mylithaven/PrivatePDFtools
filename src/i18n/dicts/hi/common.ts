@@ -41,6 +41,38 @@ export const hiCommon: Partial<Record<TranslationKey, string>> = {
   'downloadButton.label': 'डाउनलोड करें',
   'downloadButton.fileNameLabel': 'File name',
 
+  // Target size & batch controls (English fallback pending review: docs/translations/batch-wave1.md)
+  'targetSize.modeLabel': 'Size mode',
+  'targetSize.modeQuality': 'Quality preset',
+  'targetSize.modeTarget': 'Target file size',
+  'targetSize.targetLabel': 'Max size per file',
+  'targetSize.unitAriaLabel': 'Target file size unit',
+  'targetSize.hint': 'Automatically lowers quality to try to stay under this size.',
+  'targetSize.invalid': 'Enter a positive target size.',
+  'batch.downloadModeLabel': 'Download option',
+  'batch.downloadModeZip': 'ZIP archive',
+  'batch.downloadModeSeparate': 'Separate files',
+  'batch.downloadAllSeparately': 'Download all separately',
+  'batch.downloadZip': 'Download ZIP',
+  'batch.statOriginal': 'Original',
+  'batch.statResult': 'Result',
+  'batch.statChange': 'Change',
+  'batch.statFiles': 'Files',
+  'batch.largerWarningSingle':
+    'The output file is larger than the original. Try lowering quality, or keep your original file.',
+  'batch.largerWarningBatch':
+    'Some output files ended up larger than their originals. You can download the originals individually below.',
+  'batch.targetUnmetSingle':
+    'Could not shrink all the way down to the requested size. Smallest result is ready below.',
+  'batch.targetUnmetBatch':
+    '{count} files could not reach the requested size even at minimum quality. Smallest results are ready below.',
+
+  // Hub highlight strips (English fallback pending review: docs/translations/hub-strips.md)
+  'hubStrip.qr':
+    'Static codes, no tracking links · Test UPI with ₹1 first · Works offline after you open each tool once',
+  'hubStrip.private':
+    'Your files never leave your device · AES-256 encryption in your browser · Passwords are never saved',
+
   // ToolLayout
   'toolLayout.defaultPrivacyNote':
     'सारा काम आपके ब्राउज़र में होता है। आपकी फ़ाइल इस डिवाइस से बाहर नहीं जाती।',

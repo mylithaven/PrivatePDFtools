@@ -132,10 +132,8 @@ export function Navbar({ activeItem, onSelect, onOpenSearch, onSelectLocale }: N
               onOpenSearch();
             }}
             aria-label={t('nav.search')}
-            className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3"
+            className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-sm)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 hover:bg-[var(--color-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3"
             style={{
-              backgroundColor: 'var(--color-surface)',
-              borderColor: 'var(--color-border)',
               color: 'var(--color-text)',
               outlineColor: 'var(--color-accent)',
             }}
@@ -154,7 +152,7 @@ export function Navbar({ activeItem, onSelect, onOpenSearch, onSelectLocale }: N
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
             aria-label={menuOpen ? t('nav.closeMenu') : t('nav.openMenu')}
-            className="lg:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="lg:hidden flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-colors duration-150 hover:bg-[var(--color-bg)] focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               color: 'var(--color-text)',
               outlineColor: 'var(--color-accent)',

@@ -32,13 +32,21 @@ export function ConvertToolsPage({ onOpenTool }: ConvertToolsPageProps) {
           />
         )}
         {imageConvertTools.length > 0 && (
-          <ToolGroupList
-            groups={IMAGE_CONVERT_GROUP}
-            tools={imageConvertTools.map((tool) => ({ ...tool, group: 'Convert' }))}
-            onNavigate={onOpenTool}
-            headingLevel="h2"
-            showGroupPrefix={{ Convert: imagePrefix }}
-          />
+          <div
+            className={
+              pdfConvertTools.length > 0
+                ? 'border-t border-[var(--color-border)] pt-[var(--space-8)]'
+                : undefined
+            }
+          >
+            <ToolGroupList
+              groups={IMAGE_CONVERT_GROUP}
+              tools={imageConvertTools.map((tool) => ({ ...tool, group: 'Convert' }))}
+              onNavigate={onOpenTool}
+              headingLevel="h2"
+              showGroupPrefix={{ Convert: imagePrefix }}
+            />
+          </div>
         )}
       </div>
     </HubPageLayout>

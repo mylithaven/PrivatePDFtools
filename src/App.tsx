@@ -65,6 +65,18 @@ const ToolSearchDialogLazy = lazyWithReload<ToolSearchDialogProps>(() =>
 export default function App() {
   const { path, navigate } = useHashRoute();
   const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setSearchOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [searchOpen]);
   const [loadedToolGuide, setLoadedToolGuide] = useState<{
     path: string;
     content: ToolGuideContent | undefined;

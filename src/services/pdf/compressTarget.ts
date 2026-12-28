@@ -1,4 +1,6 @@
+import { dedupeOutputFilenames } from '../../lib/batchNames';
 import { getBaseName } from '../../lib/fileNames';
+export { parseTargetSizeBytes, type TargetUnit } from '../../lib/targetSize';
 
 export const TARGET_DPI_STEPS: readonly number[] = [150, 120, 100, 72];
 
@@ -68,45 +70,14 @@ export function selectBestTierIndex(
 }
 
 /**
- * Parses a numeric KB/MB target input string into positive integer bytes, or undefined if invalid.
- */
-export function parseTargetSizeBytes(rawValue: string, unit: 'kb' | 'mb'): number | undefined {
-  const parsed = Number(rawValue.trim());
-  if (!Number.isFinite(parsed) || parsed <= 0) {
-    return undefined;
-  }
-  const multiplier = unit === 'mb' ? 1024 * 1024 : 1024;
-  return Math.max(1024, Math.round(parsed * multiplier));
-}
-
-/**
  * Ensures compressed PDF output filenames are unique (preserving "-compressed.pdf" naming).
  */
 export function dedupeCompressedPdfNames(inputNames: readonly string[]): string[] {
-  const used = new Map<string, number>();
-
-  return inputNames.map((rawName, idx) => {
+  return dedupeOutputFilenames(inputNames, (rawName, idx) => {
     const base = getBaseName(rawName, {
       extension: '.pdf',
       fallback: `document-${idx + 1}`,
     });
-    const candidate = `${base}-compressed.pdf`;
-    const key = candidate.toLowerCase();
-    const seen = used.get(key) ?? 0;
-
-    if (seen === 0) {
-      used.set(key, 1);
-      return candidate;
-    }
-
-    let suffix = seen + 1;
-    let unique = `${base}-compressed-${suffix}.pdf`;
-    while (used.has(unique.toLowerCase())) {
-      suffix += 1;
-      unique = `${base}-compressed-${suffix}.pdf`;
-    }
-    used.set(key, suffix);
-    used.set(unique.toLowerCase(), 1);
-    return unique;
+    return `${base}-compressed.pdf`;
   });
 }
