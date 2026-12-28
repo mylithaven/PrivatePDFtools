@@ -1,8 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { useI18n } from '../../../i18n';
-import { ToolkitError } from '../../../lib/errors';
-import { getBaseName } from '../../../lib/fileNames';
 import { downloadBlob } from '../../../lib/download';
+import { getBaseName } from '../../../lib/fileNames';
 import {
   computeZipTotals,
   exportEditedZip,
@@ -13,28 +12,27 @@ import {
   type ZipEntryInfo,
   type ZipExportResult,
 } from '../../../services/zipEditService';
+import { useSavedPatterns } from './useSavedPatterns';
+import { useZipAddFlow } from './useZipAddFlow';
+import { useZipSelectionAndQuickSelect } from './useZipSelectionAndQuickSelect';
+import { computeZipChangeList } from './zipAddAndPatterns';
+import {
+  captureRemovedSnapshot,
+  mapExportProgressKey,
+  mapOpenArchiveErrorKey,
+  restoreRemovedSnapshot,
+  type CompressionChoice,
+  type RemovedSnapshotItem,
+} from './zipEditorHelpers';
 import {
   buildZipTree,
   collectFolderPaths,
   computeSelectedSavings,
   filterZipTree,
-  selectByPattern,
-  selectLargerThanBytes,
-  selectTopNLargest,
-  TOP_LARGEST_COUNT,
   ZIP_EDITOR_WARNING_BYTES,
-  type ZipTreeNode,
 } from './zipTree';
-import { computeZipChangeList, matchEntriesByPattern } from './zipAddAndPatterns';
-import { useSavedPatterns } from './useSavedPatterns';
-import { useZipAddFlow } from './useZipAddFlow';
 
-interface RemovedSnapshotItem {
-  entry: ZipEntryInfo;
-  data?: Uint8Array;
-}
-
-export type CompressionChoice = 0 | 3 | 6 | 9;
+export type { CompressionChoice };
 
 export function useZipEditor() {
   const { t } = useI18n();
@@ -43,15 +41,6 @@ export function useZipEditor() {
   const [isOpening, setIsOpening] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [entries, setEntries] = useState<ZipEntryInfo[]>([]);
-  const [selectedPaths, setSelectedPaths] = useState<Set<string>>(() => new Set());
-  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(() => new Set());
-  const [searchQuery, setSearchQuery] = useState('');
-  const [minSizeMb, setMinSizeMb] = useState('5');
-  const [pattern, setPattern] = useState('');
-  const [quickSelectNote, setQuickSelectNote] = useState<{
-    kind: 'info' | 'error';
-    text: string;
-  } | null>(null);
   const [undoDepth, setUndoDepth] = useState(0);
   const [isRemoving, setIsRemoving] = useState(false);
   const [compressionLevel, setCompressionLevel] = useState<CompressionChoice>(6);
@@ -68,6 +57,16 @@ export function useZipEditor() {
   const undoStackRef = useRef<RemovedSnapshotItem[][]>([]);
   const savedPatternsState = useSavedPatterns();
   const clearExport = useCallback(() => setExported(null), []);
+
+  const tree = useMemo(() => buildZipTree(entries), [entries]);
+  const allFolderPaths = useMemo(() => collectFolderPaths(tree), [tree]);
+
+  const selection = useZipSelectionAndQuickSelect({
+    entries,
+    allFolderPaths,
+    setPatternStatus: savedPatternsState.setPatternStatus,
+  });
+
   const handleAddEntriesUpdated = useCallback(
     (nextEntries: ZipEntryInfo[], _added: string[], replaced: string[]) => {
       setEntries(nextEntries);
@@ -90,11 +89,7 @@ export function useZipEditor() {
     setIsOpening(false);
     setError(null);
     setEntries([]);
-    setSelectedPaths(new Set());
-    setExpandedFolders(new Set());
-    setSearchQuery('');
-    setPattern('');
-    setQuickSelectNote(null);
+    selection.resetSelectionState(true);
     setUndoDepth(0);
     setIsRemoving(false);
     setIsExporting(false);
@@ -105,62 +100,50 @@ export function useZipEditor() {
     setReplacedFilePaths(new Set());
     setShowUnremovedPrompt(false);
     setLastExportRemovedCount(null);
-  }, []);
+  }, [selection.resetSelectionState]);
 
-  const openArchive = useCallback(async (target: File) => {
-    sessionRef.current = null;
-    undoStackRef.current = [];
-    setFile(target);
-    setPendingLargeFile(null);
-    setIsOpening(true);
-    setError(null);
-    setEntries([]);
-    setSelectedPaths(new Set());
-    setExpandedFolders(new Set());
-    setSearchQuery('');
-    setQuickSelectNote(null);
-    setUndoDepth(0);
-    setExported(null);
-    setExportProgress(0);
-    setExportMessage('');
-    setOriginalFilePaths(new Set());
-    setReplacedFilePaths(new Set());
-    setShowUnremovedPrompt(false);
-    setLastExportRemovedCount(null);
+  const openArchive = useCallback(
+    async (target: File) => {
+      sessionRef.current = null;
+      undoStackRef.current = [];
+      setFile(target);
+      setPendingLargeFile(null);
+      setIsOpening(true);
+      setError(null);
+      setEntries([]);
+      selection.resetSelectionState(false);
+      setUndoDepth(0);
+      setExported(null);
+      setExportProgress(0);
+      setExportMessage('');
+      setOriginalFilePaths(new Set());
+      setReplacedFilePaths(new Set());
+      setShowUnremovedPrompt(false);
+      setLastExportRemovedCount(null);
 
-    try {
-      const opened = await openZipForEdit(target);
-      const listed = listZipEntries(opened);
-      sessionRef.current = opened;
-      setEntries(listed);
-      setOriginalFilePaths(
-        new Set(listed.filter((entry) => !entry.isFolder).map((entry) => entry.path))
-      );
+      try {
+        const opened = await openZipForEdit(target);
+        const listed = listZipEntries(opened);
+        sessionRef.current = opened;
+        setEntries(listed);
+        setOriginalFilePaths(
+          new Set(listed.filter((entry) => !entry.isFolder).map((entry) => entry.path))
+        );
 
-      const initialTree = buildZipTree(listed);
-      const topFolders = initialTree
-        .filter((node) => node.type === 'folder')
-        .map((node) => node.path);
-      setExpandedFolders(new Set(topFolders));
-    } catch (err) {
-      setFile(null);
-      const rawMsg = err instanceof Error ? err.message : '';
-      const lower = rawMsg.toLowerCase();
-      if (
-        (err instanceof ToolkitError && err.code === 'UNSUPPORTED_FORMAT') ||
-        lower.includes('encrypted') ||
-        lower.includes('password')
-      ) {
-        setError(t('zipEditor.encryptedError'));
-      } else if (lower.includes('unsafe file path')) {
-        setError(t('zipEditor.unsafeArchivePathError'));
-      } else {
-        setError(t('zipEditor.openError'));
+        const initialTree = buildZipTree(listed);
+        const topFolders = initialTree
+          .filter((node) => node.type === 'folder')
+          .map((node) => node.path);
+        selection.setExpandedFolders(new Set(topFolders));
+      } catch (err) {
+        setFile(null);
+        setError(t(mapOpenArchiveErrorKey(err)));
+      } finally {
+        setIsOpening(false);
       }
-    } finally {
-      setIsOpening(false);
-    }
-  }, [t]);
+    },
+    [selection.resetSelectionState, selection.setExpandedFolders, t]
+  );
 
   const handleFilesSelected = useCallback(
     (files: File[]) => {
@@ -186,14 +169,15 @@ export function useZipEditor() {
     setPendingLargeFile(null);
   }, []);
 
-  const tree = useMemo(() => buildZipTree(entries), [entries]);
-  const filteredTree = useMemo(() => filterZipTree(tree, searchQuery), [tree, searchQuery]);
+  const filteredTree = useMemo(
+    () => filterZipTree(tree, selection.searchQuery),
+    [tree, selection.searchQuery]
+  );
   const totals = useMemo(() => computeZipTotals(entries), [entries]);
   const savings = useMemo(
-    () => computeSelectedSavings(entries, selectedPaths),
-    [entries, selectedPaths]
+    () => computeSelectedSavings(entries, selection.selectedPaths),
+    [entries, selection.selectedPaths]
   );
-  const allFolderPaths = useMemo(() => collectFolderPaths(tree), [tree]);
   const currentFilePaths = useMemo(
     () => new Set(entries.filter((entry) => !entry.isFolder).map((entry) => entry.path)),
     [entries]
@@ -203,7 +187,7 @@ export function useZipEditor() {
     [currentFilePaths, originalFilePaths, replacedFilePaths]
   );
   const allExpanded =
-    allFolderPaths.length > 0 && allFolderPaths.every((p) => expandedFolders.has(p));
+    allFolderPaths.length > 0 && allFolderPaths.every((p) => selection.expandedFolders.has(p));
 
   const outputFilename = useMemo(() => {
     const base = getBaseName(file?.name ?? 'archive.zip', {
@@ -214,83 +198,10 @@ export function useZipEditor() {
     return `${base}-edited.zip`;
   }, [file]);
 
-  const toggleFolderExpanded = useCallback((folderPath: string) => {
-    setExpandedFolders((prev) => {
-      const next = new Set(prev);
-      if (next.has(folderPath)) {
-        next.delete(folderPath);
-      } else {
-        next.add(folderPath);
-      }
-      return next;
-    });
-  }, []);
-
-  const toggleExpandAll = useCallback(() => {
-    setExpandedFolders((prev) => {
-      const shouldCollapse =
-        allFolderPaths.length > 0 && allFolderPaths.every((p) => prev.has(p));
-      return shouldCollapse ? new Set() : new Set(allFolderPaths);
-    });
-  }, [allFolderPaths]);
-
-  const toggleFileSelection = useCallback((path: string) => {
-    setSelectedPaths((prev) => {
-      const next = new Set(prev);
-      if (next.has(path)) {
-        next.delete(path);
-      } else {
-        next.add(path);
-      }
-      return next;
-    });
-    setQuickSelectNote(null);
-  }, []);
-
-  const toggleFolderSelection = useCallback((node: ZipTreeNode) => {
-    setSelectedPaths((prev) => {
-      const next = new Set(prev);
-      const targets = node.allFilePaths;
-      if (targets.length === 0) {
-        if (next.has(node.path)) next.delete(node.path);
-        else next.add(node.path);
-        return next;
-      }
-      const allSelected = targets.every((p) => next.has(p));
-      for (const path of targets) {
-        if (allSelected) next.delete(path);
-        else next.add(path);
-      }
-      return next;
-    });
-    setQuickSelectNote(null);
-  }, []);
-
-  const clearSelection = useCallback(() => {
-    setSelectedPaths(new Set());
-    setQuickSelectNote(null);
-  }, []);
-
-  const expandParentsOf = useCallback((paths: readonly string[]) => {
-    if (paths.length === 0) return;
-    setExpandedFolders((prev) => {
-      const next = new Set(prev);
-      for (const path of paths) {
-        const parts = path.split('/').filter(Boolean);
-        let prefix = '';
-        for (let i = 0; i < parts.length - 1; i += 1) {
-          prefix = `${prefix}${parts[i]}/`;
-          next.add(prefix);
-        }
-      }
-      return next;
-    });
-  }, []);
-
   const addFlow = useZipAddFlow({
     sessionRef,
     onEntriesUpdated: handleAddEntriesUpdated,
-    expandParentsOf,
+    expandParentsOf: selection.expandParentsOf,
     onResetExport: clearExport,
   });
 
@@ -299,146 +210,49 @@ export function useZipEditor() {
     addFlow.clearAddState();
   }, [addFlow, reset]);
 
-  const applySavedPattern = useCallback(
-    (savedPattern: string) => {
-      const matched = matchEntriesByPattern(entries, savedPattern);
-      setSelectedPaths(new Set(matched));
-      expandParentsOf(matched);
-      savedPatternsState.setPatternStatus({
-        kind: 'info',
-        text:
-          matched.length === 0
-            ? t('zipEditor.noMatchingPattern')
-            : (matched.length === 1
-                ? t('zipEditor.selectedOneCount')
-                : t('zipEditor.selectedManyCount')
-              ).replace('{count}', String(matched.length)),
-      });
+  const performRemoval = useCallback(
+    async (session: ZipEditSession) => {
+      const targets = Array.from(selection.selectedPaths);
+      const snapshot = await captureRemovedSnapshot(session, targets);
+      removeZipEntries(session, { paths: targets });
+      if (snapshot.length > 0) {
+        undoStackRef.current.push(snapshot);
+        setUndoDepth(undoStackRef.current.length);
+      }
+      setEntries(listZipEntries(session));
+      selection.clearSelection();
     },
-    [entries, expandParentsOf, savedPatternsState, t]
+    [selection.clearSelection, selection.selectedPaths]
   );
-
-  const applyLargerThan = useCallback(() => {
-    const mb = Number(minSizeMb);
-    if (!Number.isFinite(mb) || mb < 0) {
-      setQuickSelectNote({ kind: 'error', text: t('zipEditor.minSizeError') });
-      return;
-    }
-    const matched = selectLargerThanBytes(entries, mb * 1024 * 1024);
-    setSelectedPaths(new Set(matched));
-    expandParentsOf(matched);
-    setQuickSelectNote({
-      kind: 'info',
-      text:
-        matched.length === 0
-          ? t('zipEditor.noLargerFiles')
-          : (matched.length === 1
-              ? t('zipEditor.selectedOneCount')
-              : t('zipEditor.selectedManyCount')
-            ).replace('{count}', String(matched.length)),
-    });
-  }, [entries, expandParentsOf, minSizeMb, t]);
-
-  const applyPattern = useCallback(() => {
-    const result = selectByPattern(entries, pattern);
-    if (result.error) {
-      setQuickSelectNote({
-        kind: 'error',
-        text: pattern.trim()
-          ? t('zipEditor.invalidPatternError')
-          : t('zipEditor.enterPatternError'),
-      });
-      return;
-    }
-    setSelectedPaths(new Set(result.paths));
-    expandParentsOf(result.paths);
-    setQuickSelectNote({
-      kind: 'info',
-      text:
-        result.paths.length === 0
-          ? t('zipEditor.noMatchingPattern')
-          : (result.paths.length === 1
-              ? t('zipEditor.selectedOneCount')
-              : t('zipEditor.selectedManyCount')
-            ).replace('{count}', String(result.paths.length)),
-    });
-  }, [entries, expandParentsOf, pattern, t]);
-
-  const applyTopLargest = useCallback(() => {
-    const matched = selectTopNLargest(entries, TOP_LARGEST_COUNT);
-    setSelectedPaths(new Set(matched));
-    expandParentsOf(matched);
-    setQuickSelectNote({
-      kind: 'info',
-      text:
-        matched.length === 0
-          ? t('zipEditor.noFilesToSelect')
-          : (matched.length === 1
-              ? t('zipEditor.largestOneSelected')
-              : t('zipEditor.largestManySelected')
-            ).replace('{count}', String(matched.length)),
-    });
-  }, [entries, expandParentsOf, t]);
 
   const removeSelected = useCallback(async () => {
     const session = sessionRef.current;
-    if (!session || selectedPaths.size === 0) return;
+    if (!session || selection.selectedPaths.size === 0) return;
 
     setIsRemoving(true);
     setError(null);
     setExported(null);
 
     try {
-      const targets = Array.from(selectedPaths);
-      const snapshot: RemovedSnapshotItem[] = [];
-
-      for (const path of targets) {
-        const entry = session.entriesByPath.get(path);
-        if (!entry) continue;
-        if (entry.isFolder) {
-          snapshot.push({ entry: { ...entry } });
-        } else {
-          const zipObj = session.zip.file(path);
-          const data = zipObj ? await zipObj.async('uint8array') : undefined;
-          snapshot.push({ entry: { ...entry }, data });
-        }
-      }
-
-      removeZipEntries(session, { paths: targets });
-      if (snapshot.length > 0) {
-        undoStackRef.current.push(snapshot);
-        setUndoDepth(undoStackRef.current.length);
-      }
-
-      setEntries(listZipEntries(session));
-      setSelectedPaths(new Set());
-      setQuickSelectNote(null);
+      await performRemoval(session);
     } catch {
       setError(t('zipEditor.removeError'));
     } finally {
       setIsRemoving(false);
     }
-  }, [selectedPaths, t]);
+  }, [performRemoval, selection.selectedPaths.size, t]);
 
   const undoLastRemoval = useCallback(() => {
     const session = sessionRef.current;
     const batch = undoStackRef.current.pop();
     if (!session || !batch) return;
 
-    for (const item of batch) {
-      if (item.entry.isFolder) {
-        session.zip.folder(item.entry.path);
-      } else if (item.data) {
-        session.zip.file(item.entry.path, item.data, { date: item.entry.date });
-      }
-      session.entriesByPath.set(item.entry.path, item.entry);
-    }
-
+    restoreRemovedSnapshot(session, batch);
     setUndoDepth(undoStackRef.current.length);
     setEntries(listZipEntries(session));
     setExported(null);
-    setQuickSelectNote(null);
-  }, []);
+    selection.setQuickSelectNote(null);
+  }, [selection.setQuickSelectNote]);
 
   const exportZipInternal = async () => {
     const session = sessionRef.current;
@@ -455,12 +269,7 @@ export function useZipEditor() {
         compressionLevel,
         onProgress: (percent, message) => {
           setExportProgress(percent);
-          const localizedMsg = message.includes('Creating')
-            ? t('zipEditor.progressCreating')
-            : message.includes('ready')
-              ? t('zipEditor.progressReady')
-              : t('zipEditor.progressPreparing');
-          setExportMessage(localizedMsg);
+          setExportMessage(t(mapExportProgressKey(message)));
         },
       });
       setExported(result);
@@ -472,48 +281,25 @@ export function useZipEditor() {
   };
 
   const exportZip = useCallback(() => {
-    if (selectedPaths.size > 0) {
+    if (selection.selectedPaths.size > 0) {
       setShowUnremovedPrompt(true);
     } else {
       setLastExportRemovedCount(null);
       void exportZipInternal();
     }
-  }, [selectedPaths.size, compressionLevel, t]);
+  }, [selection.selectedPaths.size, compressionLevel, t]);
 
   const removeAndExport = useCallback(async () => {
     const session = sessionRef.current;
-    if (!session || selectedPaths.size === 0) return;
-    const count = selectedPaths.size;
+    if (!session || selection.selectedPaths.size === 0) return;
+    const count = selection.selectedPaths.size;
     setShowUnremovedPrompt(false);
     setIsRemoving(true);
     setError(null);
     setExported(null);
 
     try {
-      const targets = Array.from(selectedPaths);
-      const snapshot: RemovedSnapshotItem[] = [];
-
-      for (const path of targets) {
-        const entry = session.entriesByPath.get(path);
-        if (!entry) continue;
-        if (entry.isFolder) {
-          snapshot.push({ entry: { ...entry } });
-        } else {
-          const zipObj = session.zip.file(path);
-          const data = zipObj ? await zipObj.async('uint8array') : undefined;
-          snapshot.push({ entry: { ...entry }, data });
-        }
-      }
-
-      removeZipEntries(session, { paths: targets });
-      if (snapshot.length > 0) {
-        undoStackRef.current.push(snapshot);
-        setUndoDepth(undoStackRef.current.length);
-      }
-
-      setEntries(listZipEntries(session));
-      setSelectedPaths(new Set());
-      setQuickSelectNote(null);
+      await performRemoval(session);
       setLastExportRemovedCount(count);
     } catch {
       setError(t('zipEditor.removeError'));
@@ -524,7 +310,7 @@ export function useZipEditor() {
     }
 
     await exportZipInternal();
-  }, [selectedPaths, compressionLevel, t]);
+  }, [performRemoval, selection.selectedPaths.size, compressionLevel, t]);
 
   const exportWithoutRemoving = useCallback(async () => {
     setShowUnremovedPrompt(false);
@@ -547,17 +333,17 @@ export function useZipEditor() {
     filteredTree,
     totals,
     savings,
-    selectedPaths,
-    expandedFolders,
+    selectedPaths: selection.selectedPaths,
+    expandedFolders: selection.expandedFolders,
     allFolderPaths,
     allExpanded,
-    searchQuery,
-    setSearchQuery,
-    minSizeMb,
-    setMinSizeMb,
-    pattern,
-    setPattern,
-    quickSelectNote,
+    searchQuery: selection.searchQuery,
+    setSearchQuery: selection.setSearchQuery,
+    minSizeMb: selection.minSizeMb,
+    setMinSizeMb: selection.setMinSizeMb,
+    pattern: selection.pattern,
+    setPattern: selection.setPattern,
+    quickSelectNote: selection.quickSelectNote,
     undoDepth,
     isRemoving,
     compressionLevel,
@@ -570,14 +356,14 @@ export function useZipEditor() {
     handleFilesSelected,
     confirmLargeFile,
     cancelLargeFile,
-    toggleFolderExpanded,
-    toggleExpandAll,
-    toggleFileSelection,
-    toggleFolderSelection,
-    clearSelection,
-    applyLargerThan,
-    applyPattern,
-    applyTopLargest,
+    toggleFolderExpanded: selection.toggleFolderExpanded,
+    toggleExpandAll: selection.toggleExpandAll,
+    toggleFileSelection: selection.toggleFileSelection,
+    toggleFolderSelection: selection.toggleFolderSelection,
+    clearSelection: selection.clearSelection,
+    applyLargerThan: selection.applyLargerThan,
+    applyPattern: selection.applyPattern,
+    applyTopLargest: selection.applyTopLargest,
     removeSelected,
     undoLastRemoval,
     exportZip,
@@ -585,7 +371,7 @@ export function useZipEditor() {
     reset: resetAll,
     addFlow,
     savedPatternsState,
-    applySavedPattern,
+    applySavedPattern: selection.applySavedPattern,
     changes,
     showUnremovedPrompt,
     lastExportRemovedCount,
