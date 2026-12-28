@@ -16,6 +16,7 @@ interface LockFileFieldsProps {
   onCopyPassword: () => void;
   passwordMismatch: boolean;
   outputFilename: string;
+  resolvedOutputFilename: string;
   onOutputFilenameChange: (value: string) => void;
   disabled: boolean;
 }
@@ -36,6 +37,7 @@ export function LockFileFields({
   onCopyPassword,
   passwordMismatch,
   outputFilename,
+  resolvedOutputFilename,
   onOutputFilenameChange,
   disabled,
 }: LockFileFieldsProps) {
@@ -233,6 +235,17 @@ export function LockFileFields({
             outlineColor: 'var(--color-accent)',
           }}
         />
+        {resolvedOutputFilename && (
+          <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text)' }}>
+            <span style={{ color: 'var(--color-text-muted)' }}>
+              {t('lockFile.fields.savedAsLabel')}{' '}
+            </span>
+            <span className="font-mono break-all">{resolvedOutputFilename}</span>
+          </p>
+        )}
+        <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+          {t('lockFile.fields.lockedContainerNote')}
+        </p>
         <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
           {t('lockFile.fields.saveWarning')}
         </p>

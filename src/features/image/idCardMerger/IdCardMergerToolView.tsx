@@ -204,13 +204,13 @@ export function IdCardMergerToolView({ onBack }: IdCardMergerToolViewProps) {
           <ProcessingStatus state={status} progress={progress} message={statusMessage} />
           {result && status === 'success' && (
             <div
-              className="mt-[var(--space-4)] flex flex-col gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between"
+              className="mt-[var(--space-4)] flex flex-col gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)] lg:flex-row lg:items-end lg:justify-between"
               style={{
                 backgroundColor: 'var(--color-surface)',
                 borderColor: 'var(--color-border)',
               }}
             >
-              <div className="space-y-0.5 text-[var(--text-sm)]">
+              <div className="min-w-0 space-y-0.5 text-[var(--text-sm)]">
                 <p className="font-medium" style={{ color: 'var(--color-text)' }}>
                   {result.name}
                 </p>
@@ -224,6 +224,7 @@ export function IdCardMergerToolView({ onBack }: IdCardMergerToolViewProps) {
                 filename={result.name}
                 label={t('idCardMerger.downloadAgain')}
                 showSize={true}
+                editableName
               />
             </div>
           )}

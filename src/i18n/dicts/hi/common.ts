@@ -39,6 +39,7 @@ export const hiCommon: Partial<Record<TranslationKey, string>> = {
 
   // DownloadButton
   'downloadButton.label': 'डाउनलोड करें',
+  'downloadButton.fileNameLabel': 'File name',
 
   // ToolLayout
   'toolLayout.defaultPrivacyNote':

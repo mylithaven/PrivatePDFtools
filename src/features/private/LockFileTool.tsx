@@ -380,6 +380,7 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
               onCopyPassword={() => void handleCopyPassword()}
               passwordMismatch={passwordMismatch}
               outputFilename={outputFilename}
+              resolvedOutputFilename={file ? buildLockedFileName(file.name, outputFilename) : ''}
               onOutputFilenameChange={(val) => {
                 setOutputFilename(val);
                 if (status === 'success') clearResult();

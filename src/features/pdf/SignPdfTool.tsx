@@ -240,9 +240,9 @@ export function SignPdfTool({ onBack }: SignPdfToolProps) {
               </div>
             )}
             {downloadBlob && status === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-end lg:justify-between">
                 <p
-                  className="tabular-nums"
+                  className="min-w-0 tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
                   {downloadName} · {formatFileSize(downloadBlob.size)}
@@ -251,6 +251,7 @@ export function SignPdfTool({ onBack }: SignPdfToolProps) {
                   blob={downloadBlob}
                   filename={downloadName}
                   label={t('signPdf.downloadPdf')}
+                  editableName
                 />
               </div>
             )}

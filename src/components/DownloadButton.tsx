@@ -1,5 +1,8 @@
+import { useId, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useI18n } from '../i18n';
+import { downloadBlob } from '../lib/download';
+import { buildEditableDownloadFilename, splitFilenameParts } from '../lib/fileNames';
 import { formatFileSize } from '../lib/format';
 
 export interface DownloadButtonProps {
@@ -10,6 +13,11 @@ export interface DownloadButtonProps {
   disabled?: boolean;
   variant?: 'primary' | 'secondary';
   className?: string;
+  /**
+   * Opt-in editable base filename field for single-file results only.
+   * Keeps the file extension fixed and falls back to `filename` when empty.
+   */
+  editableName?: boolean;
   onDownloaded?: () => void;
 }
 
@@ -21,42 +29,37 @@ export function DownloadButton({
   disabled = false,
   variant = 'primary',
   className = '',
+  editableName = false,
   onDownloaded,
 }: DownloadButtonProps) {
   const { t } = useI18n();
+  const inputId = useId();
+  const [edited, setEdited] = useState<{ sourceFilename: string; value: string } | null>(null);
+
   const resolvedLabel = label ?? t('downloadButton.label');
   const isDisabled = disabled || !blob;
   const isSecondary = variant === 'secondary';
 
+  const { base: autoBase, extension } = splitFilenameParts(filename);
+  const inputValue = edited && edited.sourceFilename === filename ? edited.value : autoBase;
+  const resolvedFilename = editableName
+    ? buildEditableDownloadFilename(inputValue, filename)
+    : filename;
+
   const handleDownload = () => {
     if (!blob || disabled) return;
-
-    const objectUrl = URL.createObjectURL(blob);
-    try {
-      const link = document.createElement('a');
-      link.href = objectUrl;
-      link.download = filename;
-      link.rel = 'noopener';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      onDownloaded?.();
-    } finally {
-      // Defer revocation slightly so mobile browsers finish initiating the download
-      window.setTimeout(() => {
-        URL.revokeObjectURL(objectUrl);
-      }, 1000);
-    }
+    downloadBlob(blob, resolvedFilename);
+    onDownloaded?.();
   };
 
-  return (
+  const button = (
     <button
       type="button"
       onClick={handleDownload}
       disabled={isDisabled}
       className={`inline-flex min-h-[44px] w-full items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-5)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto ${
         isSecondary ? 'border' : ''
-      } ${className}`}
+      } ${editableName ? '' : className}`}
       style={{
         backgroundColor: isSecondary ? 'var(--color-surface)' : 'var(--color-accent)',
         borderColor: isSecondary ? 'var(--color-border)' : undefined,
@@ -73,5 +76,60 @@ export function DownloadButton({
         </span>
       )}
     </button>
+  );
+
+  if (!editableName) {
+    return button;
+  }
+
+  return (
+    <div className={`flex w-full flex-col gap-[var(--space-2)] sm:w-auto sm:flex-row sm:items-end ${className}`}>
+      <div className="min-w-0 flex-1 space-y-1 sm:w-64 sm:flex-none">
+        <label
+          htmlFor={inputId}
+          className="block font-medium"
+          style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+        >
+          {t('downloadButton.fileNameLabel')}
+        </label>
+        <div
+          className="flex min-h-[44px] items-stretch overflow-hidden rounded-[var(--radius-md)] border focus-within:outline-2 focus-within:outline-offset-2"
+          style={{
+            backgroundColor: 'var(--color-bg)',
+            borderColor: 'var(--color-border)',
+            outlineColor: 'var(--color-accent)',
+            opacity: isDisabled ? 0.6 : 1,
+          }}
+        >
+          <input
+            id={inputId}
+            type="text"
+            value={inputValue}
+            disabled={isDisabled}
+            placeholder={autoBase}
+            autoComplete="off"
+            spellCheck={false}
+            onChange={(e) => setEdited({ sourceFilename: filename, value: e.target.value })}
+            className="min-h-[44px] min-w-0 flex-1 bg-transparent px-[var(--space-3)] outline-none disabled:cursor-not-allowed"
+            style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+          />
+          {extension && (
+            <span
+              dir="ltr"
+              className="flex shrink-0 items-center border-l px-[var(--space-2)] font-mono"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text-muted)',
+                fontSize: 'var(--text-xs)',
+              }}
+            >
+              {extension}
+            </span>
+          )}
+        </div>
+      </div>
+      {button}
+    </div>
   );
 }

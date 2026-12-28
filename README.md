@@ -19,6 +19,7 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 **Smart Drop & Quick Actions (Home page)**
 - Drop files or folders, or paste with `Ctrl+V`, to detect file types locally and run in-browser quick actions (compress to target size, convert, resize, remove GPS/EXIF location, combine to PDF, merge, compress, or split PDFs) without leaving the Home page
 - Inspect local suggestions on the first 20 files (locked PDFs, scanned PDFs, GPS photos, HEIC images, oversized files, duplicates) or pass matching files straight to any tool in browser memory
+- Drop an unencrypted ZIP file (or click **Extract here** on Quick Action ZIP results) to search folders, inspect counts and sizes, extract selected files into Smart Drop, send images or PDFs straight to matching tools, edit in **Edit ZIP Online**, or save selected files as a new ZIP
 
 **PDF tools**
 - Merge, split, extract pages
@@ -90,7 +91,7 @@ See [FEATURES.md](FEATURES.md) for details and known limits.
 - **QR Code Reader** relies on the browser's built-in `BarcodeDetector` API, which is not supported in every browser (for example, desktop Firefox).
 - **Redact PDF turns every page into an image**, so hidden text and shared PDF details cannot remain in the output; text is no longer selectable on any page.
 - **Very large files** may fail on older phones with little memory.
-- **Smart Drop limits:** Accepts up to 100 files at once; local hint detection inspects only the first 20 files. Audio, video, PowerPoint (`.pptx`), and Excel (`.xlsx`) files have no local converters here (only universal file tools such as Lock File, ZIP, SHA-256, and Base64).
+- **Smart Drop & ZIP limits:** Accepts up to 100 files at once; local hint detection inspects only the first 20 files. Audio, video, PowerPoint (`.pptx`), and Excel (`.xlsx`) files have no local converters here (only universal file tools such as Lock File, ZIP, SHA-256, and Base64). ZIP extraction supports unencrypted archives only, stops above 2,000 entries or 1 GB unpacked (warns above 300 MB), and lists nested ZIPs without opening them.
 - Some tools may keep metadata that cannot be fully cleaned from the file.
 
 ## How the privacy works

@@ -242,8 +242,8 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
           <div className="space-y-[var(--space-4)]">
             <ProcessingStatus state={status} progress={progress} message={statusMessage} />
             {result && status === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
-                <div className="space-y-0.5">
+              <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-end lg:justify-between">
+                <div className="min-w-0 space-y-0.5">
                   <p
                     className="tabular-nums"
                     style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
@@ -266,7 +266,12 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
                     {result.flattenedPageCount > 0 && ` ${t('redactPdf.summaryRemovedExtras')}`}
                   </p>
                 </div>
-                <DownloadButton blob={result.blob} filename={result.name} label={t('redactPdf.download')} />
+                <DownloadButton
+                  blob={result.blob}
+                  filename={result.name}
+                  label={t('redactPdf.download')}
+                  editableName
+                />
               </div>
             )}
           </div>

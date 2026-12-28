@@ -521,8 +521,8 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
           <div className="space-y-[var(--space-3)]">
             <ProcessingStatus state={saveStatus} progress={saveProgress} message={saveMessage} />
             {savedResult && file && saveStatus === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
-                <p className="text-[var(--text-xs)] tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
+              <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-end lg:justify-between">
+                <p className="min-w-0 text-[var(--text-xs)] tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
                   {buildOutputFilename(file.name)} · {formatFileSize(savedResult.blob.size)} · {savedResult.pageCount}{' '}
                   {t(savedResult.pageCount === 1 ? 'pdfBookmarks.pageSingular' : 'pdfBookmarks.pagePlural')}
                 </p>
@@ -530,6 +530,7 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
                   blob={savedResult.blob}
                   filename={buildOutputFilename(file.name)}
                   label={t('pdfBookmarks.downloadPdf')}
+                  editableName
                 />
               </div>
             )}

@@ -215,9 +215,9 @@ export function CropPdfTool({ onBack }: CropPdfToolProps) {
           <div className="space-y-[var(--space-4)]">
             <ProcessingStatus state={status} progress={progress} message={statusMessage} />
             {downloadBlob && status === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-end lg:justify-between">
                 <p
-                  className="tabular-nums"
+                  className="min-w-0 tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
                   {downloadName} · {formatFileSize(downloadBlob.size)}
@@ -231,7 +231,12 @@ export function CropPdfTool({ onBack }: CropPdfToolProps) {
                     </>
                   )}
                 </p>
-                <DownloadButton blob={downloadBlob} filename={downloadName} label={t('cropPdf.downloadPdf')} />
+                <DownloadButton
+                  blob={downloadBlob}
+                  filename={downloadName}
+                  label={t('cropPdf.downloadPdf')}
+                  editableName
+                />
               </div>
             )}
           </div>

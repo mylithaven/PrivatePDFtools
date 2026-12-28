@@ -61,6 +61,9 @@ export const hiPrivateLockAndEmail = {
   'lockFile.fields.passwordsMismatch': 'पासवर्ड मेल नहीं खाते।',
   'lockFile.fields.outputFilename': 'आउटपुट फ़ाइल नाम',
   'lockFile.fields.outputPlaceholder': 'document.docx.locked',
+  'lockFile.fields.savedAsLabel': 'Will be saved as:',
+  'lockFile.fields.lockedContainerNote':
+    '".locked" is a container that opens again with Lock File. Your original name and type come back after unlocking.',
   'lockFile.fields.saveWarning':
     'लॉक करने से पहले पासवर्ड सुरक्षित लिख लें — खोया हुआ पासवर्ड वापस नहीं मिल सकता।',
   'lockFile.text.warningStrong': 'यदि आप पासफ़्रेज़ भूल जाते हैं, तो कुछ भी इसे वापस नहीं ला सकता।',

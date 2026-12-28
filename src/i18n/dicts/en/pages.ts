@@ -135,7 +135,7 @@ export const enPages = {
     'Clearing standard PDF Info fields does not remove custom XMP streams or embedded objects, and very large files remain bounded by your device memory.',
   'about.limits.item7Title': 'Smart Drop batch and media limits:',
   'about.limits.item7Body':
-    'Smart Drop handles up to 100 files at once and scans only the first 20 files for local hints. Audio and video files (along with PowerPoint and Excel documents) have no local converters or editors—only universal file tools such as Lock File, ZIP, SHA-256, and Base64.',
+    'Smart Drop handles up to 100 files at once and scans only the first 20 files for local hints. Audio and video files (along with PowerPoint and Excel documents) have no local converters or editors—only universal file tools such as Lock File, ZIP, SHA-256, and Base64. ZIP extraction supports unencrypted archives only, warns above 300 MB unpacked, stops above 2,000 entries or 1 GB unpacked, and lists nested ZIPs without opening them.',
   'about.contact.heading': 'Source code & Contact',
   'about.contact.githubLabel': 'GitHub repository:',
   'about.contact.githubLinkText': 'github.com/mylithaven/PrivatePDFtools',

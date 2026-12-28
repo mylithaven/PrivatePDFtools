@@ -61,6 +61,9 @@ export const mrPrivateLockAndEmail = {
   'lockFile.fields.passwordsMismatch': 'पासवर्ड जुळत नाहीत.',
   'lockFile.fields.outputFilename': 'आउटपुट फाइल नाव',
   'lockFile.fields.outputPlaceholder': 'document.docx.locked',
+  'lockFile.fields.savedAsLabel': 'Will be saved as:',
+  'lockFile.fields.lockedContainerNote':
+    '".locked" is a container that opens again with Lock File. Your original name and type come back after unlocking.',
   'lockFile.fields.saveWarning':
     'लॉक करण्यापूर्वी पासवर्ड जतन करा — विसरलेला पासवर्ड परत मिळवता येत नाही.',
   'lockFile.text.warningStrong': 'तुम्ही पासफ्रेज विसरलात, तर काहीही तो परत मिळवू शकत नाही.',

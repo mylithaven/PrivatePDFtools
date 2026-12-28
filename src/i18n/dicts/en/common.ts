@@ -37,6 +37,7 @@ export const enCommon = {
 
   // DownloadButton
   'downloadButton.label': 'Download',
+  'downloadButton.fileNameLabel': 'File name',
 
   // ToolLayout
   'toolLayout.defaultPrivacyNote':

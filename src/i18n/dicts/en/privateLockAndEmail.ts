@@ -62,6 +62,9 @@ export const enPrivateLockAndEmail = {
   'lockFile.fields.passwordsMismatch': 'Passwords do not match.',
   'lockFile.fields.outputFilename': 'Output filename',
   'lockFile.fields.outputPlaceholder': 'document.docx.locked',
+  'lockFile.fields.savedAsLabel': 'Will be saved as:',
+  'lockFile.fields.lockedContainerNote':
+    '".locked" is a container that opens again with Lock File. Your original name and type come back after unlocking.',
   'lockFile.fields.saveWarning':
     'Save your password before locking—lost passwords cannot be recovered.',
   'lockFile.text.warningStrong': 'If you forget the passphrase, nothing can recover it.',
