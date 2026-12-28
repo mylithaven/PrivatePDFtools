@@ -19,6 +19,8 @@ import { enPdfSecuritySign } from './dicts/en/pdfSecuritySign';
 import { enPrivate } from './dicts/en/private';
 import { enPrivateLockAndEmail } from './dicts/en/privateLockAndEmail';
 import { enQr } from './dicts/en/qr';
+import { enQuickActions } from './dicts/en/quickActions';
+import { enSmartDrop } from './dicts/en/smartDrop';
 import { enUtilities } from './dicts/en/utilities';
 import { enZipEditor } from './dicts/en/zipEditor';
 
@@ -39,6 +41,8 @@ export const en = {
   ...enImageWatermarkAndSplit,
   ...enOcrAndBg,
   ...enQr,
+  ...enQuickActions,
+  ...enSmartDrop,
   ...enUtilities,
   ...enZipEditor,
   ...enDeveloper,

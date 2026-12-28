@@ -50,6 +50,7 @@ import {
   renderHubBodyHtml,
   renderLocalizedAboutBodyHtml,
   renderLocalizedHomeBodyHtml,
+  renderLocalizedHomeHeroHtml,
   renderLocalizedPrivacyBodyHtml,
 } from './src/lib/staticPagePrerender';
 
@@ -254,7 +255,8 @@ function renderMainContent(route: PrerenderRoute): string {
   const desc = escapeHtml(route.staticDescription);
 
   if (route.basePath === '/') {
-    return `<main class="prerender-container"><section class="prerender-hero"><h1 class="prerender-hero-title">${heading}</h1><p class="prerender-hero-subtitle">${desc}</p></section>${extraBodyHtml}</main>`;
+    const dict = route.locale === 'hi' ? hi : route.locale === 'mr' ? mr : en;
+    return `<main class="prerender-container">${renderLocalizedHomeHeroHtml(route.locale, dict)}${extraBodyHtml}</main>`;
   }
 
   if (route.guide || (route.relatedTools && route.relatedTools.length > 0)) {
@@ -666,7 +668,19 @@ export default defineConfig(() => {
                       bodyHtml: renderLocalizedHomeBodyHtml('en', en),
                       jsonLd: buildHomeJsonLd(SITE_URL),
                     }
-                  : {}),
+                  : base.path === '/about' && locale === 'en'
+                    ? {
+                        heading: en['about.title'],
+                        staticDescription: en['about.intro'],
+                        bodyHtml: renderLocalizedAboutBodyHtml(en),
+                      }
+                    : base.path === '/privacy' && locale === 'en'
+                      ? {
+                          heading: en['privacy.title'],
+                          staticDescription: en['privacy.intro'],
+                          bodyHtml: renderLocalizedPrivacyBodyHtml(en),
+                        }
+                      : {}),
                 ...(hubLocalized
                   ? {
                       bodyHtml: hubLocalized.bodyHtml,

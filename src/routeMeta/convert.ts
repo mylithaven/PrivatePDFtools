@@ -8,6 +8,9 @@ export const CONVERT_TOOL_META: ToolRouteMeta[] = [
     title: 'PDF to Word',
     description: 'Save text from a PDF as a .docx file. Text only; layout and images are not preserved.',
     keywords: ['pdf to docx', 'pdf to word', 'export word', 'convert pdf to doc', 'editable text'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 11,
     seoTitle: 'PDF to Word (.docx) - No Upload | Private Toolkit',
     seoDescription:
       'Extract selectable text from a PDF and save it as a .docx Word document locally in your browser using pdf.js and docx. Text only; no uploads.',
@@ -31,6 +34,9 @@ export const CONVERT_TOOL_META: ToolRouteMeta[] = [
     title: 'Word to PDF',
     description: 'Turn a .docx Word document into a PDF. Basic conversion; complex layouts may differ.',
     keywords: ['docx to pdf', 'word to pdf', 'doc to pdf', 'microsoft word', 'convert docx', 'document to pdf'],
+    accepts: ['docx'],
+    inputMode: 'single',
+    smartDropRank: 1,
     seoTitle: 'Word to PDF (.docx) - No Upload | Private Toolkit',
     seoDescription:
       'Convert .docx Word files to PDF in your browser with mammoth.js and pdf-lib. Supports headings, lists, tables, and images with no uploads.',
@@ -54,6 +60,9 @@ export const CONVERT_TOOL_META: ToolRouteMeta[] = [
     title: 'Markdown to PDF',
     description: 'Paste Markdown or upload a .md file, preview it live, and export a PDF. Basic layout.',
     keywords: ['markdown to pdf', 'md to pdf', 'convert markdown', 'readme to pdf', 'notes to pdf', 'pdf-lib'],
+    accepts: ['text'],
+    inputMode: 'single',
+    smartDropRank: 2,
     seoTitle: 'Markdown to PDF (.md) - No Upload | Private Toolkit',
     seoDescription:
       'Paste Markdown or upload a .md file with live preview and export a PDF locally using pdf-lib. Supports headings, bold/italic, lists, code, and links.',

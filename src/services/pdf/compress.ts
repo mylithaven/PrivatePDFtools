@@ -1,17 +1,24 @@
 import { ToolkitError, normalizeError } from '../../lib/errors';
 import { getBaseName } from '../../lib/fileNames';
 import {
+  checkCompressionAborted,
+  compressWithTargetSize,
+  runSinglePass,
+} from './compressEngine';
+import { dedupeCompressedPdfNames } from './compressTarget';
+import {
   loadPdfJs,
   loadPdfLib,
   mapPdfJsError,
   openPdfJsDocument,
-  uint8ToPdfBlob,
   type PdfOutputFile,
 } from './loaders';
 
 export interface CompressPdfOptions {
   dpi: number;
   quality: number;
+  /** Optional target compressed file size in bytes (per PDF). */
+  targetSizeBytes?: number;
   password?: string;
   signal?: AbortSignal;
 }
@@ -20,6 +27,21 @@ export interface CompressPdfResult extends PdfOutputFile {
   originalSize: number;
   compressedSize: number;
   isLarger: boolean;
+  usedDpi?: number;
+  usedQuality?: number;
+  targetMet?: boolean;
+}
+
+export interface CompressPdfBatchItem {
+  file: File;
+  password?: string;
+}
+
+export interface CompressPdfBatchResult {
+  results: CompressPdfResult[];
+  totalOriginalSize: number;
+  totalCompressedSize: number;
+  savedPercent: number;
 }
 
 export async function compressPdf(
@@ -46,77 +68,42 @@ export async function compressPdf(
     const sourceDoc = await loadingTask.promise;
     const totalPages = sourceDoc.numPages;
 
-    const outDoc = await PDFDocument.create();
-    const scale = Math.max(0.5, Math.min(4, options.dpi / 72));
-    const quality = Math.max(0.1, Math.min(1, options.quality));
+    let blob: Blob;
+    let usedDpi = options.dpi;
+    let usedQuality = Math.max(0.1, Math.min(1, options.quality));
+    let targetMet: boolean | undefined;
 
-    // Render, encode to JPEG, embed, and release each page sequentially to keep memory low.
-    for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
-      if (options.signal?.aborted) {
-        throw new ToolkitError('UNKNOWN', 'Compression cancelled.');
-      }
-
-      const pct = 8 + Math.round(((pageNumber - 1) / totalPages) * 80);
-      onProgress?.(pct, `Compressing page ${pageNumber} of ${totalPages}…`);
-
-      const page = await sourceDoc.getPage(pageNumber);
-      const baseViewport = page.getViewport({ scale: 1 });
-      const renderViewport = page.getViewport({ scale });
-
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(renderViewport.width));
-      canvas.height = Math.max(1, Math.round(renderViewport.height));
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        page.cleanup();
-        throw new ToolkitError(
-          'FILE_TOO_LARGE',
-          'Not enough browser memory to render this page at the selected DPI.'
-        );
-      }
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      await page.render({ canvas, viewport: renderViewport }).promise;
-      page.cleanup();
-
-      const jpegBlob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-          (b) =>
-            b
-              ? resolve(b)
-              : reject(
-                  new ToolkitError(
-                    'FILE_TOO_LARGE',
-                    'Could not encode rendered page as JPEG. Try a lower DPI.'
-                  )
-                ),
-          'image/jpeg',
-          quality
-        );
-      });
-
-      canvas.width = 0;
-      canvas.height = 0;
-
-      const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
-      const embedded = await outDoc.embedJpg(jpegBytes);
-      const outPage = outDoc.addPage([baseViewport.width, baseViewport.height]);
-      outPage.drawImage(embedded, {
-        x: 0,
-        y: 0,
-        width: baseViewport.width,
-        height: baseViewport.height,
-      });
+    if (options.targetSizeBytes && options.targetSizeBytes > 0) {
+      const targeted = await compressWithTargetSize(
+        PDFDocument,
+        sourceDoc,
+        totalPages,
+        options.targetSizeBytes,
+        options.signal,
+        onProgress
+      );
+      blob = targeted.blob;
+      usedDpi = targeted.usedDpi;
+      usedQuality = targeted.usedQuality;
+      targetMet = targeted.targetMet;
+    } else {
+      blob = await runSinglePass(
+        PDFDocument,
+        sourceDoc,
+        totalPages,
+        options.dpi,
+        usedQuality,
+        options.signal,
+        (pageNumber) => {
+          const pct = 8 + Math.round(((pageNumber - 1) / totalPages) * 80);
+          onProgress?.(pct, `Compressing page ${pageNumber} of ${totalPages}…`);
+        }
+      );
     }
 
     await sourceDoc.cleanup();
 
-    onProgress?.(92, 'Saving compressed PDF…');
-    const saved = await outDoc.save();
-    const blob = uint8ToPdfBlob(saved);
+    onProgress?.(94, 'Saving compressed PDF…');
     const baseName = getBaseName(file.name, { extension: '.pdf', fallback: 'document' });
     const originalSize = file.size;
     const compressedSize = blob.size;
@@ -136,6 +123,9 @@ export async function compressPdf(
       originalSize,
       compressedSize,
       isLarger,
+      usedDpi,
+      usedQuality,
+      targetMet,
     };
   } catch (err) {
     if (pdfjs) {
@@ -151,4 +141,61 @@ export async function compressPdf(
       }
     }
   }
+}
+
+export async function compressPdfBatch(
+  items: readonly CompressPdfBatchItem[],
+  options: Omit<CompressPdfOptions, 'password'>,
+  onProgress?: (progress: number, message: string) => void
+): Promise<CompressPdfBatchResult> {
+  if (items.length === 0) {
+    throw new ToolkitError('INVALID_FILE', 'Please select at least one PDF file.');
+  }
+
+  const dedupedNames = dedupeCompressedPdfNames(items.map((item) => item.file.name));
+  const results: CompressPdfResult[] = [];
+
+  for (let i = 0; i < items.length; i += 1) {
+    checkCompressionAborted(options.signal);
+    const { file, password } = items[i];
+    const startPct = Math.round((i / items.length) * 100);
+    const span = 100 / items.length;
+
+    const compressed = await compressPdf(
+      file,
+      {
+        ...options,
+        password,
+      },
+      (subPct, subMsg) => {
+        const overall = Math.min(99, Math.round(startPct + (subPct / 100) * span));
+        const prefix = items.length > 1 ? `[${i + 1}/${items.length}] ` : '';
+        onProgress?.(overall, `${prefix}${subMsg}`);
+      }
+    );
+
+    results.push({
+      ...compressed,
+      name: dedupedNames[i],
+    });
+  }
+
+  const totalOriginalSize = results.reduce((sum, item) => sum + item.originalSize, 0);
+  const totalCompressedSize = results.reduce((sum, item) => sum + item.compressedSize, 0);
+  const savedPercent =
+    totalOriginalSize > 0
+      ? Math.round(((totalOriginalSize - totalCompressedSize) / totalOriginalSize) * 100)
+      : 0;
+
+  onProgress?.(
+    100,
+    `Compressed ${results.length} PDF${results.length === 1 ? '' : 's'}`
+  );
+
+  return {
+    results,
+    totalOriginalSize,
+    totalCompressedSize,
+    savedPercent,
+  };
 }

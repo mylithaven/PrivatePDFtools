@@ -1,5 +1,5 @@
 import type JSZipInstance from 'jszip';
-import { normalizeError } from '../lib/errors';
+import { normalizeError } from '../lib/errors.ts';
 
 type JSZipCtor = new () => JSZipInstance;
 

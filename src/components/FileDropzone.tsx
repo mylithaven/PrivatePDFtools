@@ -1,7 +1,9 @@
-import { useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useEffect, useId, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import { AlertCircle, AlertTriangle, File as FileIcon, Upload, X } from 'lucide-react';
+import { isFileAccepted } from '../lib/fileAccept';
 import { formatFileSize } from '../lib/format';
 import { checkFileSizeLimits, type FileSizeWarning } from '../lib/limits';
+import { takeIncoming } from '../services/handoffStore';
 import { useI18n } from '../i18n';
 
 export interface FileDropzoneProps {
@@ -14,30 +16,7 @@ export interface FileDropzoneProps {
   hint?: string;
   showFileList?: boolean;
   disableSizeWarning?: boolean;
-}
-
-function matchesAcceptToken(file: File, token: string): boolean {
-  const normalized = token.trim().toLowerCase();
-  if (!normalized) return true;
-
-  const fileName = file.name.toLowerCase();
-  const mimeType = file.type.toLowerCase();
-
-  if (normalized.startsWith('.')) {
-    return fileName.endsWith(normalized);
-  }
-  if (normalized.endsWith('/*')) {
-    const prefix = normalized.slice(0, -1);
-    return mimeType.startsWith(prefix);
-  }
-  return mimeType === normalized;
-}
-
-function isFileAccepted(file: File, accept?: string): boolean {
-  if (!accept || !accept.trim()) return true;
-  const tokens = accept.split(',').map((t) => t.trim()).filter(Boolean);
-  if (tokens.length === 0) return true;
-  return tokens.some((token) => matchesAcceptToken(file, token));
+  receivesIncoming?: boolean;
 }
 
 export function FileDropzone({
@@ -50,15 +29,35 @@ export function FileDropzone({
   hint,
   showFileList = true,
   disableSizeWarning = false,
+  receivesIncoming = true,
 }: FileDropzoneProps) {
   const { t } = useI18n();
   const resolvedLabel = label ?? t('dropzone.chooseFiles');
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const onFilesChangeRef = useRef(onFilesChange);
+  onFilesChangeRef.current = onFilesChange;
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pendingFiles, setPendingFiles] = useState<File[] | null>(null);
   const [sizeWarning, setSizeWarning] = useState<FileSizeWarning | null>(null);
+
+  useEffect(() => {
+    if (!receivesIncoming || disabled) return;
+    const incoming = takeIncoming(accept, multiple);
+    if (incoming.length === 0) return;
+
+    const warning = disableSizeWarning ? null : checkFileSizeLimits(incoming);
+    if (warning) {
+      setPendingFiles(incoming);
+      setSizeWarning(warning);
+      return;
+    }
+
+    onFilesChangeRef.current(incoming);
+    // Check in-memory handoff store once on mount
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handleIncomingFiles = (incoming: FileList | null) => {
     if (!incoming || incoming.length === 0 || disabled) return;

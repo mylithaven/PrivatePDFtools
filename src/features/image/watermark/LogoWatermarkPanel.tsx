@@ -25,6 +25,7 @@ export function LogoWatermarkPanel({
         onFilesChange={onLogoChange}
         accept="image/png,image/webp,image/jpeg,image/svg+xml,.png,.webp,.jpg,.jpeg,.svg"
         multiple={false}
+        receivesIncoming={false}
         disabled={disabled}
         label={
           logoFiles.length > 0 ? t('imageWatermark.logoReplace') : t('imageWatermark.logoChoose')

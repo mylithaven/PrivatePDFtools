@@ -96,9 +96,9 @@ export const hiPages: Partial<Record<TranslationKey, string>> = {
   'about.why.differentBody':
     'यहाँ आपकी फ़ाइल आपके ही ब्राउज़र में खुलती और बदलती है। वह हमें भेजी नहीं जाती। न कोई लॉगिन है, न हम आपकी फ़ाइलें सेव करते हैं। आप खुद अपने ब्राउज़र के Network टैब में यह चेक कर सकते हैं। कुछ टूल्स की सीमाएँ हैं, जैसे Word से PDF बनाना सिर्फ़ बेसिक है, और बहुत बड़ी फ़ाइलें पुराने फ़ोन पर अटक सकती हैं।',
   'about.how.heading': 'आपके डिवाइस पर काम कैसे होता है',
-  'about.how.step1Title': 'अपने डिवाइस से फ़ाइल चुनें।',
+  'about.how.step1Title': 'अपने डिवाइस से फ़ाइल चुनें, खींचकर छोड़ें या पेस्ट करें।',
   'about.how.step1Body':
-    'आपका ब्राउज़र फ़ाइल को सर्वर पर अपलोड करने की जगह सीधे अपने डिवाइस की मेमोरी में खोलता है।',
+    'आपका ब्राउज़र फ़ाइल को सर्वर पर अपलोड करने या परमानेंट स्टोरेज में लिखने के बजाय सीधे अपने डिवाइस की मेमोरी में खोलता है (जिसमें होम पेज का Smart Drop भी शामिल है)।',
   'about.how.step2Title': 'ब्राउज़र के अंदर ही बदलाव होता है।',
   'about.how.step2Body':
     'ओपन-सोर्स ब्राउज़र लाइब्रेरी (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode और Canvas) आपके ही डिवाइस पर काम पूरा करती हैं।',
@@ -136,6 +136,9 @@ export const hiPages: Partial<Record<TranslationKey, string>> = {
   'about.limits.item6Title': 'हर तरह के मेटाडेटा के पूरी तरह हटने की गारंटी:',
   'about.limits.item6Body':
     'PDF की आम जानकारी साफ़ करने से हर अंदरूनी या कस्टम डेटा (जैसे XMP) हमेशा नहीं हटता। साथ ही बहुत बड़ी फ़ाइलें आपके डिवाइस की मेमोरी की सीमा तक ही चलती हैं।',
+  'about.limits.item7Title': 'Smart Drop बैच और मीडिया सीमाएँ:',
+  'about.limits.item7Body':
+    'Smart Drop एक बार में अधिकतम 100 फ़ाइलें लेता है और स्थानीय सुझावों के लिए केवल पहली 20 फ़ाइलों की जाँच करता है। ऑडियो और वीडियो फ़ाइलों (साथ ही PowerPoint और Excel दस्तावेज़ों) के लिए यहाँ कोई लोकल एडिटर या कन्वर्टर नहीं है — केवल Lock File, ZIP, SHA-256 और Base64 जैसे यूनिवर्सल टूल चलते हैं।',
   'about.contact.heading': 'सोर्स कोड और संपर्क',
   'about.contact.githubLabel': 'GitHub रिपॉज़िटरी:',
   'about.contact.githubLinkText': 'github.com/mylithaven/PrivatePDFtools',
@@ -189,11 +192,13 @@ export const hiPages: Partial<Record<TranslationKey, string>> = {
   'privacy.limits.offlineCode': 'qpdf-wasm',
   'privacy.limits.offlinePart5': ' कैश करने के लिए एक बार ऑनलाइन चलाना पड़ता है।',
   'privacy.limits.hosting':
-    'आम होस्टिंग सिस्टम डिलीवरी और सुरक्षा के लिए बेसिक अनुरोध जानकारी (जैसे IP एड्रेस, समय, ब्राउज़र की जानकारी और कौन सा कोड फ़ाइल माँगा गया) लॉग कर सकता है, लेकिन उसे आपकी फ़ाइल का डेटा कभी नहीं मिलता।',
+    'आम होस्टिंग सिस्टम डिलीवरी और सुरक्षा के लिए बेसिक अनुरोध जानकारी (जैसे IP एड्रेस, समय, ब्राउज़र की जानकारी और कोड फ़ाइल माँगी गई) लॉग कर सकता है, लेकिन उसे आपकी फ़ाइल का डेटा कभी नहीं मिलता।',
   'privacy.limits.downloads':
     'डाउनलोड की गई फ़ाइलें आपके ब्राउज़र से आपके डिवाइस में सेव होती हैं — काम के बाद आप उन्हें अपने Downloads फ़ोल्डर से हटा या सँभाल सकते हैं।',
   'privacy.limits.network':
     'आप किसी भी समय ब्राउज़र का Network टैब खोलकर खुद देख सकते हैं कि टूल्स इस्तेमाल करते वक़्त क्या लोड हो रहा है।',
+  'privacy.limits.smartDrop':
+    'Smart Drop एक बार में अधिकतम 100 फ़ाइलें जाँचता है (सुझावों के लिए मेमोरी में केवल पहली 20 फ़ाइलों को देखता है) और फ़ाइलों को टूल्स तक केवल अस्थायी मेमोरी वेरिएबल से पहुँचाता है — कभी localStorage या IndexedDB में नहीं।',
   'privacy.source.heading': 'सोर्स कोड',
   'privacy.source.label': 'आप पूरा क्लाइंट-साइड सोर्स कोड GitHub पर देख सकते हैं:',
   'privacy.source.linkText': 'github.com/mylithaven/PrivatePDFtools',

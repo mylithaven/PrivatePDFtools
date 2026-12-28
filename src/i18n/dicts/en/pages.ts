@@ -94,9 +94,9 @@ export const enPages = {
   'about.why.differentBody':
     "Your file is opened and changed inside your own browser. It is not sent to us. There is no login, and we do not store your files. You can check this yourself with your browser's Network tab. Some tools have limits, such as basic Word conversion, and very large files may fail on older phones.",
   'about.how.heading': 'How local processing works',
-  'about.how.step1Title': 'Choose a file on your device.',
+  'about.how.step1Title': 'Choose, drop, or paste files on your device.',
   'about.how.step1Body':
-    'Your browser opens it directly into local memory instead of uploading it to a server.',
+    'Your browser opens files directly into local memory (including via Home Smart Drop) instead of uploading them to a server or writing them to persistent storage.',
   'about.how.step2Title': 'Process it inside your browser.',
   'about.how.step2Body':
     'Open-source browser libraries (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode, and Canvas) perform the edit on your own device.',
@@ -133,6 +133,9 @@ export const enPages = {
   'about.limits.item6Title': 'Guaranteed full metadata removal:',
   'about.limits.item6Body':
     'Clearing standard PDF Info fields does not remove custom XMP streams or embedded objects, and very large files remain bounded by your device memory.',
+  'about.limits.item7Title': 'Smart Drop batch and media limits:',
+  'about.limits.item7Body':
+    'Smart Drop handles up to 100 files at once and scans only the first 20 files for local hints. Audio and video files (along with PowerPoint and Excel documents) have no local converters or editors—only universal file tools such as Lock File, ZIP, SHA-256, and Base64.',
   'about.contact.heading': 'Source code & Contact',
   'about.contact.githubLabel': 'GitHub repository:',
   'about.contact.githubLinkText': 'github.com/mylithaven/PrivatePDFtools',
@@ -191,6 +194,8 @@ export const enPages = {
     'Output files you download are saved by your browser onto your device; manage or delete them from your Downloads folder as needed.',
   'privacy.limits.network':
     'Because you are running code delivered by the web host, you can inspect the browser network tab at any time to see what is loaded while using the tools.',
+  'privacy.limits.smartDrop':
+    'Smart Drop inspects at most 100 dropped files at once (scanning only the first 20 files lazily in memory for local suggestions) and passes files to tools only via temporary in-memory variables, never localStorage or IndexedDB.',
   'privacy.source.heading': 'Source code',
   'privacy.source.label': 'You can inspect the full client-side source code on GitHub:',
   'privacy.source.linkText': 'github.com/mylithaven/PrivatePDFtools',

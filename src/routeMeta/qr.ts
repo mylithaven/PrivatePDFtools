@@ -8,6 +8,8 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     title: 'QR Code Generator',
     description: 'Create downloadable PNG QR codes from any text or URL right in your browser.',
     keywords: ['qr code', 'qr generator', 'make qr code', 'create qr', 'url to qr', 'text to qr', 'barcode'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'QR Code Generator Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Generate PNG QR codes from text or URLs locally in your browser with qrcode. Customise size, colours, margin, and error correction. No uploads.',
@@ -31,6 +33,8 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     title: 'QR Code Reader',
     description: 'Scan and decode QR codes from an uploaded image or your camera.',
     keywords: ['qr reader', 'qr scanner', 'scan qr code', 'decode qr', 'read qr', 'barcode scanner'],
+    accepts: ['image'],
+    inputMode: 'single',
     seoTitle: 'QR Code Reader & Scanner - Free | Private Toolkit',
     seoDescription:
       'Read and decode QR codes locally from an image upload or your camera using the built-in browser BarcodeDetector API. Zero uploads.',
@@ -54,6 +58,8 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     title: 'UPI QR Code Generator',
     description: 'Create a static UPI payment QR code from a UPI ID, name, and optional amount.',
     keywords: ['upi qr', 'upi qr code generator', 'gpay qr', 'phonepe qr', 'paytm qr', 'bhim qr', 'payment qr', 'india upi'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'UPI QR Code Generator - No Upload | Private Toolkit',
     seoDescription:
       'Generate a static UPI payment QR code (PNG) locally from your UPI ID, payee name, and optional amount. No uploads, redirects, or payments.',
@@ -77,6 +83,8 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     title: 'Wi-Fi QR Code Generator',
     description: 'Create a QR code so guests can join your Wi-Fi without typing the password.',
     keywords: ['wifi qr', 'wifi qr code generator', 'share wifi qr', 'ssid qr', 'wpa2 qr', 'guest wifi'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'Wi-Fi QR Code Generator - Free | Private Toolkit',
     seoDescription:
       'Generate a downloadable PNG Wi-Fi QR code (WPA/WPA2/WPA3, WEP, or open network) locally in your browser. Your Wi-Fi password never leaves your device.',
@@ -100,6 +108,8 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     title: 'Contact QR Code Generator (vCard)',
     description: 'Create a vCard QR code with name, phone, email, and address.',
     keywords: ['contact qr', 'vcard qr', 'vcard qr code generator', 'business card qr', 'digital contact qr', 'save contact qr'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'Contact (vCard) QR Generator | Private Toolkit',
     seoDescription:
       'Create a standard vCard 3.0 contact QR code (PNG) with name, phone, email, and address directly in your browser. No uploads or tracking redirects.',
@@ -123,6 +133,8 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     title: 'Barcode Generator (Code 128 & EAN-13)',
     description: 'Create Code 128 and EAN-13 barcodes with check-digit validation and download as PNG or SVG.',
     keywords: ['barcode generator', 'code 128', 'code128', 'ean 13', 'ean-13', 'ean13', 'barcode svg', 'barcode png', 'check digit'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'Barcode Generator (EAN/128) | Private Toolkit',
     seoDescription:
       'Generate Code 128 and EAN-13 barcodes locally with check-digit validation and PNG/SVG download. Does not provide a registered GS1 product number.',

@@ -4,6 +4,7 @@ export {
   applyWatermarkAndPageNumbers,
   clearPdfMetadata,
   compressPdf,
+  compressPdfBatch,
   extractPdfPages,
   extractTextFromPdf,
   imagesToPdf,
@@ -21,6 +22,8 @@ export {
   type BlankPagePlacement,
   type BlankPageSizeOption,
   type ClearableMetadataField,
+  type CompressPdfBatchItem,
+  type CompressPdfBatchResult,
   type CompressPdfOptions,
   type CompressPdfResult,
   type ImageToPdfPageSize,
@@ -100,5 +103,9 @@ export {
   type ScannedPdfOcrPage,
   type ScannedPdfOcrResult,
 } from './ocrService';
-
-
+export {
+  clear as clearIncomingFiles,
+  hasIncoming as hasIncomingFiles,
+  setIncoming as setIncomingFiles,
+  takeIncoming as takeIncomingFiles,
+} from './handoffStore';

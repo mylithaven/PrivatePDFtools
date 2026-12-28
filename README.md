@@ -16,6 +16,10 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 
 ## What it can do
 
+**Smart Drop & Quick Actions (Home page)**
+- Drop files or folders, or paste with `Ctrl+V`, to detect file types locally and run in-browser quick actions (compress to target size, convert, resize, remove GPS/EXIF location, combine to PDF, merge, compress, or split PDFs) without leaving the Home page
+- Inspect local suggestions on the first 20 files (locked PDFs, scanned PDFs, GPS photos, HEIC images, oversized files, duplicates) or pass matching files straight to any tool in browser memory
+
 **PDF tools**
 - Merge, split, extract pages
 - Delete, duplicate, rotate, reorder and reverse pages
@@ -37,8 +41,9 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 - Markdown to PDF (basic layout)
 
 **Image tools**
-- Compress, resize, convert, edit (crop, rotate, flip, brightness, contrast)
+- Compress (quality or target KB size, batch ZIP), resize, convert, edit (crop, rotate, flip, brightness, contrast)
 - HEIC, AVIF and SVG to JPG/PNG
+- ID card merger (front & back on A4), Passport photo sheet (300 DPI), Screenshot splitter
 - Blur or hide parts of an image
 - Add a watermark, make favicons
 - View and remove metadata (such as GPS location)
@@ -70,6 +75,7 @@ Private Toolkit works differently. Your file is opened and changed inside your o
 - SHA-256 hash generator and verifier
 - Clean URL (remove tracking parameters)
 - Lock and unlock any file (AES-256-GCM)
+- Email header analyser (local `.eml` / raw header inspection)
 
 See [FEATURES.md](FEATURES.md) for details and known limits.
 
@@ -84,6 +90,7 @@ See [FEATURES.md](FEATURES.md) for details and known limits.
 - **QR Code Reader** relies on the browser's built-in `BarcodeDetector` API, which is not supported in every browser (for example, desktop Firefox).
 - **Redact PDF turns every page into an image**, so hidden text and shared PDF details cannot remain in the output; text is no longer selectable on any page.
 - **Very large files** may fail on older phones with little memory.
+- **Smart Drop limits:** Accepts up to 100 files at once; local hint detection inspects only the first 20 files. Audio, video, PowerPoint (`.pptx`), and Excel (`.xlsx`) files have no local converters here (only universal file tools such as Lock File, ZIP, SHA-256, and Base64).
 - Some tools may keep metadata that cannot be fully cleaned from the file.
 
 ## How the privacy works
@@ -149,10 +156,10 @@ npm run lint
 ```text
 src/
   components/   shared screens and layout (Home, About, search, splash)
-  features/     one folder per tool group (pdf, image, convert, utilities)
-  services/     the processing code for each tool
-  workers/      Web Workers for heavy tasks (images, OCR, background removal)
-  lib/          shared helpers (errors, search, SEO, file utilities)
+  features/     one folder per tool group (smartdrop, pdf, image, convert, utilities, private)
+  services/     the processing code for each tool (including in-memory handoffStore)
+  workers/      Web Workers for heavy tasks (images, PDF quick actions, OCR, background removal)
+  lib/          shared helpers (errors, search, SEO, fileKinds, smartMatch, file utilities)
 public/         static files, OCR data, model files, service worker
 ```
 

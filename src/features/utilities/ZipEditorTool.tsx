@@ -350,27 +350,74 @@ export function ZipEditorTool({ onBack }: ZipEditorToolProps) {
 
   const actionsSection = hasLoadedZip ? (
     <div className="w-full space-y-3">
-      <button
-        type="button"
-        onClick={() => void editor.exportZip()}
-        disabled={busy}
-        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] px-5 font-semibold transition-opacity duration-150 sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-        style={{
-          backgroundColor: 'var(--color-accent)',
-          color: '#ffffff',
-          fontSize: 'var(--text-sm)',
-          outlineColor: 'var(--color-accent)',
-        }}
-      >
-        {editor.isExporting ? (
-          <Loader2 size={17} strokeWidth={2} className="animate-spin" aria-hidden="true" />
-        ) : (
-          <Archive size={17} strokeWidth={2} aria-hidden="true" />
-        )}
-        <span>
-          {editor.isExporting ? t('zipEditor.exporting') : t('zipEditor.exportZip')}
-        </span>
-      </button>
+      {editor.showUnremovedPrompt ? (
+        <div
+          className="space-y-3 rounded-[var(--radius-md)] border p-4"
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            borderColor: 'var(--color-border)',
+          }}
+        >
+          <p style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}>
+            {editor.selectedPaths.size === 1
+              ? t('zipEditor.selectedUnremovedOne').replace('{count}', String(editor.selectedPaths.size))
+              : t('zipEditor.selectedUnremovedMany').replace('{count}', String(editor.selectedPaths.size))}
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void editor.removeAndExport()}
+              disabled={busy}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-4 font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+              style={{
+                backgroundColor: 'var(--color-accent)',
+                color: '#ffffff',
+                fontSize: 'var(--text-sm)',
+                outlineColor: 'var(--color-accent)',
+              }}
+            >
+              {t('zipEditor.removeAndExport')}
+            </button>
+            <button
+              type="button"
+              onClick={() => void editor.exportWithoutRemoving()}
+              disabled={busy}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-4 font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text)',
+                fontSize: 'var(--text-sm)',
+                outlineColor: 'var(--color-accent)',
+              }}
+            >
+              {t('zipEditor.exportWithoutRemoving')}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => void editor.exportZip()}
+          disabled={busy}
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] px-5 font-semibold transition-opacity duration-150 sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          style={{
+            backgroundColor: 'var(--color-accent)',
+            color: '#ffffff',
+            fontSize: 'var(--text-sm)',
+            outlineColor: 'var(--color-accent)',
+          }}
+        >
+          {editor.isExporting ? (
+            <Loader2 size={17} strokeWidth={2} className="animate-spin" aria-hidden="true" />
+          ) : (
+            <Archive size={17} strokeWidth={2} aria-hidden="true" />
+          )}
+          <span>
+            {editor.isExporting ? t('zipEditor.exporting') : t('zipEditor.exportZip')}
+          </span>
+        </button>
+      )}
 
       {editor.isExporting && (
         <div role="status" aria-live="polite" className="space-y-1.5">
@@ -442,6 +489,13 @@ export function ZipEditorTool({ onBack }: ZipEditorToolProps) {
               ? t('zipEditor.fileWord')
               : t('zipEditor.filesWord')}
           </p>
+          {editor.lastExportRemovedCount !== null && editor.lastExportRemovedCount > 0 && (
+            <p className="text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-success)' }}>
+              {editor.lastExportRemovedCount === 1
+                ? t('zipEditor.removedCountOne').replace('{count}', String(editor.lastExportRemovedCount))
+                : t('zipEditor.removedCountMany').replace('{count}', String(editor.lastExportRemovedCount))}
+            </p>
+          )}
         </div>
       </div>
 

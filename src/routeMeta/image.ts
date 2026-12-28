@@ -8,6 +8,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Compress Image',
     description: 'Make photos smaller to fit email, forms, or a file size limit.',
     keywords: ['shrink photo', 'reduce image size', 'smaller kb', 'mb', 'target size', 'compress jpg', 'webp'],
+    accepts: ['image'],
+    inputMode: 'multiple',
+    smartDropRank: 2,
     seoTitle: 'Compress Image Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Make JPG and WebP photos smaller locally using quality controls or a target file size limit directly in your browser.',
@@ -31,6 +34,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Resize Image',
     description: 'Change a picture’s width, height, or size for forms or social.',
     keywords: ['dimensions', 'pixels', 'scale', 'passport size', 'profile picture', 'make photo smaller', 'width height'],
+    accepts: ['image'],
+    inputMode: 'single',
+    smartDropRank: 3,
     seoTitle: 'Resize Image Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Resize images by exact pixels, percentage scale, or common presets with aspect ratio lock locally in your browser.',
@@ -54,6 +60,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Convert Image Format',
     description: 'Change pictures between JPG, PNG, WebP, and BMP.',
     keywords: ['png to jpg', 'jpg to png', 'webp to jpg', 'webp to png', 'bmp', 'change image format'],
+    accepts: ['image'],
+    inputMode: 'single',
+    smartDropRank: 4,
     seoTitle: 'Convert Image Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Convert pictures between JPG, PNG, WebP, and BMP formats locally in your browser without uploading files.',
@@ -77,6 +86,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'HEIC, AVIF & SVG to JPG/PNG',
     description: 'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG or PNG.',
     keywords: ['heic to jpg', 'heic to png', 'heif', 'iphone photo', 'avif to jpg', 'avif to png', 'svg to png', 'svg to jpg', 'batch zip'],
+    accepts: ['image'],
+    inputMode: 'multiple',
+    smartDropRank: 11,
     seoTitle: 'HEIC, AVIF & SVG to JPG/PNG | Private Toolkit',
     seoDescription:
       'Convert iPhone HEIC/HEIF photos, AVIF images, and SVG graphics to JPG or PNG locally in your browser with batch ZIP export and zero uploads.',
@@ -100,6 +112,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Crop & Edit Image',
     description: 'Crop, rotate, flip, black & white, or brighten a picture.',
     keywords: ['crop photo', 'cut image', 'rotate image', 'flip photo', 'black and white', 'grayscale', 'brightness', 'contrast'],
+    accepts: ['image'],
+    inputMode: 'single',
+    smartDropRank: 5,
     seoTitle: 'Crop & Edit Image Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Crop, rotate, flip, and adjust brightness, contrast, and black-and-white on images with live preview in your browser.',
@@ -123,6 +138,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Watermark Image',
     description: 'Add a text or logo watermark with position, size, opacity, and batch ZIP export.',
     keywords: ['watermark image', 'add logo', 'stamp photo', 'copyright', 'batch watermark', 'tiled watermark', 'zip'],
+    accepts: ['image'],
+    inputMode: 'multiple',
+    smartDropRank: 10,
     seoTitle: 'Watermark Image (Text & Logo) | Private Toolkit',
     seoDescription:
       'Add text or logo watermarks to single or batch images with custom position, size, opacity, and rotation. Export one file or a ZIP locally.',
@@ -146,6 +164,8 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Favicon Generator',
     description: 'Create 16, 32, 180, 192, and 512 px PNG favicons in a ZIP with HTML snippet.',
     keywords: ['favicon', 'favicon generator', 'app icon', 'apple touch icon', 'pwa icon', 'png icons', 'site icon', 'zip'],
+    accepts: ['image'],
+    inputMode: 'single',
     seoTitle: 'Favicon Generator (PNG & ZIP) | Private Toolkit',
     seoDescription:
       'Generate crisp 16, 32, 180, 192, and 512 px PNG favicons from a single image packaged in a ZIP archive with a copyable HTML link snippet. Zero uploads.',
@@ -178,6 +198,8 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       '85.6 x 54 mm',
       'kyc copy',
     ],
+    accepts: ['image'],
+    inputMode: 'two',
     seoTitle: 'ID Card Front & Back Merger | Private Toolkit',
     seoDescription:
       'Place front and back photos of Aadhaar, licence, or voter ID on one A4 page (stacked or side by side) at actual card size with optional purpose text.',
@@ -211,6 +233,8 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'cut guides',
       'visa photo',
     ],
+    accepts: ['image'],
+    inputMode: 'single',
     seoTitle: 'Passport Photo Sheet Maker | Private Toolkit',
     seoDescription:
       'Crop a portrait to 35×45 mm, 2×2 inch, or custom size and arrange 6, 8, or 12 copies on a 300 DPI 4×6 inch or A4 sheet with optional cut guides.',
@@ -243,6 +267,8 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'multi page a4 pdf',
       'carousel slicer',
     ],
+    accepts: ['image'],
+    inputMode: 'single',
     seoTitle: 'Screenshot Splitter (ZIP/PDF) | Private Toolkit',
     seoDescription:
       'Split a tall screenshot or wide image into equal tiles by number of parts or pixel height. Download locally as a ZIP of PNG/JPG images or a multi-page A4 PDF.',
@@ -266,6 +292,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Remove Background',
     description: 'Cut out backgrounds from portraits locally with AI (transparent PNG). Best for people and portraits.',
     keywords: ['remove background', 'cutout', 'transparent background', 'portrait cutout', 'bg remover', 'modnet', 'png'],
+    accepts: ['image'],
+    inputMode: 'single',
+    smartDropRank: 6,
     seoTitle: 'Remove Portrait Background | Private Toolkit',
     seoDescription:
       'Remove portrait backgrounds locally in your browser using MODNet (WebGPU/WASM) with no uploads or CDNs. Preview and download a transparent PNG.',
@@ -289,6 +318,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Remove Photo Location & Info',
     description: 'Check or remove hidden GPS location and camera details.',
     keywords: ['exif', 'gps', 'location', 'remove location from photo', 'strip exif', 'camera info', 'privacy'],
+    accepts: ['image'],
+    inputMode: 'single',
+    smartDropRank: 7,
     seoTitle: 'Remove Photo GPS & EXIF Data - Free | Private Toolkit',
     seoDescription:
       'Inspect hidden camera EXIF and GPS location tags in photos and strip them locally in your browser before sharing.',
@@ -312,6 +344,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Blur & Redact Image',
     description: 'Draw rectangles to blur, pixelate, or black out faces, text, or private info.',
     keywords: ['blur image', 'pixelate', 'mosaic', 'redact image', 'censor photo', 'black out', 'hide face', 'hide text', 'privacy', 'sensitive info'],
+    accepts: ['image'],
+    inputMode: 'single',
+    smartDropRank: 8,
     seoTitle: 'Blur & Black Out Image - No Upload | Private Toolkit',
     seoDescription:
       'Draw boxes on photos or screenshots to blur, pixelate, or black out areas locally in your browser with undo and full-resolution export. No uploads.',
@@ -335,6 +370,9 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
     title: 'Image to Text (OCR)',
     description: 'Copy English text out of a screenshot, photo, or document picture.',
     keywords: ['picture to text', 'screenshot to text', 'photo to text', 'read text in image', 'ocr', 'grab text', 'english ocr'],
+    accepts: ['image'],
+    inputMode: 'single',
+    smartDropRank: 9,
     seoTitle: 'Image to Text (English OCR) - Free | Private Toolkit',
     seoDescription:
       'Copy English text out of screenshots and photos locally in your browser using bundled Tesseract.js with no uploads.',
@@ -367,6 +405,8 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'हिंदी इमेज से टेक्स्ट',
       'ocr',
     ],
+    accepts: ['image'],
+    inputMode: 'single',
     seoTitle: 'Hindi Image OCR (हिन्दी) | Private Toolkit',
     seoDescription:
       'Extract Hindi (हिन्दी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
@@ -399,6 +439,8 @@ export const IMAGE_TOOL_META: ToolRouteMeta[] = [
       'मराठी इमेज टू टेक्स्ट',
       'ocr',
     ],
+    accepts: ['image'],
+    inputMode: 'single',
     seoTitle: 'Marathi Image OCR (मराठी) | Private Toolkit',
     seoDescription:
       'Extract Marathi (मराठी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',

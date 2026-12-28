@@ -18,11 +18,18 @@ export type ImageWorkerRequest =
       height: number;
       format: 'image/jpeg' | 'image/png' | 'image/webp';
       quality: number;
+      preserveAspect?: boolean;
     }
   | {
       type: 'convert';
       files: File[];
       format: WorkerImageFormat;
+      quality: number;
+    }
+  | {
+      type: 'strip-metadata';
+      files: File[];
+      format: 'image/jpeg' | 'image/png' | 'image/webp';
       quality: number;
     };
 
@@ -104,6 +111,42 @@ function encodeOffscreenToBmp(canvas: OffscreenCanvas): Blob {
   return new Blob([buffer], { type: 'image/bmp' });
 }
 
+function computeTargetDimensions(
+  originalWidth: number,
+  originalHeight: number,
+  req: ImageWorkerRequest
+): { width: number; height: number } {
+  if (req.type !== 'resize') {
+    return { width: originalWidth, height: originalHeight };
+  }
+
+  if (req.preserveAspect) {
+    if (req.width > 0 && req.height <= 0) {
+      const w = Math.max(1, Math.round(req.width));
+      const h = Math.max(1, Math.round((originalHeight / originalWidth) * w));
+      return { width: w, height: h };
+    }
+    if (req.height > 0 && req.width <= 0) {
+      const h = Math.max(1, Math.round(req.height));
+      const w = Math.max(1, Math.round((originalWidth / originalHeight) * h));
+      return { width: w, height: h };
+    }
+    if (req.width > 0 && req.height > 0) {
+      const scale = Math.min(req.width / originalWidth, req.height / originalHeight);
+      return {
+        width: Math.max(1, Math.round(originalWidth * scale)),
+        height: Math.max(1, Math.round(originalHeight * scale)),
+      };
+    }
+    return { width: originalWidth, height: originalHeight };
+  }
+
+  return {
+    width: Math.max(1, Math.round(req.width)),
+    height: Math.max(1, Math.round(req.height)),
+  };
+}
+
 async function processSingleFile(
   file: File,
   req: ImageWorkerRequest
@@ -116,8 +159,11 @@ async function processSingleFile(
   const originalWidth = bitmap.width;
   const originalHeight = bitmap.height;
 
-  const targetWidth = req.type === 'resize' ? Math.max(1, Math.round(req.width)) : originalWidth;
-  const targetHeight = req.type === 'resize' ? Math.max(1, Math.round(req.height)) : originalHeight;
+  const { width: targetWidth, height: targetHeight } = computeTargetDimensions(
+    originalWidth,
+    originalHeight,
+    req
+  );
 
   const canvas = new OffscreenCanvas(targetWidth, targetHeight);
   try {
@@ -202,7 +248,9 @@ async function processSingleFile(
         ? `${base}-compressed.${ext}`
         : req.type === 'resize'
           ? `${base}-${targetWidth}x${targetHeight}.${ext}`
-          : `${base}.${ext}`;
+          : req.type === 'strip-metadata'
+            ? `${base}-clean.${ext}`
+            : `${base}.${ext}`;
 
     const savedPercent =
       file.size > 0 ? Math.round(((file.size - blob.size) / file.size) * 100) : 0;
@@ -242,7 +290,9 @@ self.addEventListener('message', async (event: MessageEvent<ImageWorkerRequest>)
         ? 'Compressing'
         : req.type === 'resize'
           ? 'Resizing'
-          : 'Converting';
+          : req.type === 'strip-metadata'
+            ? 'Removing metadata'
+            : 'Converting';
 
     for (let i = 0; i < files.length; i++) {
       const pct = Math.round((i / files.length) * 88);

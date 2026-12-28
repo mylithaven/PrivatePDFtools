@@ -1,3 +1,4 @@
+import { FILE_KINDS_ORDER } from '../lib/fileKinds';
 import type { ToolRouteMeta } from './types';
 
 export const UTILITY_TOOL_META: ToolRouteMeta[] = [
@@ -8,6 +9,8 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     title: 'ZIP Create & Extract',
     description: 'Create a ZIP from multiple files, or open a ZIP to list and download its files.',
     keywords: ['zip', 'unzip', 'create zip', 'extract zip', 'open zip', 'archive', 'compress files', 'zip tool'],
+    accepts: [...FILE_KINDS_ORDER],
+    inputMode: 'multiple',
     seoTitle: 'ZIP Creator & Extractor - No Upload | Private Toolkit',
     seoDescription:
       'Create a ZIP from multiple files or extract files from an archive locally in your browser with JSZip. Password-protected ZIPs are not supported.',
@@ -40,6 +43,9 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
       'zip tree',
       'clean zip',
     ],
+    accepts: ['zip'],
+    inputMode: 'single',
+    smartDropRank: 1,
     seoTitle: 'Edit ZIP Online - No Upload | Private Toolkit',
     seoDescription:
       'Open a ZIP in your browser, browse folders, remove or add files without extracting, undo edits, and export a new archive. No encrypted ZIP support.',
@@ -63,6 +69,8 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     title: 'Word & Character Counter',
     description: 'Count words and characters, convert case (UPPER, lower, Title), clean extra spaces, and check form limits.',
     keywords: ['word counter', 'character counter', 'case converter', 'uppercase', 'lowercase', 'title case', 'remove extra spaces', 'form limit'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'Word & Character Counter | Private Toolkit',
     seoDescription:
       'Count words, characters, sentences, and paragraphs, convert case (UPPER, lower, Title), clean extra spaces, and check form limits in your browser.',
@@ -86,6 +94,8 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     title: 'Age Calculator',
     description: 'Calculate exact age in years, months, and days on any cutoff date, with an optional min/max age check for exam or job forms.',
     keywords: ['age calculator', 'age as on', 'exam age limit', 'job form age', 'dob calculator', 'leap year age', 'eligibility check'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'Age Calculator (Exact Age) | Private Toolkit',
     seoDescription:
       'Calculate exact age in years, months, and days to any cutoff date locally in your browser. Handles leap years and optional min/max age checks.',
@@ -109,6 +119,8 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     title: 'Text Diff Checker',
     description: 'Compare two texts to see added and removed lines with highlighted word changes, plus ignore-case and ignore-whitespace toggles.',
     keywords: ['diff checker', 'text compare', 'compare text', 'word diff', 'line diff', 'ignore whitespace', 'ignore case'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'Text Diff Checker (Line & Word Diff) | Private Toolkit',
     seoDescription:
       'Compare two texts locally in your browser to highlight added and removed lines and changed words, with toggles to ignore case and whitespace. Zero uploads.',

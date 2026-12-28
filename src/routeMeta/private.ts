@@ -1,3 +1,4 @@
+import { FILE_KINDS_ORDER } from '../lib/fileKinds';
 import type { ToolRouteMeta } from './types';
 
 export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
@@ -8,6 +9,8 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     title: 'Password Generator',
     description: 'Generate strong random passwords or passphrases using crypto.getRandomValues in memory.',
     keywords: ['password generator', 'passphrase generator', 'strong password', 'random password', 'crypto getrandomvalues', 'secure password', 'private password'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'Password & Passphrase Generator | Private Toolkit',
     seoDescription:
       'Generate strong random passwords or passphrases in browser memory using crypto.getRandomValues. Passwords are never saved, logged, or sent.',
@@ -31,6 +34,8 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     title: 'SHA-256 Hash Generator & Verifier',
     description: 'Compute SHA-256 hashes for files or text, compare two files side by side, or verify against an expected hash locally.',
     keywords: ['sha256', 'sha-256', 'hash', 'checksum', 'verify hash', 'file hash', 'compare two files', 'identical files', 'crypto subtle digest', 'integrity check'],
+    accepts: [...FILE_KINDS_ORDER],
+    inputMode: 'single',
     seoTitle: 'SHA-256 Hash & File Compare | Private Toolkit',
     seoDescription:
       'Calculate SHA-256 hashes locally, compare two files to see if they are identical or different, or verify against an expected checksum. Zero uploads.',
@@ -54,6 +59,8 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     title: 'Clean URL (Remove Tracking)',
     description: 'Paste a link and strip tracking parameters (utm_*, fbclid, gclid, msclkid, igshid, mc_cid, mc_eid) as plain text—never opens or fetches the link.',
     keywords: ['clean url', 'remove tracking', 'utm remover', 'fbclid', 'gclid', 'msclkid', 'igshid', 'mc_cid', 'mc_eid', 'strip tracking params', 'link cleaner'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'Clean URL – Remove Tracking | Private Toolkit',
     seoDescription:
       'Strip utm_*, fbclid, gclid, msclkid, igshid, and other tracking params from links as plain text in your browser. Shortened links unsupported.',
@@ -93,6 +100,8 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
       'pbkdf2',
       'file locker',
     ],
+    accepts: [...FILE_KINDS_ORDER],
+    inputMode: 'single',
     seoTitle: 'Lock Files & Encrypt Text (AES-256) | Private Toolkit',
     seoDescription:
       'Encrypt any file or pasted text locally with Web Crypto AES-256-GCM and PBKDF2-SHA256 (600,000 iterations). Zero uploads or stored passphrases.',
@@ -125,6 +134,9 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
       'return-path',
       'reply-to mismatch',
     ],
+    accepts: ['text'],
+    inputMode: 'single',
+    smartDropRank: 4,
     seoTitle: 'Email Header Analyser | Private Toolkit',
     seoDescription:
       'Inspect pasted email headers or local .eml files for Received hops in order, From/Reply-To/Return-Path, and recorded SPF/DKIM/DMARC results. Zero uploads.',

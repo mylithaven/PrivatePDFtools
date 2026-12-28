@@ -303,9 +303,9 @@ export const OPTIMIZE_OCR_PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
   },
   "/pdf/compress": {
     steps: [
-      "Open a PDF file on your device.",
-      "Pick a target DPI and JPEG quality, noting that text becomes non-selectable.",
-      "Compress pages one at a time and compare before and after file sizes.",
+      "Open one or multiple PDF files on your device.",
+      "Pick Quality & DPI or set a target file size (KB/MB), noting that text becomes non-selectable.",
+      "Compress files locally and download them separately or together as a ZIP archive.",
     ],
     privacyLines: [
       "Each page is rendered on a local canvas and rebuilt with pdf-lib inside your browser.",
@@ -327,9 +327,9 @@ export const OPTIMIZE_OCR_PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
     ],
     hi: {
       steps: [
-        "अपने डिवाइस से एक PDF file खोलें।",
-        "DPI और JPEG quality चुनें। ध्यान दें: ऐसा करने से PDF का text सेलेक्ट नहीं रहेगा।",
-        "एक-एक पेज छोटा होने दें और पहले व बाद के file साइज़ की तुलना करें।",
+        "अपने डिवाइस से एक या कई PDF फ़ाइलें खोलें।",
+        "DPI व JPEG क्वालिटी चुनें या तय फ़ाइल साइज़ (KB/MB) डालें। ध्यान दें: ऐसा करने से PDF का text सेलेक्ट नहीं रहेगा।",
+        "फ़ाइलें लोकल प्रोसेस होने दें और उन्हें अलग-अलग या ZIP फ़ाइल के रूप में डाउनलोड करें।",
       ],
       privacyLines: [
         "हर पेज आपके browser के अंदर ही canvas पर बनता है और pdf-lib से दोबारा PDF में जुड़ता है।",
@@ -352,9 +352,9 @@ export const OPTIMIZE_OCR_PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
     },
     mr: {
       steps: [
-        "तुमच्या डिवाइसवरून एक PDF file उघडा.",
-        "DPI आणि JPEG quality निवडा. लक्षात ठेवा: यानंतर PDF मधील text सेलेक्ट होत नाही.",
-        "एक-एक पान छोटं होऊ द्या आणि आधीचा व नंतरचा file साइज तपासा.",
+        "तुमच्या डिवाइसवरून एक किंवा अनेक PDF फाइली उघडा.",
+        "DPI व JPEG क्वालिटी निवडा किंवा ठरलेला फाइल साइज (KB/MB) टाका. लक्षात ठेवा: यानंतर PDF मधील मजकूर निवडता येणार नाही.",
+        "फाइली स्थानिक पातळीवर लहान झाल्यावर त्या वेगवेगळ्या किंवा एकत्र ZIP मध्ये डाउनलोड करा.",
       ],
       privacyLines: [
         "प्रत्येक पान तुमच्या browser मध्येच Canvas वर तयार होतं आणि pdf-lib वापरून पुन्हा PDF मध्ये जोडलं जातं.",

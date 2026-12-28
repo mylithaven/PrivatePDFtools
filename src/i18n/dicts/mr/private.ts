@@ -114,7 +114,7 @@ export const mrPrivate = {
   'cleanUrl.description':
     'लिंक पेस्ट करा आणि utm_*, fbclid, gclid, msclkid, igshid, mc_cid व mc_eid सारखे ट्रॅकिंग भाग तुमच्या ब्राउझरमध्येच साध्या मजकुराप्रमाणे काढा.',
   'cleanUrl.textOnlyLead': 'सर्व प्रक्रिया फक्त मजकूर म्हणूनच होते.',
-  'cleanUrl.textOnlyTail': 'हा टूल लिंक कधीही उघडत नाही, प्रिव्ह्यू दाखवत नाही किंवा लोड करत नाही.',
+  'cleanUrl.textOnlyTail': 'हे टूल लिंक कधीही उघडत नाही, प्रिव्ह्यू दाखवत नाही किंवा लोड करत नाही.',
   'cleanUrl.shortenerNote':
     'लहान केलेल्या लिंक्स (उदा. bit.ly) नेटवर्क विनंतीशिवाय उघडता येत नाहीत, त्यामुळे त्या सपोर्ट केल्या जात नाहीत.',
   'cleanUrl.inputLabel': 'लिंक पेस्ट करा',

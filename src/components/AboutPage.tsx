@@ -162,6 +162,10 @@ export function AboutPage() {
               <strong style={{ color: 'var(--color-text)' }}>{t('about.limits.item6Title')}</strong>{' '}
               {t('about.limits.item6Body')}
             </li>
+            <li>
+              <strong style={{ color: 'var(--color-text)' }}>{t('about.limits.item7Title')}</strong>{' '}
+              {t('about.limits.item7Body')}
+            </li>
           </ul>
         </section>
 

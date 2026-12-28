@@ -60,7 +60,10 @@ export {
 export {
   type CompressPdfOptions,
   type CompressPdfResult,
+  type CompressPdfBatchItem,
+  type CompressPdfBatchResult,
   compressPdf,
+  compressPdfBatch,
 } from './pdf/compress';
 export {
   type PdfTextPage,

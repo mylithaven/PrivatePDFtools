@@ -61,6 +61,8 @@ export function useZipEditor() {
   const [exported, setExported] = useState<ZipExportResult | null>(null);
   const [originalFilePaths, setOriginalFilePaths] = useState<Set<string>>(() => new Set());
   const [replacedFilePaths, setReplacedFilePaths] = useState<Set<string>>(() => new Set());
+  const [showUnremovedPrompt, setShowUnremovedPrompt] = useState(false);
+  const [lastExportRemovedCount, setLastExportRemovedCount] = useState<number | null>(null);
 
   const sessionRef = useRef<ZipEditSession | null>(null);
   const undoStackRef = useRef<RemovedSnapshotItem[][]>([]);
@@ -101,6 +103,8 @@ export function useZipEditor() {
     setExported(null);
     setOriginalFilePaths(new Set());
     setReplacedFilePaths(new Set());
+    setShowUnremovedPrompt(false);
+    setLastExportRemovedCount(null);
   }, []);
 
   const openArchive = useCallback(async (target: File) => {
@@ -121,6 +125,8 @@ export function useZipEditor() {
     setExportMessage('');
     setOriginalFilePaths(new Set());
     setReplacedFilePaths(new Set());
+    setShowUnremovedPrompt(false);
+    setLastExportRemovedCount(null);
 
     try {
       const opened = await openZipForEdit(target);
@@ -434,7 +440,7 @@ export function useZipEditor() {
     setQuickSelectNote(null);
   }, []);
 
-  const exportZip = useCallback(async () => {
+  const exportZipInternal = async () => {
     const session = sessionRef.current;
     if (!session) return;
 
@@ -463,6 +469,67 @@ export function useZipEditor() {
     } finally {
       setIsExporting(false);
     }
+  };
+
+  const exportZip = useCallback(() => {
+    if (selectedPaths.size > 0) {
+      setShowUnremovedPrompt(true);
+    } else {
+      setLastExportRemovedCount(null);
+      void exportZipInternal();
+    }
+  }, [selectedPaths.size, compressionLevel, t]);
+
+  const removeAndExport = useCallback(async () => {
+    const session = sessionRef.current;
+    if (!session || selectedPaths.size === 0) return;
+    const count = selectedPaths.size;
+    setShowUnremovedPrompt(false);
+    setIsRemoving(true);
+    setError(null);
+    setExported(null);
+
+    try {
+      const targets = Array.from(selectedPaths);
+      const snapshot: RemovedSnapshotItem[] = [];
+
+      for (const path of targets) {
+        const entry = session.entriesByPath.get(path);
+        if (!entry) continue;
+        if (entry.isFolder) {
+          snapshot.push({ entry: { ...entry } });
+        } else {
+          const zipObj = session.zip.file(path);
+          const data = zipObj ? await zipObj.async('uint8array') : undefined;
+          snapshot.push({ entry: { ...entry }, data });
+        }
+      }
+
+      removeZipEntries(session, { paths: targets });
+      if (snapshot.length > 0) {
+        undoStackRef.current.push(snapshot);
+        setUndoDepth(undoStackRef.current.length);
+      }
+
+      setEntries(listZipEntries(session));
+      setSelectedPaths(new Set());
+      setQuickSelectNote(null);
+      setLastExportRemovedCount(count);
+    } catch {
+      setError(t('zipEditor.removeError'));
+      setIsRemoving(false);
+      return;
+    } finally {
+      setIsRemoving(false);
+    }
+
+    await exportZipInternal();
+  }, [selectedPaths, compressionLevel, t]);
+
+  const exportWithoutRemoving = useCallback(async () => {
+    setShowUnremovedPrompt(false);
+    setLastExportRemovedCount(0);
+    await exportZipInternal();
   }, [compressionLevel, t]);
 
   const downloadExport = useCallback(() => {
@@ -520,6 +587,10 @@ export function useZipEditor() {
     savedPatternsState,
     applySavedPattern,
     changes,
+    showUnremovedPrompt,
+    lastExportRemovedCount,
+    removeAndExport,
+    exportWithoutRemoving,
     hasSession: sessionRef.current !== null && file !== null,
     originalTotals: sessionRef.current?.originalTotals ?? null,
     originalArchiveBytes: sessionRef.current?.originalArchiveBytes ?? null,

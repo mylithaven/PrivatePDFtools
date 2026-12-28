@@ -9,6 +9,8 @@ export interface PdfTextPage {
 
 export interface PdfToTextOptions {
   password?: string;
+  maxPages?: number;
+  signal?: AbortSignal;
 }
 
 export interface PdfToTextResult {
@@ -40,17 +42,22 @@ export async function extractTextFromPdf(
     loadingTask = openPdfJsDocument(pdfjs, data, options.password);
     const pdfDoc = await loadingTask.promise;
     const totalPages = pdfDoc.numPages;
+    const pageLimit =
+      options.maxPages && options.maxPages > 0
+        ? Math.min(totalPages, options.maxPages)
+        : totalPages;
     const pages: PdfTextPage[] = [];
     let characterCount = 0;
     let wordCount = 0;
 
-    for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
-      const pct = 10 + Math.round(((pageNumber - 1) / totalPages) * 82);
+    for (let pageNumber = 1; pageNumber <= pageLimit; pageNumber++) {
+      if (options.signal?.aborted) break;
+      const pct = 10 + Math.round(((pageNumber - 1) / pageLimit) * 82);
       onProgress?.(
         pct,
         t('pdfToText.statusExtractingPage')
           .replace('{done}', String(pageNumber))
-          .replace('{total}', String(totalPages))
+          .replace('{total}', String(pageLimit))
       );
 
       const page = await pdfDoc.getPage(pageNumber);

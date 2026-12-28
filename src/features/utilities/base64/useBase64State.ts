@@ -7,6 +7,7 @@ import {
   parseDataUri,
 } from '../../../lib/base64';
 import { localizeBase64Error } from '../devI18nHelpers';
+import { hasIncoming } from '../../../services/handoffStore';
 
 export type MainMode = 'text' | 'file';
 export type TextDirection = 'encode' | 'decode';
@@ -30,7 +31,7 @@ export interface DecodedFileResult {
 
 export function useBase64State() {
   const { t } = useI18n();
-  const [mode, setMode] = useState<MainMode>('text');
+  const [mode, setMode] = useState<MainMode>(() => (hasIncoming() ? 'file' : 'text'));
 
   // Text mode state
   const [textDirection, setTextDirection] = useState<TextDirection>('encode');

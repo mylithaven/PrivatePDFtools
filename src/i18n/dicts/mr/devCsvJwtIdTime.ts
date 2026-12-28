@@ -62,7 +62,7 @@ export const mrDevCsvJwtIdTime: Record<keyof typeof enDevCsvJwtIdTime, string> =
     'नेटवर्क कॉलशिवाय थेट browser मध्ये डिकोड केले जाते. टोकन कधीही लॉग, सेव्ह किंवा पाठवले जात नाहीत.',
   'jwtDecoder.warningSigBold': 'सिग्नेचर तपासले जात नाही.',
   'jwtDecoder.warningSigBody':
-    'हा टूल फक्त हेडर आणि पेलोड Base64URL ने डिकोड करतो — टोकन खरे आहे की छेडछाड केलेले हे तपासत नाही.',
+    'हे टूल फक्त हेडर आणि पेलोड Base64URL ने डिकोड करतं — टोकन खरे आहे की छेडछाड केलेले हे तपासत नाही.',
   'jwtDecoder.warningSecretBold': 'टोकन गुप्त असतात.',
   'jwtDecoder.warningSecretBody':
     'JWT मुळे अकाउंट किंवा API चा प्रवेश मिळू शकतो. डिकोड केलेले टोकन शेअर करू नका आणि लाइव्ह टोकन अविश्वासू साइटवर पेस्ट करू नका.',

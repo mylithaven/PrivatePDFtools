@@ -23,6 +23,7 @@ export {
   PRIVACY_TOOL_GROUPS,
   type StaticPageSeoMeta,
   type ToolGroup,
+  type ToolInputMode,
   type ToolRouteMeta,
   type ToolSectionInfo,
 } from './routeMeta/types';

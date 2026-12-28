@@ -22,6 +22,8 @@ import { enPdfSecuritySign } from './dicts/en/pdfSecuritySign';
 import { enPrivate } from './dicts/en/private';
 import { enPrivateLockAndEmail } from './dicts/en/privateLockAndEmail';
 import { enQr } from './dicts/en/qr';
+import { enQuickActions } from './dicts/en/quickActions';
+import { enSmartDrop } from './dicts/en/smartDrop';
 import { enUtilities } from './dicts/en/utilities';
 import { enZipEditor } from './dicts/en/zipEditor';
 import { hi } from './hi';
@@ -46,6 +48,8 @@ import { hiPdfSecuritySign } from './dicts/hi/pdfSecuritySign';
 import { hiPrivate } from './dicts/hi/private';
 import { hiPrivateLockAndEmail } from './dicts/hi/privateLockAndEmail';
 import { hiQr } from './dicts/hi/qr';
+import { hiQuickActions } from './dicts/hi/quickActions';
+import { hiSmartDrop } from './dicts/hi/smartDrop';
 import { hiUtilities } from './dicts/hi/utilities';
 import { hiZipEditor } from './dicts/hi/zipEditor';
 import { mr } from './mr';
@@ -70,6 +74,8 @@ import { mrPdfSecuritySign } from './dicts/mr/pdfSecuritySign';
 import { mrPrivate } from './dicts/mr/private';
 import { mrPrivateLockAndEmail } from './dicts/mr/privateLockAndEmail';
 import { mrQr } from './dicts/mr/qr';
+import { mrQuickActions } from './dicts/mr/quickActions';
+import { mrSmartDrop } from './dicts/mr/smartDrop';
 import { mrUtilities } from './dicts/mr/utilities';
 import { mrZipEditor } from './dicts/mr/zipEditor';
 
@@ -97,7 +103,7 @@ function findDuplicateKeys(slices: ReadonlyArray<Record<string, unknown>>): stri
 
 test('hi.ts and mr.ts have the exact same translation keys as en.ts', () => {
   const enKeys = Object.keys(en);
-  assert.equal(enKeys.length, 2488);
+  assert.equal(enKeys.length, 2678);
 
   for (const [locale, dict] of [
     ['hi', hi],
@@ -132,6 +138,8 @@ test('modular dictionary slices have no duplicate keys across domain files', () 
       enImageWatermarkAndSplit,
       enOcrAndBg,
       enQr,
+      enQuickActions,
+      enSmartDrop,
       enUtilities,
       enZipEditor,
       enDeveloper,
@@ -160,6 +168,8 @@ test('modular dictionary slices have no duplicate keys across domain files', () 
       hiImageWatermarkAndSplit,
       hiOcrAndBg,
       hiQr,
+      hiQuickActions,
+      hiSmartDrop,
       hiUtilities,
       hiZipEditor,
       hiDeveloper,
@@ -188,6 +198,8 @@ test('modular dictionary slices have no duplicate keys across domain files', () 
       mrImageWatermarkAndSplit,
       mrOcrAndBg,
       mrQr,
+      mrQuickActions,
+      mrSmartDrop,
       mrUtilities,
       mrZipEditor,
       mrDeveloper,

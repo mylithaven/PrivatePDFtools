@@ -1,5 +1,12 @@
 # Features & Limits
 
+## Home Smart Drop & Quick Actions
+
+- **Smart Drop Zone** (`/`): Drag files or folders, paste images with `Ctrl+V`, or choose files from your device right in the hero area. Identifies real file formats locally via magic bytes and extensions (`PDF`, `Image`, `ZIP`, `Word`, `Excel`, `PowerPoint`, `Text`, `Audio`, `Video`, `Other`), accepts up to 100 files per drop, and warns above 50 MB per file or 200 MB total.
+- **Local Suggestions (Hints)**: Lazily scans up to the first 20 dropped files inside your browser to surface quick suggestions for locked PDFs (`Unlock PDF`), scanned PDFs without a text layer (`OCR`, checking up to the first 3 pages), photos with GPS/EXIF location data (`Remove Photo Location & Info`), HEIC images (`HEIC, AVIF & SVG Converter`), large PDFs/images (`Compress`), and duplicate files.
+- **Matching Tool Picker & Memory Handoff**: Groups matching tools under `Popular`, `Edit`, `Convert`, `Secure`, and `Other` tabs per file kind (showing **Merge PDF** only when 2 or more PDFs are loaded, and letting you choose one file for single-file tools). Opens the chosen tool cleanly via the in-memory `handoffStore` (never `localStorage` or `IndexedDB`).
+- **Quick Actions & Chaining**: Run image actions (**Compress to target size**, **Convert image format** to JPG/PNG/WebP, **Resize images**, **Remove location data**, **Combine into one PDF**) and PDF actions (**Merge into one PDF**, **Compress PDF**, **Split into pages**) inside the picker in local Web Workers, one file at a time, with progress, cancel, filename suffix, ZIP (default) or separate downloads (with phone browser warning), before/after sizes, and **Use result in another tool**.
+
 ## PDF Tools
 
 - **Merge PDF** (`/pdf/merge`): Combine multiple PDFs, preview page 1 thumbnails, reorder files, and unlock password-protected inputs.
@@ -25,7 +32,7 @@
 - **Unlock PDF** (`/pdf/unlock`): Remove password protection from a PDF you know the password for using local `qpdf-wasm` (~1.3 MB); text, fonts, and links stay selectable.
 - **Text to PDF** (`/pdf/text-to-pdf`): Paste text or upload a `.txt` file, set font size, margins, and A4/Letter size with automatic line wrapping and page breaks.
 - **PDF to Text** (`/pdf/to-text`): Extract selectable text with `pdf.js`, toggle page headers, and copy or download `.txt`.
-- **Compress PDF** (`/pdf/compress`): Re-render pages one at a time as JPEG at a chosen DPI and quality into a new PDF, compare sizes, and download the original if the output is larger.
+- **Compress PDF** (`/pdf/compress`): Re-render one or multiple PDFs page by page using chosen DPI and JPEG quality or a target file size (KB/MB), compare sizes, and download files separately or as a ZIP archive (or keep the original if output is larger).
 - **Scanned PDF to Text (OCR)** (`/pdf/ocr`): Render pages one at a time with `pdf.js` and run local English OCR (`tesseract.js`) at 150, 200, or 300 DPI with page progress, cancel support, and copy or `.txt` download.
 - **Hindi PDF OCR (हिन्दी)** (`/pdf/hindi-ocr`): Dedicated Hindi (Devanagari) scanned PDF OCR using locally bundled `tesseract.js` assets.
 - **Marathi PDF OCR (मराठी)** (`/pdf/marathi-ocr`): Dedicated Marathi (Devanagari) scanned PDF OCR using locally bundled `tesseract.js` assets.
@@ -120,4 +127,5 @@
 - **Passport Photo Sheet notice:** Always verify the exact photo dimensions, background, and sheet layout required by your official form before printing.
 - **Age Calculator notice:** Always verify exact cutoff dates, leap-day rules, and relaxations against the official exam or job notification.
 - **Text to PDF / Sign PDF / Word to PDF font:** Uses `pdf-lib`'s standard Helvetica (WinAnsi encoding); unsupported characters (such as non-Latin scripts or emojis) are replaced with `?`.
+- **Smart Drop & Quick Actions limits:** Accepts up to 100 files at once; local hint detection inspects only the first 20 files and checks up to the first 3 pages for scanned PDFs. PowerPoint (`.pptx`), Excel (`.xlsx`), audio, and video have no local editors or converters here (universal file tools such as Lock File, ZIP, SHA-256, and Base64 still work). Mobile browsers may block multiple separate downloads, so ZIP download is recommended on phones.
 - **Untested deployment features:** Live host headers (`public/_headers`) and full offline / airplane-mode behavior require verification on the deployed host.

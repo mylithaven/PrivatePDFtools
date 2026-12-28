@@ -1,4 +1,8 @@
+import type { FileKind } from '../lib/fileKinds';
+
 export const SITE_URL = 'https://privatepdfs.ai.studio';
+
+export type ToolInputMode = 'single' | 'multiple' | 'two' | 'text';
 
 export interface StaticPageSeoMeta {
   path: '/' | '/pdf' | '/convert' | '/image' | '/qr' | '/utilities' | '/developer' | '/private' | '/guides' | '/privacy' | '/about';
@@ -43,6 +47,10 @@ export interface ToolRouteMeta {
   title: string;
   description: string;
   keywords: string[];
+  accepts: FileKind[];
+  inputMode: ToolInputMode;
+  minFiles?: number;
+  smartDropRank?: number;
   seoTitle: string;
   seoDescription: string;
   staticDescription: string;

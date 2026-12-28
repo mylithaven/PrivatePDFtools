@@ -124,6 +124,7 @@ export function PrivacyPage() {
             <li>{t('privacy.limits.hosting')}</li>
             <li>{t('privacy.limits.downloads')}</li>
             <li>{t('privacy.limits.network')}</li>
+            <li>{t('privacy.limits.smartDrop')}</li>
           </ul>
         </section>
 

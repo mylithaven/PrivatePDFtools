@@ -8,6 +8,10 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Merge PDF',
     description: 'Combine two or more PDF files into one document.',
     keywords: ['combine', 'join', 'put together', 'bind', 'append', 'multiple pdfs', 'merge'],
+    accepts: ['pdf'],
+    inputMode: 'multiple',
+    minFiles: 2,
+    smartDropRank: 1,
     seoTitle: 'Merge PDF Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Combine multiple PDF files into one document and arrange their order directly in your browser. Free and fast. Your file stays on your device.',
@@ -31,6 +35,9 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Split PDF',
     description: 'Break one PDF into smaller files or save every page separately.',
     keywords: ['separate', 'divide', 'break apart', 'cut pdf', 'split pages', 'zip'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 2,
     seoTitle: 'Split PDF Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Split a PDF by custom page ranges or save every page as its own file locally in your browser with no uploads.',
@@ -54,6 +61,9 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Extract PDF Pages',
     description: 'Pick only the pages you want and save them as a new PDF.',
     keywords: ['pull out pages', 'keep pages', 'select pages', 'save specific pages', 'copy pages out'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 6,
     seoTitle: 'Extract PDF Pages Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Select specific PDF pages by preview thumbnail and save them as a new PDF or ZIP file directly in your browser.',
@@ -77,6 +87,9 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Rotate PDF',
     description: 'Turn sideways or upside-down PDF pages upright.',
     keywords: ['turn', 'rotate pages', 'sideways', 'upside down', '90 degrees', '180', 'portrait', 'landscape', 'orientation'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 4,
     seoTitle: 'Rotate PDF Pages Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Turn sideways or upside-down PDF pages upright in seconds. Rotate one page or the whole PDF in your browser with no uploads.',
@@ -100,6 +113,9 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Delete PDF Pages',
     description: 'Remove unwanted pages from any PDF file.',
     keywords: ['remove pages', 'erase pages', 'cut out pages', 'drop pages', 'delete page', 'take out'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 5,
     seoTitle: 'Delete PDF Pages Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Remove unwanted pages from any PDF file right in your browser. Preview thumbnails, pick pages to delete, and save privately.',
@@ -123,6 +139,9 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Reorder PDF Pages',
     description: 'Move pages into the exact order you want.',
     keywords: ['rearrange', 'sort pages', 'swap pages', 'move pages', 'change page order', 'organize'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 8,
     seoTitle: 'Reorder PDF Pages Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Drag and move PDF pages into the exact order you want directly in your browser. Free and fast. Your file stays on your device.',
@@ -146,6 +165,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Duplicate PDF Pages',
     description: 'Make extra copies of any page inside your PDF.',
     keywords: ['copy page', 'repeat page', 'clone page', 'add copy', 'duplicate'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'Duplicate PDF Pages - Free, No Upload | Private Toolkit',
     seoDescription:
       'Make extra copies of any page inside your PDF directly in your browser. Click to repeat pages and save with zero uploads.',
@@ -169,6 +190,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Reverse PDF Pages',
     description: 'Flip a PDF so the last page comes first.',
     keywords: ['backwards', 'invert order', 'flip page order', 'last to first', 'reverse order'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'Reverse PDF Pages Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Flip a PDF so the last page comes first in one click. Reverse PDF page order locally in your browser without uploading files.',
@@ -192,6 +215,9 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Edit PDF Pages (All-in-One)',
     description: 'Delete, rotate, reorder, copy, or flip pages in one place.',
     keywords: ['page editor', 'organize pdf', 'manage pages', 'fix pages', 'all in one'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 7,
     seoTitle: 'PDF Page Editor Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Delete, copy, rotate, reverse, and reorder PDF pages together in one place locally in your browser with no file uploads.',
@@ -215,6 +241,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Add Blank Pages & Resize',
     description: 'Add empty pages anywhere or resize pages to A4 or Letter.',
     keywords: ['blank page', 'empty page', 'insert page', 'resize pdf', 'a4', 'letter', 'paper size', 'page size'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'Add Blank Pages & Resize PDF | Private Toolkit',
     seoDescription:
       'Insert blank pages at any spot and resize existing PDF pages to standard A4 or Letter paper size locally in your browser.',
@@ -238,6 +266,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Crop PDF',
     description: 'Trim page margins visually by dragging a crop box on all pages or a chosen range.',
     keywords: ['crop pdf', 'trim margins', 'cut borders', 'remove white space', 'crop pages', 'setCropBox'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'Crop PDF Pages Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Crop PDF margins visually by dragging a touch-friendly box over a page thumbnail. Apply to all pages or a chosen range locally with pdf-lib setCropBox.',
@@ -261,6 +291,9 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Photos & Images to PDF',
     description: 'Turn JPG, PNG, or WebP pictures into one PDF file.',
     keywords: ['jpg to pdf', 'jpeg to pdf', 'png to pdf', 'photo to pdf', 'picture to pdf', 'screenshots to pdf'],
+    accepts: ['image'],
+    inputMode: 'multiple',
+    smartDropRank: 1,
     seoTitle: 'Images to PDF Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Convert and combine JPG, PNG, and WebP pictures into a single A4, Letter, or auto-sized PDF locally in your browser.',
@@ -284,6 +317,9 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'PDF to Images',
     description: 'Save PDF pages as JPG, PNG, or WebP pictures.',
     keywords: ['pdf to jpg', 'pdf to png', 'pdf to photo', 'pdf to picture', 'export image', 'dpi'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 9,
     seoTitle: 'PDF to Images Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Save PDF pages as JPG, PNG, or WebP pictures at 72 to 300 DPI and download as images or a ZIP archive in your browser.',
@@ -305,22 +341,25 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'Optimize',
     title: 'Compress PDF',
-    description: 'Make a PDF smaller so it is easier to email or upload.',
-    keywords: ['shrink pdf', 'reduce pdf size', 'smaller pdf', 'file too big', 'mb', 'kb', 'email', 'optimize'],
+    description: 'Make one or multiple PDFs smaller by quality or target file size.',
+    keywords: ['shrink pdf', 'reduce pdf size', 'smaller pdf', 'file too big', 'mb', 'kb', 'email', 'optimize', 'target size', 'batch'],
+    accepts: ['pdf'],
+    inputMode: 'multiple',
+    smartDropRank: 3,
     seoTitle: 'Compress PDF Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Make a PDF smaller right in your browser so it fits email or upload limits, with before-and-after file size comparison.',
+      'Compress one or multiple PDFs locally by DPI and quality or target file size, and download files separately or as a ZIP archive.',
     staticDescription:
-      'Make large PDF files smaller by adjusting page quality and resolution directly in browser memory. Compare before and after sizes with no file uploads.',
+      'Compress one or multiple PDF files locally by choosing DPI and JPEG quality or setting a target file size in KB/MB, with before-and-after comparison and separate or ZIP downloads.',
     hi: {
       heading: 'PDF छोटा करें',
       staticDescription:
-        'PDF का साइज़ कम करें — पेज quality और resolution बदलकर बड़ी PDF file को ईमेल या फ़ॉर्म के लायक छोटा बनाएँ। पहले और बाद का साइज़ यहीं देखें, बिना file upload के।',
+        'एक या कई PDF फ़ाइलों को DPI और क्वालिटी या तय फ़ाइल साइज़ (KB/MB) के हिसाब से ब्राउज़र मेमोरी में छोटा करें, और अलग-अलग या ZIP के रूप में डाउनलोड करें।',
     },
     mr: {
       heading: 'PDF साइज कमी करा',
       staticDescription:
-        'PDF चा साइज कमी करा — पान quality आणि resolution बदलून मोठी PDF file ईमेल किंवा फॉर्मसाठी छोटी बनवा. आधीचा आणि नंतरचा साइज इथेच पहा, अपलोडशिवाय.',
+        'एक किंवा अनेक PDF फाइली DPI आणि क्वालिटीनुसार किंवा ठरलेल्या फाइल साइजप्रमाणे (KB/MB) ब्राउझर मेमरीमध्ये लहान करा आणि वेगवेगळ्या किंवा ZIP स्वरूपात डाउनलोड करा.',
     },
   },
   {
@@ -330,6 +369,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Watermark & Page Numbers',
     description: 'Stamp text like "Draft" or add page numbers to a PDF.',
     keywords: ['stamp', 'confidential', 'draft', 'number pages', 'add page numbers', 'header', 'footer', 'watermark'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'Watermark & Number PDF - No Upload | Private Toolkit',
     seoDescription:
       'Add custom text stamps, watermarks, and page numbers with flexible placement to PDFs directly in your browser.',
@@ -353,6 +394,9 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Sign PDF',
     description: 'Draw a signature, add text or today’s date, place it on any page, and save.',
     keywords: ['sign pdf', 'signature', 'draw signature', 'e-sign', 'fill and sign', 'add date', 'initials'],
+    accepts: ['pdf'],
+    inputMode: 'single',
+    smartDropRank: 10,
     seoTitle: 'Sign PDF Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Draw a signature with mouse or touch, place and resize it on any PDF page, add typed text or date, and save locally with pdf-lib. No uploads.',
@@ -376,6 +420,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Redact PDF',
     description: 'Black out sensitive details permanently. Every page is flattened to an image on export so hidden text cannot remain.',
     keywords: ['redact pdf', 'black out', 'hide text', 'remove sensitive info', 'censor pdf', 'permanent redaction', 'mask'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'Redact PDF Permanently - No Upload | Private Toolkit',
     seoDescription:
       'Draw black redaction boxes on PDF pages locally. Every page is flattened to an image on export so hidden text and shared resources cannot remain.',
@@ -399,6 +445,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Lock PDF',
     description: 'Protect a PDF with a password using 256-bit AES encryption—text stays selectable.',
     keywords: ['lock pdf', 'password protect pdf', 'encrypt pdf', 'add password to pdf', 'pdf security'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'Lock PDF - Add Password Protection | Private Toolkit',
     seoDescription:
       'Add 256-bit AES password protection to a PDF locally in your browser using qpdf-wasm. Selectable text stays intact with zero uploads or password logging.',
@@ -422,6 +470,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Unlock PDF',
     description: 'Remove password protection from a PDF you know the password for—text stays selectable.',
     keywords: ['unlock pdf', 'remove password', 'decrypt pdf', 'password protected pdf', 'unprotect pdf'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'Unlock PDF - Remove Password | Private Toolkit',
     seoDescription:
       'Remove password protection from PDFs you own locally using qpdf-wasm. Lossless decryption keeps text selectable with zero uploads and no password logging.',
@@ -445,6 +495,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'PDF to Text',
     description: 'Copy text out of a PDF or save it as a .txt file.',
     keywords: ['extract text', 'copy text', 'pdf to txt', 'get text', 'selectable text'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'PDF to Text Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Copy selectable text out of PDF documents locally in your browser or download it as a plain .txt file with no uploads.',
@@ -468,6 +520,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Scanned PDF to Text (OCR)',
     description: 'Read and copy English text from scanned or photo-based PDFs.',
     keywords: ['ocr', 'scanned pdf', 'read scan', 'photo pdf to text', 'recognize text', 'english ocr'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'Scanned PDF to Text (English OCR) | Private Toolkit',
     seoDescription:
       'Read and copy English text from scanned PDFs page by page locally using bundled Tesseract.js OCR with zero uploads.',
@@ -499,6 +553,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'हिंदी पीडीएफ',
       'ocr',
     ],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'Hindi PDF OCR (हिन्दी) | Private Toolkit',
     seoDescription:
       'Extract Hindi (हिन्दी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
@@ -530,6 +586,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
       'मराठी पीडीएफ',
       'ocr',
     ],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'Marathi PDF OCR (मराठी) | Private Toolkit',
     seoDescription:
       'Extract Marathi (मराठी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
@@ -553,6 +611,9 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Text to PDF',
     description: 'Turn typed text or a .txt note into a clean PDF document.',
     keywords: ['txt to pdf', 'notes to pdf', 'paste text', 'write pdf', 'plain text'],
+    accepts: ['text'],
+    inputMode: 'single',
+    smartDropRank: 3,
     seoTitle: 'Text to PDF Online - Free, No Upload | Private Toolkit',
     seoDescription:
       'Convert typed text or uploaded .txt files into a clean paginated A4 or Letter PDF locally in your browser with no uploads.',
@@ -576,6 +637,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'View or Remove PDF Info',
     description: 'See or clear hidden details like author, title, and date.',
     keywords: ['metadata', 'author', 'title', 'creator', 'properties', 'hidden info', 'remove author', 'clean pdf'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'PDF Metadata Viewer & Remover | Private Toolkit',
     seoDescription:
       'Inspect and clear hidden PDF author, title, subject, creator, and date details locally in your browser with no uploads.',
@@ -599,6 +662,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'Compare PDFs',
     description: 'Compare text between two PDFs page by page with side-by-side page previews.',
     keywords: ['compare pdf', 'diff pdf', 'pdf difference', 'side by side', 'compare versions', 'added removed lines', 'contract diff'],
+    accepts: ['pdf'],
+    inputMode: 'two',
     seoTitle: 'Compare Two PDFs Offline | Private Toolkit',
     seoDescription:
       'Compare two PDF files page by page in your browser with added and removed text highlights and side-by-side page previews. No uploads.',
@@ -622,6 +687,8 @@ export const PDF_TOOL_META: ToolRouteMeta[] = [
     title: 'PDF Bookmarks (Outline)',
     description: 'View existing bookmarks, edit titles (including Hindi and Marathi), pages, and indent levels, and save a new copy.',
     keywords: ['pdf bookmarks', 'pdf outline', 'table of contents', 'add bookmarks', 'edit bookmarks', 'toc pdf', 'hindi bookmark', 'marathi bookmark'],
+    accepts: ['pdf'],
+    inputMode: 'single',
     seoTitle: 'PDF Bookmarks Editor Offline | Private Toolkit',
     seoDescription:
       'View and replace PDF bookmarks (outline) in your browser with Unicode titles including Hindi and Marathi. Sets PageMode to UseOutlines. No uploads.',

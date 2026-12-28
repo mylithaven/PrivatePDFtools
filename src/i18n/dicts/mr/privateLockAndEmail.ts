@@ -161,9 +161,9 @@ export const mrPrivateLockAndEmail = {
     'Received हॉप्स क्रमाने पाहण्यासाठी, प्रेषक फील्ड आणि नोंदवलेले SPF/DKIM/DMARC निकाल वाचण्यासाठी ईमेल हेडर पेस्ट करा किंवा .eml फाइल उघडा.',
   'emailHeader.privacyNote':
     'कोणत्याही नेटवर्क किंवा DNS विनंतीशिवाय थेट तुमच्या ब्राउझर मेमरीमध्येच वाचले जाते. ईमेल कधीही अपलोड किंवा सेव्ह होत नाहीत.',
-  'emailHeader.disclaimerStrong': 'हा टूल स्वतः स्वाक्षरींची पडताळणी करू शकत नाही.',
+  'emailHeader.disclaimerStrong': 'हे टूल स्वतः स्वाक्षरींची पडताळणी करू शकत नाही.',
   'emailHeader.disclaimerBeforeCode':
-    'हा टूल फक्त मेल सर्व्हर्सनी',
+    'हे टूल फक्त मेल सर्व्हर्सनी',
   'emailHeader.disclaimerAfterCode':
     'हेडरमध्ये आधीच नोंदवलेले SPF, DKIM आणि DMARC निकाल दाखवतो. तो कोणतीही DNS किंवा क्रिप्टोग्राफिक पडताळणी करत नाही आणि तुमच्या विश्वसनीय मेल सर्व्हरच्या आधीचे हेडर बनावट असू शकतात.',
   'emailHeader.dropzone.choose': '.eml फाइल उघडा (ऐच्छिक)',

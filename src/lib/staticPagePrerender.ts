@@ -23,6 +23,12 @@ function tx(dict: Dict, key: TranslationKey): string {
   return escapeHtml(dict[key] ?? '');
 }
 
+export function renderLocalizedHomeHeroHtml(locale: Locale, dict: Dict): string {
+  const pdfHref = localizePath('/pdf', locale);
+  const imageHref = localizePath('/image', locale);
+  return `<section class="prerender-hero"><h1 class="prerender-hero-title">${tx(dict, 'home.hero.title')}</h1><p class="prerender-hero-subtitle">${tx(dict, 'home.hero.subtitle')}</p><div class="prerender-hero-actions"><a href="${escapeHtml(pdfHref)}" class="prerender-hero-btn prerender-hero-btn-primary">${tx(dict, 'home.hero.browsePdf')}</a><a href="${escapeHtml(imageHref)}" class="prerender-hero-btn prerender-hero-btn-secondary">${tx(dict, 'home.hero.browseImage')}</a></div></section>`;
+}
+
 export function renderLocalizedHomeBodyHtml(locale: Locale, dict: Dict): string {
   const intro = getHomeIntro(locale);
   const introParagraphs = intro.paragraphs
@@ -105,6 +111,7 @@ export function renderLocalizedAboutBodyHtml(dict: Dict): string {
     <li><strong>${tx(dict, 'about.limits.item4Title')}</strong> ${tx(dict, 'about.limits.item4Body')}</li>
     <li><strong>${tx(dict, 'about.limits.item5Title')}</strong> ${tx(dict, 'about.limits.item5Body')}</li>
     <li><strong>${tx(dict, 'about.limits.item6Title')}</strong> ${tx(dict, 'about.limits.item6Body')}</li>
+    <li><strong>${tx(dict, 'about.limits.item7Title')}</strong> ${tx(dict, 'about.limits.item7Body')}</li>
   </ul>
 </section>
 <section class="prerender-article-section">
@@ -148,6 +155,7 @@ export function renderLocalizedPrivacyBodyHtml(dict: Dict): string {
     <li>${tx(dict, 'privacy.limits.hosting')}</li>
     <li>${tx(dict, 'privacy.limits.downloads')}</li>
     <li>${tx(dict, 'privacy.limits.network')}</li>
+    <li>${tx(dict, 'privacy.limits.smartDrop')}</li>
   </ul>
 </section>
 <section class="prerender-article-section">

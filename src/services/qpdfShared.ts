@@ -37,6 +37,36 @@ export async function loadQpdfAssets(): Promise<{
   return qpdfAssetsPromise;
 }
 
+const instanceStderrBuffers = new WeakMap<QpdfInstance, string[]>();
+
+/**
+ * Instantiates qpdf-wasm while console.log/console.error are bound to an
+ * instance-local buffer, because Emscripten binds `console.error.bind(console)`
+ * synchronously when `createModule()` runs.
+ */
+export async function createQuietQpdfInstance(
+  createModule: QpdfModuleFactory,
+  wasmUrl: string
+): Promise<QpdfInstance> {
+  const stderrLines: string[] = [];
+  const origLog = console.log;
+  const origError = console.error;
+  let qpdfPromise: Promise<QpdfInstance>;
+  console.log = () => undefined;
+  console.error = (...errArgs: unknown[]) => {
+    stderrLines.push(errArgs.map(String).join(' '));
+  };
+  try {
+    qpdfPromise = createModule({ locateFile: () => wasmUrl });
+  } finally {
+    console.log = origLog;
+    console.error = origError;
+  }
+  const qpdf = await qpdfPromise;
+  instanceStderrBuffers.set(qpdf, stderrLines);
+  return qpdf;
+}
+
 /**
  * Intercept console.log/error strictly around synchronous callMain so qpdf
  * messages (and password inputs) are never written to browser console logs.
@@ -45,6 +75,10 @@ export function runQpdfMainQuietly(
   qpdf: QpdfInstance,
   args: string[]
 ): { exitCode: number; stderr: string } {
+  const instanceLines = instanceStderrBuffers.get(qpdf);
+  if (instanceLines) {
+    instanceLines.length = 0;
+  }
   let stderr = '';
   const origLog = console.log;
   const origError = console.error;
@@ -58,6 +92,10 @@ export function runQpdfMainQuietly(
   } finally {
     console.log = origLog;
     console.error = origError;
+  }
+  if (instanceLines && instanceLines.length > 0) {
+    stderr = `${instanceLines.join('\n')}\n${stderr}`;
+    instanceLines.length = 0;
   }
   return { exitCode, stderr };
 }

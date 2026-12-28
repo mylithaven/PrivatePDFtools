@@ -3,6 +3,7 @@ import { getBaseName } from '../lib/fileNames';
 import { randomIdSuffix } from '../lib/random';
 import { loadPdfLib, type PdfOutputFile } from './pdfService';
 import {
+  createQuietQpdfInstance,
   loadQpdfAssets,
   runQpdfMainQuietly,
   safeUnlinkQpdfFiles,
@@ -53,9 +54,7 @@ export async function unlockPdfWithQpdf(
     const { createModule, wasmUrl } = await loadQpdfAssets();
 
     onProgress?.(40, 'Initializing qpdf…');
-    qpdf = await createModule({
-      locateFile: () => wasmUrl,
-    });
+    qpdf = await createQuietQpdfInstance(createModule, wasmUrl);
 
     qpdf.FS.writeFile(inPath, inputBytes);
 

@@ -20,6 +20,8 @@ import { mrPdfSecuritySign } from './dicts/mr/pdfSecuritySign';
 import { mrPrivate } from './dicts/mr/private';
 import { mrPrivateLockAndEmail } from './dicts/mr/privateLockAndEmail';
 import { mrQr } from './dicts/mr/qr';
+import { mrQuickActions } from './dicts/mr/quickActions';
+import { mrSmartDrop } from './dicts/mr/smartDrop';
 import { mrUtilities } from './dicts/mr/utilities';
 import { mrZipEditor } from './dicts/mr/zipEditor';
 
@@ -41,6 +43,8 @@ export const mr: Partial<Record<TranslationKey, string>> = {
   ...mrImageWatermarkAndSplit,
   ...mrOcrAndBg,
   ...mrQr,
+  ...mrQuickActions,
+  ...mrSmartDrop,
   ...mrUtilities,
   ...mrZipEditor,
   ...mrDeveloper,

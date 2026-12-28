@@ -4,7 +4,7 @@ export const mrPages: Partial<Record<TranslationKey, string>> = {
   // Home page — Hero
   'home.hero.title': 'तुमच्या फाइल्स. तुमचा डिवाइस. तुमची प्रायव्हसी.',
   'home.hero.subtitle':
-    'सोपे PDF आणि फोटो टूल्स जे थेट तुमच्या ब्राउझरमध्ये चालतात — अपलोड नाही, अकाउंट नाही आणि वाट पाहावी लागत नाही.',
+    'सोपी PDF आणि फोटो टूल्स जी थेट तुमच्या ब्राउझरमध्ये चालतात — अपलोड नाही, अकाउंट नाही आणि वाट पाहावी लागत नाही.',
   'home.hero.browsePdf': 'PDF टूल्स पहा',
   'home.hero.browseImage': 'फोटो टूल्स पहा',
 
@@ -59,7 +59,7 @@ export const mrPages: Partial<Record<TranslationKey, string>> = {
   'home.faq.q1.question': 'माझ्या PDF किंवा फोटो कधी सर्व्हरवर अपलोड होतात का?',
   'home.faq.q1.answer':
     'नाही. फाइल्स थेट तुमच्या ब्राउझर मेमरीमध्ये उघडतात आणि तुमच्याच डिवाइसवर काम होतं. टॅब बंद केला किंवा रीसेट दाबलं की कामाची कॉपी निघून जाते.',
-  'home.faq.q2.question': 'हे टूल्स वापरण्यासाठी अकाउंट किंवा पैसे द्यावे लागतात का?',
+  'home.faq.q2.question': 'ही टूल्स वापरण्यासाठी अकाउंट किंवा पैसे द्यावे लागतात का?',
   'home.faq.q2.answer':
     'नाही. प्रत्येक टूल पूर्णपणे मोफत आहे — साइन-अप नाही, लॉगिन नाही, ट्रॅकिंग नाही.',
   'home.faq.q3.question': 'पासवर्ड असलेल्या PDF वर काम करता येतं का?',
@@ -71,7 +71,7 @@ export const mrPages: Partial<Record<TranslationKey, string>> = {
   'home.faq.q5.question': 'खूप मोठ्या फाइल्स फोनवर हळू का चालतात?',
   'home.faq.q5.answer':
     'कारण सगळं काम सर्व्हरऐवजी तुमच्या फोनच्या मेमरीमध्ये होतं. त्यामुळे खूप मोठ्या PDF, जास्त पानांच्या फाइल्स किंवा जड फोटोचा वेग तुमच्या फोनच्या मेमरीवर अवलंबून असतो.',
-  'home.faq.q6.question': 'कोणते टूल्स ऑफलाइन चालवण्यापूर्वी एकदा ऑनलाइन उघडावे लागतात?',
+  'home.faq.q6.question': 'कोणती टूल्स ऑफलाइन चालवण्यापूर्वी एकदा ऑनलाइन उघडावी लागतात?',
   'home.faq.q6.answer':
     'पहिल्यांदा साइट उघडताना फक्त मुख्य अॅप ऑफलाइन सेव्ह होतं. प्रत्येक PDF, Convert, फोटो आणि QR टूल पहिल्यांदा ऑनलाइन उघडल्यावर त्याच्या फाइल्स सेव्ह करतं — यामध्ये OCR (Tesseract इंजिन आणि English, हिन्दी किंवा मराठी भाषा डेटा), Remove Background (AI मॉडेल आणि ONNX Runtime) आणि Lock व Unlock PDF (qpdf-wasm) यांचा समावेश आहे. कोणतंही टूल एकदा ऑनलाइन उघडून ठेवा, त्यानंतर ते ऑफलाइनही चालेल.',
 
@@ -95,9 +95,9 @@ export const mrPages: Partial<Record<TranslationKey, string>> = {
   'about.why.differentBody':
     'इथे तुमची फाइल तुमच्याच ब्राउझरमध्ये उघडते आणि बदलते. ती आमच्याकडे पाठवली जात नाही. लॉगिन नाही आणि आम्ही तुमच्या फाइल्स सेव्ह करत नाही. तुम्ही स्वतः ब्राउझरच्या Network टॅबमध्ये हे तपासू शकता. काही टूल्सना मर्यादा आहेत, जसे की Word मधून PDF बनवणं फक्त बेसिक आहे आणि खूप मोठ्या फाइल्स जुन्या फोनवर अडकू शकतात.',
   'about.how.heading': 'तुमच्या डिवाइसवर काम कसं होतं',
-  'about.how.step1Title': 'तुमच्या डिवाइसवरून फाइल निवडा.',
+  'about.how.step1Title': 'तुमच्या डिवाइसवरून फाइल निवडा, ड्रॅग करून आणा किंवा पेस्ट करा.',
   'about.how.step1Body':
-    'ब्राउझर फाइल सर्व्हरवर अपलोड करण्याऐवजी थेट तुमच्या डिवाइसच्या मेमरीमध्ये उघडतो.',
+    'ब्राउझर फाइल सर्व्हरवर अपलोड करण्याऐवजी किंवा कायमच्या स्टोरेजमध्ये लिहिण्याऐवजी थेट तुमच्या डिवाइसच्या मेमरीमध्ये उघडतो (यात मुख्य पानावरील Smart Drop देखील येते).',
   'about.how.step2Title': 'ब्राउझरमध्येच बदल होतात.',
   'about.how.step2Body':
     'ओपन-सोर्स ब्राउझर लायब्ररी (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode आणि Canvas) तुमच्याच डिवाइसवर काम पूर्ण करतात.',
@@ -109,14 +109,14 @@ export const mrPages: Partial<Record<TranslationKey, string>> = {
     'पहिल्यांदा साइट उघडताना फक्त मुख्य अॅप सेव्ह होतं. प्रत्येक PDF, Convert, फोटो आणि QR टूल — ज्यामध्ये OCR (Tesseract डेटा), Remove Background (लोकल AI मॉडेल आणि ONNX Runtime) आणि Lock व Unlock PDF (',
   'about.how.offlineBodyCode': 'qpdf-wasm',
   'about.how.offlineBodyAfterCode':
-    ') सारखे मोठे टूल्सही येतात — एकदा ऑनलाइन उघडावं किंवा वापरावं लागतं, म्हणजे ब्राउझर त्याच्या फाइल्स ऑफलाइन वापरासाठी सेव्ह करू शकेल.',
+    ') सारखे मोठी टूल्सही येतात — एकदा ऑनलाइन उघडावं किंवा वापरावं लागतं, म्हणजे ब्राउझर त्याच्या फाइल्स ऑफलाइन वापरासाठी सेव्ह करू शकेल.',
   'about.limits.heading': 'काय-काय इथे सपोर्ट नाही (आणि का)',
   'about.limits.intro':
     'काही नेहमीची कामं आम्ही जाणूनबुजून ठेवलेली नाहीत, कारण ती नीट करण्यासाठी सर्व्हर सॉफ्टवेअर आणि फाइल अपलोड करावी लागते:',
   'about.limits.item1Title': 'PowerPoint किंवा Excel मधून PDF (आणि गुंतागुंतीचे Word डिझाइन):',
   'about.limits.item1Body':
     'प्रेझेंटेशन, शीट्स किंवा जास्त डिझाइनच्या Word फाइल्स जशाच्या तशा PDF करायला सहसा सर्व्हर सॉफ्टवेअर (जसं की LibreOffice) लागतं, म्हणजे फाइल अपलोड करावी लागते. मात्र साध्या .docx फाइलसाठी बेसिक कन्व्हर्जन इथे उपलब्ध आहे.',
-  'about.limits.item2Title': 'विसरलेले PDF पासवर्ड रिकव्हर करना:',
+  'about.limits.item2Title': 'विसरलेले PDF पासवर्ड रिकव्हर करणे:',
   'about.limits.item2BodyBeforeCode': 'Lock PDF आणि Unlock PDF दोन्ही तुमच्या डिवाइसच्या मेमरीमध्ये ',
   'about.limits.item2BodyCode': 'qpdf-wasm',
   'about.limits.item2BodyAfterCode':
@@ -133,6 +133,9 @@ export const mrPages: Partial<Record<TranslationKey, string>> = {
   'about.limits.item6Title': 'सर्व मेटाडेटा पूर्णपणे निघून जाण्याची खात्री:',
   'about.limits.item6Body':
     'PDF मधील नेहमीची माहिती साफ केल्याने आतला प्रत्येक कस्टम डेटा (जसे XMP) नेहमीच निघत नाही. खूप मोठ्या फाइल्स तुमच्या डिवाइसच्या मेमरीच्या मर्यादेतच चालतात.',
+  'about.limits.item7Title': 'Smart Drop बॅच आणि मीडिया मर्यादा:',
+  'about.limits.item7Body':
+    'Smart Drop एका वेळी कमाल 100 फाइल्स घेते आणि स्थानिक सूचनांसाठी फक्त पहिल्या 20 फाइल्स तपासते. ऑडिओ आणि व्हिडिओ फाइल्स (तसेच PowerPoint आणि Excel दस्तऐवज) यासाठी येथे कोणतेही लोकल एडिटर किंवा कन्व्हर्टर नाहीत — फक्त Lock File, ZIP, SHA-256 आणि Base64 सारखी युनिव्हर्सल टूल्स चालतात.',
   'about.contact.heading': 'सोर्स कोड आणि संपर्क',
   'about.contact.githubLabel': 'GitHub रिपॉझिटरी:',
   'about.contact.githubLinkText': 'github.com/mylithaven/PrivatePDFtools',
@@ -145,7 +148,7 @@ export const mrPages: Partial<Record<TranslationKey, string>> = {
     'Private Toolkit असं बनवलं आहे की तुमच्या फाइल्स आणि फोटो सुरुवातीपासून शेवटपर्यंत तुमच्याच डिवाइसवर राहतील.',
   'privacy.files.heading': 'तुमच्या फाइल्सचं काय होतं',
   'privacy.files.body1':
-    'तुम्ही फाइल निवडता किंवा ड्रॉप करता, तेव्हा ब्राउझर ती थेट तुमच्या डिवाइसच्या मेमरीमध्ये वाचतो आणि तुमच्या डिवाइसवरच काम करतो (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode आणि Canvas API द्वारे). फाइलचा कोणताही डेटा इंटरनेटवर पाठवला जात नाही, सर्व्हरवर अपलोड होत नाही किंवा बाहेरच्या कोणत्याही सर्विससोबत शेअर होत नाही.',
+    'तुम्ही फाइल निवडता किंवा ड्रॉप करता, तेव्हा ब्राउझर ती थेट तुमच्या डिवाइसच्या मेमरीमध्ये वाचतो आणि तुमच्या डिवाइसवरच काम करतं (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode आणि Canvas API द्वारे). फाइलचा कोणताही डेटा इंटरनेटवर पाठवला जात नाही, सर्व्हरवर अपलोड होत नाही किंवा बाहेरच्या कोणत्याही सर्विससोबत शेअर होत नाही.',
   'privacy.files.body2':
     'प्रिव्ह्यू आणि डाउनलोड लिंक तुमच्या डिवाइसवरच तयार होतात आणि वापरानंतर काढल्या जातात. फाइल काढली, टूल रीसेट केलं किंवा टॅब बंद केला की कामाची कॉपी मेमरीमधून साफ होते.',
   'privacy.host.heading': 'सर्व्हर (होस्ट) काय पाठवतो',
@@ -166,7 +169,7 @@ export const mrPages: Partial<Record<TranslationKey, string>> = {
   'privacy.limits.item3':
     'सर्व काम तुमच्या डिवाइसच्या मेमरीमध्ये होतं, त्यामुळे खूप मोठ्या फाइल्स, जास्त पानांची PDF किंवा हाय-DPI एक्सपोर्ट हळू चालतात किंवा कमी मेमरीच्या फोनवर फेल होऊ शकतात.',
   'privacy.limits.item4':
-    'OCR ची अचूकता स्कैन किती साफ आहे यावर अवलंबून असते आणि सध्या वेगळ्या OCR टूल्सद्वारे English, हिन्दी आणि मराठी सपोर्ट करतं.',
+    'OCR ची अचूकता स्कॅन किती साफ आहे यावर अवलंबून असते आणि सध्या वेगळ्या OCR टूल्सद्वारे English, हिन्दी आणि मराठी सपोर्ट करतं.',
   'privacy.limits.qrBeforeCode': 'QR Code Reader तुमच्या ब्राउझरच्या इन-बिल्ट ',
   'privacy.limits.qrCode': 'BarcodeDetector',
   'privacy.limits.qrAfterCode':
@@ -192,6 +195,8 @@ export const mrPages: Partial<Record<TranslationKey, string>> = {
     'डाउनलोड केलेल्या फाइल्स तुमच्या ब्राउझरद्वारे तुमच्या डिवाइसवर सेव्ह होतात — गरजेनुसार तुम्ही त्या Downloads फोल्डरमधून व्यवस्थापित किंवा डिलीट करू शकता.',
   'privacy.limits.network':
     'तुम्ही केव्हाही ब्राउझरचा Network टॅब उघडून टूल्स वापरताना नेमकं काय लोड होतं आहे ते स्वतः तपासू शकता.',
+  'privacy.limits.smartDrop':
+    'Smart Drop एका वेळी कमाल 100 फाइल्स तपासते (सूचनांसाठी मेमरीमध्ये फक्त पहिल्या 20 फाइल्स पाहते) आणि फाइल्स टूल्सकडे फक्त तात्पुरत्या मेमरी व्हेरिएबलमधून पाठवते — कधीही localStorage किंवा IndexedDB मध्ये नाही.',
   'privacy.source.heading': 'सोर्स कोड',
   'privacy.source.label': 'तुम्ही पूर्ण क्लाइंट-साइड सोर्स कोड GitHub वर पाहू शकता:',
   'privacy.source.linkText': 'github.com/mylithaven/PrivatePDFtools',

@@ -112,6 +112,36 @@
   color: var(--color-text-muted);
 }
 
+.prerender-hero-actions {
+  margin: var(--space-5) 0 var(--space-6);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.prerender-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.prerender-hero-btn-primary {
+  background-color: var(--color-accent);
+  color: #ffffff;
+}
+
+.prerender-hero-btn-secondary {
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
 .prerender-tool-main {
   max-width: 42rem;
   width: 100%;

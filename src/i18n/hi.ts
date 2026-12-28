@@ -20,6 +20,8 @@ import { hiPdfSecuritySign } from './dicts/hi/pdfSecuritySign';
 import { hiPrivate } from './dicts/hi/private';
 import { hiPrivateLockAndEmail } from './dicts/hi/privateLockAndEmail';
 import { hiQr } from './dicts/hi/qr';
+import { hiQuickActions } from './dicts/hi/quickActions';
+import { hiSmartDrop } from './dicts/hi/smartDrop';
 import { hiUtilities } from './dicts/hi/utilities';
 import { hiZipEditor } from './dicts/hi/zipEditor';
 
@@ -41,6 +43,8 @@ export const hi: Partial<Record<TranslationKey, string>> = {
   ...hiImageWatermarkAndSplit,
   ...hiOcrAndBg,
   ...hiQr,
+  ...hiQuickActions,
+  ...hiSmartDrop,
   ...hiUtilities,
   ...hiZipEditor,
   ...hiDeveloper,

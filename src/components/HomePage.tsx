@@ -5,7 +5,7 @@ import {
   Code2,
   FileText,
   Image,
-  Lock,
+  Info,
   QrCode,
   ShieldCheck,
   Wrench,
@@ -29,10 +29,9 @@ import {
   HOME_PRIVATE_PATHS,
   HOME_QR_PATHS,
   HOME_UTILITY_PATHS,
-  POPULAR_HERO_TOOLS,
   pickHomeTools,
 } from './homeConfig';
-import { getToolCardIcon } from './toolIcons';
+import { SmartDropZone } from '../features/smartdrop/SmartDropZone';
 import { localizePath, useI18n, type TranslationKey } from '../i18n';
 import { getHomeIntro } from '../lib/homeSeo';
 import { isConvertHubTool } from '../lib/hubSeo';
@@ -181,84 +180,7 @@ export function HomePage({ onNavigate }: HomePageProps) {
             </div>
           </div>
 
-          <aside
-            aria-label={t('home.quickStart.ariaLabel')}
-            className="flex flex-col justify-between rounded-[var(--radius-lg)] border p-[var(--space-4)] lg:col-span-6"
-            style={{
-              backgroundColor: 'var(--color-surface)',
-              borderColor: 'var(--color-border)',
-            }}
-          >
-            <div>
-              <h2
-                className="font-semibold tracking-tight"
-                style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
-              >
-                {t('home.quickStart.title')}
-              </h2>
-              <ul className="mt-[var(--space-3)] grid grid-cols-1 gap-[var(--space-2)] sm:grid-cols-2">
-                {POPULAR_HERO_TOOLS.map((item) => {
-                  const Icon = getToolCardIcon(item.path, 'Organize');
-                  return (
-                    <li key={item.path}>
-                      <a
-                        href={localHref(item.path)}
-                        onClick={(e) => handleLinkClick(e, item.path)}
-                        className="flex min-h-[56px] h-full items-center gap-[var(--space-3)] rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-2)] transition-opacity duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2"
-                        style={{
-                          backgroundColor: 'var(--color-bg)',
-                          borderColor: 'var(--color-border)',
-                          outlineColor: 'var(--color-accent)',
-                        }}
-                      >
-                        <span
-                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--radius-sm)]"
-                          style={{
-                            backgroundColor: 'var(--color-accent-soft)',
-                            color: 'var(--color-accent)',
-                          }}
-                          aria-hidden="true"
-                        >
-                          <Icon size={16} strokeWidth={1.75} />
-                        </span>
-                        <span className="min-w-0">
-                          <span
-                            className="block font-semibold leading-tight"
-                            style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
-                          >
-                            {t(item.labelKey)}
-                          </span>
-                          <span
-                            className="mt-0.5 block leading-snug"
-                            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                          >
-                            {t(item.hintKey)}
-                          </span>
-                        </span>
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            <div
-              className="mt-[var(--space-3)] flex items-center gap-2 border-t pt-[var(--space-3)] text-[var(--text-xs)]"
-              style={{
-                borderColor: 'var(--color-border)',
-                color: 'var(--color-text-muted)',
-              }}
-            >
-              <Lock
-                size={13}
-                strokeWidth={1.75}
-                className="shrink-0"
-                style={{ color: 'var(--color-accent)' }}
-                aria-hidden="true"
-              />
-              <span>{t('home.quickStart.footer')}</span>
-            </div>
-          </aside>
+          <SmartDropZone onNavigate={onNavigate} />
         </div>
       </section>
 

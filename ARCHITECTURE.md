@@ -26,18 +26,19 @@ Private Toolkit is a client-side React + Vite + TypeScript app. All file process
     ├── routeMeta/              # Route & SEO metadata split by category (types, staticPages, pdf, convert, image, qr, utilities, private)
     ├── components/             # Shared layout, nav, dropzone, search dialog, guide pages, category index pages
     ├── features/
+    │   ├── smartdrop/          # Home Smart Drop zone, local hint detection, ToolPickerDialog, and Quick Actions
     │   ├── pdf/                # PDF tool screens + sign/ refactor folder
     │   │   └── pdfToolContent/ # Lazy-loaded "How it works / Privacy / FAQ" copy grouped by tool category
     │   ├── convert/            # Word ↔ PDF and Markdown → PDF screens
     │   ├── image/              # Image tool screens + imageToolContent.ts
     │   ├── utilities/          # QR, barcode, ZIP, word counter, Base64, age calculator, JSON, diff screens
-    │   └── private/            # Password generator, SHA-256, Clean URL screens
+    │   └── private/            # Password generator, SHA-256, Clean URL, Lock File, Email Header screens
     ├── guides/                 # types.ts, meta.ts barrel + meta/ (guide slices & JSON-LD), toolLinks.ts, loadGuide.ts, articles/*.ts (13 lazy guides)
     ├── i18n/                   # Thin barrels (en.ts, lazy hi.ts & mr.ts, hiSeo.ts + hiSeo/, mrSeo.ts + mrSeo/), runtime.ts, dicts/{en,hi,mr}/ modules, seo.ts, index.tsx
-    ├── lib/                    # Shared helpers (fileNames.ts, download.ts, limits.ts, format.ts, errors.ts, seo.ts, hubToolLabels.ts + hubToolLabels/, toolSearch*.ts) + *.test.ts
-    ├── services/               # Processing engines (OCR, image, EXIF, favicon, blur, watermark, redact, sign, unlock, zip, conversions)
+    ├── lib/                    # Shared helpers (fileKinds.ts, smartMatch.ts, staticPagePrerender.ts, fileNames.ts, download.ts, limits.ts, format.ts, errors.ts, seo.ts, hubToolLabels.ts + hubToolLabels/, toolSearch*.ts) + *.test.ts
+    ├── services/               # Processing engines (handoffStore.ts, OCR, image, EXIF, favicon, blur, watermark, redact, sign, unlock, zip, conversions)
     │   └── pdf/                # Modular PDF engine (loaders, merge, split, pages, convert, metadata, watermark, compress, text)
-    ├── workers/                # Web Workers (image.worker.ts, removeBg.worker.ts)
+    ├── workers/                # Web Workers (image.worker.ts, pdfQuick.worker.ts, removeBg.worker.ts)
     ├── styles/tokens.css       # Design tokens
     └── types/                  # Ambient module declarations
 ```
@@ -55,7 +56,7 @@ Private Toolkit is a client-side React + Vite + TypeScript app. All file process
 ## How Translations Work
 
 - **English (`en`):** `src/i18n/en.ts` re-exports domain slices from `src/i18n/dicts/en/` (`common`, `pages`, `pdf`, `pdfOrganize`, `pdfSecuritySign`, `image`, `qr`), is bundled statically, and acts as the source of `TranslationKey` and the fallback whenever a key is missing or still loading.
-- **Hindi (`hi`) & Marathi (`mr`):** `src/i18n/hi.ts` and `src/i18n/mr.ts` re-export matching domain slices from `src/i18n/dicts/hi/` and `src/i18n/dicts/mr/`. They are dynamically imported on demand inside `src/i18n/index.tsx` (`loadLocaleDictionary`) and cached in memory after first load so English users never download them.
+- **Hindi (`hi`) & Marathi (`mr`):** `src/i18n/hi.ts` and `src/i18n/mr.ts` re-export matching domain slices from `src/i18n/dicts/hi/` and `src/i18n/dicts/mr/`. They are dynamically imported on demand inside `src/i18n/index.tsx` (`loadLocaleDictionary`) and cached in memory after first load so English users never download them. Unreviewed draft tables (such as `docs/translations/smart-drop.md`) stay out of `hi`/`mr` slices as English fallbacks until reviewed (`TR-2`).
 - **SEO metadata per locale:** Per-route localized titles and descriptions live in the tiny `src/i18n/hiSeo.ts` and `src/i18n/mrSeo.ts` files, imported by `src/i18n/seo.ts`. Keeping them separate from `hi.ts` / `mr.ts` prevents Rollup from bundling full UI dictionaries into the main chunk while still allowing synchronous `hreflang`, `<title>`, and `<meta>` generation both at runtime and during `vite.config.ts` prerendering.
 - **Using translations:** Wrap components inside `I18nProvider` (done in `src/App.tsx`) and call `const { t, locale } = useI18n()` for translated strings and `localizePath(path, locale)` for internal links.
 - **Adding a translation key:** Add the key and English string to the matching domain file under `src/i18n/dicts/en/`, then add matching values in `src/i18n/dicts/hi/` and `src/i18n/dicts/mr/` (keeping `hi.ts`/`mr.ts` exports identical in key set to `en.ts`, enforced by `src/i18n/keys.test.ts`).

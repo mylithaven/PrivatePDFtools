@@ -105,7 +105,7 @@ export const mrImageEdit: Partial<Record<TranslationKey, string>> = {
   'imageBlur.mode.blur': 'ब्लर',
   'imageBlur.mode.blurDesc': 'हलका गॉसियन ब्लर',
   'imageBlur.mode.pixelate': 'पिक्सेलेट',
-  'imageBlur.mode.pixelateDesc': 'मोज़ेक ब्लॉक',
+  'imageBlur.mode.pixelateDesc': 'मोझेक ब्लॉक',
   'imageBlur.mode.black': 'सॉलिड काळा',
   'imageBlur.mode.blackDesc': 'संवेदनशील माहितीसाठी सर्वोत्तम',
   'imageBlur.regionAria.blur': 'ब्लर केलेला भाग. हलवण्यासाठी ड्रॅग करा.',

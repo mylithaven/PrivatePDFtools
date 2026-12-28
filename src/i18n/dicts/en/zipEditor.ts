@@ -92,4 +92,10 @@ export const enZipEditor = {
   'zipEditor.progressPreparing': 'Preparing ZIP archive…',
   'zipEditor.progressCreating': 'Creating ZIP archive…',
   'zipEditor.progressReady': 'ZIP archive ready.',
+  'zipEditor.selectedUnremovedOne': '{count} file is selected but not removed.',
+  'zipEditor.selectedUnremovedMany': '{count} files are selected but not removed.',
+  'zipEditor.removeAndExport': 'Remove and export',
+  'zipEditor.exportWithoutRemoving': 'Export without removing',
+  'zipEditor.removedCountOne': '{count} file removed.',
+  'zipEditor.removedCountMany': '{count} files removed.',
 } as const;

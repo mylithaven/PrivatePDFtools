@@ -1,5 +1,5 @@
 import type { TranslationKey } from '../i18n/en';
-import { t } from '../i18n/runtime';
+import { t } from '../i18n/runtime.ts';
 import type { Locale } from '../i18n/seo';
 
 export type ToolkitErrorCode =

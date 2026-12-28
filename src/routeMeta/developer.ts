@@ -1,3 +1,4 @@
+import { FILE_KINDS_ORDER } from '../lib/fileKinds';
 import type { ToolRouteMeta } from './types';
 
 export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
@@ -8,6 +9,8 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     title: 'Base64 Encoder & Decoder',
     description: 'Encode or decode UTF-8 text (including Hindi & Marathi) and convert files or images to Base64 and back, with a URL-safe option.',
     keywords: ['base64', 'base64 encode', 'base64 decode', 'url safe base64', 'data uri', 'image to base64', 'file to base64', 'utf-8 base64'],
+    accepts: [...FILE_KINDS_ORDER],
+    inputMode: 'single',
     seoTitle: 'Base64 Encoder & Decoder - No Upload | Private Toolkit',
     seoDescription:
       'Encode and decode UTF-8 text (English, Hindi, Marathi) or files and images to Base64 with URL-safe support locally. Base64 is not encryption.',
@@ -31,6 +34,8 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     title: 'JSON Formatter & Validator',
     description: 'Format, minify, and validate JSON with exact error line and column, optional key sorting, and copy or download. Uses JSON.parse only.',
     keywords: ['json formatter', 'json validator', 'minify json', 'prettify json', 'sort json keys', 'json error line column', 'json lint'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'JSON Formatter, Minifier & Validator | Private Toolkit',
     seoDescription:
       'Format, minify, and validate JSON locally using JSON.parse only (no eval). Shows error line and column, optional key sorting, and copy/download.',
@@ -54,6 +59,9 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     title: 'CSV ↔ JSON Converter',
     description: 'Convert CSV to JSON and JSON to CSV locally with auto delimiter detection, nested flattening, table preview, and .csv/.json download.',
     keywords: ['csv to json', 'json to csv', 'csv json converter', 'tsv to json', 'csv parser', 'flatten json to csv', 'spreadsheet to json'],
+    accepts: ['text'],
+    inputMode: 'single',
+    smartDropRank: 1,
     seoTitle: 'CSV & JSON Converter | Private Toolkit',
     seoDescription:
       'Convert CSV to JSON and JSON to CSV locally in your browser. Custom delimiters, quoted fields, nested flattening, preview table, and file download.',
@@ -77,6 +85,8 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     title: 'JWT Decoder',
     description: 'Decode JWT header and payload locally and read exp, iat, and nbf dates in IST and UTC. Does not verify signatures.',
     keywords: ['jwt decoder', 'decode jwt', 'json web token', 'exp iat nbf', 'bearer token', 'jwt ist', 'jwt utc'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'JWT Decoder (No Upload, IST & UTC) | Private Toolkit',
     seoDescription:
       'Decode JWT headers and payloads locally and inspect exp, iat, and nbf claims as IST and UTC dates. Does not verify signatures; tokens are secrets.',
@@ -100,6 +110,8 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     title: 'UUID / ULID Generator',
     description: 'Generate bulk RFC 4122 v4 UUIDs and sortable ULIDs locally using crypto.getRandomValues.',
     keywords: ['uuid generator', 'uuid v4', 'ulid generator', 'bulk uuid', 'random id', 'sortable id', 'crypto getrandomvalues'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'UUID v4 & ULID Generator | Private Toolkit',
     seoDescription:
       'Generate cryptographically random RFC 4122 UUID v4 identifiers and monotonic ULIDs in bulk locally using crypto.getRandomValues with instant copy.',
@@ -123,6 +135,8 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     title: 'Timestamp Converter',
     description: 'Convert Unix timestamps (seconds or milliseconds) to dates and back across IST, UTC, and device time.',
     keywords: ['timestamp converter', 'unix timestamp', 'epoch converter', 'seconds to date', 'milliseconds to date', 'ist', 'utc'],
+    accepts: [],
+    inputMode: 'text',
     seoTitle: 'Unix Timestamp Converter | Private Toolkit',
     seoDescription:
       'Convert Unix epoch seconds or milliseconds to readable dates and back across IST, UTC, and device time locally in your browser with zero network calls.',
