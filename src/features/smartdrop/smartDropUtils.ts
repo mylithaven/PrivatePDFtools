@@ -1,5 +1,5 @@
 import type { TranslationKey } from '../../i18n';
-import type { FileKind, GroupedFileKinds } from '../../lib/fileKinds';
+import { FILE_KINDS_ORDER, type FileKind, type GroupedFileKinds } from '../../lib/fileKinds';
 import { formatFileSize } from '../../lib/format';
 import { checkFileSizeLimits, type FileSizeWarning } from '../../lib/limits';
 
@@ -251,6 +251,21 @@ export function formatKindSummary(
       return `${group.count} ${noun}`;
     })
     .join(', ');
+}
+
+export function formatKindCounts(
+  countsByKind: Readonly<Record<FileKind, number>>,
+  t: (key: TranslationKey) => string
+): string {
+  const parts: string[] = [];
+  for (const kind of FILE_KINDS_ORDER) {
+    const count = countsByKind[kind];
+    if (!count || count <= 0) continue;
+    const keys = KIND_SUMMARY_KEY_MAP[kind];
+    const noun = t(count === 1 ? keys.one : keys.many);
+    parts.push(`${count} ${noun}`);
+  }
+  return parts.join(', ');
 }
 
 export function formatSmartDropSizeWarning(

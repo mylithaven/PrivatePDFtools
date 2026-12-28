@@ -1,11 +1,13 @@
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   AlertTriangle,
   Archive,
   ArrowRight,
+  Check,
   CheckCircle2,
   Download,
   Files,
+  FolderOpen,
   RotateCcw,
 } from 'lucide-react';
 import { useI18n } from '../../i18n';
@@ -14,6 +16,7 @@ import { normalizeError } from '../../lib/errors';
 import { formatFileSize } from '../../lib/format';
 import { setIncoming } from '../../services/handoffStore';
 import { createZipBlob } from '../../services/zipService';
+import { QuickActionZipReadyBanner } from './QuickActionZipReadyBanner';
 import {
   buildFilesFromQuickActionResults,
   buildQuickActionZipName,
@@ -30,6 +33,7 @@ export interface QuickActionResultsPanelProps {
   suffix: string;
   onRunAgain: () => void;
   onUseInAnotherTool?: () => void;
+  onExtractZip?: (zipFile: File) => void;
 }
 
 export function QuickActionResultsPanel({
@@ -38,11 +42,16 @@ export function QuickActionResultsPanel({
   suffix,
   onRunAgain,
   onUseInAnotherTool,
+  onExtractZip,
 }: QuickActionResultsPanelProps) {
   const { t } = useI18n();
   const [outputChoice, setOutputChoice] = useState<QuickActionOutputChoice>('zip');
   const [downloadingAll, setDownloadingAll] = useState(false);
+  const [preparingExtract, setPreparingExtract] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  const [zipStatus, setZipStatus] = useState<'idle' | 'creating' | 'ready' | 'error'>('idle');
+  const zipFileRef = useRef<File | null>(null);
+  const zipPromiseRef = useRef<Promise<File> | null>(null);
 
   const outputNames = useMemo(
     () => resolveQuickActionOutputNames(result.items, suffix),
@@ -54,6 +63,69 @@ export function QuickActionResultsPanel({
     [actionId, suffix]
   );
 
+  useEffect(() => {
+    zipFileRef.current = null;
+    zipPromiseRef.current = null;
+    setZipStatus('idle');
+    return () => {
+      zipFileRef.current = null;
+      zipPromiseRef.current = null;
+    };
+  }, [result, outputNames, zipFilename]);
+
+  const getOrCreateZipFile = useCallback(async (): Promise<File> => {
+    if (zipFileRef.current) {
+      return zipFileRef.current;
+    }
+    if (zipPromiseRef.current) {
+      return zipPromiseRef.current;
+    }
+    const promise = createZipBlob(
+      result.items.map((item, idx) => ({
+        name: outputNames[idx],
+        blob: item.blob,
+      }))
+    )
+      .then((zipBlob) => {
+        const file = new File([zipBlob], zipFilename, { type: 'application/zip' });
+        zipFileRef.current = file;
+        return file;
+      })
+      .finally(() => {
+        zipPromiseRef.current = null;
+      });
+    zipPromiseRef.current = promise;
+    return promise;
+  }, [outputNames, result.items, zipFilename]);
+
+  useEffect(() => {
+    if (outputChoice !== 'zip' || result.items.length === 0 || zipFileRef.current) {
+      if (outputChoice === 'zip' && zipFileRef.current) {
+        setZipStatus('ready');
+      }
+      return;
+    }
+
+    let cancelled = false;
+    setZipStatus('creating');
+    setDownloadError(null);
+
+    getOrCreateZipFile()
+      .then(() => {
+        if (!cancelled) setZipStatus('ready');
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setZipStatus('error');
+          setDownloadError(normalizeError(err).message);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [getOrCreateZipFile, outputChoice, result.items.length]);
+
   const savedPercent =
     result.totalOriginalSize > 0
       ? Math.round(
@@ -63,20 +135,17 @@ export function QuickActionResultsPanel({
 
   const hasAnyUnmetTarget = result.items.some((item) => item.targetMet === false);
 
+  const busy = downloadingAll || preparingExtract;
+
   const handleDownloadAll = async () => {
-    if (result.items.length === 0 || downloadingAll) return;
+    if (result.items.length === 0 || busy) return;
     setDownloadError(null);
 
     if (outputChoice === 'zip') {
       setDownloadingAll(true);
       try {
-        const zipBlob = await createZipBlob(
-          result.items.map((item, idx) => ({
-            name: outputNames[idx],
-            blob: item.blob,
-          }))
-        );
-        downloadBlob(zipBlob, zipFilename);
+        const zipFile = await getOrCreateZipFile();
+        downloadBlob(zipFile, zipFilename);
       } catch (err) {
         setDownloadError(normalizeError(err).message);
       } finally {
@@ -95,6 +164,20 @@ export function QuickActionResultsPanel({
       }
     } finally {
       setDownloadingAll(false);
+    }
+  };
+
+  const handleExtractHere = async () => {
+    if (result.items.length === 0 || busy || !onExtractZip) return;
+    setDownloadError(null);
+    setPreparingExtract(true);
+    try {
+      const zipFile = await getOrCreateZipFile();
+      onExtractZip(zipFile);
+    } catch (err) {
+      setDownloadError(normalizeError(err).message);
+    } finally {
+      setPreparingExtract(false);
     }
   };
 
@@ -192,6 +275,13 @@ export function QuickActionResultsPanel({
         </div>
       </fieldset>
 
+      {outputChoice === 'zip' && result.items.length > 0 && zipStatus !== 'error' && (
+        <QuickActionZipReadyBanner
+          fileCount={result.items.length}
+          status={zipStatus === 'ready' ? 'ready' : 'creating'}
+        />
+      )}
+
       {outputChoice === 'separate' && (
         <div
           role="status"
@@ -226,27 +316,66 @@ export function QuickActionResultsPanel({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-[var(--space-2)]">
+      <div
+        key={outputChoice === 'zip' ? `zip-${zipStatus}` : 'separate'}
+        className="flex flex-wrap items-center gap-[var(--space-2)]"
+      >
         <button
           type="button"
           onClick={handleDownloadAll}
-          disabled={downloadingAll}
-          className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-4)] font-semibold transition-opacity duration-150 hover:opacity-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2"
+          disabled={busy || (outputChoice === 'zip' && zipStatus === 'creating')}
+          className={`inline-flex min-h-[44px] flex-1 items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-4)] font-semibold transition-opacity duration-150 hover:opacity-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2${
+            outputChoice === 'zip' && zipStatus === 'ready' ? ' sd-zip-pop' : ''
+          }`}
           style={{
             backgroundColor: 'var(--color-accent)',
             color: '#ffffff',
             fontSize: 'var(--text-sm)',
             outlineColor: 'var(--color-accent)',
+            ...(outputChoice === 'zip' && zipStatus === 'ready'
+              ? ({ '--d': '640ms' } as CSSProperties)
+              : {}),
           }}
         >
           <Download size={16} strokeWidth={1.75} aria-hidden="true" />
-          <span>{downloadingAll ? t('quickActions.zipCreating') : t('quickActions.downloadAll')}</span>
+          <span>
+            {downloadingAll || (outputChoice === 'zip' && zipStatus === 'creating')
+              ? t('quickActions.zipCreating')
+              : outputChoice === 'zip'
+                ? t('quickActions.downloadZip')
+                : t('quickActions.downloadAll')}
+          </span>
         </button>
+
+        {outputChoice === 'zip' && onExtractZip && (
+          <button
+            type="button"
+            onClick={handleExtractHere}
+            disabled={busy || zipStatus === 'creating'}
+            className={`inline-flex min-h-[44px] items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] font-semibold transition-opacity duration-150 hover:opacity-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2${
+              zipStatus === 'ready' ? ' sd-zip-pop' : ''
+            }`}
+            style={{
+              backgroundColor: 'var(--color-accent-soft)',
+              borderColor: 'var(--color-accent)',
+              color: 'var(--color-accent)',
+              fontSize: 'var(--text-sm)',
+              outlineColor: 'var(--color-accent)',
+              ...(zipStatus === 'ready' ? ({ '--d': '690ms' } as CSSProperties) : {}),
+            }}
+          >
+            <FolderOpen size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span>
+              {preparingExtract ? t('quickActions.zipCreating') : t('quickActions.extractHere')}
+            </span>
+          </button>
+        )}
 
         <button
           type="button"
           onClick={onRunAgain}
-          className="inline-flex min-h-[44px] items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2"
+          disabled={busy}
+          className="inline-flex min-h-[44px] items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] font-medium transition-colors duration-150 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             backgroundColor: 'var(--color-bg)',
             borderColor: 'var(--color-border)',
@@ -263,13 +392,18 @@ export function QuickActionResultsPanel({
           <button
             type="button"
             onClick={handleUseInAnotherTool}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] font-medium transition-colors duration-150 hover:border-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2"
+            className={`inline-flex min-h-[44px] w-full items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] font-medium transition-colors duration-150 hover:border-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2${
+              outputChoice === 'zip' && zipStatus === 'ready' ? ' sd-zip-pop' : ''
+            }`}
             style={{
               backgroundColor: 'var(--color-surface)',
               borderColor: 'var(--color-accent)',
               color: 'var(--color-accent)',
               fontSize: 'var(--text-sm)',
               outlineColor: 'var(--color-accent)',
+              ...(outputChoice === 'zip' && zipStatus === 'ready'
+                ? ({ '--d': '740ms' } as CSSProperties)
+                : {}),
             }}
           >
             <span>{t('quickActions.useInAnotherTool')}</span>
@@ -291,20 +425,31 @@ export function QuickActionResultsPanel({
               className="flex items-center justify-between gap-[var(--space-2)] px-[var(--space-3)] py-[var(--space-2)]"
               style={{ borderColor: 'var(--color-border)' }}
             >
-              <div className="min-w-0 flex-1">
-                <p
-                  className="truncate font-medium"
-                  style={{ color: 'var(--color-text)', fontSize: 'var(--text-xs)' }}
-                >
-                  {finalName}
-                </p>
-                <p
-                  className="tabular-nums"
-                  style={{ color: 'var(--color-text-muted)', fontSize: '11px' }}
-                >
-                  {formatFileSize(item.originalSize)} → {formatFileSize(item.newSize)}
-                  {delta > 0 ? ` (-${delta}%)` : ''}
-                </p>
+              <div className="flex min-w-0 flex-1 items-center gap-2">
+                {outputChoice === 'separate' && (
+                  <span
+                    className="sd-tick inline-flex shrink-0"
+                    style={{ '--d': `${Math.min(idx, 5) * 40}ms` } as CSSProperties}
+                    aria-hidden="true"
+                  >
+                    <Check size={15} strokeWidth={2.25} />
+                  </span>
+                )}
+                <div className="min-w-0 flex-1">
+                  <p
+                    className="truncate font-medium"
+                    style={{ color: 'var(--color-text)', fontSize: 'var(--text-xs)' }}
+                  >
+                    {finalName}
+                  </p>
+                  <p
+                    className="tabular-nums"
+                    style={{ color: 'var(--color-text-muted)', fontSize: '11px' }}
+                  >
+                    {formatFileSize(item.originalSize)} → {formatFileSize(item.newSize)}
+                    {delta > 0 ? ` (-${delta}%)` : ''}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"

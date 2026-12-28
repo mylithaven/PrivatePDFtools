@@ -254,6 +254,7 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
               grouped={grouped}
               onClose={closeToolPicker}
               onNavigate={onNavigate}
+              onAddFiles={addFiles}
             />
           </Suspense>
         </ErrorBoundary>

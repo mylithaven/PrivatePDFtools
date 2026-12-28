@@ -14,9 +14,12 @@ import { getLocalizedToolSummary } from '../../lib/hubSeo';
 import { matchTools, type SmartMatchedTool } from '../../lib/smartMatch';
 import { isModifiedLinkClick } from '../../routes';
 import { clear as clearHandoffStore, setIncoming, takeIncoming } from '../../services/handoffStore';
+import { detectEntryKindByPath } from '../../services/zipExtractService';
 import { ToolPickerQuickActionView } from './ToolPickerQuickActionView';
 import { ToolPickerResults } from './ToolPickerResults';
 import { ToolPickerSingleFileStep } from './ToolPickerSingleFileStep';
+import { ToolPickerZipBanner } from './ToolPickerZipBanner';
+import { ZipExtractView } from './ZipExtractView';
 import type { QuickActionDefinition } from './quickActionConfig';
 import {
   buildHandoffFilesForTool,
@@ -31,6 +34,7 @@ export interface ToolPickerDialogProps {
   grouped: GroupedFileKinds<File>;
   onClose: () => void;
   onNavigate: (path: string) => void;
+  onAddFiles?: (files: File[]) => void;
 }
 
 const FOCUSABLE_SELECTOR =
@@ -41,6 +45,7 @@ export function ToolPickerDialog({
   grouped,
   onClose,
   onNavigate,
+  onAddFiles,
 }: ToolPickerDialogProps) {
   const { locale, t } = useI18n();
   const titleId = useId();
@@ -56,10 +61,27 @@ export function ToolPickerDialog({
   const [query, setQuery] = useState('');
   const [pendingSingleTool, setPendingSingleTool] = useState<SmartMatchedTool | null>(null);
   const [activeQuickAction, setActiveQuickAction] = useState<QuickActionDefinition | null>(null);
+  const [activeZipFile, setActiveZipFile] = useState<File | null>(null);
+  const [dismissedAutoZip, setDismissedAutoZip] = useState(false);
   const [chainedResult, setChainedResult] = useState<{
     files: File[];
     kind: 'image' | 'pdf';
   } | null>(null);
+
+  const zipFiles = useMemo(
+    () => grouped.byKind.zip?.files.map((entry) => entry.file) ?? [],
+    [grouped]
+  );
+
+  const shouldAutoOpenZip =
+    !dismissedAutoZip &&
+    !chainedResult &&
+    !pendingSingleTool &&
+    !activeQuickAction &&
+    availableGroups.length === 1 &&
+    availableGroups[0].kind === 'zip' &&
+    zipFiles.length === 1;
+  const currentZipFile = activeZipFile ?? (shouldAutoOpenZip ? zipFiles[0] : null);
 
   const activeKind: FileKind | null =
     selectedKind && availableGroups.some((g) => g.kind === selectedKind)
@@ -91,6 +113,8 @@ export function ToolPickerDialog({
       setQuery('');
       setPendingSingleTool(null);
       setActiveQuickAction(null);
+      setActiveZipFile(null);
+      setDismissedAutoZip(false);
       setChainedResult(null);
       setSelectedKind(null);
       return;
@@ -192,6 +216,35 @@ export function ToolPickerDialog({
     setQuery('');
   };
 
+  const handleChainZipFiles = (files: File[], kind: 'image' | 'pdf') => {
+    setActiveZipFile(null);
+    setDismissedAutoZip(true);
+    setChainedResult({ files, kind });
+    setActiveQuickAction(null);
+    setPendingSingleTool(null);
+    setQuery('');
+  };
+
+  const handleExtractedZipFiles = (files: File[]) => {
+    setActiveZipFile(null);
+    setDismissedAutoZip(true);
+    setChainedResult(null);
+    setActiveQuickAction(null);
+    setPendingSingleTool(null);
+    setQuery('');
+    if (files.length > 0) {
+      const nextKind = files.map((file) => detectEntryKindByPath(file.name)).find((k) => k !== 'zip');
+      if (nextKind) setSelectedKind(nextKind);
+    }
+    onAddFiles?.(files);
+  };
+
+  const handleEditZip = (zip: File) => {
+    setIncoming([zip]);
+    onClose();
+    onNavigate('/utilities/zip-editor');
+  };
+
   const handleTabKeyDown = (e: KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault();
@@ -201,19 +254,22 @@ export function ToolPickerDialog({
     setSelectedKind(nextKind);
     setPendingSingleTool(null);
     setActiveQuickAction(null);
+    setActiveZipFile(null);
     const tabs = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]');
     tabs?.[nextIndex]?.focus();
   };
 
-  const inSubView = Boolean(pendingSingleTool || activeQuickAction);
-  const dialogTitle = activeQuickAction
-    ? t(activeQuickAction.titleKey)
-    : pendingSingleTool
-      ? t('toolPicker.pickFileTitle').replace(
-          '{tool}',
-          getLocalizedToolSummary(pendingSingleTool.tool, locale).title
-        )
-      : t('toolPicker.title');
+  const inSubView = Boolean(pendingSingleTool || activeQuickAction || currentZipFile);
+  const dialogTitle = currentZipFile
+    ? t('zipExtract.title')
+    : activeQuickAction
+      ? t(activeQuickAction.titleKey)
+      : pendingSingleTool
+        ? t('toolPicker.pickFileTitle').replace(
+            '{tool}',
+            getLocalizedToolSummary(pendingSingleTool.tool, locale).title
+          )
+        : t('toolPicker.title');
 
   return (
     <div
@@ -227,7 +283,7 @@ export function ToolPickerDialog({
         ref={dialogRef}
         tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[var(--radius-xl)] border shadow-xl focus:outline-none sm:max-h-[84dvh] sm:max-w-2xl sm:rounded-[var(--radius-lg)]"
+        className="sd-picker-enter flex max-h-[88dvh] w-full flex-col overflow-hidden rounded-t-[var(--radius-xl)] border shadow-xl focus:outline-none sm:max-h-[84dvh] sm:max-w-2xl sm:rounded-[var(--radius-lg)]"
         style={{
           backgroundColor: 'var(--color-surface)',
           borderColor: 'var(--color-border)',
@@ -287,6 +343,7 @@ export function ToolPickerDialog({
                     setSelectedKind(group.kind);
                     setPendingSingleTool(null);
                     setActiveQuickAction(null);
+                    setActiveZipFile(null);
                   }}
                   onKeyDown={(e) => handleTabKeyDown(e, index)}
                   className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-xs)] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
@@ -350,12 +407,27 @@ export function ToolPickerDialog({
         )}
 
         <div className="flex-1 overflow-y-auto p-[var(--space-4)]">
-          {activeQuickAction ? (
+          {currentZipFile ? (
+            <ZipExtractView
+              zipFile={currentZipFile}
+              onBack={() => {
+                setActiveZipFile(null);
+                setDismissedAutoZip(true);
+              }}
+              onExtractedFiles={handleExtractedZipFiles}
+              onChainFiles={handleChainZipFiles}
+              onEditZip={handleEditZip}
+            />
+          ) : activeQuickAction ? (
             <ToolPickerQuickActionView
               action={activeQuickAction}
               files={displayedFiles}
               onBack={() => setActiveQuickAction(null)}
               onUseResultInAnotherTool={handleChainQuickActionResult}
+              onExtractZip={(zipFile) => {
+                setActiveZipFile(zipFile);
+                setDismissedAutoZip(false);
+              }}
             />
           ) : pendingSingleTool ? (
             <ToolPickerSingleFileStep
@@ -365,20 +437,31 @@ export function ToolPickerDialog({
               onSelectFile={(chosen) => launchTool(pendingSingleTool, chosen)}
             />
           ) : (
-            <ToolPickerResults
-              activeKind={displayedKind}
-              activeFilesCount={displayedFiles.length}
-              visibleGroups={visibleGroups}
-              query={query}
-              isChainedResult={Boolean(chainedResult)}
-              onBackToOriginal={() => {
-                clearHandoffStore();
-                setChainedResult(null);
-              }}
-              onClearSearch={() => setQuery('')}
-              onToolClick={handleToolClick}
-              onSelectQuickAction={(action) => setActiveQuickAction(action)}
-            />
+            <>
+              {displayedKind === 'zip' && !chainedResult && zipFiles.length > 0 && (
+                <ToolPickerZipBanner
+                  zipFiles={zipFiles}
+                  onInspectZip={(file) => {
+                    setActiveZipFile(file);
+                    setDismissedAutoZip(false);
+                  }}
+                />
+              )}
+              <ToolPickerResults
+                activeKind={displayedKind}
+                activeFilesCount={displayedFiles.length}
+                visibleGroups={visibleGroups}
+                query={query}
+                isChainedResult={Boolean(chainedResult)}
+                onBackToOriginal={() => {
+                  clearHandoffStore();
+                  setChainedResult(null);
+                }}
+                onClearSearch={() => setQuery('')}
+                onToolClick={handleToolClick}
+                onSelectQuickAction={(action) => setActiveQuickAction(action)}
+              />
+            </>
           )}
         </div>
       </div>

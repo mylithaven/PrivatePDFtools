@@ -58,8 +58,13 @@ export const enQuickActions = {
   'quickActions.mobileSeparateWarning':
     'Phone browsers may block or ask permission for many separate downloads. "Download as ZIP" works reliably on phones.',
   'quickActions.downloadAll': 'Download all',
+  'quickActions.downloadZip': 'Download ZIP',
+  'quickActions.extractHere': 'Extract here',
   'quickActions.downloadOne': 'Download {name}',
   'quickActions.zipCreating': 'Creating ZIP…',
+  'quickActions.zipSavedOne': '1 file saved in one ZIP',
+  'quickActions.zipSavedMany': '{count} files saved in one ZIP',
+  'quickActions.zipReadySr': 'ZIP ready',
   'quickActions.runAgain': 'Run again',
   'quickActions.useInAnotherTool': 'Use result in another tool',
   'quickActions.chainedNoticeOne': 'Showing tools for your 1 result file.',

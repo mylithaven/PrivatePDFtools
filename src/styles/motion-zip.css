@@ -42,14 +42,31 @@
   animation: sd-tick 320ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) backwards;
 }
 
+@keyframes sd-zip-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sd-zip-pop {
+  animation: sd-zip-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sd-fly,
-  .sd-tick {
+  .sd-tick,
+  .sd-zip-pop {
     animation: none !important;
   }
 }
 
 :root[data-reduce-motion] .sd-fly,
-:root[data-reduce-motion] .sd-tick {
+:root[data-reduce-motion] .sd-tick,
+:root[data-reduce-motion] .sd-zip-pop {
   animation: none !important;
 }

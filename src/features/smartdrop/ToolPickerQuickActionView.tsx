@@ -23,6 +23,7 @@ export interface ToolPickerQuickActionViewProps {
   files: File[];
   onBack: () => void;
   onUseResultInAnotherTool?: (resultKind: 'image' | 'pdf') => void;
+  onExtractZip?: (zipFile: File) => void;
 }
 
 function getQuickActionResultKind(actionId: QuickActionId): 'image' | 'pdf' {
@@ -42,6 +43,7 @@ export function ToolPickerQuickActionView({
   files,
   onBack,
   onUseResultInAnotherTool,
+  onExtractZip,
 }: ToolPickerQuickActionViewProps) {
   const { t } = useI18n();
   const suffixInputId = useId();
@@ -339,6 +341,7 @@ export function ToolPickerQuickActionView({
               ? () => onUseResultInAnotherTool(getQuickActionResultKind(action.id))
               : undefined
           }
+          onExtractZip={onExtractZip}
         />
       )}
     </div>

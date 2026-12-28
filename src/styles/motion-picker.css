@@ -33,14 +33,76 @@
   animation: sd-fade-scale 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+.sd-picker-enter {
+  animation: sd-sheet-up 260ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@media (min-width: 640px) {
+  .sd-picker-enter {
+    animation: sd-fade-scale 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+}
+
+@keyframes sd-group-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sd-group-pop {
+  animation: sd-group-pop 240ms cubic-bezier(0.22, 1, 0.36, 1) var(--d, 0ms) backwards;
+}
+
+@keyframes sd-best-once {
+  0% {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+  35% {
+    opacity: 0.75;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+
+.sd-best-match {
+  position: relative;
+}
+
+.sd-best-match::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1.5px solid var(--color-accent);
+  background-color: var(--color-accent-soft);
+  pointer-events: none;
+  opacity: 0;
+  animation: sd-best-once 900ms cubic-bezier(0.22, 1, 0.36, 1) 180ms 1 backwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .sd-sheet-up,
-  .sd-fade-scale {
+  .sd-fade-scale,
+  .sd-picker-enter,
+  .sd-group-pop,
+  .sd-best-match::after {
     animation: none !important;
   }
 }
 
 :root[data-reduce-motion] .sd-sheet-up,
-:root[data-reduce-motion] .sd-fade-scale {
+:root[data-reduce-motion] .sd-fade-scale,
+:root[data-reduce-motion] .sd-picker-enter,
+:root[data-reduce-motion] .sd-group-pop,
+:root[data-reduce-motion] .sd-best-match::after {
   animation: none !important;
 }

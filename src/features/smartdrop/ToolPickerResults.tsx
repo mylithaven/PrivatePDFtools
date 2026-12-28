@@ -1,4 +1,4 @@
-import type { MouseEvent } from 'react';
+import type { CSSProperties, MouseEvent } from 'react';
 import { ArrowLeft, ChevronRight, Info, Zap } from 'lucide-react';
 import { getToolCardIcon } from '../../components/toolIcons';
 import { localizePath, useI18n } from '../../i18n';
@@ -186,8 +186,17 @@ export function ToolPickerResults({
           )}
         </div>
       ) : (
-        visibleGroups.map((group) => (
-          <section key={group.name} aria-label={getSmartMatchGroupLabel(group.name, t)}>
+        visibleGroups.map((group, groupIndex) => {
+          const shouldReveal = groupIndex < 4;
+          return (
+          <section
+            key={group.name}
+            aria-label={getSmartMatchGroupLabel(group.name, t)}
+            className={shouldReveal ? 'sd-group-pop' : undefined}
+            style={
+              shouldReveal ? ({ '--d': `${groupIndex * 45}ms` } as CSSProperties) : undefined
+            }
+          >
             <h3
               className="mb-[var(--space-2)] font-semibold"
               style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
@@ -195,16 +204,17 @@ export function ToolPickerResults({
               {getSmartMatchGroupLabel(group.name, t)}
             </h3>
             <div className="grid grid-cols-1 gap-[var(--space-2)] sm:grid-cols-2">
-              {group.tools.map((item) => {
+              {group.tools.map((item, toolIndex) => {
                 const summary = getLocalizedToolSummary(item.tool, locale);
                 const Icon = getToolCardIcon(item.tool.path, item.tool.group);
                 const showUsesNote = item.singleFileOnly && activeFilesCount > 1;
+                const isBestMatch = groupIndex === 0 && toolIndex === 0;
                 return (
                   <a
                     key={`${group.name}-${item.tool.path}`}
                     href={localizePath(item.tool.path, locale)}
                     onClick={(e) => onToolClick(e, item)}
-                    className="group flex min-h-[68px] items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-2)] transition-colors duration-150 hover:border-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+                    className={`group flex min-h-[68px] items-center justify-between gap-[var(--space-3)] rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-2)] transition-colors duration-150 hover:border-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none${isBestMatch ? ' sd-best-match' : ''}`}
                     style={{
                       backgroundColor: 'var(--color-bg)',
                       borderColor: 'var(--color-border)',
@@ -265,7 +275,8 @@ export function ToolPickerResults({
               })}
             </div>
           </section>
-        ))
+          );
+        })
       )}
     </div>
   );
