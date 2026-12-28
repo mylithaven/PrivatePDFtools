@@ -12,12 +12,7 @@ import {
   buildToolWebAppJsonLd,
   type ToolRouteMeta,
 } from './routeMeta';
-import {
-  GUIDES_INDEX_PATH,
-  buildGuideArticleJsonLd,
-  buildGuideBreadcrumbJsonLd,
-  buildGuidesIndexBreadcrumbJsonLd,
-} from './guides/meta/jsonLd';
+import { GUIDES_INDEX_PATH } from './guides/meta/paths';
 import type { GuideMeta } from './guides/types';
 import {
   OG_LOCALES,
@@ -229,7 +224,16 @@ export function findToolRoute(path: string): ToolRoute | undefined {
   return TOOL_ROUTES.find((route) => route.path === path);
 }
 
-export function getSeoForGuide(guide: GuideMeta, locale: Locale = 'en'): UseSeoOptions {
+export interface GuideJsonLdBuilders {
+  buildGuideArticleJsonLd: typeof import('./guides/meta/jsonLd').buildGuideArticleJsonLd;
+  buildGuideBreadcrumbJsonLd: typeof import('./guides/meta/jsonLd').buildGuideBreadcrumbJsonLd;
+}
+
+export function getSeoForGuide(
+  guide: GuideMeta,
+  locale: Locale = 'en',
+  jsonLdBuilders?: GuideJsonLdBuilders
+): UseSeoOptions {
   const basePath = stripLocalePrefix(guide.path);
   const localizedPath = localizePath(basePath, locale);
   const indexable = isRouteIndexable(basePath, locale);
@@ -252,10 +256,12 @@ export function getSeoForGuide(guide: GuideMeta, locale: Locale = 'en'): UseSeoO
     ogLocale,
     noindex: !indexable,
     alternates,
-    jsonLd: [
-      buildGuideArticleJsonLd(SITE_URL, localizedGuideObj),
-      buildGuideBreadcrumbJsonLd(SITE_URL, localizedGuideObj, locale),
-    ],
+    jsonLd: jsonLdBuilders
+      ? [
+          jsonLdBuilders.buildGuideArticleJsonLd(SITE_URL, localizedGuideObj),
+          jsonLdBuilders.buildGuideBreadcrumbJsonLd(SITE_URL, localizedGuideObj, locale),
+        ]
+      : undefined,
   };
 }
 
@@ -307,9 +313,7 @@ export function getSeoForPath(path: string, locale: Locale = 'en'): UseSeoOption
             ? buildStaticPageJsonLd(SITE_URL, staticPage.path, locale, title, description)
             : isHubPath(staticPage.path)
               ? buildHubJsonLd(SITE_URL, staticPage.path, locale)
-              : staticPage.path === GUIDES_INDEX_PATH
-                ? buildGuidesIndexBreadcrumbJsonLd(SITE_URL, locale)
-                : undefined,
+              : undefined,
     };
   }
 

@@ -1,7 +1,8 @@
 import { localizePath, type Locale } from '../../i18n/seo';
 import type { GuideMeta } from '../types';
+import { GUIDES_INDEX_PATH } from './paths';
 
-export const GUIDES_INDEX_PATH = '/guides';
+export { GUIDES_INDEX_PATH };
 
 export function buildGuidesIndexBreadcrumbJsonLd(
   siteUrl: string,

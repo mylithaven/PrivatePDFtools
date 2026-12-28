@@ -1,7 +1,7 @@
 import { useEffect, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { ChevronRight, Search, X } from 'lucide-react';
 import { localizePath, useI18n } from '../i18n';
-import { getPopularSearchExamples, getPopularTools, searchSite } from '../lib';
+import { getPopularSearchExamples, getPopularTools, searchSite } from '../lib/toolSearch';
 import { getLocalizedToolSummary } from '../lib/hubSeo';
 import { getToolBadge } from '../lib/toolSearchHelpers';
 import { isModifiedLinkClick } from '../routes';

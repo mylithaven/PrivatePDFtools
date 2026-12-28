@@ -14,7 +14,7 @@ import type { ToolSearchDialogProps } from './components/ToolSearchDialog';
 import { hasLazyImageToolContent, loadImageToolContent } from './features/image/imageToolContent/loader';
 import { loadPdfToolContent, hasLazyPdfToolContent } from './features/pdf/pdfToolContent/loader';
 import type { ToolGuideContent } from './features/pdf/pdfToolContent/types';
-import { GUIDES_INDEX_PATH } from './guides/meta/jsonLd';
+import { GUIDES_INDEX_PATH } from './guides/meta/paths';
 import type { GuideEntry } from './guides/types';
 import {
   I18nProvider,
@@ -27,6 +27,7 @@ import {
 } from './i18n';
 import { useSeo } from './lib/seo';
 import { lazyWithReload } from './lib/chunkReload';
+import { SITE_URL } from './routeMeta';
 import { getRelatedTools, getToolSection } from './routeMeta';
 import {
   ConvertToolsPageLazy,
@@ -42,6 +43,7 @@ import {
   getSeoForGuide,
   getSeoForPath,
   useHashRoute,
+  type GuideJsonLdBuilders,
 } from './routes';
 
 const AboutPageLazy = lazyWithReload<Record<string, never>>(() =>
@@ -70,12 +72,17 @@ export default function App() {
   const [loadedGuide, setLoadedGuide] = useState<{
     key: string;
     entry: GuideEntry | undefined;
+    jsonLd: GuideJsonLdBuilders;
   } | null>(null);
+  const [guidesIndexJsonLd, setGuidesIndexJsonLd] = useState<
+    typeof import('./guides/meta/jsonLd').buildGuidesIndexBreadcrumbJsonLd | null
+  >(null);
   const [, setSeoVersion] = useState(0);
   const locale = getLocaleFromPath(path);
   const routePath = stripLocalePrefix(path);
   const activeNav = getNavItemForPath(routePath);
   const matchedTool = findToolRoute(routePath);
+  const isGuidesIndexPath = routePath === GUIDES_INDEX_PATH;
   const isGuideArticlePath = !matchedTool && routePath.startsWith(`${GUIDES_INDEX_PATH}/`);
   const guideCacheKey = isGuideArticlePath ? `${locale}:${routePath}` : null;
   const guideResolved = guideCacheKey !== null && loadedGuide?.key === guideCacheKey;
@@ -87,10 +94,17 @@ export default function App() {
       : isGuideArticlePath
         ? guideResolved
           ? resolvedGuideEntry
-            ? getSeoForGuide(resolvedGuideEntry, locale)
+            ? getSeoForGuide(resolvedGuideEntry, locale, loadedGuide.jsonLd)
             : getSeoForPath(routePath, locale)
           : null
-        : getSeoForPath(routePath, locale)
+        : isGuidesIndexPath
+          ? guidesIndexJsonLd
+            ? {
+                ...getSeoForPath(routePath, locale),
+                jsonLd: [guidesIndexJsonLd(SITE_URL, locale)],
+              }
+            : null
+          : getSeoForPath(routePath, locale)
   );
 
   useEffect(() => {
@@ -122,17 +136,42 @@ export default function App() {
       return;
     }
     let active = true;
-    import('./guides/loadGuide')
-      .then(({ loadGuideByPath }) => loadGuideByPath(routePath, locale))
-      .then((entry) => {
-        if (active) {
-          setLoadedGuide({ key: guideCacheKey, entry });
-        }
-      });
+    Promise.all([
+      import('./guides/loadGuide').then(({ loadGuideByPath }) =>
+        loadGuideByPath(routePath, locale)
+      ),
+      import('./guides/meta/jsonLd'),
+    ]).then(([entry, jsonLd]) => {
+      if (active) {
+        setLoadedGuide({
+          key: guideCacheKey,
+          entry,
+          jsonLd: {
+            buildGuideArticleJsonLd: jsonLd.buildGuideArticleJsonLd,
+            buildGuideBreadcrumbJsonLd: jsonLd.buildGuideBreadcrumbJsonLd,
+          },
+        });
+      }
+    });
     return () => {
       active = false;
     };
   }, [isGuideArticlePath, guideCacheKey, routePath, locale]);
+
+  useEffect(() => {
+    if (!isGuidesIndexPath || guidesIndexJsonLd) {
+      return;
+    }
+    let active = true;
+    import('./guides/meta/jsonLd').then(({ buildGuidesIndexBreadcrumbJsonLd }) => {
+      if (active) {
+        setGuidesIndexJsonLd(() => buildGuidesIndexBreadcrumbJsonLd);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [isGuidesIndexPath, guidesIndexJsonLd]);
 
   useEffect(() => {
     document.documentElement.lang = locale;
