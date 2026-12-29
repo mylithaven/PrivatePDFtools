@@ -38,7 +38,9 @@ export const mrImage: Partial<Record<TranslationKey, string>> = {
   'imageResize.description': 'अचूक पिक्सेल, टक्केवारी किंवा तयार प्रीसेट निवडून फोटोचा आकार बदला.',
   'imageResize.dropzone.choose': 'फोटो निवडा',
   'imageResize.dropzone.replace': 'दुसरा फोटो निवडा',
+  'imageResize.dropzone.label': 'Add images',
   'imageResize.dropzone.hint': 'एक फोटो निवडण्यासाठी टॅप करा किंवा ड्रॅग करून सोडा',
+  'imageResize.dropzone.hintMultiple': 'Tap to browse or drag and drop one or more images',
   'imageResize.modeAriaLabel': 'आकार बदलण्याची पद्धत',
   'imageResize.modePixels': 'पिक्सेल',
   'imageResize.modePercent': 'टक्केवारी',
@@ -54,11 +56,20 @@ export const mrImage: Partial<Record<TranslationKey, string>> = {
   'imageResize.preset.thumbHd': 'थंबनेल',
   'imageResize.preset.thumbYt': 'व्हिडिओ कव्हर',
   'imageResize.outputFormatLabel': 'नवीन फाइलचा फॉरमॅट',
+  'imageResize.qualityLabel': 'Quality',
+  'imageResize.losslessTargetHint':
+    'Target file size and quality apply to JPG and WebP. PNG is lossless.',
   'imageResize.statusResizing': 'फोटोचा आकार बदलत आहे…',
+  'imageResize.statusResizingMany': 'Resizing images…',
   'imageResize.statusResizedPrefix': 'नवीन आकार झाला:',
+  'imageResize.statusZipReady': 'Resized {count} images (ZIP ready)',
+  'imageResize.targetNotMet':
+    'Could not reach the target size at these dimensions ({size}). Lower dimensions or try WebP.',
   'imageResize.actionResizing': 'आकार बदलत आहे…',
   'imageResize.actionResize': 'फोटोचा आकार बदला',
+  'imageResize.actionResizeMany': 'Resize {count} images',
   'imageResize.downloadImage': 'फोटो डाउनलोड करा',
+  'imageResize.downloadZip': 'Download ZIP',
 
   // HEIC, AVIF & SVG Converter
   'heicConverter.title': 'HEIC, AVIF आणि SVG ते JPG/PNG',
@@ -70,12 +81,19 @@ export const mrImage: Partial<Record<TranslationKey, string>> = {
   'heicConverter.qualityLabel': 'JPG क्वालिटी',
   'heicConverter.jpgTransparencyHint':
     'JPG म्हणून सेव्ह करताना SVG, AVIF किंवा HEIC मधील पारदर्शक (transparent) भाग पांढऱ्या बॅकग्राउंडवर ठेवले जातात.',
+  'heicConverter.webpTransparencyHint':
+    'WebP keeps transparency intact and supports target file size limits.',
+  'heicConverter.losslessTargetHint':
+    'Target file size and quality apply to JPG and WebP. PNG is lossless.',
+  'heicConverter.targetNotMet':
+    'Could not reach the target size at full resolution ({size}). Try WebP or resize smaller.',
   'heicConverter.decoderHint':
     'आधी तुमच्या browser चा बिल्ट-इन डिकोडर वापरला जातो (Safari वर 0 KB). सपोर्ट नसेल तर या साइटवरून 1.4 MB चा लोकल libheif WebAssembly डिकोडर लोड होतो — CDN वरून नाही.',
   'heicConverter.limitsHint':
     'मर्यादा: Live Photos किंवा मल्टी-इमेज HEIC files मध्ये फक्त मुख्य फोटो घेतला जातो. 50 MP पेक्षा मोठ्या फोटोसाठी इशारा दिसतो आणि जास्त मेमरी लागू शकते. सेव्ह करताना EXIF/GPS माहिती काढून टाकली जाते.',
   'heicConverter.statusConvertingPrefix': 'बदलत आहे:',
   'heicConverter.statusConvertedPrefix': 'बदलले:',
+  'heicConverter.statusZipReady': 'Converted {count} files (ZIP ready)',
   'heicConverter.fileSingular': 'file',
   'heicConverter.filePlural': 'files',
   'heicConverter.of': '/',
@@ -85,6 +103,8 @@ export const mrImage: Partial<Record<TranslationKey, string>> = {
   'heicConverter.actionConverting': 'बदलत आहे…',
   'heicConverter.actionConvertPrefix': 'बदला',
   'heicConverter.downloadPrefix': 'डाउनलोड करा:',
+  'heicConverter.downloadImage': 'Download image',
+  'heicConverter.downloadZip': 'Download ZIP',
   'heicConverter.zipBuilding': 'ZIP बनवत आहे…',
   'heicConverter.downloadAllPrefix': 'सर्व डाउनलोड करा:',
   'heicConverter.zipSuffix': '(ZIP)',

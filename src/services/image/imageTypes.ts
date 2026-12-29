@@ -27,6 +27,8 @@ export interface ResizeImageOptions {
   height: number;
   format: 'image/jpeg' | 'image/png' | 'image/webp';
   quality?: number;
+  /** Optional target max size in bytes for JPG and WebP output */
+  targetSizeBytes?: number;
 }
 
 export interface ImageTransformResult {
@@ -38,11 +40,15 @@ export interface ImageTransformResult {
   height: number;
   originalWidth: number;
   originalHeight: number;
+  usedQuality?: number;
+  targetMet?: boolean;
 }
 
 export interface ConvertImageOptions {
   format: ConvertImageFormat;
   quality?: number;
+  /** Optional target max size in bytes for JPG and WebP output */
+  targetSizeBytes?: number;
 }
 
 export interface ImageCropRect {

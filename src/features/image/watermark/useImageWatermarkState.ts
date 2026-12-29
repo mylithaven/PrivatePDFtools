@@ -1,7 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { BatchDownloadMode } from '../../../components/BatchDownloadControls';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
 import { useI18n } from '../../../i18n';
 import { checkMegapixelLimit, getFriendlyErrorMessage } from '../../../lib';
+import { downloadFilesSequentially } from '../../../lib/download';
+import {
+  parseTargetSizeBytes,
+  type TargetSizeMode,
+  type TargetUnit,
+} from '../../../lib/targetSize';
 import { decodeImageFile } from '../../../services/imageService';
 import {
   applyWatermarkBatch,
@@ -32,7 +39,6 @@ export function useImageWatermarkState() {
   const [mode, setMode] = useState<WatermarkMode>('text');
   const [text, setText] = useState('© Private Toolkit');
   const [color, setColor] = useState('#ffffff');
-
   const [logoFiles, setLogoFiles] = useState<File[]>([]);
   const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
   const [logoPreviewUrl, setLogoPreviewUrl] = useState<string | null>(null);
@@ -44,7 +50,11 @@ export function useImageWatermarkState() {
   const [marginPercent, setMarginPercent] = useState(4);
   const [rotationDeg, setRotationDeg] = useState(0);
   const [outputFormat, setOutputFormat] = useState<WatermarkOutputFormat>('original');
+  const [sizeMode, setSizeMode] = useState<TargetSizeMode>('quality');
   const [quality, setQuality] = useState(90);
+  const [targetValue, setTargetValue] = useState('200');
+  const [targetUnit, setTargetUnit] = useState<TargetUnit>('kb');
+  const [downloadMode, setDownloadMode] = useState<BatchDownloadMode>('zip');
 
   const [status, setStatus] = useState<ProcessingState>('idle');
   const [progress, setProgress] = useState(0);
@@ -55,9 +65,16 @@ export function useImageWatermarkState() {
   const logoCleanupRef = useRef<(() => void) | null>(null);
   const logoUrlRef = useRef<string | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const cancelDownloadsRef = useRef<(() => void) | null>(null);
 
   const isProcessing = status === 'processing';
   const activePreviewFile = files[previewIndex] ?? files[0] ?? null;
+  const isLossyExplicit = outputFormat === 'image/jpeg' || outputFormat === 'image/webp';
+  const targetSizeBytes =
+    isLossyExplicit && sizeMode === 'target'
+      ? parseTargetSizeBytes(targetValue, targetUnit)
+      : undefined;
 
   const settings = useMemo<WatermarkSettings>(
     () => ({
@@ -72,6 +89,7 @@ export function useImageWatermarkState() {
       rotationDeg,
       format: outputFormat,
       quality: quality / 100,
+      targetSizeBytes,
     }),
     [
       mode,
@@ -85,6 +103,7 @@ export function useImageWatermarkState() {
       rotationDeg,
       outputFormat,
       quality,
+      targetSizeBytes,
     ]
   );
 
@@ -101,13 +120,14 @@ export function useImageWatermarkState() {
   const canApply =
     files.length > 0 &&
     !isProcessing &&
-    (mode === 'text' ? text.trim().length > 0 : logoImage !== null);
+    (mode === 'text' ? text.trim().length > 0 : logoImage !== null) &&
+    (!isLossyExplicit || sizeMode !== 'target' || targetSizeBytes !== undefined);
 
-  const showQuality = outputFormat === 'image/jpeg' || outputFormat === 'image/webp';
-
-  // Clean up object URLs on unmount
+  // Clean up object URLs and active tasks on unmount
   useEffect(() => {
     return () => {
+      abortRef.current?.abort();
+      cancelDownloadsRef.current?.();
       previewCleanupRef.current?.();
       logoCleanupRef.current?.();
       if (logoUrlRef.current) URL.revokeObjectURL(logoUrlRef.current);
@@ -177,6 +197,8 @@ export function useImageWatermarkState() {
   }, [previewImage, previewDimensions, settings, outputFormat]);
 
   const clearResult = useCallback(() => {
+    cancelDownloadsRef.current?.();
+    cancelDownloadsRef.current = null;
     setStatus('idle');
     setProgress(0);
     setStatusMessage('');
@@ -184,6 +206,7 @@ export function useImageWatermarkState() {
   }, []);
 
   const handleFilesChange = (nextFiles: File[]) => {
+    abortRef.current?.abort();
     clearResult();
     setFiles(nextFiles);
     setPreviewIndex(0);
@@ -224,98 +247,71 @@ export function useImageWatermarkState() {
       });
   };
 
-  const handleModeChange = (nextMode: WatermarkMode) => {
-    setMode(nextMode);
-    clearResult();
-  };
-
-  const updateText = (value: string) => {
-    setText(value);
-    clearResult();
-  };
-
-  const updateColor = (value: string) => {
-    setColor(value);
-    clearResult();
-  };
-
-  const updatePosition = (nextPosition: WatermarkPosition) => {
-    setPosition(nextPosition);
-    clearResult();
-  };
-
-  const selectTilePosition = () => {
-    setPosition('tile');
-    if (rotationDeg === 0) setRotationDeg(-25);
-    clearResult();
-  };
-
-  const updateSizePercent = (value: number) => {
-    setSizePercent(value);
-    clearResult();
-  };
-
-  const updateOpacityPercent = (value: number) => {
-    setOpacityPercent(value);
-    clearResult();
-  };
-
-  const updateRotationDeg = (value: number) => {
-    setRotationDeg(value);
-    clearResult();
-  };
-
-  const updateMarginPercent = (value: number) => {
-    setMarginPercent(value);
-    clearResult();
-  };
-
-  const updateOutputFormat = (nextFormat: WatermarkOutputFormat) => {
-    setOutputFormat(nextFormat);
-    clearResult();
-  };
-
-  const updateQuality = (value: number) => {
-    setQuality(value);
-    clearResult();
-  };
-
-  const handlePrevPreview = () => {
-    setPreviewIndex((i) => Math.max(0, i - 1));
-  };
-
-  const handleNextPreview = () => {
-    setPreviewIndex((i) => Math.min(files.length - 1, i + 1));
-  };
-
   const handleApply = async () => {
     if (!canApply) return;
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     clearResult();
     setStatus('processing');
     setProgress(5);
     setStatusMessage(t('imageWatermark.preparingBatch'));
 
     try {
-      const output = await applyWatermarkBatch(files, settings, (pct, msg) => {
-        setProgress(pct);
-        setStatusMessage(msg);
-      });
+      const output = await applyWatermarkBatch(
+        files,
+        settings,
+        (pct, msg) => {
+          if (!controller.signal.aborted) {
+            setProgress(pct);
+            setStatusMessage(msg);
+          }
+        },
+        { signal: controller.signal }
+      );
+      if (controller.signal.aborted) {
+        clearResult();
+        return;
+      }
       setBatchResult(output);
       setProgress(100);
       setStatusMessage(
         output.items.length === 1
           ? t('imageWatermark.doneSingle').replace('{name}', output.items[0].name)
-          : t('imageWatermark.doneMultiple').replace('{count}', String(output.items.length))
+          : t('imageWatermark.statusZipReady').replace('{count}', String(output.items.length))
       );
       setStatus('success');
     } catch (err) {
+      if (controller.signal.aborted || (err instanceof Error && err.name === 'AbortError')) {
+        clearResult();
+        return;
+      }
       setStatus('error');
       setProgress(0);
       setStatusMessage(getFriendlyErrorMessage(err, locale));
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
     }
   };
 
+  const handleDownloadAllSeparately = () => {
+    if (!batchResult || batchResult.items.length === 0) return;
+    cancelDownloadsRef.current?.();
+    cancelDownloadsRef.current = downloadFilesSequentially(
+      batchResult.items.map((item) => ({ blob: item.blob, name: item.name })),
+      180
+    );
+  };
+
+  const handleCancel = () => {
+    abortRef.current?.abort();
+  };
+
   const handleReset = () => {
+    abortRef.current?.abort();
     previewCleanupRef.current?.();
     previewCleanupRef.current = null;
     logoCleanupRef.current?.();
@@ -355,31 +351,45 @@ export function useImageWatermarkState() {
     marginPercent,
     rotationDeg,
     outputFormat,
+    sizeMode,
     quality,
-    showQuality,
+    targetValue,
+    targetUnit,
+    downloadMode,
+    setDownloadMode,
     status,
     progress,
     statusMessage,
     batchResult,
     isProcessing,
     canApply,
+    isTargetMode: isLossyExplicit && sizeMode === 'target',
     canvasRef,
     handleFilesChange,
     handleLogoChange,
-    handleModeChange,
-    updateText,
-    updateColor,
-    updatePosition,
-    selectTilePosition,
-    updateSizePercent,
-    updateOpacityPercent,
-    updateRotationDeg,
-    updateMarginPercent,
-    updateOutputFormat,
-    updateQuality,
-    handlePrevPreview,
-    handleNextPreview,
+    handleModeChange: (v: WatermarkMode) => { setMode(v); clearResult(); },
+    updateText: (v: string) => { setText(v); clearResult(); },
+    updateColor: (v: string) => { setColor(v); clearResult(); },
+    updatePosition: (v: WatermarkPosition) => { setPosition(v); clearResult(); },
+    selectTilePosition: () => {
+      setPosition('tile');
+      if (rotationDeg === 0) setRotationDeg(-25);
+      clearResult();
+    },
+    updateSizePercent: (v: number) => { setSizePercent(v); clearResult(); },
+    updateOpacityPercent: (v: number) => { setOpacityPercent(v); clearResult(); },
+    updateRotationDeg: (v: number) => { setRotationDeg(v); clearResult(); },
+    updateMarginPercent: (v: number) => { setMarginPercent(v); clearResult(); },
+    updateOutputFormat: (v: WatermarkOutputFormat) => { setOutputFormat(v); clearResult(); },
+    updateSizeMode: (v: TargetSizeMode) => { setSizeMode(v); clearResult(); },
+    updateQuality: (v: number) => { setQuality(v); clearResult(); },
+    updateTargetValue: (v: string) => { setTargetValue(v); clearResult(); },
+    updateTargetUnit: (v: TargetUnit) => { setTargetUnit(v); clearResult(); },
+    handlePrevPreview: () => setPreviewIndex((i) => Math.max(0, i - 1)),
+    handleNextPreview: () => setPreviewIndex((i) => Math.min(files.length - 1, i + 1)),
     handleApply,
+    handleDownloadAllSeparately,
+    handleCancel,
     handleReset,
   };
 }

@@ -38,7 +38,9 @@ export const hiImage: Partial<Record<TranslationKey, string>> = {
   'imageResize.description': 'फ़ोटो का साइज़ सही पिक्सल, प्रतिशत या तैयार प्रीसेट चुनकर बदलें।',
   'imageResize.dropzone.choose': 'फ़ोटो चुनें',
   'imageResize.dropzone.replace': 'दूसरी फ़ोटो चुनें',
+  'imageResize.dropzone.label': 'Add images',
   'imageResize.dropzone.hint': 'एक फ़ोटो चुनने के लिए टैप करें या खींचकर छोड़ें',
+  'imageResize.dropzone.hintMultiple': 'Tap to browse or drag and drop one or more images',
   'imageResize.modeAriaLabel': 'रीसाइज़ करने का तरीका',
   'imageResize.modePixels': 'पिक्सल',
   'imageResize.modePercent': 'प्रतिशत',
@@ -54,11 +56,20 @@ export const hiImage: Partial<Record<TranslationKey, string>> = {
   'imageResize.preset.thumbHd': 'थंबनेल',
   'imageResize.preset.thumbYt': 'वीडियो कवर',
   'imageResize.outputFormatLabel': 'नई फ़ाइल का फ़ॉर्मेट',
+  'imageResize.qualityLabel': 'Quality',
+  'imageResize.losslessTargetHint':
+    'Target file size and quality apply to JPG and WebP. PNG is lossless.',
   'imageResize.statusResizing': 'फ़ोटो का साइज़ बदल रहा है…',
+  'imageResize.statusResizingMany': 'Resizing images…',
   'imageResize.statusResizedPrefix': 'नया साइज़ बना:',
+  'imageResize.statusZipReady': 'Resized {count} images (ZIP ready)',
+  'imageResize.targetNotMet':
+    'Could not reach the target size at these dimensions ({size}). Lower dimensions or try WebP.',
   'imageResize.actionResizing': 'साइज़ बदल रहा है…',
   'imageResize.actionResize': 'फ़ोटो का साइज़ बदलें',
+  'imageResize.actionResizeMany': 'Resize {count} images',
   'imageResize.downloadImage': 'फ़ोटो डाउनलोड करें',
+  'imageResize.downloadZip': 'Download ZIP',
 
   // HEIC, AVIF & SVG Converter
   'heicConverter.title': 'HEIC, AVIF और SVG से JPG/PNG',
@@ -70,12 +81,19 @@ export const hiImage: Partial<Record<TranslationKey, string>> = {
   'heicConverter.qualityLabel': 'JPG क्वालिटी',
   'heicConverter.jpgTransparencyHint':
     'JPG बनाते समय SVG, AVIF या HEIC के पारदर्शी (transparent) हिस्से सफ़ेद बैकग्राउंड पर रखे जाते हैं।',
+  'heicConverter.webpTransparencyHint':
+    'WebP keeps transparency intact and supports target file size limits.',
+  'heicConverter.losslessTargetHint':
+    'Target file size and quality apply to JPG and WebP. PNG is lossless.',
+  'heicConverter.targetNotMet':
+    'Could not reach the target size at full resolution ({size}). Try WebP or resize smaller.',
   'heicConverter.decoderHint':
     'पहले आपके browser का बिल्ट-इन डिकोडर इस्तेमाल होता है (Safari पर 0 KB)। सपोर्ट न होने पर इसी साइट से 1.4 MB का लोकल libheif WebAssembly डिकोडर लोड होता है — CDN से नहीं।',
   'heicConverter.limitsHint':
     'सीमाएँ: Live Photos या मल्टी-इमेज HEIC files में सिर्फ़ मुख्य फ़ोटो ली जाती है। 50 MP से बड़ी फ़ोटो पर चेतावनी दिखती है और ज़्यादा मेमोरी लग सकती है। सेव करते समय EXIF/GPS डेटा हट जाता है।',
   'heicConverter.statusConvertingPrefix': 'बदल रहे हैं:',
   'heicConverter.statusConvertedPrefix': 'बदल गया:',
+  'heicConverter.statusZipReady': 'Converted {count} files (ZIP ready)',
   'heicConverter.fileSingular': 'file',
   'heicConverter.filePlural': 'files',
   'heicConverter.of': '/',
@@ -85,6 +103,8 @@ export const hiImage: Partial<Record<TranslationKey, string>> = {
   'heicConverter.actionConverting': 'बदल रहे हैं…',
   'heicConverter.actionConvertPrefix': 'बदलें',
   'heicConverter.downloadPrefix': 'डाउनलोड करें:',
+  'heicConverter.downloadImage': 'Download image',
+  'heicConverter.downloadZip': 'Download ZIP',
   'heicConverter.zipBuilding': 'ZIP बना रहे हैं…',
   'heicConverter.downloadAllPrefix': 'सभी डाउनलोड करें:',
   'heicConverter.zipSuffix': '(ZIP)',

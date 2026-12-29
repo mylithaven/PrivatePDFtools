@@ -61,7 +61,7 @@ export function LockPdfPermissions({
             spellCheck={false}
             onChange={(e) => onOwnerPasswordChange(e.target.value)}
             placeholder={t('lockPdf.ownerPasswordPlaceholder')}
-            className="min-h-[40px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+            className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
             style={{
               backgroundColor: 'var(--color-surface)',
               borderColor: 'var(--color-border)',
@@ -83,7 +83,7 @@ export function LockPdfPermissions({
               value={printPermission}
               disabled={disabled}
               onChange={(e) => onPrintPermissionChange(e.target.value as PdfPrintPermission)}
-              className="min-h-[40px] w-full rounded-[var(--radius-md)] border px-2.5 text-[var(--text-xs)]"
+              className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-2.5 text-[var(--text-xs)]"
               style={{
                 backgroundColor: 'var(--color-surface)',
                 borderColor: 'var(--color-border)',
@@ -107,7 +107,7 @@ export function LockPdfPermissions({
               value={modifyPermission}
               disabled={disabled}
               onChange={(e) => onModifyPermissionChange(e.target.value as PdfModifyPermission)}
-              className="min-h-[40px] w-full rounded-[var(--radius-md)] border px-2.5 text-[var(--text-xs)]"
+              className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-2.5 text-[var(--text-xs)]"
               style={{
                 backgroundColor: 'var(--color-surface)',
                 borderColor: 'var(--color-border)',
@@ -124,7 +124,7 @@ export function LockPdfPermissions({
         </div>
 
         <label
-          className="flex min-h-[36px] cursor-pointer items-center gap-2 text-[var(--text-xs)] font-medium"
+          className="flex min-h-[44px] cursor-pointer items-center gap-2 text-[var(--text-xs)] font-medium"
           style={{ color: 'var(--color-text)' }}
         >
           <input

@@ -1,4 +1,5 @@
 import { t } from '../../i18n/runtime';
+import { dedupeOutputFilenames } from '../../lib/batchNames';
 import { ToolkitError, normalizeError } from '../../lib/errors';
 import { getBaseName } from '../../lib/fileNames';
 import {
@@ -31,6 +32,38 @@ export interface PdfMetadataInfo {
   pageCount: number;
 }
 
+export interface ClearPdfMetadataBatchItem {
+  file: File;
+  password?: string;
+}
+
+function createAbortError(): Error {
+  const err = new Error('Operation cancelled.');
+  err.name = 'AbortError';
+  return err;
+}
+
+function isAbortError(err: unknown): boolean {
+  return err instanceof Error && err.name === 'AbortError';
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw createAbortError();
+  }
+}
+
+export function dedupeCleanedPdfNames(inputNames: readonly string[]): string[] {
+  return dedupeOutputFilenames(inputNames, (rawName, idx) => {
+    const base = getBaseName(rawName, {
+      extension: '.pdf',
+      sanitize: true,
+      fallback: `document-${idx + 1}`,
+    });
+    return `${base}-cleaned.pdf`;
+  });
+}
+
 function formatPdfDate(date: Date | undefined): string | null {
   if (!date || Number.isNaN(date.getTime())) return null;
   return date.toLocaleString(undefined, {
@@ -44,7 +77,6 @@ function formatPdfDate(date: Date | undefined): string | null {
 
 function parsePdfJsDateString(raw: unknown): string | null {
   if (typeof raw !== 'string' || !raw.trim()) return null;
-  // Format: D:YYYYMMDDHHmmSS...
   const match = raw.match(/^D:(\d{4})(\d{2})(\d{2})(\d{2})?(\d{2})?(\d{2})?/);
   if (match) {
     const [, y, m, d, hh = '00', mm = '00', ss = '00'] = match;
@@ -98,7 +130,6 @@ export async function readPdfMetadata(
     );
   }
 
-  // For encrypted PDFs, read real metadata via pdf.js using the provided password.
   const pdfjs = await loadPdfJs();
   let loadingTask: ReturnType<typeof pdfjs.getDocument> | null = null;
   try {
@@ -139,16 +170,19 @@ export async function clearPdfMetadata(
   file: File,
   fields: ClearableMetadataField[],
   password?: string,
-  onProgress?: (progress: number, message: string) => void
+  onProgress?: (progress: number, message: string) => void,
+  options: { outputFilename?: string; signal?: AbortSignal } = {}
 ): Promise<PdfOutputFile> {
   if (!file || file.size === 0) {
     throw new ToolkitError('INVALID_FILE', 'This PDF file appears to be empty.');
   }
 
   try {
+    throwIfAborted(options.signal);
     onProgress?.(10, 'Loading PDF engine…');
     const { PDFDocument, PDFDict, PDFName } = await loadPdfLib();
     const bytes = await file.arrayBuffer();
+    throwIfAborted(options.signal);
 
     let doc: import('pdf-lib').PDFDocument;
     try {
@@ -158,10 +192,10 @@ export async function clearPdfMetadata(
       if (normalized.code !== 'ENCRYPTED_PDF') {
         throw normalized;
       }
-      // Encrypted PDF: unlock via pdf.js into a fresh unencrypted document without setting metadata
       doc = await loadPdfLibDocument(file, password, onProgress);
     }
 
+    throwIfAborted(options.signal);
     onProgress?.(60, t('pdfMetadata.statusClearing'));
 
     const keyMap: Record<ClearableMetadataField, string> = {
@@ -190,9 +224,20 @@ export async function clearPdfMetadata(
       }
     }
 
+    throwIfAborted(options.signal);
     onProgress?.(88, t('pdfMetadata.statusSaving'));
     const saved = await doc.save();
-    const baseName = getBaseName(file.name, { extension: '.pdf', fallback: 'document' });
+    const cleaned = options.outputFilename?.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '') ?? '';
+    const baseName = getBaseName(file.name, {
+      extension: '.pdf',
+      sanitize: true,
+      fallback: 'document',
+    });
+    const outName = cleaned
+      ? cleaned.toLowerCase().endsWith('.pdf')
+        ? cleaned
+        : `${cleaned}.pdf`
+      : `${baseName}-cleaned.pdf`;
 
     onProgress?.(
       100,
@@ -202,11 +247,55 @@ export async function clearPdfMetadata(
       )
     );
     return {
-      name: `${baseName}-cleaned.pdf`,
+      name: outName,
       blob: uint8ToPdfBlob(saved),
       pageCount: doc.getPageCount(),
     };
   } catch (err) {
+    if (isAbortError(err) || options.signal?.aborted) {
+      throw createAbortError();
+    }
     throw normalizeError(err);
   }
+}
+
+export async function clearPdfMetadataBatch(
+  items: readonly ClearPdfMetadataBatchItem[],
+  fields: ClearableMetadataField[],
+  options: { signal?: AbortSignal } = {},
+  onProgress?: (progress: number, message: string) => void
+): Promise<PdfOutputFile[]> {
+  if (items.length === 0) {
+    throw new ToolkitError('INVALID_FILE', 'Please select at least one PDF file.');
+  }
+
+  const dedupedNames = dedupeCleanedPdfNames(items.map((item) => item.file.name));
+  const results: PdfOutputFile[] = [];
+
+  for (let i = 0; i < items.length; i += 1) {
+    throwIfAborted(options.signal);
+    const { file, password } = items[i];
+    const startPct = Math.round((i / items.length) * 100);
+    const span = 100 / items.length;
+
+    const output = await clearPdfMetadata(
+      file,
+      fields,
+      password,
+      (subPct, subMsg) => {
+        const overall = Math.min(99, Math.round(startPct + (subPct / 100) * span));
+        const prefix = items.length > 1 ? `[${i + 1}/${items.length}] ` : '';
+        onProgress?.(overall, `${prefix}${subMsg}`);
+      },
+      {
+        outputFilename: dedupedNames[i],
+        signal: options.signal,
+      }
+    );
+
+    results.push(output);
+  }
+
+  onProgress?.(100, `Cleaned ${results.length} PDF${results.length === 1 ? '' : 's'}`);
+  return results;
 }

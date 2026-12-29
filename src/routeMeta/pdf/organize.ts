@@ -33,16 +33,16 @@ export const PDF_ORGANIZE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'Organize',
     title: 'Split PDF',
-    description: 'Break one PDF into smaller files or save every page separately.',
+    description: 'Break one PDF into smaller files or save every page separately or as a ZIP.',
     keywords: ['separate', 'divide', 'break apart', 'cut pdf', 'split pages', 'zip'],
     accepts: ['pdf'],
     inputMode: 'single',
     smartDropRank: 2,
     seoTitle: 'Split PDF Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Split a PDF by custom page ranges or save every page as its own file locally in your browser with no uploads.',
+      'Split a PDF by custom page ranges or every page, and download separate PDF files or a ZIP locally with no uploads.',
     staticDescription:
-      'Split a PDF by page ranges or save every page as its own PDF file or ZIP archive. Processing happens locally in your browser memory without uploading your document.',
+      'Split a PDF by page ranges or save every page separately—download individual PDFs, all files at once, or a ZIP archive. Processing happens locally in your browser memory without uploading your document.',
     hi: {
       heading: 'PDF स्प्लिट करें',
       staticDescription:
@@ -59,16 +59,16 @@ export const PDF_ORGANIZE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'Organize',
     title: 'Extract PDF Pages',
-    description: 'Pick only the pages you want and save them as a new PDF.',
+    description: 'Pick the pages you want and save as one combined PDF, separate PDFs, or a ZIP.',
     keywords: ['pull out pages', 'keep pages', 'select pages', 'save specific pages', 'copy pages out'],
     accepts: ['pdf'],
     inputMode: 'single',
     smartDropRank: 6,
     seoTitle: 'Extract PDF Pages Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Select specific PDF pages by preview thumbnail and save them as a new PDF or ZIP file directly in your browser.',
+      'Select specific PDF pages by preview thumbnail and save as one combined PDF, separate files, or a ZIP directly in your browser.',
     staticDescription:
-      'Browse page previews and pick the exact pages you want to keep as one combined PDF or separate files in a ZIP. All rendering and saving runs locally on your device.',
+      'Browse page previews and pick the exact pages you want to keep as one combined PDF, separate PDFs, or a ZIP archive. All rendering and saving runs locally on your device.',
     hi: {
       heading: 'PDF से पेज निकालें (Extract Pages)',
       staticDescription:
@@ -162,15 +162,15 @@ export const PDF_ORGANIZE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'Organize',
     title: 'Reverse PDF Pages',
-    description: 'Flip a PDF so the last page comes first.',
-    keywords: ['backwards', 'invert order', 'flip page order', 'last to first', 'reverse order'],
+    description: 'Flip one or more PDFs so the last page comes first.',
+    keywords: ['backwards', 'invert order', 'flip page order', 'last to first', 'reverse order', 'batch'],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Reverse PDF Pages Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Flip a PDF so the last page comes first in one click. Reverse PDF page order locally in your browser without uploading files.',
+      'Flip one or multiple PDFs so the last page comes first in one click. Reverse PDF page order locally in your browser without uploading files.',
     staticDescription:
-      'Flip the entire page order of your PDF backwards so the last page becomes page 1. Runs locally in browser memory with no file uploads.',
+      'Flip the page order of one or more PDFs backwards so the last page becomes page 1, and download separately or as a ZIP. Runs locally in browser memory with no file uploads.',
     hi: {
       heading: 'PDF पेजों को उल्टा करें (Reverse)',
       staticDescription:

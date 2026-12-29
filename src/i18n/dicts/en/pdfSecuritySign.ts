@@ -2,7 +2,7 @@ export const enPdfSecuritySign = {
   // Images to PDF
   'imagesToPdf.title': 'Images to PDF',
   'imagesToPdf.description':
-    'Combine multiple JPG, PNG, or WebP images into a single PDF document.',
+    'Combine multiple JPG, PNG, or WebP images into one PDF, with optional target PDF size.',
   'imagesToPdf.dropzone.label': 'Add images',
   'imagesToPdf.dropzone.hint': 'Tap to browse or drag and drop JPG, PNG, or WebP images',
   'imagesToPdf.imageSingular': 'image',
@@ -18,6 +18,14 @@ export const enPdfSecuritySign = {
   'imagesToPdf.margin.none': 'None',
   'imagesToPdf.margin.small': 'Small',
   'imagesToPdf.margin.large': 'Large',
+  'imagesToPdf.sizeModeLabel': 'PDF file size',
+  'imagesToPdf.sizeModeStandard': 'Standard quality',
+  'imagesToPdf.sizeModeTarget': 'Target PDF size',
+  'imagesToPdf.targetLabel': 'Max final PDF size',
+  'imagesToPdf.targetHint':
+    'Re-encodes images as JPEG and scales dimensions if needed to stay under this limit.',
+  'imagesToPdf.targetNotMetWarning':
+    'Could not shrink the combined PDF below {target}. Smallest PDF ({actual}) is ready below—try fewer images or a higher limit.',
   'imagesToPdf.outputFilenameLabel': 'Output filename',
   'imagesToPdf.statusPreparing': 'Preparing images…',
   'imagesToPdf.actionCreating': 'Creating PDF…',
@@ -29,21 +37,30 @@ export const enPdfSecuritySign = {
   // PDF to Images
   'pdfToImages.title': 'PDF to Images',
   'pdfToImages.description':
-    'Convert PDF pages to JPG, PNG, or WebP at your chosen resolution. Pages render one at a time to keep memory usage low.',
-  'pdfToImages.dropzone.choose': 'Choose a PDF file',
+    'Convert one or more PDFs into JPG, PNG, or WebP images at your chosen DPI or target size. Pages render one at a time.',
+  'pdfToImages.dropzone.choose': 'Choose PDF files',
+  'pdfToImages.dropzone.addMore': 'Add more PDFs',
   'pdfToImages.dropzone.replace': 'Replace PDF file',
-  'pdfToImages.dropzone.hint': 'Tap to browse or drag and drop a single PDF',
+  'pdfToImages.dropzone.hint': 'Tap to browse or drag and drop one or more PDFs',
   'pdfToImages.previewAlt': 'First page preview of {name}',
+  'pdfToImages.removeAria': 'Remove {name}',
+  'pdfToImages.passwordNote': 'Used only in memory to read pages from this PDF.',
   'pdfToImages.pageSingular': 'page',
   'pdfToImages.pagePlural': 'pages',
   'pdfToImages.imageFormatLabel': 'Image format',
   'pdfToImages.dpiLabel': 'Resolution (DPI)',
   'pdfToImages.dpiAriaLabel': 'Resolution in DPI',
   'pdfToImages.dpiHint': '72 for web preview, 150 for everyday use, 300 for sharp print quality.',
+  'pdfToImages.pngLosslessNote':
+    'PNG is lossless — switch to JPG or WebP to set a target size per image.',
+  'pdfToImages.targetLabel': 'Max size per image',
+  'pdfToImages.targetHint': 'Adjusts {format} quality per page to try to stay under this size.',
+  'pdfToImages.itemTargetNotMet': 'Could not reach target even at minimum quality',
   'pdfToImages.qualityLabel': '{format} quality',
   'pdfToImages.statusPreparing': 'Preparing PDF…',
   'pdfToImages.statusReady': 'Ready to download',
-  'pdfToImages.statusZip': 'Converted {count} pages to {format} (ZIP)',
+  'pdfToImages.statusZip':
+    'Converted {count} pages to {format} — ready as ZIP or separate downloads',
   'pdfToImages.actionConverting': 'Converting…',
   'pdfToImages.actionConvert': 'Convert to {format}',
   'pdfToImages.imageSingular': 'image',
@@ -124,15 +141,21 @@ export const enPdfSecuritySign = {
   // Lock PDF
   'lockPdf.title': 'Lock PDF',
   'lockPdf.description':
-    'Add 256-bit AES password protection to a PDF locally in your browser—selectable text and original layout stay intact.',
+    'Add 256-bit AES password protection to one or more PDFs locally in your browser—selectable text and original layout stay intact.',
   'lockPdf.noticeBeforeCode': 'Encryption runs locally via',
   'lockPdf.noticeAfterCode':
     '(~1.3 MB) with 256-bit AES—passwords are never saved or logged, and text stays selectable. Connect to the internet once to cache this tool for offline use. Your files are not uploaded.',
-  'lockPdf.dropzone.choose': 'Choose a PDF to lock',
+  'lockPdf.dropzone.choose': 'Choose PDF files to lock',
+  'lockPdf.dropzone.addMore': 'Add more PDFs',
   'lockPdf.dropzone.replace': 'Replace PDF file',
-  'lockPdf.dropzone.hint': 'Tap to browse or drag and drop a PDF (no uploads)',
+  'lockPdf.dropzone.hint': 'Tap to browse or drag and drop one or more PDFs (no uploads)',
+  'lockPdf.removeAria': 'Remove {name}',
   'lockPdf.statusChecking': 'Checking encryption…',
   'lockPdf.statusEncrypted': 'Already password-protected',
+  'lockPdf.currentPasswordVerified': 'Unlocked for re-locking',
+  'lockPdf.statusItemLocked': 'Locked',
+  'lockPdf.perFileCurrentPasswordNote':
+    'Enter this PDF’s current password to unlock it in memory before applying the new lock.',
   'lockPdf.pageSingular': 'page',
   'lockPdf.pagePlural': 'pages',
   'lockPdf.errNeedPassword': 'Enter an open password or an owner permissions password.',
@@ -168,6 +191,12 @@ export const enPdfSecuritySign = {
     'Viewer restrictions depend on each PDF reader. Setting an open password encrypts the file contents with 256-bit AES.',
   'lockPdf.actionLocking': 'Locking PDF…',
   'lockPdf.actionLock': 'Lock PDF',
+  'lockPdf.actionLockMany': 'Lock {count} PDFs',
+  'lockPdf.statusSingleReady': 'PDF locked and ready to download',
+  'lockPdf.statusBatchReady': 'Locked {count} PDFs — ready as ZIP or separate downloads',
+  'lockPdf.batchLockedLabel': 'locked PDFs',
+  'lockPdf.batchNoneLocked':
+    'Could not lock any PDFs. Check per-file errors or passwords above.',
   'lockPdf.successSummary':
     'Encrypted with 256-bit AES—original text and vector quality are preserved.',
   'lockPdf.warningsSuffix': ' (Completed with minor PDF structure warnings.)',
@@ -176,29 +205,46 @@ export const enPdfSecuritySign = {
   // Unlock PDF
   'unlockPdf.title': 'Unlock PDF',
   'unlockPdf.description':
-    'Remove password protection from a PDF you own and know the password for—losslessly in your browser with selectable text preserved.',
+    'Remove password protection from one or more PDFs you own and know the password for—losslessly in your browser with selectable text preserved.',
   'unlockPdf.noticeBeforeCode':
     'For PDFs you own and have the password for. Decryption runs locally via',
   'unlockPdf.noticeAfterCode':
     '(~1.3 MB)—passwords are never stored or logged, and text stays selectable. Connect to the internet the first time you use this tool. Your files are not uploaded.',
-  'unlockPdf.dropzone.choose': 'Choose a password-protected PDF',
+  'unlockPdf.dropzone.choose': 'Choose password-protected PDFs',
+  'unlockPdf.dropzone.addMore': 'Add more PDFs',
   'unlockPdf.dropzone.replace': 'Replace PDF file',
-  'unlockPdf.dropzone.hint': 'Tap to browse or drag and drop a PDF (no uploads)',
+  'unlockPdf.dropzone.hint': 'Tap to browse or drag and drop one or more PDFs (no uploads)',
+  'unlockPdf.removeAria': 'Remove {name}',
   'unlockPdf.statusChecking': 'Checking encryption…',
   'unlockPdf.statusEncrypted': 'Password-protected',
   'unlockPdf.statusNoOpenPassword': 'No open password required',
+  'unlockPdf.statusItemUnlocked': 'Unlocked',
+  'unlockPdf.ownPasswordButton': 'Own password',
+  'unlockPdf.perFilePasswordNote':
+    'Enter this PDF’s own password. Used only in browser memory and never stored.',
   'unlockPdf.noOpenPasswordNote':
     'This PDF opens without a password. If it has print or edit restrictions (an owner password), enter that password below to remove them.',
   'unlockPdf.passwordLabel': 'PDF password',
+  'unlockPdf.sharedPasswordLabel': 'Shared PDF password',
   'unlockPdf.passwordPlaceholder': 'Enter the PDF password',
   'unlockPdf.hidePassword': 'Hide password',
   'unlockPdf.showPassword': 'Show password',
   'unlockPdf.passwordHint':
     'Used only in browser memory and cleared automatically after unlocking.',
+  'unlockPdf.sharedPasswordHint':
+    'Applied to all selected PDFs and cleared automatically after unlocking. Files with a different password will ask inline.',
   'unlockPdf.outputFilenameLabel': 'Output filename',
   'unlockPdf.statusPreparing': 'Preparing to unlock…',
   'unlockPdf.actionUnlocking': 'Unlocking PDF…',
   'unlockPdf.actionUnlock': 'Unlock PDF',
+  'unlockPdf.actionUnlockMany': 'Unlock {count} PDFs',
+  'unlockPdf.statusSingleReady': 'PDF unlocked and ready to download',
+  'unlockPdf.statusBatchReady': 'Unlocked {count} PDFs — ready as ZIP or separate downloads',
+  'unlockPdf.statusPartialReady':
+    'Unlocked {done} of {total} PDFs — enter remaining per-file passwords above.',
+  'unlockPdf.batchUnlockedLabel': 'unlocked PDFs',
+  'unlockPdf.batchNoneUnlocked':
+    'Could not unlock any PDFs. Check the password or enter per-file passwords above.',
   'unlockPdf.pageSingular': 'page',
   'unlockPdf.pagePlural': 'pages',
   'unlockPdf.successSummary':

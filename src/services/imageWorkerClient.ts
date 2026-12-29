@@ -95,8 +95,9 @@ export type SingleImageOpSpec =
     }
   | {
       type: 'convert';
-      format: 'image/jpeg' | 'image/png' | 'image/webp';
+      format: 'image/jpeg' | 'image/png' | 'image/webp' | 'image/bmp';
       quality: number;
+      targetSizeBytes?: number;
     }
   | {
       type: 'resize';
@@ -104,6 +105,7 @@ export type SingleImageOpSpec =
       height: number;
       format: 'image/jpeg' | 'image/png' | 'image/webp';
       quality: number;
+      targetSizeBytes?: number;
       preserveAspect?: boolean;
     }
   | {
@@ -133,6 +135,7 @@ async function runSingleImageFallback(
     const res = await convertImage(file, {
       format: spec.format,
       quality: spec.quality,
+      targetSizeBytes: spec.targetSizeBytes,
     });
     return {
       ...res,
@@ -166,6 +169,7 @@ async function runSingleImageFallback(
       height: targetH,
       format: spec.format,
       quality: spec.quality,
+      targetSizeBytes: spec.targetSizeBytes,
     });
     return {
       ...res,

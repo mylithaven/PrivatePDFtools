@@ -2,14 +2,14 @@ export const enPdfPagesMore = {
   // Extract PDF Pages
   'extractPages.title': 'Extract Pages',
   'extractPages.description':
-    'Tap page thumbnails to pick the pages you want to save as a new PDF or ZIP.',
+    'Tap page thumbnails to pick the pages you want to save as a combined PDF, separate PDFs, or a ZIP.',
   'extractPages.dropzone.choose': 'Choose a PDF file',
   'extractPages.dropzone.replace': 'Replace PDF file',
   'extractPages.dropzone.hint': 'Tap to browse or drag and drop a single PDF',
   'extractPages.statusRendering': 'Rendering page thumbnails…',
   'extractPages.statusRenderingPage': 'Rendering page {done} of {total}…',
   'extractPages.statusPreparing': 'Preparing pages…',
-  'extractPages.statusExtractedZip': 'Extracted {count} PDFs into a ZIP archive',
+  'extractPages.statusExtractedZip': 'Extracted {count} PDFs — ready as ZIP or separate downloads',
   'extractPages.statusExtractedOne': 'Extracted {count} page',
   'extractPages.statusExtractedMany': 'Extracted {count} pages',
   'extractPages.passwordNote':
@@ -22,7 +22,7 @@ export const enPdfPagesMore = {
   'extractPages.pageLabel': 'Page {page}',
   'extractPages.outputFormatLabel': 'Output format',
   'extractPages.modeSingle': 'Single PDF',
-  'extractPages.modeZip': 'Separate (ZIP)',
+  'extractPages.modeZip': 'Separate PDFs',
   'extractPages.actionExtracting': 'Extracting…',
   'extractPages.actionSelectFirst': 'Select pages to extract',
   'extractPages.actionExtractOne': 'Extract {count} page',
@@ -86,10 +86,13 @@ export const enPdfPagesMore = {
 
   // Reverse PDF Pages
   'reversePdf.title': 'Reverse PDF Pages',
-  'reversePdf.description': 'Flip a PDF backwards so the last page comes first.',
-  'reversePdf.dropzone.choose': 'Choose a PDF file',
+  'reversePdf.description': 'Flip one or more PDFs backwards so the last page comes first.',
+  'reversePdf.dropzone.choose': 'Choose PDF files',
   'reversePdf.dropzone.replace': 'Replace PDF file',
-  'reversePdf.dropzone.hint': 'Tap to browse or drag and drop a single PDF',
+  'reversePdf.dropzone.addMore': 'Add more PDFs',
+  'reversePdf.dropzone.hint': 'Tap to browse or drag and drop one or more PDFs',
+  'reversePdf.previewAlt': 'First page preview of {name}',
+  'reversePdf.removeAria': 'Remove {name}',
   'reversePdf.passwordNote':
     'Used only in memory to unlock this file. Unlocked PDF pages are rebuilt from rendered images when saving.',
   'reversePdf.pageSingular': 'page',
@@ -102,9 +105,14 @@ export const enPdfPagesMore = {
   'reversePdf.newPageLabel': 'New page {page}',
   'reversePdf.wasPage': ' · was {original}',
   'reversePdf.outputFilenameLabel': 'Output filename',
+  'reversePdf.statusPreparing': 'Preparing PDFs…',
   'reversePdf.actionSaving': 'Saving…',
   'reversePdf.actionReverseSave': 'Reverse & save PDF',
+  'reversePdf.actionReverseMany': 'Reverse {count} PDFs',
   'reversePdf.actionSave': 'Save PDF',
+  'reversePdf.statusSingleReady': 'PDF saved and ready to download',
+  'reversePdf.statusBatchReady': 'Reversed {count} PDFs — ready as ZIP or separate downloads',
+  'reversePdf.batchFilesLabel': 'PDFs',
   'reversePdf.downloadPdf': 'Download PDF',
 
   // Add Blank Pages & Resize

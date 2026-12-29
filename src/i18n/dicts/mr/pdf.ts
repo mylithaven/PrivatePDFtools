@@ -38,6 +38,8 @@ export const mrPdf: Partial<Record<TranslationKey, string>> = {
   'splitPdf.previewAltPrefix': 'पहिल्या पानाचा प्रिव्ह्यू:',
   'splitPdf.pageSingular': 'पान',
   'splitPdf.pagePlural': 'पाने',
+  'splitPdf.pageCountOne': '1 page',
+  'splitPdf.pageCountMany': '{count} pages',
   'splitPdf.fileSingular': 'फाइल',
   'splitPdf.filePlural': 'फाइल्स',
   'splitPdf.passwordNote':

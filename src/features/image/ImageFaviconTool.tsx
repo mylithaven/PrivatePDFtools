@@ -138,7 +138,12 @@ export function ImageFaviconTool({ onBack }: ImageFaviconToolProps) {
             message={state.statusMessage}
           />
           {state.packResult && state.status === 'success' && (
-            <FaviconResultsPanel packResult={state.packResult} />
+            <FaviconResultsPanel
+              packResult={state.packResult}
+              downloadMode={state.downloadMode}
+              onDownloadModeChange={state.setDownloadMode}
+              onDownloadAllSeparately={state.handleDownloadAllSeparately}
+            />
           )}
         </>
       }

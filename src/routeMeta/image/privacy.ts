@@ -9,13 +9,13 @@ export const IMAGE_PRIVACY_META: ToolRouteMeta[] = [
     description: 'Check or remove hidden GPS location and camera details.',
     keywords: ['exif', 'gps', 'location', 'remove location from photo', 'strip exif', 'camera info', 'privacy'],
     accepts: ['image'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 7,
     seoTitle: 'Remove Photo GPS & EXIF Data - Free | Private Toolkit',
     seoDescription:
-      'Inspect hidden camera EXIF and GPS location tags in photos and strip them locally in your browser before sharing.',
+      'Inspect hidden camera EXIF and GPS location tags across one or multiple photos and strip them locally before sharing.',
     staticDescription:
-      'Inspect hidden camera EXIF and GPS location details stored inside photos and remove them locally before sharing. Runs completely inside your browser.',
+      'Inspect hidden camera EXIF and GPS location details stored inside one or multiple photos, strip metadata locally via Canvas, and download clean files separately or as a ZIP. Runs completely inside your browser.',
     hi: {
       heading: 'फ़ोटो की location और EXIF हटाएँ',
       staticDescription:

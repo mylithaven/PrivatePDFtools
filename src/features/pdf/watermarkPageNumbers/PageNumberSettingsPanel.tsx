@@ -44,7 +44,7 @@ export function PageNumberSettingsPanel({
           aria-pressed={enabled}
           disabled={disabled}
           onClick={onToggle}
-          className="min-h-[36px] rounded-[var(--radius-sm)] border px-3 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="min-h-[44px] rounded-[var(--radius-sm)] border px-3 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             backgroundColor: enabled ? 'var(--color-accent-soft)' : 'var(--color-bg)',
             borderColor: enabled ? 'var(--color-accent)' : 'var(--color-border)',
@@ -75,7 +75,7 @@ export function PageNumberSettingsPanel({
                     aria-pressed={active}
                     disabled={disabled}
                     onClick={() => onPositionChange(option.id)}
-                    className="min-h-[40px] rounded-[var(--radius-sm)] border px-2 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+                    className="min-h-[44px] rounded-[var(--radius-sm)] border px-2 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                     style={{
                       backgroundColor: active ? 'var(--color-accent-soft)' : 'var(--color-bg)',
                       borderColor: active ? 'var(--color-accent)' : 'var(--color-border)',

@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { getBaseName } from '../lib/fileNames';
+import { findTargetQualityBlob } from '../services/image/encodeTargetSize';
 
 export type WorkerImageFormat = 'image/jpeg' | 'image/png' | 'image/webp' | 'image/bmp';
 
@@ -18,6 +19,7 @@ export type ImageWorkerRequest =
       height: number;
       format: 'image/jpeg' | 'image/png' | 'image/webp';
       quality: number;
+      targetSizeBytes?: number;
       preserveAspect?: boolean;
     }
   | {
@@ -25,6 +27,7 @@ export type ImageWorkerRequest =
       files: File[];
       format: WorkerImageFormat;
       quality: number;
+      targetSizeBytes?: number;
     }
   | {
       type: 'strip-metadata';
@@ -187,50 +190,21 @@ async function processSingleFile(
 
     if (req.format === 'image/bmp') {
       blob = encodeOffscreenToBmp(canvas);
-    } else if (req.type === 'compress' && req.targetSizeBytes && req.targetSizeBytes > 0) {
-      const target = req.targetSizeBytes;
-      let low = 0.05;
-      let high = 0.96;
-
-      const highBlob = await canvas.convertToBlob({ type: req.format, quality: high });
-      if (req.format === 'image/webp' && highBlob.type !== 'image/webp') {
-        throw new Error('WebP encoding is not supported in this browser. Try JPG instead.');
-      }
-
-      if (highBlob.size <= target) {
-        blob = highBlob;
-        usedQuality = high;
-        targetMet = true;
-      } else {
-        let bestFit: { blob: Blob; quality: number } | null = null;
-        let smallest: { blob: Blob; quality: number } = { blob: highBlob, quality: high };
-
-        for (let iter = 0; iter < 7; iter++) {
-          const mid = (low + high) / 2;
-          const candidate = await canvas.convertToBlob({ type: req.format, quality: mid });
-
-          if (candidate.size < smallest.blob.size) {
-            smallest = { blob: candidate, quality: mid };
-          }
-
-          if (candidate.size <= target) {
-            bestFit = { blob: candidate, quality: mid };
-            low = mid;
-          } else {
-            high = mid;
-          }
-        }
-
-        if (bestFit) {
-          blob = bestFit.blob;
-          usedQuality = bestFit.quality;
-          targetMet = true;
-        } else {
-          blob = smallest.blob;
-          usedQuality = smallest.quality;
-          targetMet = false;
-        }
-      }
+    } else if (
+      (req.type === 'compress' || req.type === 'resize' || req.type === 'convert') &&
+      (req.format === 'image/jpeg' || req.format === 'image/webp') &&
+      req.targetSizeBytes &&
+      req.targetSizeBytes > 0
+    ) {
+      const targetFormat = req.format;
+      const encoded = await findTargetQualityBlob({
+        targetBytes: req.targetSizeBytes,
+        format: targetFormat,
+        encodeAtQuality: (q) => canvas.convertToBlob({ type: targetFormat, quality: q }),
+      });
+      blob = encoded.blob;
+      usedQuality = encoded.quality;
+      targetMet = encoded.targetMet;
     } else {
       const quality =
         req.format === 'image/png' ? undefined : Math.max(0.1, Math.min(1, req.quality));

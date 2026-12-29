@@ -7,19 +7,29 @@ export const mrImageEdit: Partial<Record<TranslationKey, string>> = {
     'तुमच्या ब्राउझरमध्येच फोटो JPG, PNG, WebP आणि BMP फॉरमॅटमध्ये बदला.',
   'imageConvert.dropzone.choose': 'फोटो निवडा',
   'imageConvert.dropzone.replace': 'दुसरा फोटो निवडा',
+  'imageConvert.dropzone.label': 'Add images',
   'imageConvert.dropzone.hint': 'फोटो निवडण्यासाठी टॅप करा किंवा ड्रॅग करून सोडा',
+  'imageConvert.dropzone.hintMultiple': 'Tap to browse or drag and drop one or more images',
   'imageConvert.transparentTag': 'पारदर्शक',
   'imageConvert.convertToLabel': 'या फॉरमॅटमध्ये बदला',
   'imageConvert.outputFormatAriaLabel': 'आउटपुट फॉरमॅट',
   'imageConvert.transparencyWarning':
     'या फोटोमध्ये पारदर्शक भाग आहेत. {format} मध्ये पारदर्शकता सपोर्ट होत नाही, त्यामुळे ते भाग पांढऱ्या बॅकग्राउंडने भरले जातील.',
   'imageConvert.qualityLabel': 'क्वालिटी',
+  'imageConvert.losslessTargetHint':
+    'Target file size and quality apply to JPG and WebP. PNG and BMP are lossless.',
   'imageConvert.statusConverting': 'फोटो बदलत आहे…',
+  'imageConvert.statusConvertingMany': 'Converting images…',
   'imageConvert.statusConverted': '{format} मध्ये बदलले',
+  'imageConvert.statusZipReady': 'Converted {count} images to {format} (ZIP ready)',
+  'imageConvert.targetNotMet':
+    'Could not reach the target size at full resolution ({size}). Try WebP or resize smaller first.',
   'imageConvert.fallbackTargetLabel': 'इमेज',
   'imageConvert.actionConverting': 'बदलत आहे…',
   'imageConvert.actionConvert': '{format} मध्ये बदला',
+  'imageConvert.actionConvertMany': 'Convert {count} images to {format}',
   'imageConvert.download': '{format} डाउनलोड करा',
+  'imageConvert.downloadZip': 'Download ZIP',
 
   // Image Editor
   'imageEditor.title': 'इमेज एडिटर',
@@ -62,11 +72,14 @@ export const mrImageEdit: Partial<Record<TranslationKey, string>> = {
   'imageMetadata.description':
     'फोटोमधील EXIF, कॅमेरा आणि GPS टॅग पहा, आणि कॅनव्हासद्वारे पुन्हा एन्कोड करून मेटाडेटा काढून टाका.',
   'imageMetadata.dropzone.choose': 'फोटो निवडा',
+  'imageMetadata.dropzone.label': 'Add images',
   'imageMetadata.dropzone.replace': 'दुसरा फोटो निवडा',
   'imageMetadata.dropzone.hint': 'JPG, PNG आणि WebP फोटोमधील EXIF तपासते',
+  'imageMetadata.dropzone.hintMultiple': 'Inspects EXIF and GPS tags for JPG, PNG, and WebP locally',
   'imageMetadata.loading': 'फोटोचा मेटाडेटा वाचत आहे…',
   'imageMetadata.detectedHeading': 'सापडलेला मेटाडेटा',
   'imageMetadata.gpsFound': 'लोकेशन (GPS) सापडले',
+  'imageMetadata.cleanBadge': 'Metadata stripped',
   'imageMetadata.blocksFoundOne': '{count} मेटाडेटा ब्लॉक सापडला',
   'imageMetadata.blocksFoundMany': '{count} मेटाडेटा ब्लॉक सापडले',
   'imageMetadata.noChunksFound': 'कोणतेही EXIF किंवा टेक्स्ट चंक सापडले नाहीत',
@@ -81,13 +94,18 @@ export const mrImageEdit: Partial<Record<TranslationKey, string>> = {
   'imageMetadata.howItWorks':
     'मेटाडेटा काढण्यासाठी फोटो ब्राउझर कॅनव्हासवर काढून पुन्हा एन्कोड केला जातो. यामुळे EXIF, GPS, XMP, IPTC आणि टेक्स्ट चंक निघून जातात. फोटोची दिशा (orientation) पिक्सेलमध्ये फिक्स होते आणि JPG/WebP थोडे पुन्हा कॉम्प्रेस होऊ शकतात.',
   'imageMetadata.statusReencoding': 'कॅनव्हासद्वारे फोटो पुन्हा तयार होत आहे…',
+  'imageMetadata.statusRemovingMany': 'Removing metadata… ({completed}/{total})',
   'imageMetadata.statusRemoved': 'मेटाडेटा काढून टाकला',
+  'imageMetadata.statusZipReady': 'Removed metadata from {count} images (ZIP ready)',
   'imageMetadata.actionRemoving': 'मेटाडेटा काढत आहे…',
+  'imageMetadata.actionRemovingMany': 'Removing metadata…',
   'imageMetadata.actionRemove': 'मेटाडेटा काढा आणि कॉपी बनवा',
+  'imageMetadata.actionRemoveMany': 'Remove metadata from {count} images',
   'imageMetadata.cleanConfirm':
     'पुन्हा तयार केलेल्या कॉपीमध्ये कोणतेही EXIF, GPS किंवा टेक्स्ट मेटाडेटा ब्लॉक आढळले नाहीत.',
   'imageMetadata.remainingWarning': 'पुन्हा तयार केलेल्या कॉपीमध्ये अजूनही हे आहे: {chunks}.',
   'imageMetadata.downloadClean': 'स्वच्छ फोटो डाउनलोड करा',
+  'imageMetadata.downloadZip': 'Download ZIP',
 
   // Image Blur & Redact
   'imageBlur.title': 'फोटो ब्लर व लपवा (Blur & Redact)',

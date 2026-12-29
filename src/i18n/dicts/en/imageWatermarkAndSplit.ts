@@ -43,6 +43,10 @@ export const enImageWatermarkAndSplit = {
   'imageWatermark.format.jpg': 'JPG',
   'imageWatermark.format.webp': 'WebP',
   'imageWatermark.qualityLabel': 'Quality:',
+  'imageWatermark.losslessOrOriginalHint':
+    'Target file size applies when Output format is set to JPG or WebP.',
+  'imageWatermark.targetNotMet':
+    'Could not reach the target size at full resolution ({size}). Try WebP or resize smaller.',
   'imageWatermark.actionBusy': 'Watermarking…',
   'imageWatermark.actionSingle': 'Apply watermark',
   'imageWatermark.actionMultiple': 'Apply watermark to {count} images',
@@ -51,6 +55,7 @@ export const enImageWatermarkAndSplit = {
   'imageWatermark.doneSingle': 'Ready: {name}',
   'imageWatermark.doneMultiple':
     'Watermarked {count} images — ready as ZIP or individual files',
+  'imageWatermark.statusZipReady': 'Watermarked {count} images (ZIP ready)',
   'imageWatermark.zipCountSummary': '{count} watermarked images',
   'imageWatermark.downloadZip': 'Download ZIP',
   'imageWatermark.downloadSingle': 'Download',
@@ -58,7 +63,7 @@ export const enImageWatermarkAndSplit = {
   // Screenshot Splitter
   'screenshotSplitter.title': 'Screenshot Splitter',
   'screenshotSplitter.description':
-    'Split a tall screenshot or wide image into equal tiles by number of parts or pixel height/width. Download as a ZIP of images or a multi-page A4 PDF.',
+    'Split a tall screenshot or wide image into equal tiles by number of parts or pixel height/width. Download tiles separately, as a ZIP, or as a multi-page A4 PDF.',
   'screenshotSplitter.privacyBeforeStrong':
     'Slicing, ZIP packaging, and A4 PDF assembly run strictly inside your browser using',
   'screenshotSplitter.privacyAnd': 'and',
@@ -84,7 +89,7 @@ export const enImageWatermarkAndSplit = {
     'Last tile holds any remaining pixels if the image {axis} does not divide evenly.',
   'screenshotSplitter.downloadAsLabel': 'Download as',
   'screenshotSplitter.outputFormatAria': 'Output format',
-  'screenshotSplitter.output.zip': 'ZIP images',
+  'screenshotSplitter.output.zip': 'Image tiles',
   'screenshotSplitter.output.pdf': 'A4 PDF',
   'screenshotSplitter.tileQualityLabel': 'Tile image quality',
   'screenshotSplitter.tileFormatAria': 'Tile image format',
@@ -96,12 +101,13 @@ export const enImageWatermarkAndSplit = {
   'screenshotSplitter.orientation.landscape': 'Landscape (297 × 210 mm)',
   'screenshotSplitter.pdfMarginLabel': 'Page margin',
   'screenshotSplitter.actionBusy': 'Splitting…',
-  'screenshotSplitter.actionZip': 'Split into {count} images (ZIP)',
+  'screenshotSplitter.actionZip': 'Split into {count} images',
   'screenshotSplitter.actionPdf': 'Split into {count}-page A4 PDF',
   'screenshotSplitter.preparingZip': 'Preparing tile images…',
   'screenshotSplitter.preparingPdf': 'Preparing multi-page A4 PDF…',
   'screenshotSplitter.exportedSummary': '{count} tiles exported locally in your browser.',
   'screenshotSplitter.downloadZip': 'Download ZIP of images',
+  'screenshotSplitter.downloadTile': 'Download',
   'screenshotSplitter.downloadPdf': 'Download A4 PDF',
   'screenshotSplitter.previewHeadingOne': 'Split preview ({count} tile)',
   'screenshotSplitter.previewHeadingMany': 'Split preview ({count} tiles)',

@@ -41,11 +41,20 @@ export interface ScreenshotSplitExportOptions extends SplitCalculationOptions {
   pdfMarginMm: number;
 }
 
+export interface ScreenshotTileOutput {
+  index: number;
+  name: string;
+  blob: Blob;
+  width: number;
+  height: number;
+}
+
 export interface ScreenshotSplitResult {
   blob: Blob;
   name: string;
   tileCount: number;
   format: SplitOutputFormat;
+  tiles?: ScreenshotTileOutput[];
 }
 
 export function sanitizeBaseName(fileName: string): string {
@@ -176,57 +185,59 @@ export function computeSplitTiles(
   return { tiles, warning };
 }
 
-function renderTileToCanvas(
+async function renderTileToBlob(
   source: HTMLImageElement,
   tile: TileRect,
   format: TileImageFormat
-): HTMLCanvasElement {
+): Promise<Blob> {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, tile.width);
   canvas.height = Math.max(1, tile.height);
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    throw new ToolkitError('UNKNOWN', 'Canvas 2D context is unavailable in this browser.');
-  }
+  try {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new ToolkitError('UNKNOWN', 'Canvas 2D context is unavailable in this browser.');
+    }
 
-  if (format === 'jpeg') {
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-  }
+    if (format === 'jpeg') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
 
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(
-    source,
-    tile.x,
-    tile.y,
-    tile.width,
-    tile.height,
-    0,
-    0,
-    tile.width,
-    tile.height
-  );
-  return canvas;
-}
-
-function canvasToBlob(canvas: HTMLCanvasElement, format: TileImageFormat): Promise<Blob> {
-  const mimeType = format === 'jpeg' ? 'image/jpeg' : 'image/png';
-  const quality = format === 'jpeg' ? 0.92 : undefined;
-
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(
-      (blob) => {
-        if (!blob) {
-          reject(new ToolkitError('UNKNOWN', 'Failed to encode tile image.'));
-          return;
-        }
-        resolve(blob);
-      },
-      mimeType,
-      quality
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(
+      source,
+      tile.x,
+      tile.y,
+      tile.width,
+      tile.height,
+      0,
+      0,
+      tile.width,
+      tile.height
     );
-  });
+
+    const mimeType = format === 'jpeg' ? 'image/jpeg' : 'image/png';
+    const quality = format === 'jpeg' ? 0.92 : undefined;
+
+    return await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(
+        (blob) => {
+          if (!blob) {
+            reject(new ToolkitError('UNKNOWN', 'Failed to encode tile image.'));
+            return;
+          }
+          resolve(blob);
+        },
+        mimeType,
+        quality
+      );
+    });
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
+  }
 }
 
 export function loadImageFromFile(file: File): Promise<{
@@ -259,37 +270,59 @@ export async function exportSplitScreenshot(
   fileName: string,
   tiles: TileRect[],
   options: ScreenshotSplitExportOptions,
-  onProgress?: (progress: number, message: string) => void
+  onProgress?: (progress: number, message: string) => void,
+  signal?: AbortSignal
 ): Promise<ScreenshotSplitResult> {
   if (tiles.length === 0) {
     throw new ToolkitError('UNKNOWN', 'No tiles to export.');
+  }
+  if (signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
   }
 
   const base = sanitizeBaseName(fileName);
 
   if (options.outputFormat === 'zip') {
     const entries: ZipEntry[] = [];
+    const tileOutputs: ScreenshotTileOutput[] = [];
     for (let i = 0; i < tiles.length; i += 1) {
+      if (signal?.aborted) {
+        throw new DOMException('Aborted', 'AbortError');
+      }
       const tile = tiles[i];
       const pct = Math.round(((i + 1) / tiles.length) * 85);
       onProgress?.(pct, `Rendering tile ${i + 1} of ${tiles.length}…`);
-      const canvas = renderTileToCanvas(source, tile, options.imageFormat);
-      const blob = await canvasToBlob(canvas, options.imageFormat);
-      canvas.width = 0;
-      canvas.height = 0;
-      entries.push({
-        name: buildTileFileName(base, i, tiles.length, options.imageFormat),
-        blob,
-      });
+      const blob = await renderTileToBlob(source, tile, options.imageFormat);
+      const name = buildTileFileName(base, i, tiles.length, options.imageFormat);
+      entries.push({ name, blob });
+      tileOutputs.push({ index: tile.index, name, blob, width: tile.width, height: tile.height });
+    }
+
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    if (tileOutputs.length === 1) {
+      onProgress?.(100, `Exported ${tileOutputs[0].name}`);
+      return {
+        blob: tileOutputs[0].blob,
+        name: tileOutputs[0].name,
+        tileCount: 1,
+        format: 'zip',
+        tiles: tileOutputs,
+      };
     }
 
     const zipBlob = await createZipBlob(entries, onProgress);
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
     onProgress?.(100, `Packaged ${tiles.length} tiles into ZIP`);
     return {
       blob: zipBlob,
       name: `${base}-tiles.zip`,
       tileCount: tiles.length,
       format: 'zip',
+      tiles: tileOutputs,
     };
   }
 
@@ -300,15 +333,14 @@ export async function exportSplitScreenshot(
   const marginPt = Math.max(0, Math.min(25, options.pdfMarginMm)) * MM_TO_PT;
 
   for (let i = 0; i < tiles.length; i += 1) {
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
     const tile = tiles[i];
     const pct = 10 + Math.round(((i + 1) / tiles.length) * 80);
     onProgress?.(pct, `Adding page ${i + 1} of ${tiles.length}…`);
 
-    const canvas = renderTileToCanvas(source, tile, options.imageFormat);
-    const blob = await canvasToBlob(canvas, options.imageFormat);
-    canvas.width = 0;
-    canvas.height = 0;
-
+    const blob = await renderTileToBlob(source, tile, options.imageFormat);
     const bytes = new Uint8Array(await blob.arrayBuffer());
     const embedded =
       options.imageFormat === 'jpeg'

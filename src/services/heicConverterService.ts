@@ -1,17 +1,24 @@
 import { getBaseName } from '../lib/fileNames';
+import { decodeHeicWithWasmToCanvas, HEIC_WASM_URL } from './heicWasmDecoder';
+import { encodeCanvasToTargetSize } from './image/encodeTargetSize';
 
-export const HEIC_WASM_URL = '/heif/libheif.wasm';
+export { HEIC_WASM_URL };
+
 export const HEIC_ACCEPTED_TYPES =
   '.heic,.heif,.avif,.svg,image/heic,image/heif,image/heic-sequence,image/heif-sequence,image/avif,image/svg+xml';
 
 export type SupportedInputKind = 'heic' | 'avif' | 'svg' | 'other';
-export type HeicOutputFormat = 'image/jpeg' | 'image/png';
+export type HeicOutputFormat = 'image/jpeg' | 'image/png' | 'image/webp';
 export type DecoderUsed = 'native' | 'libheif-wasm' | 'img-element';
 
 export interface ConvertHeicOptions {
   format: HeicOutputFormat;
-  /** Quality from 0.1 to 1.0 (used for JPG output). */
+  /** Quality from 0.1 to 1.0 (used for JPG/WebP output when no targetSizeBytes is set). */
   quality: number;
+  /** Optional target file size in bytes (only applies to JPG and WebP). */
+  targetSizeBytes?: number;
+  filenameOverride?: string;
+  signal?: AbortSignal;
   onStatus?: (message: string) => void;
 }
 
@@ -22,28 +29,16 @@ export interface HeicConvertResult {
   height: number;
   decoderUsed: DecoderUsed;
   inputKind: SupportedInputKind;
+  usedQuality?: number;
+  targetMet?: boolean;
 }
 
-interface LibheifImageHandle {
-  get_width(): number;
-  get_height(): number;
-  is_primary?(): boolean;
-  display(imageData: ImageData, callback: (displayData: ImageData | null) => void): void;
-  free(): void;
+function throwIfAborted(signal?: AbortSignal): void {
+  if (!signal?.aborted) return;
+  const err = new Error('Operation cancelled.');
+  err.name = 'AbortError';
+  throw err;
 }
-
-interface LibheifDecoderLike {
-  decoder?: unknown;
-  decode(buffer: Uint8Array | ArrayBuffer): LibheifImageHandle[];
-}
-
-interface LibheifModuleLike {
-  HeifDecoder: new () => LibheifDecoderLike;
-  heif_context_free?: (ctx: unknown) => void;
-  ready?: Promise<unknown>;
-}
-
-let libheifPromise: Promise<LibheifModuleLike> | null = null;
 
 export function detectInputKind(file: { name: string; type?: string }): SupportedInputKind {
   const mime = (file.type ?? '').toLowerCase().trim();
@@ -68,8 +63,10 @@ export function detectInputKind(file: { name: string; type?: string }): Supporte
   return 'other';
 }
 
-export function getOutputExtension(format: HeicOutputFormat): 'jpg' | 'png' {
-  return format === 'image/jpeg' ? 'jpg' : 'png';
+export function getOutputExtension(format: HeicOutputFormat): 'jpg' | 'png' | 'webp' {
+  if (format === 'image/jpeg') return 'jpg';
+  if (format === 'image/webp') return 'webp';
+  return 'png';
 }
 
 export function buildConvertedFilename(originalName: string, format: HeicOutputFormat): string {
@@ -96,11 +93,15 @@ function canvasToBlob(
   quality: number
 ): Promise<Blob> {
   return new Promise((resolve, reject) => {
-    const q = format === 'image/jpeg' ? clampJpegQuality(quality) : undefined;
+    const q = format === 'image/png' ? undefined : clampJpegQuality(quality);
     canvas.toBlob(
       (blob) => {
         if (!blob) {
           reject(new Error('Could not encode the converted image.'));
+          return;
+        }
+        if (format === 'image/webp' && blob.type !== 'image/webp') {
+          reject(new Error('WebP encoding is not supported in this browser. Try JPG or PNG.'));
           return;
         }
         resolve(blob);
@@ -111,27 +112,56 @@ function canvasToBlob(
   });
 }
 
-function drawSourceToBlob(
+async function drawSourceToBlob(
   source: CanvasImageSource,
   width: number,
   height: number,
-  format: HeicOutputFormat,
-  quality: number
-): Promise<Blob> {
+  filename: string,
+  options: ConvertHeicOptions
+): Promise<{ blob: Blob; usedQuality?: number; targetMet?: boolean }> {
+  const { format, quality, targetSizeBytes, signal } = options;
   if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
     throw new Error('This image reported invalid dimensions.');
   }
+  throwIfAborted(signal);
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(width);
   canvas.height = Math.round(height);
-  const ctx = getCanvasContext(canvas);
-  if (format === 'image/jpeg') {
-    // JPG has no transparency channel, so fill white before drawing.
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  try {
+    const ctx = getCanvasContext(canvas);
+    if (format === 'image/jpeg') {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+
+    if (
+      (format === 'image/jpeg' || format === 'image/webp') &&
+      typeof targetSizeBytes === 'number' &&
+      targetSizeBytes > 0
+    ) {
+      const targetResult = await encodeCanvasToTargetSize(canvas, {
+        targetBytes: targetSizeBytes,
+        format,
+        filename,
+        signal,
+      });
+      return {
+        blob: targetResult.blob,
+        usedQuality: targetResult.quality,
+        targetMet: targetResult.targetMet,
+      };
+    }
+
+    const blob = await canvasToBlob(canvas, format, quality);
+    return {
+      blob,
+      usedQuality: format === 'image/png' ? undefined : clampJpegQuality(quality),
+    };
+  } finally {
+    canvas.width = 0;
+    canvas.height = 0;
   }
-  ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
-  return canvasToBlob(canvas, format, quality);
 }
 
 /**
@@ -159,111 +189,14 @@ function loadDetachedImage(file: Blob): Promise<{ img: HTMLImageElement; cleanup
   });
 }
 
-async function loadLibheif(): Promise<LibheifModuleLike> {
-  if (!libheifPromise) {
-    libheifPromise = (async () => {
-      const [mod, wasmRes] = await Promise.all([
-        import('libheif-js/libheif-wasm/libheif.js'),
-        fetch(HEIC_WASM_URL),
-      ]);
-      if (!wasmRes.ok) {
-        throw new Error(`Could not load local HEIC decoder (${wasmRes.status}).`);
-      }
-      const wasmBinary = new Uint8Array(await wasmRes.arrayBuffer());
-      const rawDefault = (mod as { default?: unknown }).default;
-      const factory = (typeof rawDefault === 'function' ? rawDefault : mod) as (opts?: {
-        wasmBinary?: Uint8Array;
-        locateFile?: (path: string) => string;
-      }) => LibheifModuleLike | Promise<LibheifModuleLike>;
-
-      const instance = await factory({
-        wasmBinary,
-        locateFile: (filePath: string) =>
-          filePath.endsWith('.wasm') ? HEIC_WASM_URL : filePath,
-      });
-      if (instance.ready) {
-        await instance.ready;
-      }
-      return instance;
-    })().catch((err: unknown) => {
-      libheifPromise = null;
-      throw err;
-    });
-  }
-  return libheifPromise;
-}
-
-async function decodeHeicWithWasm(
-  file: File,
-  format: HeicOutputFormat,
-  quality: number,
-  onStatus?: (message: string) => void
-): Promise<{ blob: Blob; width: number; height: number }> {
-  onStatus?.('Loading local HEIC decoder (1.4 MB WASM, one-time)…');
-  const libheif = await loadLibheif();
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const decoder = new libheif.HeifDecoder();
-  const images = decoder.decode(bytes);
-
-  if (!images || images.length === 0) {
-    if (decoder.decoder && libheif.heif_context_free) {
-      libheif.heif_context_free(decoder.decoder);
-    }
-    throw new Error('Could not find a readable image inside this HEIC/HEIF file.');
-  }
-
-  try {
-    const primary = images.find((img) => img.is_primary?.()) ?? images[0];
-    const width = primary.get_width();
-    const height = primary.get_height();
-    if (!width || !height) {
-      throw new Error('This HEIC file reported invalid dimensions.');
-    }
-
-    const tempCanvas = document.createElement('canvas');
-    tempCanvas.width = width;
-    tempCanvas.height = height;
-    const tempCtx = getCanvasContext(tempCanvas);
-    const imageData = tempCtx.createImageData(width, height);
-
-    await new Promise<void>((resolve, reject) => {
-      primary.display(imageData, (displayData) => {
-        if (!displayData) {
-          reject(new Error('HEIC decoding failed for this file.'));
-          return;
-        }
-        resolve();
-      });
-    });
-
-    tempCtx.putImageData(imageData, 0, 0);
-    const blob = await drawSourceToBlob(tempCanvas, width, height, format, quality);
-    return { blob, width, height };
-  } finally {
-    for (const img of images) {
-      try {
-        img.free();
-      } catch {
-        // Ignore cleanup failures
-      }
-    }
-    if (decoder.decoder && libheif.heif_context_free) {
-      try {
-        libheif.heif_context_free(decoder.decoder);
-      } catch {
-        // Ignore context cleanup failures
-      }
-    }
-  }
-}
-
 export async function convertWithHeicSupport(
   file: File,
   options: ConvertHeicOptions
 ): Promise<HeicConvertResult> {
+  throwIfAborted(options.signal);
   const inputKind = detectInputKind(file);
-  const { format, quality, onStatus } = options;
-  const filename = buildConvertedFilename(file.name, format);
+  const { format, onStatus } = options;
+  const filename = options.filenameOverride ?? buildConvertedFilename(file.name, format);
 
   if (inputKind === 'svg') {
     onStatus?.(`Rendering ${file.name}…`);
@@ -271,8 +204,8 @@ export async function convertWithHeicSupport(
     try {
       const width = img.naturalWidth || img.width || 1024;
       const height = img.naturalHeight || img.height || 1024;
-      const blob = await drawSourceToBlob(img, width, height, format, quality);
-      return { blob, filename, width, height, decoderUsed: 'img-element', inputKind };
+      const encoded = await drawSourceToBlob(img, width, height, filename, options);
+      return { ...encoded, filename, width, height, decoderUsed: 'img-element', inputKind };
     } finally {
       cleanup();
     }
@@ -285,14 +218,22 @@ export async function convertWithHeicSupport(
     try {
       const width = bitmap.width;
       const height = bitmap.height;
-      const blob = await drawSourceToBlob(bitmap, width, height, format, quality);
-      return { blob, filename, width, height, decoderUsed: 'native', inputKind };
+      const encoded = await drawSourceToBlob(bitmap, width, height, filename, options);
+      return { ...encoded, filename, width, height, decoderUsed: 'native', inputKind };
     } finally {
       bitmap.close();
     }
   } catch (nativeErr) {
+    if (nativeErr instanceof Error && nativeErr.name === 'AbortError') {
+      throw nativeErr;
+    }
+
     if (inputKind === 'heic') {
-      const decoded = await decodeHeicWithWasm(file, format, quality, onStatus);
+      const decoded = await decodeHeicWithWasmToCanvas(
+        file,
+        { signal: options.signal, onStatus: options.onStatus },
+        (tempCanvas, width, height) => drawSourceToBlob(tempCanvas, width, height, filename, options)
+      );
       return {
         ...decoded,
         filename,
@@ -308,12 +249,15 @@ export async function convertWithHeicSupport(
         try {
           const width = img.naturalWidth || img.width;
           const height = img.naturalHeight || img.height;
-          const blob = await drawSourceToBlob(img, width, height, format, quality);
-          return { blob, filename, width, height, decoderUsed: 'img-element', inputKind };
+          const encoded = await drawSourceToBlob(img, width, height, filename, options);
+          return { ...encoded, filename, width, height, decoderUsed: 'img-element', inputKind };
         } finally {
           cleanup();
         }
-      } catch {
+      } catch (avifErr) {
+        if (avifErr instanceof Error && avifErr.name === 'AbortError') {
+          throw avifErr;
+        }
         throw new Error(
           'This browser could not decode this AVIF image. Try a recent version of Chrome, Safari, Firefox, or Edge.'
         );

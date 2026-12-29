@@ -38,7 +38,9 @@ export const enImage = {
     'Resize an image by exact pixels, percentage, or ready-made presets.',
   'imageResize.dropzone.choose': 'Choose an image',
   'imageResize.dropzone.replace': 'Replace image',
+  'imageResize.dropzone.label': 'Add images',
   'imageResize.dropzone.hint': 'Tap to browse or drag and drop an image',
+  'imageResize.dropzone.hintMultiple': 'Tap to browse or drag and drop one or more images',
   'imageResize.modeAriaLabel': 'Resize mode',
   'imageResize.modePixels': 'Pixels',
   'imageResize.modePercent': 'Percent',
@@ -54,28 +56,44 @@ export const enImage = {
   'imageResize.preset.thumbHd': 'Thumbnail',
   'imageResize.preset.thumbYt': 'Video Cover',
   'imageResize.outputFormatLabel': 'Output format',
+  'imageResize.qualityLabel': 'Quality',
+  'imageResize.losslessTargetHint':
+    'Target file size and quality apply to JPG and WebP. PNG is lossless.',
   'imageResize.statusResizing': 'Resizing image…',
+  'imageResize.statusResizingMany': 'Resizing images…',
   'imageResize.statusResizedPrefix': 'Resized to',
+  'imageResize.statusZipReady': 'Resized {count} images (ZIP ready)',
+  'imageResize.targetNotMet':
+    'Could not reach the target size at these dimensions ({size}). Lower dimensions or try WebP.',
   'imageResize.actionResizing': 'Resizing…',
   'imageResize.actionResize': 'Resize image',
+  'imageResize.actionResizeMany': 'Resize {count} images',
   'imageResize.downloadImage': 'Download image',
+  'imageResize.downloadZip': 'Download ZIP',
 
   // HEIC, AVIF & SVG Converter
   'heicConverter.title': 'HEIC, AVIF & SVG to JPG/PNG',
   'heicConverter.description':
-    'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG or PNG locally in your browser.',
+    'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG, PNG, or WebP locally in your browser.',
   'heicConverter.dropzone.choose': 'Choose HEIC, AVIF, or SVG files',
   'heicConverter.dropzone.replace': 'Add or replace files',
   'heicConverter.dropzone.hint': 'Select one or more .heic, .heif, .avif, or .svg files',
-  'heicConverter.qualityLabel': 'JPG quality',
+  'heicConverter.qualityLabel': 'Quality',
   'heicConverter.jpgTransparencyHint':
     'Transparent areas in SVG, AVIF, or HEIC images are placed on a solid white background when saved as JPG.',
+  'heicConverter.webpTransparencyHint':
+    'WebP keeps transparency intact and supports target file size limits.',
+  'heicConverter.losslessTargetHint':
+    'Target file size and quality apply to JPG and WebP. PNG is lossless.',
+  'heicConverter.targetNotMet':
+    'Could not reach the target size at full resolution ({size}). Try WebP or resize smaller.',
   'heicConverter.decoderHint':
     'Tries your browser’s built-in decoder first (0 KB on Safari). If unsupported, loads a local 1.4 MB libheif WebAssembly decoder from this site—never a CDN.',
   'heicConverter.limitsHint':
     'Limits: Primary still image only for Live Photos or multi-image HEIC files. Images above 50 MP show a warning and may use significant memory. EXIF/GPS metadata is stripped on export.',
   'heicConverter.statusConvertingPrefix': 'Converting',
   'heicConverter.statusConvertedPrefix': 'Converted',
+  'heicConverter.statusZipReady': 'Converted {count} files (ZIP ready)',
   'heicConverter.fileSingular': 'file',
   'heicConverter.filePlural': 'files',
   'heicConverter.of': 'of',
@@ -86,6 +104,8 @@ export const enImage = {
   'heicConverter.actionConverting': 'Converting…',
   'heicConverter.actionConvertPrefix': 'Convert',
   'heicConverter.downloadPrefix': 'Download',
+  'heicConverter.downloadImage': 'Download image',
+  'heicConverter.downloadZip': 'Download ZIP',
   'heicConverter.zipBuilding': 'Building ZIP…',
   'heicConverter.downloadAllPrefix': 'Download all',
   'heicConverter.zipSuffix': '(ZIP)',
@@ -99,7 +119,7 @@ export const enImage = {
   // Favicon Generator (/image/favicon)
   'favicon.title': 'Favicon Generator',
   'favicon.description':
-    'Turn one logo or image into 16, 32, 180, 192, and 512 px PNG favicons packaged in a ZIP—plus a ready-to-copy HTML snippet.',
+    'Turn one logo or image into 16, 32, 180, 192, and 512 px PNG favicons—download separately or in a ZIP—plus a ready-to-copy HTML snippet.',
   'favicon.dropzone.label': 'Choose a square logo or image',
   'favicon.dropzone.hint': 'PNG or SVG at 512×512 or larger gives the sharpest results.',
   'favicon.loadingImage': 'Loading image…',
@@ -123,12 +143,12 @@ export const enImage = {
   'favicon.copied': 'Copied',
   'favicon.copyHtml': 'Copy HTML',
   'favicon.actionGenerating': 'Generating…',
-  'favicon.actionGenerate': 'Generate favicon ZIP',
+  'favicon.actionGenerate': 'Generate favicons',
   'favicon.statusGenerating': 'Generating PNG favicons…',
   'favicon.statusRendering': 'Rendering {filename}…',
   'favicon.statusCreatingZip': 'Creating ZIP archive…',
   'favicon.statusReady': 'Favicon pack ready to download',
-  'favicon.statusDone': 'Generated 5 PNG favicons and bundled favicons.zip',
+  'favicon.statusDone': 'Generated 5 PNG favicons — ready as ZIP or separate downloads',
   'favicon.zipSubtitle': '5 PNG icons (16, 32, 180, 192, 512 px)',
   'favicon.downloadZip': 'Download ZIP',
   'favicon.downloadIcon': 'Download',

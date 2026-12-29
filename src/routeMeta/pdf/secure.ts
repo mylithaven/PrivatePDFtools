@@ -6,15 +6,15 @@ export const PDF_SECURE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'Secure',
     title: 'Watermark & Page Numbers',
-    description: 'Stamp text like "Draft" or add page numbers to a PDF.',
-    keywords: ['stamp', 'confidential', 'draft', 'number pages', 'add page numbers', 'header', 'footer', 'watermark'],
+    description: 'Stamp text like "Draft" or add page numbers to one or more PDFs.',
+    keywords: ['stamp', 'confidential', 'draft', 'number pages', 'add page numbers', 'header', 'footer', 'watermark', 'batch'],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Watermark & Number PDF - No Upload | Private Toolkit',
     seoDescription:
-      'Add custom text stamps, watermarks, and page numbers with flexible placement to PDFs directly in your browser.',
+      'Add custom text stamps, watermarks, and page numbers to one or multiple PDFs directly in your browser.',
     staticDescription:
-      'Stamp custom text watermarks and page numbers onto all or selected pages of a PDF document. Everything is processed locally in your browser with no file uploads.',
+      'Stamp custom text watermarks and page numbers onto all or selected pages of one or more PDF documents, then download individually or as a ZIP. Processed locally with no file uploads.',
     hi: {
       heading: 'PDF वॉटरमार्क और पेज नंबर',
       staticDescription:
@@ -82,15 +82,15 @@ export const PDF_SECURE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'Secure',
     title: 'Lock PDF',
-    description: 'Protect a PDF with a password using 256-bit AES encryption—text stays selectable.',
-    keywords: ['lock pdf', 'password protect pdf', 'encrypt pdf', 'add password to pdf', 'pdf security'],
+    description: 'Protect one or more PDFs with a password using 256-bit AES encryption—text stays selectable.',
+    keywords: ['lock pdf', 'password protect pdf', 'encrypt pdf', 'add password to pdf', 'pdf security', 'batch'],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Lock PDF - Add Password Protection | Private Toolkit',
     seoDescription:
-      'Add 256-bit AES password protection to a PDF locally in your browser using qpdf-wasm. Selectable text stays intact with zero uploads or password logging.',
+      'Add 256-bit AES password protection to one or multiple PDFs locally in your browser using qpdf-wasm. Selectable text stays intact with zero uploads or password logging.',
     staticDescription:
-      'Add a password and optional print, copy, or edit permissions to a PDF directly in your browser using qpdf-wasm with 256-bit AES encryption. Selectable text stays intact, and passwords are never uploaded, stored, or logged.',
+      'Add a password and optional print, copy, or edit permissions to one or more PDFs directly in your browser using qpdf-wasm with 256-bit AES encryption. Selectable text stays intact, downloads are available individually or as a ZIP, and passwords stay strictly in memory.',
     hi: {
       heading: 'PDF लॉक करें (पासवर्ड लगाएँ)',
       staticDescription:
@@ -107,15 +107,15 @@ export const PDF_SECURE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'Secure',
     title: 'Unlock PDF',
-    description: 'Remove password protection from a PDF you know the password for—text stays selectable.',
-    keywords: ['unlock pdf', 'remove password', 'decrypt pdf', 'password protected pdf', 'unprotect pdf'],
+    description: 'Remove password protection from one or more PDFs you know the password for—text stays selectable.',
+    keywords: ['unlock pdf', 'remove password', 'decrypt pdf', 'password protected pdf', 'unprotect pdf', 'batch'],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Unlock PDF - Remove Password | Private Toolkit',
     seoDescription:
-      'Remove password protection from PDFs you own locally using qpdf-wasm. Lossless decryption keeps text selectable with zero uploads and no password logging.',
+      'Remove password protection from one or multiple PDFs you own locally using qpdf-wasm. Lossless decryption keeps text selectable with zero uploads and no password logging.',
     staticDescription:
-      'Remove password protection from a PDF you own and know the password for right in your browser using qpdf-wasm. Decryption is lossless so text remains selectable, and passwords are never uploaded, stored, or logged.',
+      'Remove password protection from one or more PDFs you own and know the password for right in your browser using qpdf-wasm. Use one shared password or enter per-file passwords inline; decryption is lossless, downloads work individually or as a ZIP, and passwords are never stored or logged.',
     hi: {
       heading: 'PDF अनलॉक करें (पासवर्ड हटाएँ)',
       staticDescription:
@@ -132,15 +132,15 @@ export const PDF_SECURE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'Secure',
     title: 'View or Remove PDF Info',
-    description: 'See or clear hidden details like author, title, and date.',
-    keywords: ['metadata', 'author', 'title', 'creator', 'properties', 'hidden info', 'remove author', 'clean pdf'],
+    description: 'Inspect or clear hidden details like author, title, and date across one or more PDFs.',
+    keywords: ['metadata', 'author', 'title', 'creator', 'properties', 'hidden info', 'remove author', 'clean pdf', 'batch'],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'PDF Metadata Viewer & Remover | Private Toolkit',
     seoDescription:
-      'Inspect and clear hidden PDF author, title, subject, creator, and date details locally in your browser with no uploads.',
+      'Inspect and clear hidden PDF author, title, subject, creator, and date details across one or multiple PDFs locally in your browser with no uploads.',
     staticDescription:
-      'Check or clear hidden document details stored inside a PDF such as author, title, subject, creator, and creation date. Processing stays completely on your device.',
+      'Check or clear hidden document details stored inside one or more PDFs such as author, title, subject, creator, and creation date, and download cleaned files separately or as a ZIP. Processing stays completely on your device.',
     hi: {
       heading: 'PDF की जानकारी (Metadata) देखें व हटाएँ',
       staticDescription:

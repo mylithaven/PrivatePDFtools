@@ -45,6 +45,10 @@ export const hiImageWatermarkAndSplit: Partial<Record<TranslationKey, string>> =
   'imageWatermark.format.jpg': 'JPG',
   'imageWatermark.format.webp': 'WebP',
   'imageWatermark.qualityLabel': 'Quality:',
+  'imageWatermark.losslessOrOriginalHint':
+    'Target file size applies when Output format is set to JPG or WebP.',
+  'imageWatermark.targetNotMet':
+    'Could not reach the target size at full resolution ({size}). Try WebP or resize smaller.',
   'imageWatermark.actionBusy': 'वॉटरमार्क लग रहा है…',
   'imageWatermark.actionSingle': 'वॉटरमार्क लगाएँ',
   'imageWatermark.actionMultiple': '{count} फ़ोटो पर वॉटरमार्क लगाएँ',
@@ -53,6 +57,7 @@ export const hiImageWatermarkAndSplit: Partial<Record<TranslationKey, string>> =
   'imageWatermark.doneSingle': 'तैयार: {name}',
   'imageWatermark.doneMultiple':
     '{count} फ़ोटो पर वॉटरमार्क लग गया — ZIP या अलग-अलग डाउनलोड के लिए तैयार',
+  'imageWatermark.statusZipReady': 'Watermarked {count} images (ZIP ready)',
   'imageWatermark.zipCountSummary': '{count} वॉटरमार्क की हुई फ़ोटो',
   'imageWatermark.downloadZip': 'ZIP डाउनलोड करें',
   'imageWatermark.downloadSingle': 'डाउनलोड करें',
@@ -104,6 +109,7 @@ export const hiImageWatermarkAndSplit: Partial<Record<TranslationKey, string>> =
   'screenshotSplitter.preparingPdf': 'मल्टी-पेज A4 PDF तैयार हो रही है…',
   'screenshotSplitter.exportedSummary': '{count} हिस्से आपके ब्राउज़र में लोकल तैयार हो गए।',
   'screenshotSplitter.downloadZip': 'इमेज की ZIP डाउनलोड करें',
+  'screenshotSplitter.downloadTile': 'Download',
   'screenshotSplitter.downloadPdf': 'A4 PDF डाउनलोड करें',
   'screenshotSplitter.previewHeadingOne': 'स्प्लिट प्रीव्यू ({count} हिस्सा)',
   'screenshotSplitter.previewHeadingMany': 'स्प्लिट प्रीव्यू ({count} हिस्से)',

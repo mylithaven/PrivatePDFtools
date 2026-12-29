@@ -5,19 +5,29 @@ export const enImageEdit = {
     'Convert images between JPG, PNG, WebP, and BMP locally in your browser.',
   'imageConvert.dropzone.choose': 'Choose an image',
   'imageConvert.dropzone.replace': 'Replace image',
+  'imageConvert.dropzone.label': 'Add images',
   'imageConvert.dropzone.hint': 'Tap to browse or drag and drop an image',
+  'imageConvert.dropzone.hintMultiple': 'Tap to browse or drag and drop one or more images',
   'imageConvert.transparentTag': 'Transparent',
   'imageConvert.convertToLabel': 'Convert to',
   'imageConvert.outputFormatAriaLabel': 'Output format',
   'imageConvert.transparencyWarning':
     'This image contains transparency. {format} does not support transparency, so transparent areas will be filled with white.',
   'imageConvert.qualityLabel': 'Quality',
+  'imageConvert.losslessTargetHint':
+    'Target file size and quality apply to JPG and WebP. PNG and BMP are lossless.',
   'imageConvert.statusConverting': 'Converting image…',
+  'imageConvert.statusConvertingMany': 'Converting images…',
   'imageConvert.statusConverted': 'Converted to {format}',
+  'imageConvert.statusZipReady': 'Converted {count} images to {format} (ZIP ready)',
+  'imageConvert.targetNotMet':
+    'Could not reach the target size at full resolution ({size}). Try WebP or resize smaller first.',
   'imageConvert.fallbackTargetLabel': 'image',
   'imageConvert.actionConverting': 'Converting…',
   'imageConvert.actionConvert': 'Convert to {format}',
+  'imageConvert.actionConvertMany': 'Convert {count} images to {format}',
   'imageConvert.download': 'Download {format}',
+  'imageConvert.downloadZip': 'Download ZIP',
 
   // Image Editor
   'imageEditor.title': 'Image Editor',
@@ -58,13 +68,16 @@ export const enImageEdit = {
   // Image Metadata
   'imageMetadata.title': 'Image Metadata',
   'imageMetadata.description':
-    'Inspect EXIF, camera, and GPS tags stored inside an image, then strip metadata by re-encoding through canvas.',
+    'Inspect EXIF, camera, and GPS tags stored inside photos, then strip metadata locally across one or multiple images.',
   'imageMetadata.dropzone.choose': 'Choose an image',
+  'imageMetadata.dropzone.label': 'Add images',
   'imageMetadata.dropzone.replace': 'Replace image',
   'imageMetadata.dropzone.hint': 'Supports EXIF inspection for JPG, PNG, and WebP',
+  'imageMetadata.dropzone.hintMultiple': 'Inspects EXIF and GPS tags for JPG, PNG, and WebP locally',
   'imageMetadata.loading': 'Reading image metadata…',
   'imageMetadata.detectedHeading': 'Detected metadata',
   'imageMetadata.gpsFound': 'Location (GPS) found',
+  'imageMetadata.cleanBadge': 'Metadata stripped',
   'imageMetadata.blocksFoundOne': '{count} metadata block found',
   'imageMetadata.blocksFoundMany': '{count} metadata blocks found',
   'imageMetadata.noChunksFound': 'No EXIF or text chunks found',
@@ -79,13 +92,18 @@ export const enImageEdit = {
   'imageMetadata.howItWorks':
     'Removal works by drawing the image onto a browser canvas and re-encoding it. This strips EXIF, GPS, XMP, IPTC, and text chunks. Orientation is baked into the pixels, and lossy formats (JPG/WebP) re-compress slightly.',
   'imageMetadata.statusReencoding': 'Re-encoding image through canvas…',
+  'imageMetadata.statusRemovingMany': 'Removing metadata… ({completed}/{total})',
   'imageMetadata.statusRemoved': 'Metadata removed',
+  'imageMetadata.statusZipReady': 'Removed metadata from {count} images (ZIP ready)',
   'imageMetadata.actionRemoving': 'Removing metadata…',
+  'imageMetadata.actionRemovingMany': 'Removing metadata…',
   'imageMetadata.actionRemove': 'Remove metadata & build copy',
+  'imageMetadata.actionRemoveMany': 'Remove metadata from {count} images',
   'imageMetadata.cleanConfirm':
     'No EXIF, GPS, or text metadata blocks detected in the re-encoded copy.',
   'imageMetadata.remainingWarning': 'Re-encoded copy still contains: {chunks}.',
   'imageMetadata.downloadClean': 'Download clean image',
+  'imageMetadata.downloadZip': 'Download ZIP',
 
   // Image Blur & Redact
   'imageBlur.title': 'Blur & Redact Image',

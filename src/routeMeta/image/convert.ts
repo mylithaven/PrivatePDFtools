@@ -9,13 +9,13 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
     description: 'Change pictures between JPG, PNG, WebP, and BMP.',
     keywords: ['png to jpg', 'jpg to png', 'webp to jpg', 'webp to png', 'bmp', 'change image format'],
     accepts: ['image'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 4,
     seoTitle: 'Convert Image Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Convert pictures between JPG, PNG, WebP, and BMP formats locally in your browser without uploading files.',
+      'Convert single or batch images between JPG, PNG, WebP, and BMP locally with optional target KB/MB size for JPG and WebP.',
     staticDescription:
-      'Convert pictures between JPG, PNG, WebP, and 24-bit BMP formats right inside your browser. No files are uploaded to any server.',
+      'Convert one or more pictures between JPG, PNG, WebP, and 24-bit BMP right inside your browser, with optional target KB/MB size for JPG/WebP and ZIP or separate downloads. No files are uploaded to any server.',
     hi: {
       heading: 'फ़ोटो का फ़ॉर्मेट बदलें (JPG, PNG, WebP)',
       staticDescription:
@@ -32,16 +32,16 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
     category: 'image',
     group: 'Convert',
     title: 'HEIC, AVIF & SVG to JPG/PNG',
-    description: 'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG or PNG.',
-    keywords: ['heic to jpg', 'heic to png', 'heif', 'iphone photo', 'avif to jpg', 'avif to png', 'svg to png', 'svg to jpg', 'batch zip'],
+    description: 'Convert iPhone HEIC/HEIF, AVIF, and SVG images to JPG, PNG, or WebP with target size.',
+    keywords: ['heic to jpg', 'heic to png', 'heic to webp', 'heif', 'iphone photo', 'avif to jpg', 'avif to png', 'svg to png', 'svg to jpg', 'batch zip'],
     accepts: ['image'],
     inputMode: 'multiple',
     smartDropRank: 11,
     seoTitle: 'HEIC, AVIF & SVG to JPG/PNG | Private Toolkit',
     seoDescription:
-      'Convert iPhone HEIC/HEIF photos, AVIF images, and SVG graphics to JPG or PNG locally in your browser with batch ZIP export and zero uploads.',
+      'Convert iPhone HEIC/HEIF, AVIF, and SVG images to JPG, PNG, or WebP locally with optional target KB/MB size and batch ZIP or separate downloads.',
     staticDescription:
-      'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG or PNG right inside your browser. Uses native decoding first and a lazy-loaded local libheif WebAssembly fallback with zero uploads or CDNs.',
+      'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG, PNG, or WebP right inside your browser, with optional target KB/MB size for JPG/WebP and ZIP or separate downloads. Uses native decoding first and a lazy-loaded local libheif WebAssembly fallback with zero uploads or CDNs.',
     hi: {
       heading: 'HEIC, AVIF और SVG से JPG/PNG',
       staticDescription:

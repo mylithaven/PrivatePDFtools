@@ -2,9 +2,60 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createRequire } from 'node:module';
 import { PDFDocument } from 'pdf-lib';
-import { buildQpdfEncryptArgs } from '../services/lockPdfService';
+import {
+  buildQpdfEncryptArgs,
+  dedupeLockedPdfNames,
+  lockPdfBatch,
+} from '../services/lockPdfService';
+import {
+  dedupeUnlockedPdfNames,
+  unlockPdfBatch,
+} from '../services/unlockPdfService';
 
 const require = createRequire(import.meta.url);
+
+test('dedupeLockedPdfNames and dedupeUnlockedPdfNames avoid ZIP filename collisions', () => {
+  assert.deepEqual(
+    dedupeLockedPdfNames(['tax.pdf', 'bank.pdf', 'tax.pdf', 'Tax.PDF', '']),
+    ['tax-locked.pdf', 'bank-locked.pdf', 'tax-locked-2.pdf', 'Tax-locked-3.pdf', 'document-5-locked.pdf']
+  );
+  assert.deepEqual(
+    dedupeUnlockedPdfNames(['tax.pdf', 'tax.pdf', 'TAX.pdf', '']),
+    ['tax-unlocked.pdf', 'tax-unlocked-2.pdf', 'TAX-unlocked-3.pdf', 'document-4-unlocked.pdf']
+  );
+});
+
+test('lockPdfBatch and unlockPdfBatch validate empty batches and honor AbortSignal before execution', async () => {
+  await assert.rejects(() =>
+    lockPdfBatch([], { openPassword: 'secret' })
+  );
+  await assert.rejects(() =>
+    unlockPdfBatch([], 'secret')
+  );
+
+  const controller = new AbortController();
+  controller.abort();
+  const dummyFile = new File([new Uint8Array([1, 2, 3])], 'sample.pdf', {
+    type: 'application/pdf',
+  });
+
+  await assert.rejects(
+    () =>
+      lockPdfBatch([{ file: dummyFile }], {
+        openPassword: 'secret',
+        signal: controller.signal,
+      }),
+    (err: unknown) => err instanceof Error && err.name === 'AbortError'
+  );
+
+  await assert.rejects(
+    () =>
+      unlockPdfBatch([{ file: dummyFile }], 'secret', {
+        signal: controller.signal,
+      }),
+    (err: unknown) => err instanceof Error && err.name === 'AbortError'
+  );
+});
 
 test('buildQpdfEncryptArgs builds 256-bit AES arguments and validates non-empty passwords', () => {
   assert.throws(() =>

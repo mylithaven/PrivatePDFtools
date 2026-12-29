@@ -1,13 +1,10 @@
-import { useState } from 'react';
-import { ArrowLeftRight } from 'lucide-react';
-import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
-import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
-import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
-import { formatFileSize } from '../../lib';
-import { usePdfPagesLoader } from './usePdfPagesLoader';
+import { ReversePdfFileList } from './reverse/ReversePdfFileList';
+import { ReversePdfResultPanel } from './reverse/ReversePdfResultPanel';
+import { ReversePdfSinglePreview } from './reverse/ReversePdfSinglePreview';
+import { useReversePdfState } from './reverse/useReversePdfState';
 
 export interface ReversePdfPagesToolProps {
   onBack: () => void;
@@ -15,22 +12,13 @@ export interface ReversePdfPagesToolProps {
 
 export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
   const { t } = useI18n();
-  const [reversed, setReversed] = useState(true);
-
-  const loader = usePdfPagesLoader({
-    outputSuffix: 'reversed',
-    onLoaded: () => {
-      setReversed(true);
-    },
-    onCleared: () => {
-      setReversed(true);
-    },
-  });
-
-  const displayPages = reversed
-    ? [...loader.originalThumbnails].reverse()
-    : loader.originalThumbnails;
-  const totalPages = loader.originalThumbnails.length;
+  const state = useReversePdfState();
+  const isSingle = state.items.length === 1;
+  const singleReady =
+    isSingle &&
+    state.items[0].pageCount !== null &&
+    !state.items[0].metaError &&
+    !state.items[0].needsPassword;
 
   return (
     <ToolLayout
@@ -38,119 +26,46 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
       description={t('reversePdf.description')}
       onBack={onBack}
       backLabel={t('nav.pdf')}
-      onReset={loader.file || loader.downloadBlob ? loader.resetAll : undefined}
+      onReset={state.items.length > 0 || state.results.length > 0 ? state.handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
           <FileDropzone
-            files={loader.files}
-            onFilesChange={loader.handleFilesChange}
+            files={state.items.map((item) => item.file)}
+            onFilesChange={state.handleFilesChange}
             accept="application/pdf,.pdf"
-            multiple={false}
-            disabled={loader.isProcessing}
+            multiple
+            disabled={state.isProcessing}
             showFileList={false}
-            label={loader.file ? t('reversePdf.dropzone.replace') : t('reversePdf.dropzone.choose')}
+            label={
+              state.items.length > 0
+                ? t('reversePdf.dropzone.addMore')
+                : t('reversePdf.dropzone.choose')
+            }
             hint={t('reversePdf.dropzone.hint')}
           />
 
-          {loader.thumbStatus !== 'idle' && (
-            <ProcessingStatus
-              state={loader.thumbStatus}
-              progress={loader.thumbStatus === 'processing' ? loader.thumbProgress : undefined}
-              message={loader.thumbMessage}
+          <ReversePdfFileList
+            items={state.items}
+            disabled={state.isProcessing}
+            onUnlock={(id, file, pwd) => state.loadItemMeta(id, file, pwd, state.items.length === 1)}
+            onRemove={state.handleRemoveItem}
+          />
+
+          {singleReady && (
+            <ReversePdfSinglePreview
+              thumbnails={state.singleThumbnails}
+              reversed={state.reversed}
+              disabled={state.isProcessing}
+              onToggleReversed={() => {
+                state.clearResult();
+                state.setReversed((prev) => !prev);
+              }}
             />
-          )}
-
-          {loader.file && loader.needsPassword && (
-            <PdfPasswordPrompt
-              fileName={loader.file.name}
-              error={loader.passwordError}
-              busy={loader.thumbStatus === 'processing'}
-              note={t('reversePdf.passwordNote')}
-              onSubmit={(pwd) => loader.loadThumbnails(loader.file!, pwd)}
-            />
-          )}
-
-          {loader.hasLoadedPages && (
-            <div className="space-y-[var(--space-3)]">
-              <div
-                className="flex flex-wrap items-center justify-between gap-[var(--space-2)] rounded-[var(--radius-md)] border p-[var(--space-2)]"
-                style={{
-                  backgroundColor: 'var(--color-surface)',
-                  borderColor: 'var(--color-border)',
-                }}
-              >
-                <span
-                  className="px-1.5 tabular-nums"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                >
-                  {totalPages}{' '}
-                  {t(totalPages === 1 ? 'reversePdf.pageSingular' : 'reversePdf.pagePlural')} ·{' '}
-                  {t(
-                    reversed ? 'reversePdf.orderReversed' : 'reversePdf.orderOriginal'
-                  ).replace('{total}', String(totalPages))}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    loader.clearResult();
-                    setReversed((r) => !r);
-                  }}
-                  disabled={loader.isProcessing || totalPages < 2}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-[var(--text-xs)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
-                  style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-                >
-                  <ArrowLeftRight size={14} strokeWidth={1.75} aria-hidden="true" />
-                  <span className="whitespace-nowrap">
-                    {reversed ? t('reversePdf.switchToOriginal') : t('reversePdf.flipToReversed')}
-                  </span>
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 md:grid-cols-3">
-                {displayPages.map((page, index) => (
-                  <div
-                    key={page.pageNumber}
-                    className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border"
-                    style={{
-                      backgroundColor: 'var(--color-surface)',
-                      borderColor: 'var(--color-border)',
-                    }}
-                  >
-                    <div
-                      className="flex aspect-[3/4] items-center justify-center overflow-hidden p-[var(--space-3)]"
-                      style={{ backgroundColor: 'var(--color-bg)' }}
-                    >
-                      <img
-                        src={page.thumbnailUrl}
-                        alt={t('reversePdf.imgAlt')
-                          .replace('{current}', String(index + 1))
-                          .replace('{original}', String(page.pageNumber))}
-                        className="max-h-full max-w-full rounded-[var(--radius-sm)] object-contain"
-                        referrerPolicy="no-referrer"
-                      />
-                    </div>
-
-                    <div className="p-[var(--space-2)]">
-                      <p
-                        className="px-1.5 text-center tabular-nums"
-                        style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                      >
-                        <span className="font-semibold" style={{ color: 'var(--color-text)' }}>
-                          {t('reversePdf.newPageLabel').replace('{page}', String(index + 1))}
-                        </span>
-                        {page.pageNumber !== index + 1 &&
-                          t('reversePdf.wasPage').replace('{original}', String(page.pageNumber))}
-                      </p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
           )}
         </div>
       }
       settings={
-        loader.hasLoadedPages ? (
+        singleReady ? (
           <div className="space-y-[var(--space-2)]">
             <label
               htmlFor="reverse-filename"
@@ -163,12 +78,12 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
               <input
                 id="reverse-filename"
                 type="text"
-                value={loader.outputName}
+                value={state.outputFilename}
                 onChange={(e) => {
-                  loader.setOutputName(e.target.value);
-                  loader.clearResult();
+                  state.setOutputFilename(e.target.value);
+                  state.clearResult();
                 }}
-                disabled={loader.isProcessing}
+                disabled={state.isProcessing}
                 placeholder="reversed"
                 className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
                 style={{
@@ -189,57 +104,62 @@ export function ReversePdfPagesTool({ onBack }: ReversePdfPagesToolProps) {
         ) : undefined
       }
       actions={
-        loader.hasLoadedPages ? (
-          <button
-            type="button"
-            onClick={() =>
-              void loader.savePages(
-                displayPages.map((p) => ({ sourcePageNumber: p.pageNumber, rotation: 0 }))
-              )
-            }
-            disabled={displayPages.length === 0 || loader.isProcessing}
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-            style={{
-              backgroundColor: 'var(--color-accent)',
-              color: '#ffffff',
-              fontSize: 'var(--text-sm)',
-              outlineColor: 'var(--color-accent)',
-            }}
-          >
-            {loader.isProcessing
-              ? t('reversePdf.actionSaving')
-              : reversed
-                ? t('reversePdf.actionReverseSave')
-                : t('reversePdf.actionSave')}
-          </button>
+        state.items.length > 0 ? (
+          <>
+            <button
+              type="button"
+              onClick={() => void state.handleReverse()}
+              disabled={!state.canSave}
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+              style={{
+                backgroundColor: 'var(--color-accent)',
+                color: '#ffffff',
+                fontSize: 'var(--text-sm)',
+                outlineColor: 'var(--color-accent)',
+              }}
+            >
+              {state.isProcessing
+                ? t('reversePdf.actionSaving')
+                : state.items.length > 1
+                  ? t('reversePdf.actionReverseMany').replace(
+                      '{count}',
+                      String(state.items.length)
+                    )
+                  : state.reversed
+                    ? t('reversePdf.actionReverseSave')
+                    : t('reversePdf.actionSave')}
+            </button>
+            {state.isProcessing && (
+              <button
+                type="button"
+                onClick={state.handleCancel}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                  fontSize: 'var(--text-sm)',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              >
+                {t('dropzone.cancel')}
+              </button>
+            )}
+          </>
         ) : undefined
       }
       result={
-        loader.saveStatus !== 'idle' || loader.downloadBlob ? (
-          <div className="space-y-[var(--space-4)]">
-            <ProcessingStatus
-              state={loader.saveStatus}
-              progress={loader.saveProgress}
-              message={loader.saveMessage}
-            />
-            {loader.downloadBlob && loader.saveStatus === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
-                <p
-                  className="tabular-nums"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-                >
-                  {loader.downloadName} · {loader.resultPages}{' '}
-                  {t(loader.resultPages === 1 ? 'reversePdf.pageSingular' : 'reversePdf.pagePlural')} ·{' '}
-                  {formatFileSize(loader.downloadBlob.size)}
-                </p>
-                <DownloadButton
-                  blob={loader.downloadBlob}
-                  filename={loader.downloadName}
-                  label={t('reversePdf.downloadPdf')}
-                />
-              </div>
-            )}
-          </div>
+        state.status !== 'idle' || state.results.length > 0 ? (
+          <ReversePdfResultPanel
+            status={state.status}
+            progress={state.progress}
+            statusMessage={state.statusMessage}
+            results={state.results}
+            zipBlob={state.zipBlob}
+            downloadMode={state.downloadMode}
+            onDownloadModeChange={state.setDownloadMode}
+            onDownloadAllSeparately={state.handleDownloadAllSeparately}
+          />
         ) : undefined
       }
     />

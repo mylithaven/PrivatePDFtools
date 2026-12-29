@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
 import { useI18n } from '../../../i18n';
-import { formatFileSize, getFriendlyErrorMessage } from '../../../lib';
+import { getFriendlyErrorMessage } from '../../../lib';
 import {
   getEstimatedModelBytes,
   getPreferredLocalDevice,
@@ -17,7 +17,7 @@ import {
 } from '../../../services/removeBgService';
 
 export function useRemoveBgState() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const preferredDevice = useMemo(() => getPreferredLocalDevice(), []);
   const estimatedBytes = useMemo(() => getEstimatedModelBytes(preferredDevice), [preferredDevice]);
   const cacheAvailable = useMemo(() => isCacheApiAvailable(), []);
@@ -107,7 +107,7 @@ export function useRemoveBgState() {
       if (err instanceof Error && err.name === 'AbortError') {
         setDownloadError(t('removeBg.downloadCancelled'));
       } else {
-        setDownloadError(getFriendlyErrorMessage(err));
+        setDownloadError(getFriendlyErrorMessage(err, locale));
       }
       setDownloadingModel(false);
       setDownloadProgress(null);
@@ -146,7 +146,7 @@ export function useRemoveBgState() {
       setStatusMessage(t('removeBg.statusRemovedSuccess'));
     } catch (err: unknown) {
       setStatus('error');
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
     }
   };
 

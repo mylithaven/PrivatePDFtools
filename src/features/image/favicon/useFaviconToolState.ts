@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { BatchDownloadMode } from '../../../components/BatchDownloadControls';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
 import { useI18n } from '../../../i18n';
 import { getFriendlyErrorMessage } from '../../../lib';
+import { downloadFilesSequentially } from '../../../lib/download';
 import {
   FAVICON_HTML_SNIPPET,
   generateFaviconPack,
@@ -35,10 +37,12 @@ export function useFaviconToolState() {
   const [progress, setProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState('');
   const [packResult, setPackResult] = useState<FaviconPackResult | null>(null);
+  const [downloadMode, setDownloadMode] = useState<BatchDownloadMode>('zip');
   const [copied, setCopied] = useState(false);
 
   const cleanupImageRef = useRef<(() => void) | null>(null);
   const resultUrlsRef = useRef<string[]>([]);
+  const cancelDownloadsRef = useRef<(() => void) | null>(null);
 
   const isProcessing = status === 'processing';
 
@@ -61,12 +65,15 @@ export function useFaviconToolState() {
 
   useEffect(() => {
     return () => {
+      cancelDownloadsRef.current?.();
       cleanupImageRef.current?.();
       revokeResultUrls();
     };
   }, []);
 
   const clearResult = () => {
+    cancelDownloadsRef.current?.();
+    cancelDownloadsRef.current = null;
     revokeResultUrls();
     setPackResult(null);
     setStatus('idle');
@@ -153,6 +160,15 @@ export function useFaviconToolState() {
     }
   };
 
+  const handleDownloadAllSeparately = () => {
+    if (!packResult || packResult.icons.length === 0) return;
+    cancelDownloadsRef.current?.();
+    cancelDownloadsRef.current = downloadFilesSequentially(
+      packResult.icons.map((icon) => ({ blob: icon.blob, name: icon.filename })),
+      180
+    );
+  };
+
   const handleReset = () => {
     cleanupImageRef.current?.();
     cleanupImageRef.current = null;
@@ -184,11 +200,14 @@ export function useFaviconToolState() {
     progress,
     statusMessage,
     packResult,
+    downloadMode,
+    setDownloadMode,
     copied,
     isProcessing,
     clearResult,
     handleFilesChange,
     handleGenerate,
+    handleDownloadAllSeparately,
     handleCopySnippet,
     handleReset,
   };

@@ -68,7 +68,8 @@ export async function splitPdfByGroups(
   file: File,
   groups: number[][],
   onProgress?: (progress: number, message: string) => void,
-  password?: string
+  password?: string,
+  signal?: AbortSignal
 ): Promise<PdfOutputFile[]> {
   if (!file || file.size === 0) {
     throw new ToolkitError('INVALID_FILE', 'This PDF file appears to be empty.');
@@ -78,6 +79,9 @@ export async function splitPdfByGroups(
   }
 
   try {
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
     onProgress?.(5, 'Loading PDF engine…');
     const { PDFDocument } = await loadPdfLib();
     const sourcePdf = await loadPdfLibDocument(file, password, onProgress);
@@ -86,6 +90,9 @@ export async function splitPdfByGroups(
     const outputs: PdfOutputFile[] = [];
 
     for (let i = 0; i < groups.length; i++) {
+      if (signal?.aborted) {
+        throw new DOMException('Aborted', 'AbortError');
+      }
       const group = groups[i];
       const indices = group.map((p) => {
         if (p < 1 || p > totalSourcePages) {
@@ -122,6 +129,9 @@ export async function splitPdfByGroups(
     onProgress?.(88, `Created ${outputs.length} PDF file${outputs.length === 1 ? '' : 's'}`);
     return outputs;
   } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err;
+    }
     throw normalizeError(err);
   }
 }
@@ -129,13 +139,17 @@ export async function splitPdfByGroups(
 export async function splitPdfEveryPage(
   file: File,
   onProgress?: (progress: number, message: string) => void,
-  password?: string
+  password?: string,
+  signal?: AbortSignal
 ): Promise<PdfOutputFile[]> {
   if (!file || file.size === 0) {
     throw new ToolkitError('INVALID_FILE', 'This PDF file appears to be empty.');
   }
 
   try {
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
     onProgress?.(5, 'Loading PDF engine…');
     const { PDFDocument } = await loadPdfLib();
     const sourcePdf = await loadPdfLibDocument(file, password, onProgress);
@@ -145,6 +159,9 @@ export async function splitPdfEveryPage(
     const outputs: PdfOutputFile[] = [];
 
     for (let i = 0; i < totalPages; i++) {
+      if (signal?.aborted) {
+        throw new DOMException('Aborted', 'AbortError');
+      }
       const pct = 42 + Math.round((i / totalPages) * 44);
       onProgress?.(pct, `Splitting page ${i + 1} of ${totalPages}…`);
 
@@ -164,6 +181,9 @@ export async function splitPdfEveryPage(
     onProgress?.(88, `Split into ${totalPages} PDF file${totalPages === 1 ? '' : 's'}`);
     return outputs;
   } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err;
+    }
     throw normalizeError(err);
   }
 }

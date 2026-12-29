@@ -1,7 +1,8 @@
+import { dedupeOutputFilenames } from '../lib/batchNames';
 import { ToolkitError, normalizeError } from '../lib/errors';
 import { getBaseName } from '../lib/fileNames';
 import { randomIdSuffix } from '../lib/random';
-import type { PdfOutputFile } from './pdfService';
+import { loadPdfLib, type PdfOutputFile } from './pdfService';
 import {
   createQuietQpdfInstance,
   loadQpdfAssets,
@@ -21,10 +22,48 @@ export interface LockPdfOptions {
   allowExtract?: boolean;
   modify?: PdfModifyPermission;
   outputFilename?: string;
+  signal?: AbortSignal;
 }
 
 export interface LockPdfResult extends PdfOutputFile {
   hadWarnings: boolean;
+}
+
+export interface LockPdfBatchItem {
+  file: File;
+  currentPassword?: string;
+}
+
+export type LockPdfBatchOutcome =
+  | { status: 'locked'; result: LockPdfResult }
+  | { status: 'wrong-password'; error: string }
+  | { status: 'error'; error: string };
+
+function createAbortError(): Error {
+  const err = new Error('Operation cancelled.');
+  err.name = 'AbortError';
+  return err;
+}
+
+function isAbortError(err: unknown): boolean {
+  return err instanceof Error && err.name === 'AbortError';
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw createAbortError();
+  }
+}
+
+export function dedupeLockedPdfNames(inputNames: readonly string[]): string[] {
+  return dedupeOutputFilenames(inputNames, (rawName, idx) => {
+    const base = getBaseName(rawName, {
+      extension: '.pdf',
+      sanitize: true,
+      fallback: `document-${idx + 1}`,
+    });
+    return `${base}-locked.pdf`;
+  });
 }
 
 export function buildQpdfEncryptArgs(
@@ -70,6 +109,68 @@ export function buildQpdfEncryptArgs(
   return args;
 }
 
+/**
+ * Verifies a current PDF password strictly in memory without retaining decrypted bytes.
+ */
+export async function verifyPdfCurrentPasswordWithQpdf(
+  file: File,
+  password: string,
+  signal?: AbortSignal
+): Promise<{ pageCount: number }> {
+  if (!file || file.size === 0) {
+    throw new ToolkitError('INVALID_FILE', 'This PDF file appears to be empty.');
+  }
+
+  const inputBytes = new Uint8Array(await file.arrayBuffer());
+  const runId = `${Date.now()}-${randomIdSuffix(6)}`;
+  const inPath = `/in-verify-${runId}.pdf`;
+  const outPath = `/out-verify-${runId}.pdf`;
+  let qpdf: QpdfInstance | null = null;
+
+  try {
+    throwIfAborted(signal);
+    const { createModule, wasmUrl } = await loadQpdfAssets();
+    throwIfAborted(signal);
+    qpdf = await createQuietQpdfInstance(createModule, wasmUrl);
+    qpdf.FS.writeFile(inPath, inputBytes);
+
+    const args = [
+      password.length > 0 ? `--password=${password}` : '--password=',
+      '--decrypt',
+      inPath,
+      outPath,
+    ];
+    const { exitCode, stderr } = runQpdfMainQuietly(qpdf, args);
+    const lowerErr = stderr.toLowerCase();
+
+    if (exitCode !== 0 && exitCode !== 3) {
+      if (lowerErr.includes('invalid password') || lowerErr.includes('password')) {
+        throw new ToolkitError('WRONG_PASSWORD', 'Incorrect password. Please try again.');
+      }
+      throw new ToolkitError('CORRUPTED_PDF', 'Could not verify this PDF password.');
+    }
+
+    const decryptedBytes = qpdf.FS.readFile(outPath);
+    let pageCount = 0;
+    try {
+      const { PDFDocument } = await loadPdfLib();
+      const doc = await PDFDocument.load(decryptedBytes.slice());
+      pageCount = doc.getPageCount();
+    } catch {
+      // Page count metadata is optional if qpdf successfully decrypted the document
+    }
+
+    return { pageCount };
+  } catch (err) {
+    if (isAbortError(err) || signal?.aborted) {
+      throw createAbortError();
+    }
+    throw normalizeError(err);
+  } finally {
+    safeUnlinkQpdfFiles(qpdf, [inPath, outPath]);
+  }
+}
+
 export async function lockPdfWithQpdf(
   file: File,
   options: LockPdfOptions,
@@ -90,11 +191,14 @@ export async function lockPdfWithQpdf(
   let qpdf: QpdfInstance | null = null;
 
   try {
+    throwIfAborted(options.signal);
     onProgress?.(15, 'Loading local encryption engine…');
     const { createModule, wasmUrl } = await loadQpdfAssets();
+    throwIfAborted(options.signal);
 
     onProgress?.(40, 'Initializing qpdf…');
     qpdf = await createQuietQpdfInstance(createModule, wasmUrl);
+    throwIfAborted(options.signal);
 
     qpdf.FS.writeFile(inPath, inputBytes);
 
@@ -102,6 +206,7 @@ export async function lockPdfWithQpdf(
     const args = buildQpdfEncryptArgs(options, inPath, outPath);
     const { exitCode, stderr } = runQpdfMainQuietly(qpdf, args);
     const lowerErr = stderr.toLowerCase();
+    throwIfAborted(options.signal);
 
     if (exitCode !== 0 && exitCode !== 3) {
       if (lowerErr.includes('invalid password') || lowerErr.includes('password')) {
@@ -120,17 +225,11 @@ export async function lockPdfWithQpdf(
     try {
       encryptedBytes = qpdf.FS.readFile(outPath);
     } catch {
-      throw new ToolkitError(
-        'UNKNOWN',
-        'Could not read the encrypted PDF output.'
-      );
+      throw new ToolkitError('UNKNOWN', 'Could not read the encrypted PDF output.');
     }
 
     if (!encryptedBytes || encryptedBytes.byteLength === 0) {
-      throw new ToolkitError(
-        'UNKNOWN',
-        'Encrypted PDF output was empty.'
-      );
+      throw new ToolkitError('UNKNOWN', 'Encrypted PDF output was empty.');
     }
 
     onProgress?.(92, 'Preparing locked PDF…');
@@ -152,8 +251,65 @@ export async function lockPdfWithQpdf(
       hadWarnings: exitCode === 3,
     };
   } catch (err) {
+    if (isAbortError(err) || options.signal?.aborted) {
+      throw createAbortError();
+    }
     throw normalizeError(err);
   } finally {
     safeUnlinkQpdfFiles(qpdf, [inPath, outPath]);
   }
+}
+
+export async function lockPdfBatch(
+  items: readonly LockPdfBatchItem[],
+  options: Omit<LockPdfOptions, 'currentPassword'>,
+  onProgress?: (progress: number, message: string) => void
+): Promise<LockPdfBatchOutcome[]> {
+  if (items.length === 0) {
+    throw new ToolkitError('INVALID_FILE', 'Please select at least one PDF file.');
+  }
+
+  const dedupedNames = dedupeLockedPdfNames(items.map((item) => item.file.name));
+  const outcomes: LockPdfBatchOutcome[] = [];
+
+  for (let i = 0; i < items.length; i += 1) {
+    throwIfAborted(options.signal);
+    const { file, currentPassword } = items[i];
+    const startPct = Math.round((i / items.length) * 100);
+    const span = 100 / items.length;
+    const targetName =
+      items.length === 1 && options.outputFilename?.trim()
+        ? options.outputFilename
+        : dedupedNames[i];
+
+    try {
+      const result = await lockPdfWithQpdf(
+        file,
+        {
+          ...options,
+          currentPassword,
+          outputFilename: targetName,
+        },
+        (subPct, subMsg) => {
+          const overall = Math.min(99, Math.round(startPct + (subPct / 100) * span));
+          const prefix = items.length > 1 ? `[${i + 1}/${items.length}] ` : '';
+          onProgress?.(overall, `${prefix}${subMsg}`);
+        }
+      );
+      outcomes.push({ status: 'locked', result });
+    } catch (err) {
+      if (isAbortError(err) || options.signal?.aborted) {
+        throw createAbortError();
+      }
+      const normalized = normalizeError(err);
+      if (normalized.code === 'WRONG_PASSWORD' || normalized.code === 'ENCRYPTED_PDF') {
+        outcomes.push({ status: 'wrong-password', error: normalized.message });
+      } else {
+        outcomes.push({ status: 'error', error: normalized.message });
+      }
+    }
+  }
+
+  onProgress?.(100, `Processed ${items.length} PDF${items.length === 1 ? '' : 's'}`);
+  return outcomes;
 }

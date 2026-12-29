@@ -6,16 +6,16 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'To PDF',
     title: 'Photos & Images to PDF',
-    description: 'Turn JPG, PNG, or WebP pictures into one PDF file.',
-    keywords: ['jpg to pdf', 'jpeg to pdf', 'png to pdf', 'photo to pdf', 'picture to pdf', 'screenshots to pdf'],
+    description: 'Turn JPG, PNG, or WebP pictures into one PDF file, with an optional target PDF size.',
+    keywords: ['jpg to pdf', 'jpeg to pdf', 'png to pdf', 'photo to pdf', 'picture to pdf', 'screenshots to pdf', 'target size', 'kb', 'mb'],
     accepts: ['image'],
     inputMode: 'multiple',
     smartDropRank: 1,
     seoTitle: 'Images to PDF Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Convert and combine JPG, PNG, and WebP pictures into a single A4, Letter, or auto-sized PDF locally in your browser.',
+      'Convert and combine JPG, PNG, and WebP pictures into a single A4, Letter, or auto-sized PDF with an optional KB/MB target size locally in your browser.',
     staticDescription:
-      'Combine JPG, PNG, and WebP photos into a single PDF with selectable page size, orientation, and margins. Conversion happens locally in your browser without uploading photos.',
+      'Combine JPG, PNG, and WebP photos into a single PDF with selectable page size, margins, and an optional target final PDF size in KB or MB. Conversion happens locally in your browser without uploading photos.',
     hi: {
       heading: 'फ़ोटो से PDF बनाएँ (JPG, PNG, WebP)',
       staticDescription:
@@ -32,16 +32,16 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'From PDF',
     title: 'PDF to Images',
-    description: 'Save PDF pages as JPG, PNG, or WebP pictures.',
-    keywords: ['pdf to jpg', 'pdf to png', 'pdf to photo', 'pdf to picture', 'export image', 'dpi'],
+    description: 'Convert one or more PDFs into JPG, PNG, or WebP pictures by quality or target KB/MB size.',
+    keywords: ['pdf to jpg', 'pdf to png', 'pdf to photo', 'pdf to picture', 'export image', 'dpi', 'target size', 'kb', 'batch'],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 9,
     seoTitle: 'PDF to Images Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Save PDF pages as JPG, PNG, or WebP pictures at 72 to 300 DPI and download as images or a ZIP archive in your browser.',
+      'Convert one or more PDFs into JPG, PNG, or WebP images at 72 to 300 DPI or a target KB/MB size per image, downloaded separately or as a ZIP archive.',
     staticDescription:
-      'Save PDF pages as JPG, PNG, or WebP pictures at 72, 150, 200, or 300 DPI and download them individually or in a ZIP archive. All rendering runs locally in your browser.',
+      'Convert one or multiple PDF documents page by page into JPG, PNG, or WebP pictures at 72, 150, 200, or 300 DPI or a target KB/MB size per image, and download them separately or in a ZIP archive locally.',
     hi: {
       heading: 'PDF से फ़ोटो बनाएँ (JPG, PNG, WebP)',
       staticDescription:

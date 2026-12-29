@@ -1,15 +1,20 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { BatchDownloadMode } from '../../../components/BatchDownloadControls';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
 import { useI18n } from '../../../i18n';
 import { getFriendlyErrorMessage, isPasswordRequiredError } from '../../../lib';
+import { downloadFilesSequentially } from '../../../lib/download';
 import {
-  applyWatermarkAndPageNumbers,
+  applyWatermarkAndPageNumbersBatch,
   parsePageRanges,
   renderPdfFirstPageThumbnail,
   type PageNumberFormat,
   type PageNumberPosition,
+  type PdfOutputFile,
   type WatermarkPosition,
 } from '../../../services/pdfService';
+import { createZipBlob } from '../../../services/zipService';
+import type { WatermarkPdfQueueItem } from './WatermarkFileList';
 
 export interface ParsedPageRangeState {
   pages: number[] | null | undefined;
@@ -17,15 +22,9 @@ export interface ParsedPageRangeState {
 }
 
 export function useWatermarkPageNumbersState() {
-  const { t } = useI18n();
-  const [files, setFiles] = useState<File[]>([]);
-  const [pageCount, setPageCount] = useState<number | null>(null);
-  const [thumbnailUrl, setThumbnailUrl] = useState<string | null>(null);
-  const [metaLoading, setMetaLoading] = useState(false);
-  const [metaError, setMetaError] = useState<string | null>(null);
-  const [needsPassword, setNeedsPassword] = useState(false);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
-  const [pdfPassword, setPdfPassword] = useState<string | undefined>(undefined);
+  const { t, locale } = useI18n();
+  const [items, setItems] = useState<WatermarkPdfQueueItem[]>([]);
+  const [downloadMode, setDownloadMode] = useState<BatchDownloadMode>('zip');
 
   // Range selector
   const [rangeMode, setRangeMode] = useState<'all' | 'custom'>('all');
@@ -48,96 +47,174 @@ export function useWatermarkPageNumbersState() {
   const [status, setStatus] = useState<ProcessingState>('idle');
   const [progress, setProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState('');
-  const [downloadBlob, setDownloadBlob] = useState<Blob | null>(null);
-  const [downloadName, setDownloadName] = useState('');
+  const [results, setResults] = useState<PdfOutputFile[]>([]);
+  const [zipBlob, setZipBlob] = useState<Blob | null>(null);
 
-  const file = files[0] ?? null;
+  const idCounter = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const cancelDownloadsRef = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+      cancelDownloadsRef.current?.();
+      cancelDownloadsRef.current = null;
+    };
+  }, []);
 
   const clearResult = () => {
+    cancelDownloadsRef.current?.();
+    cancelDownloadsRef.current = null;
     setStatus('idle');
     setProgress(0);
     setStatusMessage('');
-    setDownloadBlob(null);
-    setDownloadName('');
+    setResults([]);
+    setZipBlob(null);
+    setItems((prev) =>
+      prev.map((item) => (item.result ? { ...item, result: null } : item))
+    );
   };
 
-  const loadPdfMeta = (target: File, password?: string) => {
-    setMetaLoading(true);
-    setMetaError(null);
-    setPasswordError(null);
+  const loadItemMeta = (id: string, target: File, password?: string) => {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === id
+          ? { ...item, metaLoading: true, metaError: null, passwordError: null }
+          : item
+      )
+    );
 
     void renderPdfFirstPageThumbnail(target, 120, password)
       .then((res) => {
-        setThumbnailUrl(res.thumbnailUrl);
-        setPageCount(res.pageCount);
-        setRangeInput(res.pageCount > 1 ? `1-${res.pageCount}` : '1');
-        setNeedsPassword(false);
-        setPasswordError(null);
-        setPdfPassword(password);
-        setMetaLoading(false);
+        setItems((prev) =>
+          prev.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  thumbnailUrl: res.thumbnailUrl,
+                  pageCount: res.pageCount,
+                  metaLoading: false,
+                  metaError: null,
+                  needsPassword: false,
+                  passwordError: null,
+                  password,
+                }
+              : item
+          )
+        );
+        setRangeInput((prev) => prev || (res.pageCount > 1 ? `1-${res.pageCount}` : '1'));
       })
       .catch((err) => {
-        const message = getFriendlyErrorMessage(err);
-        if (isPasswordRequiredError(err)) {
-          setNeedsPassword(true);
-          setPasswordError(password ? message : null);
-          setPdfPassword(undefined);
-        } else {
-          setNeedsPassword(false);
-          setMetaError(message);
-        }
-        setMetaLoading(false);
+        const message = getFriendlyErrorMessage(err, locale);
+        const locked = isPasswordRequiredError(err);
+        setItems((prev) =>
+          prev.map((item) =>
+            item.id === id
+              ? {
+                  ...item,
+                  metaLoading: false,
+                  metaError: locked ? null : message,
+                  needsPassword: locked,
+                  passwordError: locked && password ? message : null,
+                  password: locked ? undefined : item.password,
+                }
+              : item
+          )
+        );
       });
   };
 
   const handleFilesChange = (nextFiles: File[]) => {
+    const existing = new Set(items.map((item) => item.file));
+    const added = nextFiles.filter((file) => !existing.has(file));
+    if (added.length === 0) return;
+
+    abortRef.current?.abort();
     clearResult();
-    setMetaError(null);
-    setNeedsPassword(false);
-    setPasswordError(null);
-    setPdfPassword(undefined);
-    setThumbnailUrl(null);
-    setPageCount(null);
-    setRangeInput('');
 
-    const selected = nextFiles.slice(0, 1);
-    setFiles(selected);
+    const newItems: WatermarkPdfQueueItem[] = added.map((file) => {
+      idCounter.current += 1;
+      return {
+        id: `watermark-pdf-${idCounter.current}`,
+        file,
+        pageCount: null,
+        thumbnailUrl: null,
+        metaLoading: true,
+        metaError: null,
+        needsPassword: false,
+        passwordError: null,
+        result: null,
+      };
+    });
 
-    if (selected.length === 0) {
-      setMetaLoading(false);
-      return;
+    setItems((prev) => [...prev, ...newItems]);
+    for (const item of newItems) {
+      loadItemMeta(item.id, item.file);
     }
-
-    loadPdfMeta(selected[0]);
   };
 
+  const handleRemoveItem = (id: string) => {
+    if (status === 'processing') return;
+    clearResult();
+    setItems((prev) => {
+      const remaining = prev.filter((item) => item.id !== id);
+      if (remaining.length === 0) {
+        setRangeMode('all');
+        setRangeInput('');
+      }
+      return remaining;
+    });
+  };
+
+  const maxPageCount = useMemo(
+    () => items.reduce((max, item) => Math.max(max, item.pageCount ?? 0), 0),
+    [items]
+  );
+
   const parsedRange = useMemo<ParsedPageRangeState>(() => {
-    if (rangeMode !== 'custom' || !pageCount) {
+    if (rangeMode !== 'custom' || maxPageCount <= 0) {
       return { pages: undefined, error: null };
     }
     if (!rangeInput.trim()) {
       return { pages: null, error: t('watermarkPdf.enterRangeError') };
     }
     try {
-      const groups = parsePageRanges(rangeInput, pageCount);
+      const groups = parsePageRanges(rangeInput, maxPageCount);
       const flat = Array.from(new Set(groups.flat())).sort((a, b) => a - b);
       return { pages: flat, error: null };
     } catch (err) {
-      return { pages: null, error: getFriendlyErrorMessage(err) };
+      return { pages: null, error: getFriendlyErrorMessage(err, locale) };
     }
-  }, [rangeMode, rangeInput, pageCount, t]);
+  }, [rangeMode, rangeInput, maxPageCount, t, locale]);
+
+  const allItemsReady =
+    items.length > 0 &&
+    items.every(
+      (item) =>
+        item.pageCount !== null && !item.metaLoading && !item.metaError && !item.needsPassword
+    );
+  const isProcessing = status === 'processing';
+  const hasValidStamp = (wmEnabled && wmText.trim().length > 0) || pnEnabled;
+  const hasValidRange =
+    rangeMode === 'all' || (!parsedRange.error && Boolean(parsedRange.pages?.length));
+  const canApply = allItemsReady && !isProcessing && hasValidStamp && hasValidRange;
 
   const handleApply = async () => {
-    if (!file || !pageCount || status === 'processing') return;
+    if (!canApply) return;
 
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
+    const snapshot = items;
     clearResult();
     setStatus('processing');
     setProgress(2);
     setStatusMessage(t('watermarkPdf.statusPreparing'));
 
     try {
-      const output = await applyWatermarkAndPageNumbers(
-        file,
+      const batch = await applyWatermarkAndPageNumbersBatch(
+        snapshot.map((item) => ({ file: item.file, password: item.password })),
         {
           watermark: {
             enabled: wmEnabled,
@@ -155,52 +232,91 @@ export function useWatermarkPageNumbersState() {
           },
           pageNumbersToApply:
             rangeMode === 'custom' && parsedRange.pages ? parsedRange.pages : undefined,
-          password: pdfPassword,
+          signal: controller.signal,
         },
         (pct, msg) => {
-          setProgress(pct);
+          setProgress(snapshot.length > 1 ? Math.round(pct * 0.9) : pct);
           setStatusMessage(msg);
         }
       );
 
-      setDownloadBlob(output.blob);
-      setDownloadName(output.name);
+      if (controller.signal.aborted) {
+        clearResult();
+        return;
+      }
+
+      setItems((prev) =>
+        prev.map((item, idx) => ({
+          ...item,
+          result: batch[idx] ?? null,
+        }))
+      );
+      setResults(batch);
+
+      if (batch.length > 1) {
+        const archive = await createZipBlob(
+          batch.map((res) => ({ name: res.name, blob: res.blob })),
+          (pct, msg) => {
+            setProgress(pct);
+            setStatusMessage(msg);
+          }
+        );
+        if (controller.signal.aborted) {
+          clearResult();
+          return;
+        }
+        setZipBlob(archive);
+      }
+
+      setProgress(100);
+      setStatusMessage(
+        batch.length === 1
+          ? t('watermarkPdf.statusSingleReady')
+          : t('watermarkPdf.statusBatchReady').replace('{count}', String(batch.length))
+      );
       setStatus('success');
     } catch (err) {
+      if (controller.signal.aborted) {
+        clearResult();
+        return;
+      }
       setStatus('error');
       setProgress(0);
-      setStatusMessage(getFriendlyErrorMessage(err));
+      setStatusMessage(getFriendlyErrorMessage(err, locale));
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
     }
   };
 
+  const handleDownloadAllSeparately = () => {
+    if (results.length === 0) return;
+    cancelDownloadsRef.current?.();
+    cancelDownloadsRef.current = downloadFilesSequentially(
+      results.map((res) => ({ name: res.name, blob: res.blob })),
+      180
+    );
+  };
+
+  const handleCancel = () => {
+    abortRef.current?.abort();
+  };
+
   const handleReset = () => {
-    setFiles([]);
-    setPageCount(null);
-    setThumbnailUrl(null);
-    setMetaLoading(false);
-    setMetaError(null);
-    setNeedsPassword(false);
-    setPasswordError(null);
-    setPdfPassword(undefined);
+    abortRef.current?.abort();
+    setItems([]);
     setRangeMode('all');
     setRangeInput('');
+    setDownloadMode('zip');
     clearResult();
   };
 
-  const isProcessing = status === 'processing';
-  const hasValidStamp = (wmEnabled && wmText.trim().length > 0) || pnEnabled;
-  const hasValidRange = rangeMode === 'all' || (!parsedRange.error && !!parsedRange.pages?.length);
-  const canApply = !!file && !!pageCount && !metaError && !isProcessing && hasValidStamp && hasValidRange;
-
   return {
-    files,
-    file,
-    pageCount,
-    thumbnailUrl,
-    metaLoading,
-    metaError,
-    needsPassword,
-    passwordError,
+    items,
+    maxPageCount,
+    downloadMode,
+    setDownloadMode,
     rangeMode,
     setRangeMode,
     rangeInput,
@@ -229,14 +345,17 @@ export function useWatermarkPageNumbersState() {
     status,
     progress,
     statusMessage,
-    downloadBlob,
-    downloadName,
+    results,
+    zipBlob,
     isProcessing,
     canApply,
     clearResult,
-    loadPdfMeta,
+    loadItemMeta,
     handleFilesChange,
+    handleRemoveItem,
     handleApply,
+    handleDownloadAllSeparately,
+    handleCancel,
     handleReset,
   };
 }

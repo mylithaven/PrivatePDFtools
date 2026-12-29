@@ -35,13 +35,13 @@ export const IMAGE_COMPRESS_AND_RESIZE_META: ToolRouteMeta[] = [
     description: 'Change a picture’s width, height, or size for forms or social.',
     keywords: ['dimensions', 'pixels', 'scale', 'passport size', 'profile picture', 'make photo smaller', 'width height'],
     accepts: ['image'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 3,
     seoTitle: 'Resize Image Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Resize images by exact pixels, percentage scale, or common presets with aspect ratio lock locally in your browser.',
+      'Resize single or batch images by pixels, percentage, or presets with optional target KB/MB size for JPG and WebP in your browser.',
     staticDescription:
-      'Resize pictures by exact pixel width and height, percentage scale, or common presets while keeping proportions locked. Processed locally in your browser with no uploads.',
+      'Resize one or more pictures by exact pixels, percentage scale, or presets, with optional target KB/MB size for JPG/WebP and ZIP or separate downloads. Processed locally in your browser with no uploads.',
     hi: {
       heading: 'फ़ोटो की लंबाई-चौड़ाई बदलें (Resize)',
       staticDescription:

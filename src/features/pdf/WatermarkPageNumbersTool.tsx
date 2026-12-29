@@ -1,14 +1,11 @@
-import { AlertCircle, FileText, Loader2 } from 'lucide-react';
-import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
-import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
-import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
-import { formatFileSize } from '../../lib';
 import { PageNumberSettingsPanel } from './watermarkPageNumbers/PageNumberSettingsPanel';
 import { PageRangeField } from './watermarkPageNumbers/PageRangeField';
 import { useWatermarkPageNumbersState } from './watermarkPageNumbers/useWatermarkPageNumbersState';
+import { WatermarkFileList } from './watermarkPageNumbers/WatermarkFileList';
+import { WatermarkResultPanel } from './watermarkPageNumbers/WatermarkResultPanel';
 import { WatermarkSettingsPanel } from './watermarkPageNumbers/WatermarkSettingsPanel';
 
 export interface WatermarkPageNumbersToolProps {
@@ -18,7 +15,7 @@ export interface WatermarkPageNumbersToolProps {
 export function WatermarkPageNumbersTool({ onBack }: WatermarkPageNumbersToolProps) {
   const { t } = useI18n();
   const state = useWatermarkPageNumbersState();
-  const { file, pageCount } = state;
+  const readyToConfigure = state.maxPageCount > 0;
 
   return (
     <ToolLayout
@@ -26,117 +23,38 @@ export function WatermarkPageNumbersTool({ onBack }: WatermarkPageNumbersToolPro
       description={t('watermarkPdf.description')}
       onBack={onBack}
       backLabel={t('nav.pdf')}
-      onReset={file || state.downloadBlob ? state.handleReset : undefined}
+      onReset={state.items.length > 0 || state.results.length > 0 ? state.handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
           <FileDropzone
-            files={state.files}
+            files={state.items.map((item) => item.file)}
             onFilesChange={state.handleFilesChange}
             accept="application/pdf,.pdf"
-            multiple={false}
+            multiple
             disabled={state.isProcessing}
             showFileList={false}
-            label={file ? t('watermarkPdf.dropzone.replace') : t('watermarkPdf.dropzone.choose')}
+            label={
+              state.items.length > 0
+                ? t('watermarkPdf.dropzone.addMore')
+                : t('watermarkPdf.dropzone.choose')
+            }
             hint={t('watermarkPdf.dropzone.hint')}
           />
 
-          {file && (
-            <div
-              className="flex items-center gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-3)]"
-              style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: 'var(--color-border)',
-              }}
-            >
-              <div
-                className="flex h-16 w-12 shrink-0 items-center justify-center overflow-hidden rounded-[var(--radius-sm)] border"
-                style={{
-                  backgroundColor: 'var(--color-bg)',
-                  borderColor: 'var(--color-border)',
-                }}
-              >
-                {state.metaLoading && (
-                  <Loader2
-                    size={16}
-                    strokeWidth={2}
-                    className="animate-spin"
-                    style={{ color: 'var(--color-text-muted)' }}
-                    aria-hidden="true"
-                  />
-                )}
-                {!state.metaLoading && state.thumbnailUrl && (
-                  <img
-                    src={state.thumbnailUrl}
-                    alt={t('watermarkPdf.previewAlt').replace('{name}', file.name)}
-                    className="h-full w-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                )}
-                {!state.metaLoading && !state.thumbnailUrl && (
-                  state.metaError ? (
-                    <AlertCircle
-                      size={18}
-                      strokeWidth={1.75}
-                      style={{ color: 'var(--color-error)' }}
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <FileText
-                      size={18}
-                      strokeWidth={1.75}
-                      style={{ color: 'var(--color-text-muted)' }}
-                      aria-hidden="true"
-                    />
-                  )
-                )}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p
-                  className="truncate font-medium"
-                  style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
-                >
-                  {file.name}
-                </p>
-                <p
-                  className="mt-0.5 tabular-nums"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                >
-                  {formatFileSize(file.size)}
-                  {pageCount !== null && (
-                    <>
-                      {' · '}
-                      {pageCount}{' '}
-                      {pageCount === 1
-                        ? t('watermarkPdf.pageSingular')
-                        : t('watermarkPdf.pagePlural')}
-                    </>
-                  )}
-                </p>
-                {state.metaError && (
-                  <p className="mt-1 text-[var(--text-xs)]" style={{ color: 'var(--color-error)' }}>
-                    {state.metaError}
-                  </p>
-                )}
-              </div>
-            </div>
-          )}
-
-          {file && state.needsPassword && (
-            <PdfPasswordPrompt
-              error={state.passwordError}
-              busy={state.metaLoading}
-              note={t('watermarkPdf.passwordNote')}
-              onSubmit={(pwd) => state.loadPdfMeta(file, pwd)}
-            />
-          )}
+          <WatermarkFileList
+            items={state.items}
+            disabled={state.isProcessing}
+            onUnlock={(id, file, pwd) => state.loadItemMeta(id, file, pwd)}
+            onRemove={state.handleRemoveItem}
+          />
         </div>
       }
       settings={
-        file && pageCount && !state.metaError ? (
+        readyToConfigure ? (
           <div className="space-y-[var(--space-6)]">
             <PageRangeField
-              pageCount={pageCount}
+              pageCount={state.maxPageCount}
+              fileCount={state.items.length}
               rangeMode={state.rangeMode}
               onRangeModeChange={(mode) => {
                 state.setRangeMode(mode);
@@ -212,47 +130,57 @@ export function WatermarkPageNumbersTool({ onBack }: WatermarkPageNumbersToolPro
         ) : undefined
       }
       actions={
-        file && pageCount && !state.metaError ? (
-          <button
-            type="button"
-            onClick={state.handleApply}
-            disabled={!state.canApply}
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-            style={{
-              backgroundColor: 'var(--color-accent)',
-              color: '#ffffff',
-              fontSize: 'var(--text-sm)',
-              outlineColor: 'var(--color-accent)',
-            }}
-          >
-            {state.isProcessing ? t('watermarkPdf.actionApplying') : t('watermarkPdf.actionApply')}
-          </button>
+        state.items.length > 0 ? (
+          <>
+            <button
+              type="button"
+              onClick={() => void state.handleApply()}
+              disabled={!state.canApply}
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+              style={{
+                backgroundColor: 'var(--color-accent)',
+                color: '#ffffff',
+                fontSize: 'var(--text-sm)',
+                outlineColor: 'var(--color-accent)',
+              }}
+            >
+              {state.isProcessing
+                ? t('watermarkPdf.actionApplying')
+                : state.items.length > 1
+                  ? t('watermarkPdf.actionApplyMany').replace('{count}', String(state.items.length))
+                  : t('watermarkPdf.actionApply')}
+            </button>
+            {state.isProcessing && (
+              <button
+                type="button"
+                onClick={state.handleCancel}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                  fontSize: 'var(--text-sm)',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              >
+                {t('dropzone.cancel')}
+              </button>
+            )}
+          </>
         ) : undefined
       }
       result={
-        state.status !== 'idle' || state.downloadBlob ? (
-          <div className="space-y-[var(--space-4)]">
-            <ProcessingStatus
-              state={state.status}
-              progress={state.progress}
-              message={state.statusMessage}
-            />
-            {state.downloadBlob && state.status === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
-                <p
-                  className="tabular-nums"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-                >
-                  {state.downloadName} · {formatFileSize(state.downloadBlob.size)}
-                </p>
-                <DownloadButton
-                  blob={state.downloadBlob}
-                  filename={state.downloadName}
-                  label={t('watermarkPdf.downloadPdf')}
-                />
-              </div>
-            )}
-          </div>
+        state.status !== 'idle' || state.results.length > 0 ? (
+          <WatermarkResultPanel
+            status={state.status}
+            progress={state.progress}
+            statusMessage={state.statusMessage}
+            results={state.results}
+            zipBlob={state.zipBlob}
+            downloadMode={state.downloadMode}
+            onDownloadModeChange={state.setDownloadMode}
+            onDownloadAllSeparately={state.handleDownloadAllSeparately}
+          />
         ) : undefined
       }
     />

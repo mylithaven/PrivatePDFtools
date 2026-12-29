@@ -32,11 +32,15 @@ export {
 export {
   type ImageToPdfPageSize,
   type ImagesToPdfOptions,
+  type ImagesToPdfResult,
   imagesToPdf,
   type PdfImageFormat,
   type PdfToImageResult,
   type PdfToImagesOptions,
+  type PdfToImagesBatchItem,
+  type PdfToImagesBatchResult,
   pdfToImages,
+  pdfToImagesBatch,
   type TextToPdfPageSize,
   type TextToPdfOptions,
   type TextToPdfResult,
@@ -45,8 +49,11 @@ export {
 export {
   type ClearableMetadataField,
   type PdfMetadataInfo,
+  type ClearPdfMetadataBatchItem,
+  dedupeCleanedPdfNames,
   readPdfMetadata,
   clearPdfMetadata,
+  clearPdfMetadataBatch,
 } from './pdf/metadata';
 export {
   type WatermarkPosition,
@@ -55,8 +62,19 @@ export {
   type WatermarkOptions,
   type PageNumberOptions,
   type StampPdfOptions,
+  type WatermarkPdfBatchItem,
+  dedupeStampedPdfNames,
   applyWatermarkAndPageNumbers,
+  applyWatermarkAndPageNumbersBatch,
 } from './pdf/watermark';
+export {
+  type ReversePdfBatchItem,
+  type ReversePdfBatchOptions,
+  type ReversePdfBatchResult,
+  dedupeReversedPdfNames,
+  reverseSinglePdf,
+  reversePdfBatch,
+} from './pdf/reverse';
 export {
   type CompressPdfOptions,
   type CompressPdfResult,

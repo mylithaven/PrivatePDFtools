@@ -43,14 +43,19 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
     marginPercent,
     rotationDeg,
     outputFormat,
+    sizeMode,
     quality,
-    showQuality,
+    targetValue,
+    targetUnit,
+    downloadMode,
+    setDownloadMode,
     status,
     progress,
     statusMessage,
     batchResult,
     isProcessing,
     canApply,
+    isTargetMode,
     canvasRef,
     handleFilesChange,
     handleLogoChange,
@@ -64,10 +69,15 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
     updateRotationDeg,
     updateMarginPercent,
     updateOutputFormat,
+    updateSizeMode,
     updateQuality,
+    updateTargetValue,
+    updateTargetUnit,
     handlePrevPreview,
     handleNextPreview,
     handleApply,
+    handleDownloadAllSeparately,
+    handleCancel,
     handleReset,
   } = useImageWatermarkState();
 
@@ -139,7 +149,6 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
       settings={
         files.length > 0 ? (
           <div className="space-y-[var(--space-5)]">
-            {/* Watermark type + content */}
             <div
               className="space-y-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
               style={{
@@ -152,7 +161,7 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
                   type="button"
                   onClick={() => handleModeChange('text')}
                   disabled={isProcessing}
-                  className="inline-flex min-h-[42px] items-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] font-medium transition-colors"
+                  className="inline-flex min-h-[44px] items-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] font-medium transition-colors"
                   style={{
                     backgroundColor: mode === 'text' ? 'var(--color-accent)' : 'var(--color-bg)',
                     borderColor: mode === 'text' ? 'var(--color-accent)' : 'var(--color-border)',
@@ -167,7 +176,7 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
                   type="button"
                   onClick={() => handleModeChange('logo')}
                   disabled={isProcessing}
-                  className="inline-flex min-h-[42px] items-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] font-medium transition-colors"
+                  className="inline-flex min-h-[44px] items-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] font-medium transition-colors"
                   style={{
                     backgroundColor: mode === 'logo' ? 'var(--color-accent)' : 'var(--color-bg)',
                     borderColor: mode === 'logo' ? 'var(--color-accent)' : 'var(--color-border)',
@@ -214,7 +223,6 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
               onMarginChange={updateMarginPercent}
             />
 
-            {/* Live preview */}
             {previewImage && (
               <div
                 className="space-y-[var(--space-2)] rounded-[var(--radius-lg)] border p-[var(--space-3)]"
@@ -240,10 +248,10 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
                         aria-label={t('imageWatermark.prevPreviewAria')}
                         onClick={handlePrevPreview}
                         disabled={previewIndex === 0}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
                         style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
                       >
-                        <ChevronLeft size={14} aria-hidden="true" />
+                        <ChevronLeft size={16} aria-hidden="true" />
                       </button>
                       <span className="tabular-nums">
                         {previewIndex + 1} / {files.length}
@@ -253,10 +261,10 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
                         aria-label={t('imageWatermark.nextPreviewAria')}
                         onClick={handleNextPreview}
                         disabled={previewIndex >= files.length - 1}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
+                        className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
                         style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
                       >
-                        <ChevronRight size={14} aria-hidden="true" />
+                        <ChevronRight size={16} aria-hidden="true" />
                       </button>
                     </div>
                   )}
@@ -276,11 +284,16 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
 
             <OutputOptionsPanel
               outputFormat={outputFormat}
+              sizeMode={sizeMode}
               quality={quality}
-              showQuality={showQuality}
+              targetValue={targetValue}
+              targetUnit={targetUnit}
               disabled={isProcessing}
               onFormatChange={updateOutputFormat}
+              onSizeModeChange={updateSizeMode}
               onQualityChange={updateQuality}
+              onTargetValueChange={updateTargetValue}
+              onTargetUnitChange={updateTargetUnit}
             />
           </div>
         ) : null
@@ -311,6 +324,22 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
                 </span>
               )}
             </button>
+            {isProcessing && (
+              <button
+                type="button"
+                onClick={handleCancel}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                  fontSize: 'var(--text-sm)',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              >
+                {t('dropzone.cancel')}
+              </button>
+            )}
             {mode === 'logo' && !logoImage && (
               <span className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
                 {t('imageWatermark.needLogoHint')}
@@ -325,6 +354,10 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
           progress={progress}
           statusMessage={statusMessage}
           batchResult={batchResult}
+          downloadMode={downloadMode}
+          isTargetMode={isTargetMode}
+          onDownloadModeChange={setDownloadMode}
+          onDownloadAllSeparately={handleDownloadAllSeparately}
         />
       }
     />

@@ -86,4 +86,13 @@ test('direction detection, default part suggestion, and tile filenames behave cl
   assert.equal(sanitizeBaseName('My Screenshot (Final).png'), 'My-Screenshot-Final');
   assert.equal(buildTileFileName('chat log.png', 0, 12, 'png'), 'chat-log-part-01.png');
   assert.equal(buildTileFileName('banner.jpg', 9, 12, 'jpeg'), 'banner-part-10.jpg');
+
+  const singleTile = computeSplitTiles(800, 600, {
+    direction: 'vertical',
+    mode: 'size',
+    parts: 2,
+    tileSizePx: 600,
+  });
+  assert.equal(singleTile.tiles.length, 1);
+  assert.equal(singleTile.tiles[0].height, 600);
 });

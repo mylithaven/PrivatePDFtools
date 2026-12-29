@@ -1,3 +1,4 @@
+import { dedupeOutputFilenames } from '../../lib/batchNames';
 import { ToolkitError, normalizeError } from '../../lib/errors';
 import { getBaseName } from '../../lib/fileNames';
 import {
@@ -47,6 +48,40 @@ export interface StampPdfOptions {
   /** 1-based page numbers to stamp. Defaults to all pages. */
   pageNumbersToApply?: number[];
   password?: string;
+  outputFilename?: string;
+  signal?: AbortSignal;
+}
+
+export interface WatermarkPdfBatchItem {
+  file: File;
+  password?: string;
+}
+
+function createAbortError(): Error {
+  const err = new Error('Operation cancelled.');
+  err.name = 'AbortError';
+  return err;
+}
+
+function isAbortError(err: unknown): boolean {
+  return err instanceof Error && err.name === 'AbortError';
+}
+
+function throwIfAborted(signal?: AbortSignal): void {
+  if (signal?.aborted) {
+    throw createAbortError();
+  }
+}
+
+export function dedupeStampedPdfNames(inputNames: readonly string[]): string[] {
+  return dedupeOutputFilenames(inputNames, (rawName, idx) => {
+    const base = getBaseName(rawName, {
+      extension: '.pdf',
+      sanitize: true,
+      fallback: `document-${idx + 1}`,
+    });
+    return `${base}-stamped.pdf`;
+  });
 }
 
 function formatPageNumberLabel(
@@ -76,9 +111,8 @@ export async function applyWatermarkAndPageNumbers(
     throw new ToolkitError('INVALID_FILE', 'This PDF file appears to be empty.');
   }
 
-  const wm = options.watermark?.enabled && options.watermark.text.trim()
-    ? options.watermark
-    : null;
+  const wm =
+    options.watermark?.enabled && options.watermark.text.trim() ? options.watermark : null;
   const pn = options.pageNumbers?.enabled ? options.pageNumbers : null;
 
   if (!wm && !pn) {
@@ -89,9 +123,12 @@ export async function applyWatermarkAndPageNumbers(
   }
 
   try {
+    throwIfAborted(options.signal);
     onProgress?.(5, 'Loading PDF engine…');
     const { StandardFonts, rgb, degrees } = await loadPdfLib();
     const doc = await loadPdfLibDocument(file, options.password, onProgress);
+    throwIfAborted(options.signal);
+
     const totalDocPages = doc.getPageCount();
     const font = await doc.embedFont(StandardFonts.Helvetica);
 
@@ -113,7 +150,8 @@ export async function applyWatermarkAndPageNumbers(
     const lastNum = startNum + targetPages.length - 1;
     const margin = 36;
 
-    for (let i = 0; i < targetPages.length; i++) {
+    for (let i = 0; i < targetPages.length; i += 1) {
+      throwIfAborted(options.signal);
       const pageNumber1Based = targetPages[i];
       const page = doc.getPage(pageNumber1Based - 1);
       const { width, height } = page.getSize();
@@ -129,14 +167,16 @@ export async function applyWatermarkAndPageNumbers(
         const textWidth = font.widthOfTextAtSize(text, fontSize);
         const textHeight = font.heightAtSize(fontSize, { descender: false });
 
-        // Rotated vector from origin to center of text box
         const dx = (textWidth / 2) * Math.cos(angleRad) - (textHeight / 2) * Math.sin(angleRad);
         const dy = (textWidth / 2) * Math.sin(angleRad) + (textHeight / 2) * Math.cos(angleRad);
 
         let cx = width / 2;
         let cy = height / 2;
         const padX = Math.max(margin, Math.abs(textWidth * Math.cos(angleRad)) / 2 + 24);
-        const padY = Math.max(margin, Math.abs(textWidth * Math.sin(angleRad)) / 2 + textHeight + 24);
+        const padY = Math.max(
+          margin,
+          Math.abs(textWidth * Math.sin(angleRad)) / 2 + textHeight + 24
+        );
 
         switch (wm.position) {
           case 'top-left':
@@ -196,17 +236,73 @@ export async function applyWatermarkAndPageNumbers(
       }
     }
 
+    throwIfAborted(options.signal);
     onProgress?.(92, 'Saving PDF…');
     const saved = await doc.save();
-    const baseName = getBaseName(file.name, { extension: '.pdf', fallback: 'document' });
+    const cleaned = options.outputFilename?.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '') ?? '';
+    const baseName = getBaseName(file.name, {
+      extension: '.pdf',
+      sanitize: true,
+      fallback: 'document',
+    });
+    const outName = cleaned
+      ? cleaned.toLowerCase().endsWith('.pdf')
+        ? cleaned
+        : `${cleaned}.pdf`
+      : `${baseName}-stamped.pdf`;
 
-    onProgress?.(100, `Updated ${targetPages.length} page${targetPages.length === 1 ? '' : 's'}`);
+    onProgress?.(
+      100,
+      `Updated ${targetPages.length} page${targetPages.length === 1 ? '' : 's'}`
+    );
     return {
-      name: `${baseName}-stamped.pdf`,
+      name: outName,
       blob: uint8ToPdfBlob(saved),
       pageCount: totalDocPages,
     };
   } catch (err) {
+    if (isAbortError(err) || options.signal?.aborted) {
+      throw createAbortError();
+    }
     throw normalizeError(err);
   }
+}
+
+export async function applyWatermarkAndPageNumbersBatch(
+  items: readonly WatermarkPdfBatchItem[],
+  options: Omit<StampPdfOptions, 'password' | 'outputFilename'>,
+  onProgress?: (progress: number, message: string) => void
+): Promise<PdfOutputFile[]> {
+  if (items.length === 0) {
+    throw new ToolkitError('INVALID_FILE', 'Please select at least one PDF file.');
+  }
+
+  const dedupedNames = dedupeStampedPdfNames(items.map((item) => item.file.name));
+  const results: PdfOutputFile[] = [];
+
+  for (let i = 0; i < items.length; i += 1) {
+    throwIfAborted(options.signal);
+    const { file, password } = items[i];
+    const startPct = Math.round((i / items.length) * 100);
+    const span = 100 / items.length;
+
+    const output = await applyWatermarkAndPageNumbers(
+      file,
+      {
+        ...options,
+        password,
+        outputFilename: dedupedNames[i],
+      },
+      (subPct, subMsg) => {
+        const overall = Math.min(99, Math.round(startPct + (subPct / 100) * span));
+        const prefix = items.length > 1 ? `[${i + 1}/${items.length}] ` : '';
+        onProgress?.(overall, `${prefix}${subMsg}`);
+      }
+    );
+
+    results.push(output);
+  }
+
+  onProgress?.(100, `Updated ${results.length} PDF${results.length === 1 ? '' : 's'}`);
+  return results;
 }

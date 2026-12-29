@@ -110,5 +110,12 @@ export const mrPdfOrganize: Partial<Record<TranslationKey, string>> = {
   'watermarkPdf.statusPreparing': 'PDF तयार होत आहे…',
   'watermarkPdf.actionApplying': 'लागू होत आहे…',
   'watermarkPdf.actionApply': 'लागू करा आणि PDF बनवा',
+  'watermarkPdf.dropzone.addMore': 'Add more PDFs',
+  'watermarkPdf.removeAria': 'Remove {name}',
+  'watermarkPdf.allPagesMulti': 'All pages (every PDF)',
+  'watermarkPdf.actionApplyMany': 'Apply to {count} PDFs',
+  'watermarkPdf.statusSingleReady': 'PDF saved and ready to download',
+  'watermarkPdf.statusBatchReady': 'Updated {count} PDFs — ready as ZIP or separate downloads',
+  'watermarkPdf.batchFilesLabel': 'PDFs',
   'watermarkPdf.downloadPdf': 'PDF डाउनलोड करा',
 };

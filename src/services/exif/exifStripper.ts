@@ -7,7 +7,18 @@ import type {
   StripMetadataResult,
 } from './exifTypes';
 
-async function readImageDimensionsFromBlob(blob: Blob): Promise<{ width: number; height: number }> {
+function throwIfAborted(signal?: AbortSignal): void {
+  if (!signal?.aborted) return;
+  const err = new Error('Operation cancelled.');
+  err.name = 'AbortError';
+  throw err;
+}
+
+async function readImageDimensionsFromBlob(
+  blob: Blob,
+  signal?: AbortSignal
+): Promise<{ width: number; height: number }> {
+  throwIfAborted(signal);
   const url = URL.createObjectURL(blob);
   try {
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -17,6 +28,7 @@ async function readImageDimensionsFromBlob(blob: Blob): Promise<{ width: number;
         reject(new ToolkitError('UNSUPPORTED_FORMAT', 'Could not read image dimensions.'));
       el.src = url;
     });
+    throwIfAborted(signal);
     return { width: img.naturalWidth, height: img.naturalHeight };
   } finally {
     URL.revokeObjectURL(url);
@@ -25,16 +37,20 @@ async function readImageDimensionsFromBlob(blob: Blob): Promise<{ width: number;
 
 export async function readImageMetadata(
   file: File | Blob,
-  filename?: string
+  filename?: string,
+  signal?: AbortSignal
 ): Promise<ImageMetadataReport> {
+  throwIfAborted(signal);
   if (!file || file.size === 0) {
     throw new ToolkitError('INVALID_FILE', 'This image file appears to be empty.');
   }
 
   const [buffer, dimensions] = await Promise.all([
     file.arrayBuffer(),
-    readImageDimensionsFromBlob(file),
+    readImageDimensionsFromBlob(file, signal),
   ]);
+  throwIfAborted(signal);
+
   const bytes = new Uint8Array(buffer);
   const mime = (file.type || '').toLowerCase();
   const ext =
@@ -69,8 +85,9 @@ export async function readImageMetadata(
 
 export async function stripImageMetadata(
   file: File,
-  options: { format: StripMetadataFormat; quality?: number }
+  options: { format: StripMetadataFormat; quality?: number; outputName?: string; signal?: AbortSignal }
 ): Promise<StripMetadataResult> {
+  throwIfAborted(options.signal);
   if (!file || file.size === 0) {
     throw new ToolkitError('INVALID_FILE', 'This image file appears to be empty.');
   }
@@ -86,6 +103,8 @@ export async function stripImageMetadata(
         reject(new ToolkitError('UNSUPPORTED_FORMAT', `Could not read "${file.name}".`));
       el.src = objectUrl;
     });
+
+    throwIfAborted(options.signal);
 
     const width = img.naturalWidth;
     const height = img.naturalHeight;
@@ -120,6 +139,8 @@ export async function stripImageMetadata(
       );
     });
 
+    throwIfAborted(options.signal);
+
     if (options.format === 'image/webp' && blob.type !== 'image/webp') {
       throw new ToolkitError(
         'UNSUPPORTED_FORMAT',
@@ -129,8 +150,9 @@ export async function stripImageMetadata(
 
     const ext =
       options.format === 'image/png' ? 'png' : options.format === 'image/webp' ? 'webp' : 'jpg';
-    const name = `${getBaseName(file.name, { fallback: 'image' })}-clean.${ext}`;
-    const remainingReport = await readImageMetadata(blob, name);
+    const name =
+      options.outputName ?? `${getBaseName(file.name, { fallback: 'image' })}-clean.${ext}`;
+    const remainingReport = await readImageMetadata(blob, name, options.signal);
 
     return {
       name,
@@ -142,6 +164,9 @@ export async function stripImageMetadata(
       remainingReport,
     };
   } catch (err) {
+    if (err instanceof Error && err.name === 'AbortError') {
+      throw err;
+    }
     throw normalizeError(err);
   } finally {
     canvas.width = 0;

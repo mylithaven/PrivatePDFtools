@@ -110,5 +110,12 @@ export const hiPdfOrganize: Partial<Record<TranslationKey, string>> = {
   'watermarkPdf.statusPreparing': 'PDF तैयार हो रही है…',
   'watermarkPdf.actionApplying': 'लागू हो रहा है…',
   'watermarkPdf.actionApply': 'लागू करें और PDF बनाएँ',
+  'watermarkPdf.dropzone.addMore': 'Add more PDFs',
+  'watermarkPdf.removeAria': 'Remove {name}',
+  'watermarkPdf.allPagesMulti': 'All pages (every PDF)',
+  'watermarkPdf.actionApplyMany': 'Apply to {count} PDFs',
+  'watermarkPdf.statusSingleReady': 'PDF saved and ready to download',
+  'watermarkPdf.statusBatchReady': 'Updated {count} PDFs — ready as ZIP or separate downloads',
+  'watermarkPdf.batchFilesLabel': 'PDFs',
   'watermarkPdf.downloadPdf': 'PDF डाउनलोड करें',
 };

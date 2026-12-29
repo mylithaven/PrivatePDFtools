@@ -3,9 +3,9 @@ import type { ToolGuideContent } from '../../../pdf/pdfToolContent/types';
 export const CREATE_PRIVACY_IMAGE_METADATA_CONTENT: Record<string, ToolGuideContent> = {
   '/image/metadata': {
     steps: [
-      'Drop a JPG, PNG, or WebP photo to inspect readable EXIF, camera, and GPS tags.',
+      'Drop one or more JPG, PNG, or WebP photos to inspect readable EXIF, camera, and GPS tags.',
       'Pick an output format (PNG, JPG, or WebP) and quality setting.',
-      'Re-encode via Canvas and download the cleaned image.',
+      'Re-encode via Canvas and download the clean copy (individually or as a ZIP for batches).',
     ],
     privacyLines: [
       'EXIF parsing and Canvas re-encoding happen strictly inside browser memory.',

@@ -7,19 +7,29 @@ export const hiImageEdit: Partial<Record<TranslationKey, string>> = {
     'अपने ब्राउज़र में ही फ़ोटो को JPG, PNG, WebP और BMP फ़ॉर्मेट में बदलें।',
   'imageConvert.dropzone.choose': 'फ़ोटो चुनें',
   'imageConvert.dropzone.replace': 'दूसरी फ़ोटो चुनें',
+  'imageConvert.dropzone.label': 'Add images',
   'imageConvert.dropzone.hint': 'फ़ोटो चुनने के लिए टैप करें या खींचकर छोड़ें',
+  'imageConvert.dropzone.hintMultiple': 'Tap to browse or drag and drop one or more images',
   'imageConvert.transparentTag': 'ट्रांसपेरेंट',
   'imageConvert.convertToLabel': 'इस फ़ॉर्मेट में बदलें',
   'imageConvert.outputFormatAriaLabel': 'आउटपुट फ़ॉर्मेट',
   'imageConvert.transparencyWarning':
     'इस फ़ोटो में ट्रांसपेरेंट हिस्से हैं। {format} में ट्रांसपेरेंसी सपोर्ट नहीं होती, इसलिए वे हिस्से सफ़ेद बैकग्राउंड से भर जाएंगे।',
   'imageConvert.qualityLabel': 'क्वालिटी',
+  'imageConvert.losslessTargetHint':
+    'Target file size and quality apply to JPG and WebP. PNG and BMP are lossless.',
   'imageConvert.statusConverting': 'फ़ोटो बदल रही है…',
+  'imageConvert.statusConvertingMany': 'Converting images…',
   'imageConvert.statusConverted': '{format} में बदल गई',
+  'imageConvert.statusZipReady': 'Converted {count} images to {format} (ZIP ready)',
+  'imageConvert.targetNotMet':
+    'Could not reach the target size at full resolution ({size}). Try WebP or resize smaller first.',
   'imageConvert.fallbackTargetLabel': 'इमेज',
   'imageConvert.actionConverting': 'बदल रहे हैं…',
   'imageConvert.actionConvert': '{format} में बदलें',
+  'imageConvert.actionConvertMany': 'Convert {count} images to {format}',
   'imageConvert.download': '{format} डाउनलोड करें',
+  'imageConvert.downloadZip': 'Download ZIP',
 
   // Image Editor
   'imageEditor.title': 'इमेज एडिटर',
@@ -62,11 +72,14 @@ export const hiImageEdit: Partial<Record<TranslationKey, string>> = {
   'imageMetadata.description':
     'फ़ोटो के अंदर छुपे EXIF, कैमरा और GPS टैग देखें, फिर कैनवास पर दोबारा एन्कोड करके मेटाडेटा हटाएँ।',
   'imageMetadata.dropzone.choose': 'फ़ोटो चुनें',
+  'imageMetadata.dropzone.label': 'Add images',
   'imageMetadata.dropzone.replace': 'दूसरी फ़ोटो चुनें',
   'imageMetadata.dropzone.hint': 'JPG, PNG और WebP फ़ोटो का EXIF चेक करता है',
+  'imageMetadata.dropzone.hintMultiple': 'Inspects EXIF and GPS tags for JPG, PNG, and WebP locally',
   'imageMetadata.loading': 'फ़ोटो का मेटाडेटा पढ़ा जा रहा है…',
   'imageMetadata.detectedHeading': 'मिला हुआ मेटाडेटा',
   'imageMetadata.gpsFound': 'लोकेशन (GPS) मिली',
+  'imageMetadata.cleanBadge': 'Metadata stripped',
   'imageMetadata.blocksFoundOne': '{count} मेटाडेटा ब्लॉक मिला',
   'imageMetadata.blocksFoundMany': '{count} मेटाडेटा ब्लॉक मिले',
   'imageMetadata.noChunksFound': 'कोई EXIF या टेक्स्ट चंक नहीं मिला',
@@ -81,13 +94,18 @@ export const hiImageEdit: Partial<Record<TranslationKey, string>> = {
   'imageMetadata.howItWorks':
     'मेटाडेटा हटाने के लिए फ़ोटो को ब्राउज़र कैनवास पर बनाकर दोबारा एन्कोड किया जाता है। इससे EXIF, GPS, XMP, IPTC और टेक्स्ट चंक हट जाते हैं। फ़ोटो की दिशा (orientation) पिक्सल में फिक्स हो जाती है और JPG/WebP थोड़ा दोबारा कंप्रेस हो सकते हैं।',
   'imageMetadata.statusReencoding': 'कैनवास से फ़ोटो दोबारा तैयार हो रही है…',
+  'imageMetadata.statusRemovingMany': 'Removing metadata… ({completed}/{total})',
   'imageMetadata.statusRemoved': 'मेटाडेटा हट गया',
+  'imageMetadata.statusZipReady': 'Removed metadata from {count} images (ZIP ready)',
   'imageMetadata.actionRemoving': 'मेटाडेटा हट रहा है…',
+  'imageMetadata.actionRemovingMany': 'Removing metadata…',
   'imageMetadata.actionRemove': 'मेटाडेटा हटाएँ और कॉपी बनाएँ',
+  'imageMetadata.actionRemoveMany': 'Remove metadata from {count} images',
   'imageMetadata.cleanConfirm':
     'दोबारा बनाई गई कॉपी में कोई EXIF, GPS या टेक्स्ट मेटाडेटा ब्लॉक नहीं मिला।',
   'imageMetadata.remainingWarning': 'दोबारा बनाई गई कॉपी में अभी भी यह मौजूद है: {chunks}।',
   'imageMetadata.downloadClean': 'साफ़ फ़ोटो डाउनलोड करें',
+  'imageMetadata.downloadZip': 'Download ZIP',
 
   // Image Blur & Redact
   'imageBlur.title': 'फ़ोटो ब्लर व छुपाएँ (Blur & Redact)',

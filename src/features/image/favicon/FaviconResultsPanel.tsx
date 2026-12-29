@@ -1,3 +1,7 @@
+import {
+  BatchDownloadControls,
+  type BatchDownloadMode,
+} from '../../../components/BatchDownloadControls';
 import { DownloadButton } from '../../../components/DownloadButton';
 import { useI18n } from '../../../i18n';
 import { formatFileSize } from '../../../lib';
@@ -6,15 +10,23 @@ import { CHECKER_BG_STYLE, FAVICON_SPEC_LABEL_KEYS } from './faviconUiConstants'
 
 interface FaviconResultsPanelProps {
   packResult: FaviconPackResult;
+  downloadMode: BatchDownloadMode;
+  onDownloadModeChange: (mode: BatchDownloadMode) => void;
+  onDownloadAllSeparately: () => void;
 }
 
-export function FaviconResultsPanel({ packResult }: FaviconResultsPanelProps) {
+export function FaviconResultsPanel({
+  packResult,
+  downloadMode,
+  onDownloadModeChange,
+  onDownloadAllSeparately,
+}: FaviconResultsPanelProps) {
   const { t } = useI18n();
 
   return (
-    <div className="mt-[var(--space-4)] space-y-[var(--space-3)]">
+    <div className="mt-[var(--space-4)] space-y-[var(--space-4)]">
       <div
-        className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between"
+        className="rounded-[var(--radius-lg)] border p-[var(--space-4)] space-y-[var(--space-3)]"
         style={{
           backgroundColor: 'var(--color-surface)',
           borderColor: 'var(--color-border)',
@@ -25,14 +37,18 @@ export function FaviconResultsPanel({ packResult }: FaviconResultsPanelProps) {
             {packResult.zipName}
           </p>
           <p className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-            {t('favicon.zipSubtitle')} · {formatFileSize(packResult.zipBlob.size)}
+            {t('favicon.zipSubtitle')}
           </p>
         </div>
-        <DownloadButton
-          blob={packResult.zipBlob}
-          filename={packResult.zipName}
-          label={t('favicon.downloadZip')}
-          showSize={true}
+
+        <BatchDownloadControls
+          items={packResult.icons.map((icon) => ({ blob: icon.blob, name: icon.filename }))}
+          zipBlob={packResult.zipBlob}
+          zipFilename={packResult.zipName}
+          downloadMode={downloadMode}
+          onDownloadModeChange={onDownloadModeChange}
+          onDownloadAllSeparately={onDownloadAllSeparately}
+          zipDownloadLabel={t('favicon.downloadZip')}
         />
       </div>
 
@@ -49,7 +65,7 @@ export function FaviconResultsPanel({ packResult }: FaviconResultsPanelProps) {
                 borderColor: 'var(--color-border)',
               }}
             >
-              <div className="flex items-center gap-[var(--space-3)] min-w-0">
+              <div className="flex min-w-0 items-center gap-[var(--space-3)]">
                 <img
                   src={icon.previewUrl}
                   alt={localizedLabel}

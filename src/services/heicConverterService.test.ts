@@ -19,11 +19,13 @@ test('detectInputKind recognizes HEIC, HEIF, AVIF, SVG by extension or MIME type
   assert.equal(detectInputKind({ name: 'photo.png', type: 'image/png' }), 'other');
 });
 
-test('buildConvertedFilename and getOutputExtension produce clean jpg/png filenames', () => {
+test('buildConvertedFilename and getOutputExtension produce clean jpg/png/webp filenames', () => {
   assert.equal(getOutputExtension('image/jpeg'), 'jpg');
   assert.equal(getOutputExtension('image/png'), 'png');
+  assert.equal(getOutputExtension('image/webp'), 'webp');
   assert.equal(buildConvertedFilename('IMG_0042.HEIC', 'image/jpeg'), 'IMG_0042.jpg');
   assert.equal(buildConvertedFilename('vector.logo.svg', 'image/png'), 'vector.logo.png');
+  assert.equal(buildConvertedFilename('photo.avif', 'image/webp'), 'photo.webp');
 });
 
 test('clampJpegQuality bounds invalid or out-of-range values safely', () => {

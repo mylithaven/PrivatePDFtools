@@ -3,6 +3,7 @@ import type { ParsedPageRangeState } from './useWatermarkPageNumbersState';
 
 interface PageRangeFieldProps {
   pageCount: number;
+  fileCount?: number;
   rangeMode: 'all' | 'custom';
   onRangeModeChange: (mode: 'all' | 'custom') => void;
   rangeInput: string;
@@ -13,6 +14,7 @@ interface PageRangeFieldProps {
 
 export function PageRangeField({
   pageCount,
+  fileCount = 1,
   rangeMode,
   onRangeModeChange,
   rangeInput,
@@ -39,7 +41,10 @@ export function PageRangeField({
         {([
           {
             id: 'all',
-            label: t('watermarkPdf.allPages').replace('{count}', String(pageCount)),
+            label:
+              fileCount > 1
+                ? t('watermarkPdf.allPagesMulti')
+                : t('watermarkPdf.allPages').replace('{count}', String(pageCount)),
           },
           { id: 'custom', label: t('watermarkPdf.customRange') },
         ] as const).map((option) => {
@@ -51,7 +56,7 @@ export function PageRangeField({
               aria-pressed={active}
               disabled={disabled}
               onClick={() => onRangeModeChange(option.id)}
-              className="min-h-[40px] rounded-[var(--radius-sm)] px-2 text-[var(--text-sm)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+              className="min-h-[44px] rounded-[var(--radius-sm)] px-2 text-[var(--text-sm)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
               style={{
                 backgroundColor: active ? 'var(--color-surface)' : 'transparent',
                 color: active ? 'var(--color-text)' : 'var(--color-text-muted)',

@@ -1,283 +1,28 @@
 import { t } from '../../i18n/runtime';
 import { ToolkitError, normalizeError } from '../../lib/errors';
-import { getBaseName } from '../../lib/fileNames';
 import {
   STANDARD_PAGE_SIZES,
-  loadPdfJs,
   loadPdfLib,
-  mapPdfJsError,
-  openPdfJsDocument,
   uint8ToPdfBlob,
   type PdfOutputFile,
 } from './loaders';
 
-export type ImageToPdfPageSize = 'fit' | 'a4' | 'letter';
+export {
+  type ImageToPdfPageSize,
+  type ImagesToPdfOptions,
+  type ImagesToPdfResult,
+  imagesToPdf,
+} from './imagesToPdf';
 
-export interface ImagesToPdfOptions {
-  pageSize: ImageToPdfPageSize;
-  marginPt: number;
-  outputFilename?: string;
-}
-
-async function imageFileToEmbedBytes(
-  file: File
-): Promise<{ bytes: Uint8Array; kind: 'png' | 'jpg' }> {
-  const mime = file.type.toLowerCase();
-  if (mime === 'image/jpeg' || mime === 'image/jpg') {
-    const buffer = await file.arrayBuffer();
-    return { bytes: new Uint8Array(buffer), kind: 'jpg' };
-  }
-  if (mime === 'image/png') {
-    const buffer = await file.arrayBuffer();
-    return { bytes: new Uint8Array(buffer), kind: 'png' };
-  }
-
-  const objectUrl = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const el = new Image();
-      el.onload = () => resolve(el);
-      el.onerror = () => reject(new ToolkitError('UNSUPPORTED_FORMAT', `Could not decode "${file.name}".`));
-      el.src = objectUrl;
-    });
-
-    const canvas = document.createElement('canvas');
-    canvas.width = img.naturalWidth;
-    canvas.height = img.naturalHeight;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) {
-      throw new ToolkitError('UNKNOWN', 'Could not create a canvas context for image conversion.');
-    }
-    ctx.drawImage(img, 0, 0);
-
-    const pngBlob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (b) => (b ? resolve(b) : reject(new ToolkitError('UNSUPPORTED_FORMAT', `Could not convert "${file.name}".`))),
-        'image/png'
-      );
-    });
-    canvas.width = 0;
-    canvas.height = 0;
-
-    const buffer = await pngBlob.arrayBuffer();
-    return { bytes: new Uint8Array(buffer), kind: 'png' };
-  } finally {
-    URL.revokeObjectURL(objectUrl);
-  }
-}
-
-export async function imagesToPdf(
-  files: File[],
-  options: ImagesToPdfOptions,
-  onProgress?: (progress: number, message: string) => void
-): Promise<PdfOutputFile> {
-  if (files.length === 0) {
-    throw new ToolkitError('INVALID_FILE', 'Please select at least one image.');
-  }
-
-  try {
-    onProgress?.(5, 'Loading PDF engine…');
-    const { PDFDocument } = await loadPdfLib();
-    const pdfDoc = await PDFDocument.create();
-
-    for (let i = 0; i < files.length; i++) {
-      const file = files[i];
-      if (!file || file.size === 0) {
-        throw new ToolkitError('INVALID_FILE', `"${file?.name ?? 'Image'}" appears to be empty.`);
-      }
-
-      const pct = 10 + Math.round((i / files.length) * 78);
-      onProgress?.(pct, `Adding image ${i + 1} of ${files.length}…`);
-
-      const { bytes, kind } = await imageFileToEmbedBytes(file);
-      const embedded =
-        kind === 'jpg' ? await pdfDoc.embedJpg(bytes) : await pdfDoc.embedPng(bytes);
-
-      const imgWidth = embedded.width;
-      const imgHeight = embedded.height;
-      const margin = Math.max(0, options.marginPt);
-
-      let pageWidth: number;
-      let pageHeight: number;
-
-      if (options.pageSize === 'fit') {
-        pageWidth = imgWidth + margin * 2;
-        pageHeight = imgHeight + margin * 2;
-      } else {
-        const [shortSide, longSide] = STANDARD_PAGE_SIZES[options.pageSize];
-        const isLandscape = imgWidth > imgHeight;
-        pageWidth = isLandscape ? longSide : shortSide;
-        pageHeight = isLandscape ? shortSide : longSide;
-      }
-
-      const maxDrawWidth = Math.max(1, pageWidth - margin * 2);
-      const maxDrawHeight = Math.max(1, pageHeight - margin * 2);
-      const scale = Math.min(maxDrawWidth / imgWidth, maxDrawHeight / imgHeight);
-      const drawWidth = imgWidth * scale;
-      const drawHeight = imgHeight * scale;
-
-      const page = pdfDoc.addPage([pageWidth, pageHeight]);
-      page.drawImage(embedded, {
-        x: (pageWidth - drawWidth) / 2,
-        y: (pageHeight - drawHeight) / 2,
-        width: drawWidth,
-        height: drawHeight,
-      });
-    }
-
-    onProgress?.(92, 'Saving PDF…');
-    const saved = await pdfDoc.save();
-    const cleaned = options.outputFilename?.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '') ?? '';
-    const name = cleaned
-      ? cleaned.toLowerCase().endsWith('.pdf')
-        ? cleaned
-        : `${cleaned}.pdf`
-      : 'images.pdf';
-
-    onProgress?.(100, `Created PDF with ${files.length} page${files.length === 1 ? '' : 's'}`);
-    return {
-      name,
-      blob: uint8ToPdfBlob(saved),
-      pageCount: files.length,
-    };
-  } catch (err) {
-    throw normalizeError(err);
-  }
-}
-
-export type PdfImageFormat = 'image/jpeg' | 'image/png' | 'image/webp';
-
-export interface PdfToImageResult {
-  name: string;
-  blob: Blob;
-  pageNumber: number;
-  width: number;
-  height: number;
-}
-
-export interface PdfToImagesOptions {
-  format: PdfImageFormat;
-  dpi: number;
-  quality?: number;
-  signal?: AbortSignal;
-  password?: string;
-}
-
-export async function pdfToImages(
-  file: File,
-  options: PdfToImagesOptions,
-  onProgress?: (progress: number, message: string) => void
-): Promise<PdfToImageResult[]> {
-  if (!file || file.size === 0) {
-    throw new ToolkitError('INVALID_FILE', 'This PDF file appears to be empty.');
-  }
-
-  let pdfjs: typeof import('pdfjs-dist') | null = null;
-  let loadingTask: ReturnType<typeof import('pdfjs-dist').getDocument> | null = null;
-
-  try {
-    onProgress?.(5, 'Loading PDF renderer…');
-    pdfjs = await loadPdfJs();
-    const buffer = await file.arrayBuffer();
-    const data = new Uint8Array(buffer);
-
-    loadingTask = openPdfJsDocument(pdfjs, data, options.password);
-    const pdfDoc = await loadingTask.promise;
-    const totalPages = pdfDoc.numPages;
-    const baseName = getBaseName(file.name, { extension: '.pdf', fallback: 'document' });
-    const padLength = String(totalPages).length;
-    const ext =
-      options.format === 'image/png'
-        ? 'png'
-        : options.format === 'image/webp'
-          ? 'webp'
-          : 'jpg';
-    const scale = Math.max(0.5, options.dpi / 72);
-    const quality =
-      options.format === 'image/png'
-        ? undefined
-        : Math.max(0.1, Math.min(1, options.quality ?? 0.88));
-
-    const results: PdfToImageResult[] = [];
-
-    for (let pageNumber = 1; pageNumber <= totalPages; pageNumber++) {
-      if (options.signal?.aborted) {
-        throw new ToolkitError('UNKNOWN', 'Conversion cancelled.');
-      }
-
-      const pct = 8 + Math.round(((pageNumber - 1) / totalPages) * 80);
-      onProgress?.(pct, `Converting page ${pageNumber} of ${totalPages}…`);
-
-      const page = await pdfDoc.getPage(pageNumber);
-      const viewport = page.getViewport({ scale });
-
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(viewport.width));
-      canvas.height = Math.max(1, Math.round(viewport.height));
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        page.cleanup();
-        throw new ToolkitError('FILE_TOO_LARGE', 'Not enough browser memory to render this page at the selected DPI.');
-      }
-
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      await page.render({ canvas, viewport }).promise;
-      page.cleanup();
-
-      const width = canvas.width;
-      const height = canvas.height;
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-          (b) =>
-            b
-              ? resolve(b)
-              : reject(new ToolkitError('FILE_TOO_LARGE', 'Could not encode rendered page. Try a lower DPI.')),
-          options.format,
-          quality
-        );
-      });
-
-      if (options.format === 'image/webp' && blob.type !== 'image/webp') {
-        throw new ToolkitError(
-          'UNSUPPORTED_FORMAT',
-          'WebP encoding is not supported in this browser. Try JPG or PNG.'
-        );
-      }
-
-      canvas.width = 0;
-      canvas.height = 0;
-
-      const padded = String(pageNumber).padStart(padLength, '0');
-      results.push({
-        name: `${baseName}-page-${padded}.${ext}`,
-        blob,
-        pageNumber,
-        width,
-        height,
-      });
-    }
-
-    await pdfDoc.cleanup();
-    onProgress?.(88, `Converted ${results.length} page${results.length === 1 ? '' : 's'}`);
-    return results;
-  } catch (err) {
-    if (pdfjs) {
-      throw mapPdfJsError(err, pdfjs, Boolean(options.password));
-    }
-    throw normalizeError(err);
-  } finally {
-    if (loadingTask) {
-      try {
-        await loadingTask.destroy();
-      } catch {
-        // Ignore cleanup errors
-      }
-    }
-  }
-}
+export {
+  type PdfImageFormat,
+  type PdfToImageResult,
+  type PdfToImagesOptions,
+  type PdfToImagesBatchItem,
+  type PdfToImagesBatchResult,
+  pdfToImages,
+  pdfToImagesBatch,
+} from './pdfToImages';
 
 export type TextToPdfPageSize = 'a4' | 'letter';
 
@@ -361,7 +106,6 @@ function wrapParagraphToWidth(
   for (const token of tokens) {
     const isWhitespace = /^\s+$/.test(token);
     if (!current && isWhitespace) {
-      // Preserve leading indentation when a line starts fresh only if it fits reasonably
       if (font.widthOfTextAtSize(token, fontSize) < maxWidth * 0.5) {
         current = token;
       }
@@ -461,7 +205,10 @@ export async function textToPdf(
 
       if (i % 50 === 0 || i === wrappedLines.length - 1) {
         const pct = 35 + Math.round(((i + 1) / totalLines) * 50);
-        onProgress?.(pct, t('textToPdf.statusWritingPage').replace('{page}', String(pdfDoc.getPageCount())));
+        onProgress?.(
+          pct,
+          t('textToPdf.statusWritingPage').replace('{page}', String(pdfDoc.getPageCount()))
+        );
       }
     }
 

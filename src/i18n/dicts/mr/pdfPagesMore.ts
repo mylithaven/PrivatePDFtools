@@ -107,6 +107,14 @@ export const mrPdfPagesMore: Partial<Record<TranslationKey, string>> = {
   'reversePdf.actionSaving': 'सेव्ह होत आहे…',
   'reversePdf.actionReverseSave': 'उलटवून PDF सेव्ह करा',
   'reversePdf.actionSave': 'PDF सेव्ह करा',
+  'reversePdf.dropzone.addMore': 'Add more PDFs',
+  'reversePdf.previewAlt': 'First page preview of {name}',
+  'reversePdf.removeAria': 'Remove {name}',
+  'reversePdf.statusPreparing': 'Preparing PDFs…',
+  'reversePdf.actionReverseMany': 'Reverse {count} PDFs',
+  'reversePdf.statusSingleReady': 'PDF saved and ready to download',
+  'reversePdf.statusBatchReady': 'Reversed {count} PDFs — ready as ZIP or separate downloads',
+  'reversePdf.batchFilesLabel': 'PDFs',
   'reversePdf.downloadPdf': 'PDF डाउनलोड करा',
 
   // Add Blank Pages & Resize

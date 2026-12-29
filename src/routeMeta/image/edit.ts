@@ -32,16 +32,16 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     category: 'image',
     group: 'Edit',
     title: 'Watermark Image',
-    description: 'Add a text or logo watermark with position, size, opacity, and batch ZIP export.',
+    description: 'Add a text or logo watermark with custom placement, optional JPG/WebP target size, and ZIP or separate exports.',
     keywords: ['watermark image', 'add logo', 'stamp photo', 'copyright', 'batch watermark', 'tiled watermark', 'zip'],
     accepts: ['image'],
     inputMode: 'multiple',
     smartDropRank: 10,
     seoTitle: 'Watermark Image (Text & Logo) | Private Toolkit',
     seoDescription:
-      'Add text or logo watermarks to single or batch images with custom position, size, opacity, and rotation. Export one file or a ZIP locally.',
+      'Add text or logo watermarks to single or batch images with optional target KB/MB size for JPG/WebP. Export separately or as a ZIP locally.',
     staticDescription:
-      'Stamp a text or logo watermark across one or multiple photos with 9-point placement, tiling, size, opacity, and rotation controls. Batch exports bundle into a ZIP right inside your browser.',
+      'Stamp a text or logo watermark across one or multiple photos with 9-point placement, tiling, size, opacity, rotation, and optional target KB/MB size when exporting JPG or WebP. Download clean single files, separate batch files, or a ZIP archive right inside your browser.',
     hi: {
       heading: 'फ़ोटो पर वॉटरमार्क लगाएँ (Text व लोगो)',
       staticDescription:
@@ -58,15 +58,15 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     category: 'image',
     group: 'Edit',
     title: 'Favicon Generator',
-    description: 'Create 16, 32, 180, 192, and 512 px PNG favicons in a ZIP with HTML snippet.',
+    description: 'Create 16, 32, 180, 192, and 512 px PNG favicons—download separately or as a ZIP—with HTML snippet.',
     keywords: ['favicon', 'favicon generator', 'app icon', 'apple touch icon', 'pwa icon', 'png icons', 'site icon', 'zip'],
     accepts: ['image'],
     inputMode: 'single',
     seoTitle: 'Favicon Generator (PNG & ZIP) | Private Toolkit',
     seoDescription:
-      'Generate crisp 16, 32, 180, 192, and 512 px PNG favicons from a single image packaged in a ZIP archive with a copyable HTML link snippet. Zero uploads.',
+      'Generate crisp 16, 32, 180, 192, and 512 px PNG favicons from a single image—download separately or as a ZIP—with a copyable HTML link snippet.',
     staticDescription:
-      'Turn one logo or image into standard 16×16, 32×32, 180×180, 192×192, and 512×512 PNG icons bundled in a ZIP alongside a short HTML snippet to paste into your site head.',
+      'Turn one logo or image into standard 16×16, 32×32, 180×180, 192×192, and 512×512 PNG icons—downloadable individually, all separately, or bundled in a ZIP alongside a short HTML snippet to paste into your site head.',
     hi: {
       heading: 'फ़ेविकॉन जनरेटर (Favicon Generator)',
       staticDescription:
@@ -152,7 +152,7 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     category: 'image',
     group: 'Edit',
     title: 'Screenshot Splitter',
-    description: 'Split a tall screenshot or wide image into equal tiles as a ZIP of images or multi-page A4 PDF.',
+    description: 'Split a tall screenshot or wide image into equal tiles—download separately, as a ZIP, or as an A4 PDF.',
     keywords: [
       'screenshot splitter',
       'split tall screenshot',
@@ -167,9 +167,9 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     inputMode: 'single',
     seoTitle: 'Screenshot Splitter (ZIP/PDF) | Private Toolkit',
     seoDescription:
-      'Split a tall screenshot or wide image into equal tiles by number of parts or pixel height. Download locally as a ZIP of PNG/JPG images or a multi-page A4 PDF.',
+      'Split a tall screenshot or wide image into equal tiles by parts or pixel height. Download PNG/JPG tiles separately, as a ZIP, or as a multi-page A4 PDF.',
     staticDescription:
-      'Split tall scrolling screenshots or wide panoramic images into equal vertical or horizontal tiles by number of parts or exact pixel height/width. Download locally as a ZIP archive of PNG/JPG images or a multi-page A4 PDF with zero uploads.',
+      'Split tall scrolling screenshots or wide panoramic images into equal vertical or horizontal tiles by number of parts or exact pixel height/width. Download PNG/JPG tiles separately, as a ZIP archive, or as a multi-page A4 PDF locally with zero uploads.',
     hi: {
       heading: 'स्क्रीनशॉट स्प्लिटर (बराबर हिस्से काटें)',
       staticDescription:

@@ -1,5 +1,6 @@
 import { ToolkitError } from '../lib/errors';
 import { getBaseName } from '../lib/fileNames';
+import { encodeCanvasToTargetSize } from './image/encodeTargetSize';
 import { decodeImageFile } from './imageService';
 import { createZipBlob, type ZipEntry } from './zipService';
 
@@ -36,6 +37,8 @@ export interface WatermarkSettings {
   format: WatermarkOutputFormat;
   /** Quality 0.5..1 for JPEG/WebP */
   quality: number;
+  /** Optional target file size in bytes (applies to JPG and WebP outputs). */
+  targetSizeBytes?: number;
 }
 
 export interface WatermarkedItemResult {
@@ -45,6 +48,8 @@ export interface WatermarkedItemResult {
   width: number;
   height: number;
   originalSize: number;
+  usedQuality?: number;
+  targetMet?: boolean;
 }
 
 export interface WatermarkBatchResult {
@@ -53,7 +58,17 @@ export interface WatermarkBatchResult {
   zipName: string;
 }
 
-function resolveMimeType(file: File, format: WatermarkOutputFormat): 'image/png' | 'image/jpeg' | 'image/webp' {
+function throwIfAborted(signal?: AbortSignal): void {
+  if (!signal?.aborted) return;
+  const err = new Error('Operation cancelled.');
+  err.name = 'AbortError';
+  throw err;
+}
+
+function resolveMimeType(
+  file: File,
+  format: WatermarkOutputFormat
+): 'image/png' | 'image/jpeg' | 'image/webp' {
   if (format !== 'original') return format;
   const mime = file.type.toLowerCase();
   if (mime === 'image/jpeg' || mime === 'image/jpg') return 'image/jpeg';
@@ -66,7 +81,6 @@ function getExtension(mime: 'image/png' | 'image/jpeg' | 'image/webp'): string {
   if (mime === 'image/webp') return 'webp';
   return 'png';
 }
-
 
 function uniqueFilename(base: string, ext: string, used: Set<string>): string {
   let candidate = `${base}-watermarked.${ext}`;
@@ -126,7 +140,6 @@ function getWatermarkMetrics(
   const trimmed = settings.text.trim();
   if (!trimmed) return null;
 
-  // Map 5..60 sizePercent to legible font size relative to min dimension
   const fontSize = Math.max(10, Math.round(minDim * (settings.sizePercent / 220)));
   ctx.font = `600 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
   const metrics = ctx.measureText(trimmed);
@@ -160,7 +173,6 @@ function drawSingleMark(
     ctx.font = `600 ${fontSize}px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    // Subtle contrast shadow so light or dark text stays legible across varied photos
     const isLight = isLightColor(settings.color);
     ctx.shadowColor = isLight ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.4)';
     ctx.shadowBlur = Math.max(2, Math.round(fontSize * 0.14));
@@ -235,7 +247,6 @@ export function renderWatermarkedCanvas(
     return;
   }
 
-  // Approximate rotated bounding box so edge margins keep the watermark inside frame
   const rad = Math.abs((settings.rotationDeg * Math.PI) / 180);
   const boundW = Math.abs(drawW * Math.cos(rad)) + Math.abs(drawH * Math.sin(rad));
   const boundH = Math.abs(drawW * Math.sin(rad)) + Math.abs(drawH * Math.cos(rad));
@@ -246,17 +257,20 @@ export function renderWatermarkedCanvas(
 export async function applyWatermarkBatch(
   files: File[],
   settings: WatermarkSettings,
-  onProgress?: (progress: number, message: string) => void
+  onProgress?: (progress: number, message: string) => void,
+  options?: { signal?: AbortSignal }
 ): Promise<WatermarkBatchResult> {
   if (files.length === 0) {
     throw new ToolkitError('INVALID_FILE', 'Please select at least one image.');
   }
 
+  const { signal } = options ?? {};
   const usedNames = new Set<string>();
   const items: WatermarkedItemResult[] = [];
   const total = files.length;
 
   for (let i = 0; i < total; i += 1) {
+    throwIfAborted(signal);
     const file = files[i];
     const basePct = Math.round((i / total) * 86);
     onProgress?.(basePct, `Watermarking ${i + 1} of ${total}: ${file.name}…`);
@@ -264,6 +278,7 @@ export async function applyWatermarkBatch(
     const { img, cleanup } = await decodeImageFile(file);
     const canvas = document.createElement('canvas');
     try {
+      throwIfAborted(signal);
       const width = img.naturalWidth;
       const height = img.naturalHeight;
       if (width < 1 || height < 1) {
@@ -275,26 +290,52 @@ export async function applyWatermarkBatch(
         flattenWhite: mime === 'image/jpeg',
       });
 
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob(
-          (b) => {
-            if (b) {
-              resolve(b);
-            } else {
-              reject(
-                new ToolkitError(
-                  'UNSUPPORTED_FORMAT',
-                  `Could not encode "${file.name}" in the selected format.`
-                )
-              );
-            }
-          },
-          mime,
-          mime === 'image/png' ? undefined : settings.quality
-        );
-      });
+      let blob: Blob;
+      let usedQuality: number | undefined;
+      let targetMet: boolean | undefined;
 
-      const outName = uniqueFilename(getBaseName(file.name, { sanitize: true, fallback: 'image' }), getExtension(mime), usedNames);
+      if (
+        (mime === 'image/jpeg' || mime === 'image/webp') &&
+        typeof settings.targetSizeBytes === 'number' &&
+        settings.targetSizeBytes > 0
+      ) {
+        const targetResult = await encodeCanvasToTargetSize(canvas, {
+          targetBytes: settings.targetSizeBytes,
+          format: mime,
+          filename: file.name,
+          signal,
+        });
+        blob = targetResult.blob;
+        usedQuality = targetResult.quality;
+        targetMet = targetResult.targetMet;
+      } else {
+        blob = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob(
+            (b) => {
+              if (b) {
+                resolve(b);
+              } else {
+                reject(
+                  new ToolkitError(
+                    'UNSUPPORTED_FORMAT',
+                    `Could not encode "${file.name}" in the selected format.`
+                  )
+                );
+              }
+            },
+            mime,
+            mime === 'image/png' ? undefined : settings.quality
+          );
+        });
+        usedQuality = mime === 'image/png' ? undefined : settings.quality;
+      }
+
+      throwIfAborted(signal);
+      const outName = uniqueFilename(
+        getBaseName(file.name, { sanitize: true, fallback: 'image' }),
+        getExtension(mime),
+        usedNames
+      );
       items.push({
         name: outName,
         originalName: file.name,
@@ -302,13 +343,17 @@ export async function applyWatermarkBatch(
         width,
         height,
         originalSize: file.size,
+        usedQuality,
+        targetMet,
       });
     } finally {
       canvas.width = 0;
+      canvas.height = 0;
       cleanup();
     }
   }
 
+  throwIfAborted(signal);
   let zipBlob: Blob | null = null;
   if (items.length >= 2) {
     const entries: ZipEntry[] = items.map((item) => ({
@@ -318,6 +363,7 @@ export async function applyWatermarkBatch(
     zipBlob = await createZipBlob(entries, onProgress);
   }
 
+  throwIfAborted(signal);
   onProgress?.(
     100,
     items.length === 1

@@ -1,5 +1,6 @@
 import { ToolkitError, normalizeError } from '../../lib/errors';
 import { getBaseName } from '../../lib/fileNames';
+import { encodeCanvasToTargetSize } from './encodeTargetSize';
 import { applyPixelAdjustments, decodeImageFile, encodeCanvasToBmp } from './imageCanvas';
 import {
   clampQuality,
@@ -50,24 +51,45 @@ export async function resizeImage(
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
 
-    const quality = options.format === 'image/png' ? undefined : clampQuality(options.quality, 0.9);
+    let blob: Blob;
+    let usedQuality: number | undefined;
+    let targetMet: boolean | undefined;
 
-    const blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob(
-        (b) =>
-          b
-            ? resolve(b)
-            : reject(new ToolkitError('UNSUPPORTED_FORMAT', 'Could not encode resized image.')),
-        options.format,
-        quality
-      );
-    });
+    if (
+      (options.format === 'image/jpeg' || options.format === 'image/webp') &&
+      options.targetSizeBytes &&
+      options.targetSizeBytes > 0
+    ) {
+      const encoded = await encodeCanvasToTargetSize(canvas, {
+        targetBytes: options.targetSizeBytes,
+        format: options.format,
+        filename: file.name,
+      });
+      blob = encoded.blob;
+      usedQuality = encoded.quality;
+      targetMet = encoded.targetMet;
+    } else {
+      const quality =
+        options.format === 'image/png' ? undefined : clampQuality(options.quality, 0.9);
+      usedQuality = quality;
 
-    if (options.format === 'image/webp' && blob.type !== 'image/webp') {
-      throw new ToolkitError(
-        'UNSUPPORTED_FORMAT',
-        'WebP encoding is not supported in this browser. Try JPG or PNG.'
-      );
+      blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(
+          (b) =>
+            b
+              ? resolve(b)
+              : reject(new ToolkitError('UNSUPPORTED_FORMAT', 'Could not encode resized image.')),
+          options.format,
+          quality
+        );
+      });
+
+      if (options.format === 'image/webp' && blob.type !== 'image/webp') {
+        throw new ToolkitError(
+          'UNSUPPORTED_FORMAT',
+          'WebP encoding is not supported in this browser. Try JPG or PNG.'
+        );
+      }
     }
 
     const ext = extensionForMime(options.format);
@@ -82,6 +104,8 @@ export async function resizeImage(
       height: targetHeight,
       originalWidth: img.naturalWidth,
       originalHeight: img.naturalHeight,
+      usedQuality,
+      targetMet,
     };
   } catch (err) {
     throw normalizeError(err);
@@ -123,11 +147,28 @@ export async function convertImage(
     ctx.drawImage(img, 0, 0, width, height);
 
     let blob: Blob;
+    let usedQuality: number | undefined;
+    let targetMet: boolean | undefined;
+
     if (options.format === 'image/bmp') {
       blob = encodeCanvasToBmp(canvas);
+    } else if (
+      (options.format === 'image/jpeg' || options.format === 'image/webp') &&
+      options.targetSizeBytes &&
+      options.targetSizeBytes > 0
+    ) {
+      const encoded = await encodeCanvasToTargetSize(canvas, {
+        targetBytes: options.targetSizeBytes,
+        format: options.format,
+        filename: file.name,
+      });
+      blob = encoded.blob;
+      usedQuality = encoded.quality;
+      targetMet = encoded.targetMet;
     } else {
       const quality =
         options.format === 'image/png' ? undefined : clampQuality(options.quality, 0.9);
+      usedQuality = quality;
 
       blob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob(
@@ -162,6 +203,8 @@ export async function convertImage(
       height,
       originalWidth: width,
       originalHeight: height,
+      usedQuality,
+      targetMet,
     };
   } catch (err) {
     throw normalizeError(err);

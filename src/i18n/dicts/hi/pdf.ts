@@ -38,6 +38,8 @@ export const hiPdf: Partial<Record<TranslationKey, string>> = {
   'splitPdf.previewAltPrefix': 'पहले पेज का प्रीव्यू:',
   'splitPdf.pageSingular': 'पेज',
   'splitPdf.pagePlural': 'पेज',
+  'splitPdf.pageCountOne': '1 page',
+  'splitPdf.pageCountMany': '{count} pages',
   'splitPdf.fileSingular': 'फ़ाइल',
   'splitPdf.filePlural': 'फ़ाइलें',
   'splitPdf.passwordNote':
