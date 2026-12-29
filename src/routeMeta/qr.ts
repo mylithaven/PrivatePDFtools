@@ -6,15 +6,15 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     category: 'qr',
     group: 'QR Tools',
     title: 'QR Code Generator',
-    description: 'Create downloadable PNG QR codes from any text or URL right in your browser.',
-    keywords: ['qr code', 'qr generator', 'make qr code', 'create qr', 'url to qr', 'text to qr', 'barcode'],
+    description: 'Create single or bulk PNG QR codes (up to 200 lines) from text or links locally.',
+    keywords: ['qr code', 'qr generator', 'bulk qr', 'batch qr', 'make qr code', 'create qr', 'url to qr', 'text to qr', 'zip'],
     accepts: [],
     inputMode: 'text',
     seoTitle: 'QR Code Generator Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Generate PNG QR codes from text or URLs locally in your browser with qrcode. Customise size, colours, margin, and error correction. No uploads.',
+      'Generate single or bulk PNG QR codes (up to 200 lines) locally in your browser. Export as ZIP or separate files. No uploads; UPI stays single.',
     staticDescription:
-      'Create PNG QR codes from any URL or text locally in your browser with customisable size, colours, quiet margin, and error correction. No uploads or tracking redirects.',
+      'Create single or bulk PNG QR codes (up to 200 lines at a time) from any URL or text locally in your browser with customisable size, colours, quiet margin, and error correction. Export as a ZIP or separate PNGs. UPI payment QR codes stay single-only.',
     hi: {
       heading: 'QR कोड बनाएँ',
       staticDescription:
@@ -31,15 +31,15 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     category: 'qr',
     group: 'QR Tools',
     title: 'QR Code Reader',
-    description: 'Scan and decode QR codes from an uploaded image or your camera.',
-    keywords: ['qr reader', 'qr scanner', 'scan qr code', 'decode qr', 'read qr', 'barcode scanner'],
+    description: 'Scan and decode QR codes from one or multiple images or your live camera.',
+    keywords: ['qr reader', 'qr scanner', 'batch qr scan', 'scan multiple qr codes', 'scan qr code', 'decode qr', 'read qr', 'barcode scanner'],
     accepts: ['image'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'QR Code Reader & Scanner - Free | Private Toolkit',
     seoDescription:
-      'Read and decode QR codes locally from an image upload or your camera using the built-in browser BarcodeDetector API. Zero uploads.',
+      'Read QR codes locally from one or multiple images or live camera using BarcodeDetector. Copy all or download .txt/.csv. Links never auto-open.',
     staticDescription:
-      'Scan QR codes from uploaded images or your camera right inside your browser using BarcodeDetector where supported. Images and camera frames never leave your device.',
+      'Scan QR codes sequentially from one or multiple uploaded images or your live camera right inside your browser using BarcodeDetector where supported. Copy all results or download them as .txt or .csv. Links are never opened automatically and images never leave your device.',
     hi: {
       heading: 'QR कोड रीडर (फ़ोटो व कैमरे से स्कैन)',
       staticDescription:
@@ -131,15 +131,15 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     category: 'qr',
     group: 'QR Tools',
     title: 'Barcode Generator (Code 128 & EAN-13)',
-    description: 'Create Code 128 and EAN-13 barcodes with check-digit validation and download as PNG or SVG.',
-    keywords: ['barcode generator', 'code 128', 'code128', 'ean 13', 'ean-13', 'ean13', 'barcode svg', 'barcode png', 'check digit'],
+    description: 'Create single or bulk Code 128 and EAN-13 barcodes (up to 200 lines) with check-digit validation.',
+    keywords: ['barcode generator', 'bulk barcode', 'batch barcode', 'code 128', 'code128', 'ean 13', 'ean-13', 'ean13', 'barcode svg', 'barcode png', 'check digit', 'zip'],
     accepts: [],
     inputMode: 'text',
     seoTitle: 'Barcode Generator (EAN/128) | Private Toolkit',
     seoDescription:
-      'Generate Code 128 and EAN-13 barcodes locally with check-digit validation and PNG/SVG download. Does not provide a registered GS1 product number.',
+      'Generate single or bulk Code 128 and EAN-13 barcodes (up to 200 lines) with check-digit validation and ZIP or separate PNG download. No GS1 ID.',
     staticDescription:
-      'Create Code 128 and EAN-13 barcodes directly in browser memory using JsBarcode and download as crisp PNG or SVG. Note: a printed barcode does not grant a registered retail GS1 product number, and scanning depends on print quality.',
+      'Create single Code 128 and EAN-13 barcodes (PNG/SVG) or bulk batches of up to 200 lines (ZIP or separate PNGs) directly in browser memory using JsBarcode, with per-line EAN-13 check-digit validation. Note: a printed barcode does not grant a registered retail GS1 product number, and scanning depends on print quality.',
     hi: {
       heading: 'बारकोड जनरेटर (Code 128 और EAN-13)',
       staticDescription:

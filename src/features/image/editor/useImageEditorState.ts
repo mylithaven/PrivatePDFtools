@@ -18,8 +18,11 @@ import {
   getOrientedDimensions,
   getOutputCropDimensions,
   hasCustomCrop,
+  isLossyExportFormat,
   normalizeRotation,
+  resolveEditorTargetSizeBytes,
 } from '../../../lib/imageEditor';
+import type { TargetSizeMode, TargetUnit } from '../../../lib/targetSize';
 import {
   applyImageEdits,
   decodeImageFile,
@@ -44,6 +47,10 @@ export function useImageEditorState() {
   const [crop, setCrop] = useState<ImageCropRect>(FULL_CROP);
   const [aspectId, setAspectId] = useState('free');
   const [format, setFormat] = useState<ExportFormat>('image/jpeg');
+  const [sizeMode, setSizeMode] = useState<TargetSizeMode>('quality');
+  const [quality, setQuality] = useState<number>(92);
+  const [targetValue, setTargetValue] = useState<string>('200');
+  const [targetUnit, setTargetUnit] = useState<TargetUnit>('kb');
 
   const [status, setStatus] = useState<ProcessingState>('idle');
   const [progress, setProgress] = useState(0);
@@ -52,9 +59,11 @@ export function useImageEditorState() {
 
   const previewRef = useRef<string | null>(null);
   previewRef.current = previewUrl;
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     return () => {
+      abortRef.current?.abort();
       if (previewRef.current) URL.revokeObjectURL(previewRef.current);
     };
   }, []);
@@ -82,6 +91,7 @@ export function useImageEditorState() {
   };
 
   const handleFilesChange = (nextFiles: File[]) => {
+    abortRef.current?.abort();
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     resetEdits();
     setNatWidth(0);
@@ -188,8 +198,46 @@ export function useImageEditorState() {
     clearResult();
   };
 
+  const updateSizeMode = (nextMode: TargetSizeMode) => {
+    setSizeMode(nextMode);
+    clearResult();
+  };
+
+  const updateQuality = (nextQuality: number) => {
+    setQuality(nextQuality);
+    clearResult();
+  };
+
+  const updateTargetValue = (nextValue: string) => {
+    setTargetValue(nextValue);
+    clearResult();
+  };
+
+  const updateTargetUnit = (nextUnit: TargetUnit) => {
+    setTargetUnit(nextUnit);
+    clearResult();
+  };
+
+  const isLossyFormat = isLossyExportFormat(format);
+  const targetSizeBytes = resolveEditorTargetSizeBytes(
+    format,
+    sizeMode,
+    targetValue,
+    targetUnit
+  );
+  const isProcessing = status === 'processing';
+  const canSave =
+    Boolean(file) &&
+    orientedW > 0 &&
+    !isProcessing &&
+    (!isLossyFormat || sizeMode !== 'target' || targetSizeBytes !== undefined);
+
   const handleSave = async () => {
-    if (!file || status === 'processing') return;
+    if (!file || !canSave) return;
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
 
     clearResult();
     setStatus('processing');
@@ -206,8 +254,14 @@ export function useImageEditorState() {
         grayscale,
         crop,
         format,
-        quality: 0.92,
+        quality: quality / 100,
+        targetSizeBytes,
+        signal: controller.signal,
       });
+      if (controller.signal.aborted) {
+        clearResult();
+        return;
+      }
       setResult(output);
       setProgress(100);
       setStatus('success');
@@ -217,13 +271,22 @@ export function useImageEditorState() {
           .replace('{height}', String(output.height))
       );
     } catch (err) {
+      if (controller.signal.aborted) {
+        clearResult();
+        return;
+      }
       setStatus('error');
       setProgress(0);
       setStatusMessage(getFriendlyErrorMessage(err, locale));
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
     }
   };
 
   const handleResetAll = () => {
+    abortRef.current?.abort();
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setFiles([]);
     setPreviewUrl(null);
@@ -232,7 +295,6 @@ export function useImageEditorState() {
     resetEdits();
   };
 
-  const isProcessing = status === 'processing';
   const mpWarning = natWidth > 0 && natHeight > 0 ? checkMegapixelLimit(natWidth, natHeight) : null;
   const filterCss = buildImageFilterCss(brightness, contrast, grayscale);
   const { width: outCropW, height: outCropH } = getOutputCropDimensions(crop, orientedW, orientedH);
@@ -256,6 +318,12 @@ export function useImageEditorState() {
     crop,
     aspectId,
     format,
+    sizeMode,
+    quality,
+    targetValue,
+    targetUnit,
+    isLossyFormat,
+    canSave,
     status,
     progress,
     statusMessage,
@@ -280,6 +348,10 @@ export function useImageEditorState() {
     updateContrast,
     toggleGrayscale,
     updateFormat,
+    updateSizeMode,
+    updateQuality,
+    updateTargetValue,
+    updateTargetUnit,
     handleSave,
     handleResetAll,
   };

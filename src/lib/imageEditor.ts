@@ -1,4 +1,5 @@
 import type { ImageCropRect } from '../services/imageService';
+import { parseTargetSizeBytes, type TargetSizeMode, type TargetUnit } from './targetSize';
 
 export type EditorTab = 'crop' | 'transform' | 'adjust';
 export type ExportFormat = 'image/jpeg' | 'image/png' | 'image/webp';
@@ -104,4 +105,20 @@ export function getOutputCropDimensions(
 
 export function hasCustomCrop(crop: ImageCropRect): boolean {
   return crop.x > 0.001 || crop.y > 0.001 || crop.width < 0.999 || crop.height < 0.999;
+}
+
+export function isLossyExportFormat(
+  format: ExportFormat
+): format is 'image/jpeg' | 'image/webp' {
+  return format === 'image/jpeg' || format === 'image/webp';
+}
+
+export function resolveEditorTargetSizeBytes(
+  format: ExportFormat,
+  sizeMode: TargetSizeMode,
+  targetValue: string,
+  targetUnit: TargetUnit
+): number | undefined {
+  if (!isLossyExportFormat(format) || sizeMode !== 'target') return undefined;
+  return parseTargetSizeBytes(targetValue, targetUnit);
 }

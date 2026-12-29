@@ -12,7 +12,9 @@ import {
   getOrientedDimensions,
   getOutputCropDimensions,
   hasCustomCrop,
+  isLossyExportFormat,
   normalizeRotation,
+  resolveEditorTargetSizeBytes,
 } from './imageEditor';
 
 test('defaultExportFormat preserves PNG/WebP and defaults others to JPEG', () => {
@@ -87,4 +89,17 @@ test('filter CSS, output crop dimensions, and hasCustomCrop match expected value
 
   assert.equal(hasCustomCrop(FULL_CROP), false);
   assert.equal(hasCustomCrop({ x: 0.1, y: 0, width: 0.9, height: 1 }), true);
+});
+
+test('isLossyExportFormat and resolveEditorTargetSizeBytes only apply target size to JPG/WebP', () => {
+  assert.equal(isLossyExportFormat('image/jpeg'), true);
+  assert.equal(isLossyExportFormat('image/webp'), true);
+  assert.equal(isLossyExportFormat('image/png'), false);
+
+  assert.equal(resolveEditorTargetSizeBytes('image/jpeg', 'target', '200', 'kb'), 200 * 1024);
+  assert.equal(resolveEditorTargetSizeBytes('image/webp', 'target', '1.5', 'mb'), 1.5 * 1024 * 1024);
+  assert.equal(resolveEditorTargetSizeBytes('image/png', 'target', '200', 'kb'), undefined);
+  assert.equal(resolveEditorTargetSizeBytes('image/jpeg', 'quality', '200', 'kb'), undefined);
+  assert.equal(resolveEditorTargetSizeBytes('image/jpeg', 'target', '0', 'kb'), undefined);
+  assert.equal(resolveEditorTargetSizeBytes('image/webp', 'target', 'abc', 'mb'), undefined);
 });

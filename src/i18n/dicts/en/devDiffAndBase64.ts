@@ -76,4 +76,15 @@ export const enDevDiffAndBase64 = {
 
   'base64.error.invalidChars': 'Input contains characters that are not valid Base64.',
   'base64.error.invalidLength': 'Invalid Base64 length.',
+  'base64.batch.dropzoneLabel': 'Choose one or more files or images',
+  'base64.batch.dropzoneHint': 'Encoded one at a time in browser memory; download as ZIP or separate .b64.txt files',
+  'base64.batch.encodingProgress': 'Encoding file {done} of {total}…',
+  'base64.batch.cancel': 'Cancel',
+  'base64.batch.cancelledNote': 'Encoding cancelled.',
+  'base64.batch.statusPending': 'Waiting…',
+  'base64.batch.statusEncoding': 'Encoding…',
+  'base64.batch.statusDone': 'Ready · {count} chars',
+  'base64.batch.summary': '{done} of {total} encoded',
+  'base64.batch.copyAria': 'Copy Base64 for {name}',
+  'base64.batch.removeAria': 'Remove {name}',
 } as const;

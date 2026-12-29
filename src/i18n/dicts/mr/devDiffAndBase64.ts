@@ -78,4 +78,15 @@ export const mrDevDiffAndBase64: Record<keyof typeof enDevDiffAndBase64, string>
 
   'base64.error.invalidChars': 'इनपुटमध्ये वैध Base64 नसलेली अक्षरं आहेत.',
   'base64.error.invalidLength': 'Base64 ची लांबी अवैध आहे.',
+  'base64.batch.dropzoneLabel': 'Choose one or more files or images',
+  'base64.batch.dropzoneHint': 'Encoded one at a time in browser memory; download as ZIP or separate .b64.txt files',
+  'base64.batch.encodingProgress': 'Encoding file {done} of {total}…',
+  'base64.batch.cancel': 'Cancel',
+  'base64.batch.cancelledNote': 'Encoding cancelled.',
+  'base64.batch.statusPending': 'Waiting…',
+  'base64.batch.statusEncoding': 'Encoding…',
+  'base64.batch.statusDone': 'Ready · {count} chars',
+  'base64.batch.summary': '{done} of {total} encoded',
+  'base64.batch.copyAria': 'Copy Base64 for {name}',
+  'base64.batch.removeAria': 'Remove {name}',
 };

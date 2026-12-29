@@ -92,6 +92,24 @@ export const enQr = {
   'qrReader.copy': 'Copy',
   'qrReader.copied': 'Copied',
   'qrReader.openLink': 'Open link',
+  'qrReader.dropzone.chooseMultiple': 'Upload one or more QR code images',
+  'qrReader.dropzone.hintMultiple':
+    'Tap to browse or drop JPG, PNG, or WebP screenshots — scanned locally one at a time',
+  'qrReader.untrustedNote':
+    'Decoded QR text comes from untrusted images. Links are never opened automatically—check every URL before opening it.',
+  'qrReader.batch.scanningProgress': 'Scanning image {done} of {total}…',
+  'qrReader.batch.summary': '{found} of {total} image(s) contained a QR code',
+  'qrReader.batch.cancel': 'Cancel',
+  'qrReader.batch.cancelledNote': 'Scanning cancelled.',
+  'qrReader.batch.statusPending': 'Waiting…',
+  'qrReader.batch.statusScanning': 'Scanning…',
+  'qrReader.batch.noCodeFound': 'No code found',
+  'qrReader.batch.copyAll': 'Copy all',
+  'qrReader.batch.copiedAll': 'Copied all',
+  'qrReader.batch.downloadTxt': 'Download .txt',
+  'qrReader.batch.downloadCsv': 'Download .csv',
+  'qrReader.batch.removeAria': 'Remove {name}',
+  'qrReader.batch.copyAria': 'Copy decoded text for {name}',
 
   // Wi-Fi QR Code Generator
   'wifiQr.title': 'Wi-Fi QR Code Generator',
@@ -176,4 +194,30 @@ export const enQr = {
   'barcode.showValue': 'Show number below bars',
   'barcode.barsColor': 'Bars',
   'barcode.backgroundColor': 'Background',
+
+  // Bulk QR & Barcode generation
+  'qrBulk.modeAriaLabel': 'Generation mode',
+  'qrBulk.modeSingle': 'Single',
+  'qrBulk.modeBulk': 'Bulk (up to 200)',
+  'qrBulk.qrInputLabel': 'One text or link per line (max {max})',
+  'qrBulk.qrInputPlaceholder': 'https://example.com\nProduct SKU-001\nhttps://example.org/menu',
+  'qrBulk.barcodeInputLabel': 'One code per line (max {max})',
+  'qrBulk.barcodePlaceholderCode128': 'ITEM-001\nITEM-002\nBOX-A12',
+  'qrBulk.barcodePlaceholderEan13': '8901234567890\n5901234123457',
+  'qrBulk.lineCount': '{count} of {max} lines',
+  'qrBulk.limitExceeded':
+    'Maximum {max} non-empty lines per batch (found {count}). Split your list into smaller batches.',
+  'qrBulk.lineErrorPrefix': 'Line {line}:',
+  'qrBulk.fixAllHint': 'Fix the {count} invalid line(s) above before generating.',
+  'qrBulk.generateQr': 'Generate {count} QR PNGs',
+  'qrBulk.generateBarcode': 'Generate {count} barcode PNGs',
+  'qrBulk.generatingProgress': 'Generating {done} of {total}…',
+  'qrBulk.cancel': 'Cancel',
+  'qrBulk.cancelledNote': 'Generation cancelled.',
+  'qrBulk.readySummary': 'Generated {count} PNGs. Download as ZIP or separate files.',
+  'qrBulk.partialSummary': 'Generated {done} PNGs ({failed} line(s) failed).',
+  'qrBulk.downloadZip': 'Download ZIP',
+  'qrBulk.upiSingleNote':
+    'UPI payment QR codes are excluded from bulk mode—use the UPI QR tool one at a time.',
+  'qrBulk.barcodeErrorsHeading': 'Validation errors ({count})',
 } as const;

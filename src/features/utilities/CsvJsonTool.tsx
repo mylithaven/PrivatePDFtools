@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
-import { AlertCircle, AlertTriangle, ArrowLeftRight, FileUp } from 'lucide-react';
+import { ArrowLeftRight, FileUp } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
 import {
@@ -12,30 +12,24 @@ import {
   type DelimiterOption,
   type JsonIndentOption,
 } from '../../lib/csvJson';
-import { formatFileSize } from '../../lib/format';
 import { CsvJsonOptionsBar } from './CsvJsonOptionsBar';
-import { CsvJsonOutputPanel } from './CsvJsonOutputPanel';
-import { localizeCsvJsonError } from './devI18nHelpers';
+import { CsvJsonBatchPanel } from './csvJson/CsvJsonBatchPanel';
+import { CsvJsonSinglePanel } from './csvJson/CsvJsonSinglePanel';
+import { type CsvJsonDirection } from './csvJson/csvJsonBatchHelpers';
+import { useCsvJsonBatchState } from './csvJson/useCsvJsonBatchState';
 
 export interface CsvJsonToolProps {
   onBack: () => void;
 }
 
-type Direction = 'csv-to-json' | 'json-to-csv';
+type Direction = CsvJsonDirection;
+type InputMode = 'text' | 'files';
 type OutputView = 'code' | 'table';
-
-const LARGE_INPUT_BYTES = 500 * 1024;
-
-function toOutputFilename(sourceName: string | null, direction: Direction): string {
-  const ext = direction === 'csv-to-json' ? 'json' : 'csv';
-  if (!sourceName) return `converted.${ext}`;
-  const stem = sourceName.replace(/\.[^.]+$/, '').trim() || 'converted';
-  return `${stem}.${ext}`;
-}
 
 export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
   const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [inputMode, setInputMode] = useState<InputMode>('text');
   const [direction, setDirection] = useState<Direction>('csv-to-json');
   const [input, setInput] = useState('');
   const [sourceFilename, setSourceFilename] = useState<string | null>(null);
@@ -52,6 +46,21 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
 
   const [outputView, setOutputView] = useState<OutputView>('code');
   const [copied, setCopied] = useState(false);
+
+  const batchOptions = useMemo(
+    () => ({
+      direction,
+      csvDelimiter,
+      hasHeader,
+      inferTypes,
+      jsonIndent,
+      jsonCsvDelimiter,
+      flattenNested,
+      includeHeader,
+    }),
+    [direction, csvDelimiter, hasHeader, inferTypes, jsonIndent, jsonCsvDelimiter, flattenNested, includeHeader]
+  );
+  const batch = useCsvJsonBatchState(batchOptions);
 
   const inputBytes = useMemo(
     () => (input ? new TextEncoder().encode(input).length : 0),
@@ -175,11 +184,18 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
   };
 
   const handleReset = () => {
+    if (inputMode === 'files') {
+      batch.handleReset();
+      return;
+    }
     setInput('');
     setSourceFilename(null);
     setCopied(false);
     setOutputView('code');
   };
+
+  const hasContent =
+    inputMode === 'files' ? batch.files.length > 0 : Boolean(input || sourceFilename);
 
   return (
     <ToolLayout
@@ -187,9 +203,41 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
       description={t('csvJson.description')}
       onBack={onBack}
       backLabel={t('nav.more')}
-      onReset={input || sourceFilename ? handleReset : undefined}
+      onReset={hasContent ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
+          <div
+            role="tablist"
+            aria-label={t('csvJson.modeAriaLabel')}
+            className="grid max-w-sm grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
+            style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
+          >
+            {(
+              [
+                { id: 'text', label: t('csvJson.mode.text') },
+                { id: 'files', label: t('csvJson.mode.files') },
+              ] as const
+            ).map((opt) => {
+              const active = inputMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setInputMode(opt.id)}
+                  className="min-h-[40px] rounded-[var(--radius-sm)] px-3 text-[var(--text-sm)] font-medium transition-colors"
+                  style={{
+                    backgroundColor: active ? 'var(--color-surface)' : 'transparent',
+                    color: active ? 'var(--color-text)' : 'var(--color-text-muted)',
+                    boxShadow: active ? '0 1px 2px rgba(0, 0, 0, 0.06)' : 'none',
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               role="tablist"
@@ -230,115 +278,44 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
               })}
             </div>
 
-            <div className="flex items-center gap-2">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json,text/plain"
-                onChange={handleFileChange}
-                className="sr-only"
-                aria-label={t('csvJson.loadFileAria')}
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-md)] border px-3.5 text-[var(--text-xs)] font-medium"
-                style={{
-                  backgroundColor: 'var(--color-surface)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text)',
-                }}
-              >
-                <FileUp size={15} aria-hidden="true" />
-                <span>{t('csvJson.loadFile')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleSwap}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-md)] border px-3.5 text-[var(--text-xs)] font-medium"
-                style={{
-                  backgroundColor: 'var(--color-surface)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text)',
-                }}
-              >
-                <ArrowLeftRight size={14} aria-hidden="true" />
-                <span>{t('csvJson.swap')}</span>
-              </button>
-            </div>
-          </div>
-
-          {inputBytes > LARGE_INPUT_BYTES && (
-            <div
-              role="note"
-              className="flex items-start gap-2.5 rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-xs)]"
-              style={{
-                backgroundColor: 'var(--color-warning-soft)',
-                borderColor: 'var(--color-border)',
-                color: 'var(--color-warning)',
-              }}
-            >
-              <AlertTriangle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <p className="leading-snug">
-                {t('csvJson.largeWarning').replace('{size}', formatFileSize(inputBytes))}
-              </p>
-            </div>
-          )}
-
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setIsDragging(true);
-            }}
-            onDragLeave={() => setIsDragging(false)}
-            onDrop={handleDrop}
-            className="space-y-2"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label
-                htmlFor="csv-json-input"
-                className="text-[var(--text-sm)] font-medium"
-                style={{ color: 'var(--color-text)' }}
-              >
-                {direction === 'csv-to-json'
-                  ? t('csvJson.inputLabelCsv')
-                  : t('csvJson.inputLabelJson')}
-              </label>
-              <span
-                className="text-[var(--text-xs)] tabular-nums"
-                style={{ color: 'var(--color-text-muted)' }}
-              >
-                {sourceFilename ? `${sourceFilename} · ` : ''}
-                {input ? formatFileSize(inputBytes) : '0 B'}
-              </span>
-            </div>
-            <textarea
-              id="csv-json-input"
-              rows={8}
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value);
-                setCopied(false);
-              }}
-              spellCheck={false}
-              autoComplete="off"
-              placeholder={
-                direction === 'csv-to-json'
-                  ? 'name,city,score\nAsha,Pune,92\nRohan,Mumbai,88'
-                  : '[\n  { "name": "Asha", "city": "Pune", "score": 92 },\n  { "name": "Rohan", "city": "Mumbai", "score": 88 }\n]'
-              }
-              className="w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-4)] font-mono text-[var(--text-xs)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[var(--text-sm)]"
-              style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: conversion.error
-                  ? 'var(--color-error)'
-                  : isDragging
-                    ? 'var(--color-accent)'
-                    : 'var(--color-border)',
-                color: 'var(--color-text)',
-                outlineColor: 'var(--color-accent)',
-              }}
-            />
+            {inputMode === 'text' && (
+              <div className="flex items-center gap-2">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept=".csv,.tsv,.txt,.json,text/csv,text/tab-separated-values,application/json,text/plain"
+                  onChange={handleFileChange}
+                  className="sr-only"
+                  aria-label={t('csvJson.loadFileAria')}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-md)] border px-3.5 text-[var(--text-xs)] font-medium"
+                  style={{
+                    backgroundColor: 'var(--color-surface)',
+                    borderColor: 'var(--color-border)',
+                    color: 'var(--color-text)',
+                  }}
+                >
+                  <FileUp size={15} aria-hidden="true" />
+                  <span>{t('csvJson.loadFile')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSwap}
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[var(--radius-md)] border px-3.5 text-[var(--text-xs)] font-medium"
+                  style={{
+                    backgroundColor: 'var(--color-surface)',
+                    borderColor: 'var(--color-border)',
+                    color: 'var(--color-text)',
+                  }}
+                >
+                  <ArrowLeftRight size={14} aria-hidden="true" />
+                  <span>{t('csvJson.swap')}</span>
+                </button>
+              </div>
+            )}
           </div>
 
           <CsvJsonOptionsBar
@@ -359,61 +336,48 @@ export function CsvJsonTool({ onBack }: CsvJsonToolProps) {
             onIncludeHeaderChange={setIncludeHeader}
           />
 
-          {conversion.error && (
-            <div
-              role="alert"
-              className="space-y-2 rounded-[var(--radius-md)] px-3.5 py-3 text-[var(--text-xs)]"
-              style={{
-                backgroundColor: 'var(--color-error-soft)',
-                color: 'var(--color-error)',
-              }}
-            >
-              <div className="flex items-start gap-2 font-semibold">
-                <AlertCircle size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <div>
-                  <p>
-                    {conversion.error.line !== null
-                      ? conversion.error.column !== null
-                        ? t('csvJson.errorHeadingLineCol')
-                            .replace('{line}', String(conversion.error.line))
-                            .replace('{col}', String(conversion.error.column))
-                        : t('csvJson.errorHeadingLine').replace(
-                            '{line}',
-                            String(conversion.error.line)
-                          )
-                      : t('csvJson.errorHeading')}
-                  </p>
-                  <p className="mt-0.5 font-normal">
-                    {localizeCsvJsonError(conversion.error.message, t)}
-                  </p>
-                </div>
-              </div>
-              {conversion.error.snippet !== null && (
-                <pre
-                  className="overflow-x-auto rounded border px-2.5 py-2 font-mono text-[11px]"
-                  style={{
-                    backgroundColor: 'var(--color-bg)',
-                    borderColor: 'var(--color-border)',
-                    color: 'var(--color-text)',
-                  }}
-                >
-                  {conversion.error.snippet}
-                </pre>
-              )}
-            </div>
-          )}
-
-          {conversion.result && (
-            <CsvJsonOutputPanel
+          {inputMode === 'files' ? (
+            <CsvJsonBatchPanel
               direction={direction}
-              result={conversion.result}
+              files={batch.files}
+              onFilesChange={batch.handleFilesChange}
+              items={batch.items}
+              doneItems={batch.doneItems}
+              downloadMode={batch.downloadMode}
+              onDownloadModeChange={batch.setDownloadMode}
+              isConverting={batch.isConverting}
+              cancelled={batch.cancelled}
+              progressDone={batch.progressDone}
+              progressTotal={batch.progressTotal}
+              zipBlob={batch.zipBlob}
+              onConvert={() => void batch.handleConvert()}
+              onCancel={batch.handleCancel}
+              onRemoveAt={batch.handleRemoveAt}
+            />
+          ) : (
+            <CsvJsonSinglePanel
+              direction={direction}
+              input={input}
+              onInputChange={(value) => {
+                setInput(value);
+                setCopied(false);
+              }}
+              sourceFilename={sourceFilename}
+              inputBytes={inputBytes}
+              isDragging={isDragging}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setIsDragging(true);
+              }}
+              onDragLeave={() => setIsDragging(false)}
+              onDrop={handleDrop}
+              conversion={conversion}
               outputBytes={outputBytes}
               outputView={outputView}
               onOutputViewChange={setOutputView}
               copied={copied}
               onCopy={() => void handleCopy()}
               outputBlob={outputBlob}
-              downloadFilename={toOutputFilename(sourceFilename, direction)}
             />
           )}
         </div>

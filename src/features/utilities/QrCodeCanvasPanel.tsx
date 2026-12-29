@@ -18,7 +18,7 @@ type QrCodeModule = QrCodeApi & { default?: QrCodeApi };
 
 let qrcodePromise: Promise<QrCodeApi> | null = null;
 
-function loadQrCode(): Promise<QrCodeApi> {
+export function loadQrCode(): Promise<QrCodeApi> {
   if (!qrcodePromise) {
     qrcodePromise = import('qrcode').then((raw) => {
       const mod = raw as QrCodeModule;

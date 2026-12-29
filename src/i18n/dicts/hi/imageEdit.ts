@@ -61,6 +61,11 @@ export const hiImageEdit: Partial<Record<TranslationKey, string>> = {
   'imageEditor.adjust.grayscaleOff': 'ग्रेस्केल: बंद',
   'imageEditor.exportFormatLabel': 'सेव फ़ॉर्मेट',
   'imageEditor.exportFormatAriaLabel': 'सेव फ़ॉर्मेट',
+  'imageEditor.qualityLabel': 'Quality',
+  'imageEditor.losslessTargetHint':
+    'Target file size and quality apply to JPG and WebP. PNG is lossless.',
+  'imageEditor.targetNotMet':
+    'Could not reach the target size ({size}). Try WebP or crop smaller first.',
   'imageEditor.statusApplying': 'बदलाव लागू हो रहे हैं…',
   'imageEditor.statusSaved': '{width}×{height} में सेव हो गया',
   'imageEditor.actionSaving': 'सेव हो रहा है…',

@@ -1,10 +1,13 @@
+import { TargetSizeControl } from '../../../components/TargetSizeControl';
 import { useI18n, type TranslationKey } from '../../../i18n';
 import {
   type AspectOption,
   type EditorTab,
   EXPORT_FORMAT_OPTIONS,
   type ExportFormat,
+  isLossyExportFormat,
 } from '../../../lib/imageEditor';
+import type { TargetSizeMode, TargetUnit } from '../../../lib/targetSize';
 import type { ImageCropRect } from '../../../services/imageService';
 import { AdjustTabPanel } from './AdjustTabPanel';
 import { CropTabPanel } from './CropTabPanel';
@@ -21,6 +24,10 @@ export interface EditorSettingsPanelProps {
   contrast: number;
   grayscale: boolean;
   format: ExportFormat;
+  sizeMode: TargetSizeMode;
+  quality: number;
+  targetValue: string;
+  targetUnit: TargetUnit;
   disabled: boolean;
   onSelectAspect: (option: AspectOption) => void;
   onCropWidthChange: (widthPct: number) => void;
@@ -34,6 +41,10 @@ export interface EditorSettingsPanelProps {
   onContrastChange: (value: number) => void;
   onToggleGrayscale: () => void;
   onFormatChange: (format: ExportFormat) => void;
+  onSizeModeChange: (mode: TargetSizeMode) => void;
+  onQualityChange: (quality: number) => void;
+  onTargetValueChange: (value: string) => void;
+  onTargetUnitChange: (unit: TargetUnit) => void;
 }
 
 const EDITOR_TABS: ReadonlyArray<{ id: EditorTab; labelKey: TranslationKey }> = [
@@ -53,6 +64,10 @@ export function EditorSettingsPanel({
   contrast,
   grayscale,
   format,
+  sizeMode,
+  quality,
+  targetValue,
+  targetUnit,
   disabled,
   onSelectAspect,
   onCropWidthChange,
@@ -66,8 +81,13 @@ export function EditorSettingsPanel({
   onContrastChange,
   onToggleGrayscale,
   onFormatChange,
+  onSizeModeChange,
+  onQualityChange,
+  onTargetValueChange,
+  onTargetUnitChange,
 }: EditorSettingsPanelProps) {
   const { t } = useI18n();
+  const isLossyFormat = isLossyExportFormat(format);
   return (
     <div className="space-y-[var(--space-4)]">
       <div
@@ -173,6 +193,55 @@ export function EditorSettingsPanel({
             );
           })}
         </div>
+
+        {isLossyFormat ? (
+          <div className="pt-[var(--space-2)]">
+            <TargetSizeControl
+              mode={sizeMode}
+              targetValue={targetValue}
+              targetUnit={targetUnit}
+              disabled={disabled}
+              placeholder="200"
+              onModeChange={onSizeModeChange}
+              onTargetValueChange={onTargetValueChange}
+              onTargetUnitChange={onTargetUnitChange}
+              qualityControls={
+                <div className="space-y-[var(--space-2)]">
+                  <div className="flex items-center justify-between">
+                    <label
+                      htmlFor="editor-quality"
+                      className="font-medium"
+                      style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+                    >
+                      {t('imageEditor.qualityLabel')}
+                    </label>
+                    <span
+                      className="font-medium tabular-nums"
+                      style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                    >
+                      {quality}%
+                    </span>
+                  </div>
+                  <input
+                    id="editor-quality"
+                    type="range"
+                    min={20}
+                    max={100}
+                    step={2}
+                    value={quality}
+                    disabled={disabled}
+                    onChange={(e) => onQualityChange(Number(e.target.value))}
+                    className="min-h-[44px] w-full cursor-pointer accent-[var(--color-accent)]"
+                  />
+                </div>
+              }
+            />
+          </div>
+        ) : (
+          <p className="pt-1 text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+            {t('imageEditor.losslessTargetHint')}
+          </p>
+        )}
       </div>
     </div>
   );

@@ -71,4 +71,8 @@ export interface ImageEditOptions {
   crop: ImageCropRect;
   format: 'image/jpeg' | 'image/png' | 'image/webp';
   quality?: number;
+  /** Optional target max size in bytes for JPG and WebP output */
+  targetSizeBytes?: number;
+  /** Optional abort signal for target-size quality search */
+  signal?: AbortSignal;
 }

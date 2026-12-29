@@ -59,6 +59,11 @@ export const enImageEdit = {
   'imageEditor.adjust.grayscaleOff': 'Grayscale: Off',
   'imageEditor.exportFormatLabel': 'Export format',
   'imageEditor.exportFormatAriaLabel': 'Export format',
+  'imageEditor.qualityLabel': 'Quality',
+  'imageEditor.losslessTargetHint':
+    'Target file size and quality apply to JPG and WebP. PNG is lossless.',
+  'imageEditor.targetNotMet':
+    'Could not reach the target size ({size}). Try WebP or crop smaller first.',
   'imageEditor.statusApplying': 'Applying edits…',
   'imageEditor.statusSaved': 'Saved {width}×{height}',
   'imageEditor.actionSaving': 'Saving…',

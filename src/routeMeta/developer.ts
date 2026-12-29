@@ -7,15 +7,15 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     category: 'developer',
     group: 'Developer Tools',
     title: 'Base64 Encoder & Decoder',
-    description: 'Encode or decode UTF-8 text (including Hindi & Marathi) and convert files or images to Base64 and back, with a URL-safe option.',
-    keywords: ['base64', 'base64 encode', 'base64 decode', 'url safe base64', 'data uri', 'image to base64', 'file to base64', 'utf-8 base64'],
+    description: 'Encode or decode UTF-8 text (including Hindi & Marathi) and convert one or multiple files/images to Base64 and back with ZIP or separate downloads.',
+    keywords: ['base64', 'base64 encode', 'base64 decode', 'url safe base64', 'data uri', 'image to base64', 'file to base64', 'batch base64', 'utf-8 base64'],
     accepts: [...FILE_KINDS_ORDER],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Base64 Encoder & Decoder - No Upload | Private Toolkit',
     seoDescription:
-      'Encode and decode UTF-8 text (English, Hindi, Marathi) or files and images to Base64 with URL-safe support locally. Base64 is not encryption.',
+      'Encode and decode UTF-8 text or batch-encode multiple files and images to Base64 locally with ZIP or separate .b64.txt downloads. Not encryption.',
     staticDescription:
-      'Encode or decode UTF-8 text (English, Hindi, Marathi, emoji) and convert files or images to Base64 or data URIs and back directly in browser memory with URL-safe support. Note: Base64 is not encryption.',
+      'Encode or decode UTF-8 text (English, Hindi, Marathi, emoji) and convert one or multiple files/images sequentially to Base64 or data URIs with ZIP or separate .b64.txt downloads directly in browser memory. Note: Base64 is not encryption.',
     hi: {
       heading: 'Base64 एनकोडर और डिकोडर',
       staticDescription:
@@ -57,16 +57,16 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     category: 'developer',
     group: 'Developer Tools',
     title: 'CSV ↔ JSON Converter',
-    description: 'Convert CSV to JSON and JSON to CSV locally with auto delimiter detection, nested flattening, table preview, and .csv/.json download.',
-    keywords: ['csv to json', 'json to csv', 'csv json converter', 'tsv to json', 'csv parser', 'flatten json to csv', 'spreadsheet to json'],
+    description: 'Convert CSV to JSON and JSON to CSV locally as text or in multi-file batches with auto delimiter detection, flattening, preview, and ZIP or separate downloads.',
+    keywords: ['csv to json', 'json to csv', 'csv json converter', 'batch csv to json', 'tsv to json', 'csv parser', 'flatten json to csv', 'spreadsheet to json'],
     accepts: ['text'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 1,
     seoTitle: 'CSV & JSON Converter | Private Toolkit',
     seoDescription:
-      'Convert CSV to JSON and JSON to CSV locally in your browser. Custom delimiters, quoted fields, nested flattening, preview table, and file download.',
+      'Convert CSV to JSON and JSON to CSV locally as text or in multi-file batches with delimiters, flattening, table preview, and ZIP/separate downloads.',
     staticDescription:
-      'Convert CSV/TSV files or pasted text to JSON and JSON back to CSV directly in browser memory, with delimiter detection, nested object flattening, table preview, and .csv/.json export.',
+      'Convert pasted text or multiple CSV/TSV and JSON files sequentially directly in browser memory, with delimiter detection, nested object flattening, table preview, per-file errors, and ZIP or separate .csv/.json downloads.',
     hi: {
       heading: 'CSV ↔ JSON कन्वर्टर',
       staticDescription:

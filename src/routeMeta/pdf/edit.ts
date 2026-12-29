@@ -6,16 +6,16 @@ export const PDF_EDIT_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'Edit',
     title: 'Rotate PDF',
-    description: 'Turn sideways or upside-down PDF pages upright.',
-    keywords: ['turn', 'rotate pages', 'sideways', 'upside down', '90 degrees', '180', 'portrait', 'landscape', 'orientation'],
+    description: 'Turn individual pages or batch-rotate all pages across multiple PDFs by 90°, 180°, or 270°.',
+    keywords: ['turn', 'rotate pages', 'batch rotate pdf', 'rotate all pages', 'sideways', 'upside down', '90 degrees', '180', '270', 'portrait', 'landscape', 'orientation'],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 4,
     seoTitle: 'Rotate PDF Pages Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Turn sideways or upside-down PDF pages upright in seconds. Rotate one page or the whole PDF in your browser with no uploads.',
+      'Rotate individual PDF pages interactively or batch-rotate all pages of multiple PDFs by 90°, 180°, or 270° with ZIP or separate downloads. No uploads.',
     staticDescription:
-      'Rotate individual PDF pages or every page at once by 90° left, 90° right, or 180° using visual previews. Saved right inside your browser without uploading your file.',
+      'Rotate individual PDF pages by 90° left, 90° right, or 180° using visual previews, or switch to batch mode to rotate all pages across multiple PDFs (90°, 180°, or 270°) with per-file password prompts and ZIP or separate downloads. Saved locally with no uploads.',
     hi: {
       heading: 'PDF घुमाएँ (रोटेट करें)',
       staticDescription:

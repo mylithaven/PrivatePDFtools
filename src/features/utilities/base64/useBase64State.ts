@@ -54,7 +54,7 @@ export function useBase64State() {
   const [customFilename, setCustomFilename] = useState('');
   const [customMime, setCustomMime] = useState('');
 
-  const selectedFile = files[0] ?? null;
+  const selectedFile = files.length === 1 ? files[0] : null;
 
   // Text encode/decode computation
   const textResult = useMemo<TextBase64Result>(() => {
@@ -263,11 +263,15 @@ export function useBase64State() {
     }
   };
 
+  const handleRemoveFileAt = (index: number) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const hasContent =
     mode === 'text'
       ? Boolean(textInput)
       : fileDirection === 'to-base64'
-        ? Boolean(selectedFile)
+        ? files.length > 0
         : Boolean(decodeFileInput || customFilename || customMime);
 
   return {
@@ -308,6 +312,7 @@ export function useBase64State() {
     setCustomMime,
     decodedFile,
     decodedImageUrl,
+    handleRemoveFileAt,
     handleReset,
     hasContent,
   };

@@ -109,6 +109,8 @@ test('flags single-file tools while keeping multiple and two-file tools unflagge
   assert.equal(byPath.get('/pdf/unlock')?.singleFileOnly, false);
   assert.equal(byPath.get('/pdf/reverse')?.tool.inputMode, 'multiple');
   assert.equal(byPath.get('/pdf/reverse')?.singleFileOnly, false);
+  assert.equal(byPath.get('/pdf/rotate')?.tool.inputMode, 'multiple');
+  assert.equal(byPath.get('/pdf/rotate')?.singleFileOnly, false);
   assert.equal(byPath.get('/pdf/watermark')?.tool.inputMode, 'multiple');
   assert.equal(byPath.get('/pdf/watermark')?.singleFileOnly, false);
   assert.equal(byPath.get('/pdf/metadata')?.tool.inputMode, 'multiple');
@@ -223,7 +225,8 @@ test('matches image, qr-reader, docx, text, and zip tools across groups with sin
   assert.equal(imageByPath.get('/image/marathi-ocr')?.tool.inputMode, 'multiple');
   assert.equal(imageByPath.get('/image/marathi-ocr')?.singleFileOnly, false);
   assert.equal(imageByPath.get('/qr/qr-reader')?.group, 'Other');
-  assert.equal(imageByPath.get('/qr/qr-reader')?.singleFileOnly, true);
+  assert.equal(imageByPath.get('/qr/qr-reader')?.tool.inputMode, 'multiple');
+  assert.equal(imageByPath.get('/qr/qr-reader')?.singleFileOnly, false);
 });
 
 test('universal file tools (zip, sha256, lock-file, base64) handle audio, video, office, and unknown files', () => {
@@ -245,8 +248,16 @@ test('universal file tools (zip, sha256, lock-file, base64) handle audio, video,
       ['/utilities/zip', '/developer/base64']
     );
     assert.equal(match.byGroup.Other[0]?.singleFileOnly, false);
-    assert.equal(match.byGroup.Other[1]?.singleFileOnly, true);
+    assert.equal(match.byGroup.Other[1]?.tool.inputMode, 'multiple');
+    assert.equal(match.byGroup.Other[1]?.singleFileOnly, false);
   }
+
+  const textMatch = matchTools(['text'], 3);
+  const csvJsonTool = textMatch.groups
+    .flatMap((g) => g.tools)
+    .find((m) => m.tool.path === '/developer/csv-json');
+  assert.equal(csvJsonTool?.tool.inputMode, 'multiple');
+  assert.equal(csvJsonTool?.singleFileOnly, false);
 });
 
 test('handles mixed kinds, popularLimit option, and invalid counts safely', () => {

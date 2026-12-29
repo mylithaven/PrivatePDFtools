@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Info } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
@@ -5,6 +6,8 @@ import { BarcodeOptionsPanel } from './barcode/BarcodeOptionsPanel';
 import { BarcodePreviewPanel } from './barcode/BarcodePreviewPanel';
 import { BarcodeValueField } from './barcode/BarcodeValueField';
 import { useBarcodeGeneratorState } from './barcode/useBarcodeGeneratorState';
+import { BulkBarcodePanel } from './qrBulk/BulkBarcodePanel';
+import { BulkModeSwitch, type GeneratorMode } from './qrBulk/BulkModeSwitch';
 
 export {
   computeEan13CheckDigit,
@@ -20,6 +23,18 @@ export interface BarcodeGeneratorToolProps {
 export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
   const { t } = useI18n();
   const state = useBarcodeGeneratorState();
+  const [mode, setMode] = useState<GeneratorMode>('single');
+  const [bulkText, setBulkText] = useState('');
+
+  const handleReset = () => {
+    if (mode === 'bulk') {
+      setBulkText('');
+    } else {
+      state.handleReset();
+    }
+  };
+
+  const hasContent = mode === 'bulk' ? Boolean(bulkText) : Boolean(state.value);
 
   return (
     <ToolLayout
@@ -27,7 +42,7 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
       description={t('barcode.description')}
       onBack={onBack}
       backLabel={t('nav.qr')}
-      onReset={state.value ? state.handleReset : undefined}
+      onReset={hasContent ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
           {/* Mandatory GS1 & print-quality note */}
@@ -51,44 +66,69 @@ export function BarcodeGeneratorTool({ onBack }: BarcodeGeneratorToolProps) {
             </p>
           </div>
 
-          <BarcodeValueField
-            format={state.format}
-            value={state.value}
-            localizedError={state.localizedError}
-            suggestedValue={state.validation.suggestedValue}
-            localizedStatusNote={state.localizedStatusNote}
-            hasRenderError={state.hasRenderError}
-            onFormatChange={state.handleFormatChange}
-            onValueChange={state.setValue}
-          />
+          <BulkModeSwitch mode={mode} onChange={setMode} />
 
-          <BarcodePreviewPanel
-            svgRef={state.svgRef}
-            valid={state.validation.valid}
-            normalizedValue={state.validation.normalizedValue}
-            format={state.format}
-            formatLabel={state.formatLabel}
-            background={state.background}
-            loadingLib={state.loadingLib}
-            pngBlob={state.pngBlob}
-            svgBlob={state.svgBlob}
-            baseFilename={state.baseFilename}
-          />
+          {mode === 'bulk' ? (
+            <BulkBarcodePanel
+              format={state.format}
+              rawText={bulkText}
+              barWidth={state.barWidth}
+              barHeight={state.barHeight}
+              margin={state.margin}
+              displayValue={state.displayValue}
+              lineColor={state.lineColor}
+              background={state.background}
+              onFormatChange={state.handleFormatChange}
+              onRawTextChange={setBulkText}
+              onBarWidthChange={state.setBarWidth}
+              onBarHeightChange={state.setBarHeight}
+              onMarginChange={state.setMargin}
+              onDisplayValueChange={state.setDisplayValue}
+              onLineColorChange={state.setLineColor}
+              onBackgroundChange={state.setBackground}
+            />
+          ) : (
+            <>
+              <BarcodeValueField
+                format={state.format}
+                value={state.value}
+                localizedError={state.localizedError}
+                suggestedValue={state.validation.suggestedValue}
+                localizedStatusNote={state.localizedStatusNote}
+                hasRenderError={state.hasRenderError}
+                onFormatChange={state.handleFormatChange}
+                onValueChange={state.setValue}
+              />
 
-          <BarcodeOptionsPanel
-            barWidth={state.barWidth}
-            barHeight={state.barHeight}
-            margin={state.margin}
-            displayValue={state.displayValue}
-            lineColor={state.lineColor}
-            background={state.background}
-            onBarWidthChange={state.setBarWidth}
-            onBarHeightChange={state.setBarHeight}
-            onMarginChange={state.setMargin}
-            onDisplayValueChange={state.setDisplayValue}
-            onLineColorChange={state.setLineColor}
-            onBackgroundChange={state.setBackground}
-          />
+              <BarcodePreviewPanel
+                svgRef={state.svgRef}
+                valid={state.validation.valid}
+                normalizedValue={state.validation.normalizedValue}
+                format={state.format}
+                formatLabel={state.formatLabel}
+                background={state.background}
+                loadingLib={state.loadingLib}
+                pngBlob={state.pngBlob}
+                svgBlob={state.svgBlob}
+                baseFilename={state.baseFilename}
+              />
+
+              <BarcodeOptionsPanel
+                barWidth={state.barWidth}
+                barHeight={state.barHeight}
+                margin={state.margin}
+                displayValue={state.displayValue}
+                lineColor={state.lineColor}
+                background={state.background}
+                onBarWidthChange={state.setBarWidth}
+                onBarHeightChange={state.setBarHeight}
+                onMarginChange={state.setMargin}
+                onDisplayValueChange={state.setDisplayValue}
+                onLineColorChange={state.setLineColor}
+                onBackgroundChange={state.setBackground}
+              />
+            </>
+          )}
         </div>
       }
     />

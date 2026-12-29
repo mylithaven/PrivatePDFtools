@@ -6,16 +6,16 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     category: 'image',
     group: 'Edit',
     title: 'Crop & Edit Image',
-    description: 'Crop, rotate, flip, black & white, or brighten a picture.',
-    keywords: ['crop photo', 'cut image', 'rotate image', 'flip photo', 'black and white', 'grayscale', 'brightness', 'contrast'],
+    description: 'Crop, rotate, flip, adjust, and export images with optional target size for JPG and WebP.',
+    keywords: ['crop photo', 'cut image', 'rotate image', 'flip photo', 'black and white', 'grayscale', 'brightness', 'contrast', 'target size'],
     accepts: ['image'],
     inputMode: 'single',
     smartDropRank: 5,
     seoTitle: 'Crop & Edit Image Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Crop, rotate, flip, and adjust brightness, contrast, and black-and-white on images with live preview in your browser.',
+      'Crop, rotate, flip, and adjust images with live preview, plus optional target KB/MB size for JPG and WebP export locally in your browser.',
     staticDescription:
-      'Crop, rotate, flip, and adjust brightness, contrast, or black-and-white on pictures with a live preview. All edits stay local on your device.',
+      'Crop, rotate, flip, and adjust brightness, contrast, or black-and-white on pictures with a live preview, and optionally target a KB or MB size for JPG and WebP export. All edits stay local on your device.',
     hi: {
       heading: 'फ़ोटो क्रॉप और एडिट करें',
       staticDescription:

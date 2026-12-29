@@ -33,6 +33,12 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
     crop,
     aspectId,
     format,
+    sizeMode,
+    quality,
+    targetValue,
+    targetUnit,
+    isLossyFormat,
+    canSave,
     status,
     progress,
     statusMessage,
@@ -57,6 +63,10 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
     updateContrast,
     toggleGrayscale,
     updateFormat,
+    updateSizeMode,
+    updateQuality,
+    updateTargetValue,
+    updateTargetUnit,
     handleSave,
     handleResetAll,
   } = useImageEditorState();
@@ -130,6 +140,10 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
             contrast={contrast}
             grayscale={grayscale}
             format={format}
+            sizeMode={sizeMode}
+            quality={quality}
+            targetValue={targetValue}
+            targetUnit={targetUnit}
             disabled={isProcessing}
             onSelectAspect={selectAspect}
             onCropWidthChange={updateCropWidth}
@@ -143,6 +157,10 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
             onContrastChange={updateContrast}
             onToggleGrayscale={toggleGrayscale}
             onFormatChange={updateFormat}
+            onSizeModeChange={updateSizeMode}
+            onQualityChange={updateQuality}
+            onTargetValueChange={updateTargetValue}
+            onTargetUnitChange={updateTargetUnit}
           />
         ) : undefined
       }
@@ -151,7 +169,7 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
           <button
             type="button"
             onClick={handleSave}
-            disabled={isProcessing}
+            disabled={!canSave}
             className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
             style={{
               backgroundColor: 'var(--color-accent)',
@@ -169,18 +187,47 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
           <div className="space-y-[var(--space-4)]">
             <ProcessingStatus state={status} progress={progress} message={statusMessage} />
             {result && status === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
-                <p
-                  className="tabular-nums"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-                >
-                  {result.name} · {result.width}×{result.height} · {formatFileSize(result.newSize)}
-                </p>
-                <DownloadButton
-                  blob={result.blob}
-                  filename={result.name}
-                  label={t('imageEditor.download')}
-                />
+              <div className="space-y-[var(--space-3)]">
+                <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+                  <p
+                    className="tabular-nums"
+                    style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+                  >
+                    {result.name} · {result.width}×{result.height} · {formatFileSize(result.newSize)}
+                    {isLossyFormat && sizeMode === 'target' && result.usedQuality !== undefined
+                      ? ` · q=${Math.round(result.usedQuality * 100)}%`
+                      : ''}
+                  </p>
+                  <DownloadButton
+                    blob={result.blob}
+                    filename={result.name}
+                    label={t('imageEditor.download')}
+                  />
+                </div>
+                {result.targetMet === false && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)]"
+                    style={{
+                      backgroundColor: 'var(--color-warning-soft)',
+                      color: 'var(--color-warning)',
+                      fontSize: 'var(--text-xs)',
+                    }}
+                  >
+                    <AlertTriangle
+                      size={16}
+                      strokeWidth={1.75}
+                      className="mt-0.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    <p className="leading-snug">
+                      {t('imageEditor.targetNotMet').replace(
+                        '{size}',
+                        formatFileSize(result.newSize)
+                      )}
+                    </p>
+                  </div>
+                )}
               </div>
             )}
           </div>

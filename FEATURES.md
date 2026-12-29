@@ -13,7 +13,7 @@
 - **Merge PDF** (`/pdf/merge`): Combine multiple PDFs, preview page 1 thumbnails, reorder files, and unlock password-protected inputs.
 - **Split PDF** (`/pdf/split`): Split by custom page ranges or split every page into its own PDF, with single-file download, per-part download buttons, and ZIP or separate-file downloads for multiple outputs.
 - **Extract PDF Pages** (`/pdf/extract`): Select pages by thumbnail and save as a combined PDF or separate PDFs (with per-page download buttons and ZIP or separate-file download options).
-- **Rotate PDF** (`/pdf/rotate`): Turn individual pages or all pages 90° left, 90° right, or 180°.
+- **Rotate PDF** (`/pdf/rotate`): Turn individual pages or all pages 90° left, 90° right, or 180° in the interactive single-PDF mode, or switch to **Rotate all pages (batch)** mode to rotate all pages across multiple PDFs sequentially by 90°, 180°, or 270° with per-file password prompts, cancel support, and ZIP (`rotated-pdfs.zip`) or separate staggered downloads.
 - **Delete PDF Pages** (`/pdf/delete-pages`): Remove unwanted pages by clicking previews or entering page numbers/ranges.
 - **Reorder PDF Pages** (`/pdf/reorder`): Drag pages or use arrow controls to arrange PDF pages in any order.
 - **Duplicate PDF Pages** (`/pdf/duplicate-pages`): Insert extra copies of any page inside a PDF.
@@ -50,7 +50,7 @@
 - **Resize Image** (`/image/resize`): Resize one or multiple images (sequentially in a Web Worker with cancel support) by pixel dimensions (with aspect ratio lock), percentage, or presets (profile, social, thumbnail) to JPG, PNG, or WebP, with optional target KB/MB size for JPG/WebP (and an honest notice if the target cannot be reached at those dimensions) plus plain single-file download or batch ZIP / separate-file downloads.
 - **Convert Image Format** (`/image/convert`): Convert one or multiple images (sequentially in a Web Worker with cancel support) between JPG, PNG, WebP, and 24-bit BMP, with transparency detection and flattening warning, optional target KB/MB size for JPG and WebP (with an honest notice when full resolution cannot reach the target), and single-file, per-file, ZIP, or separate-file downloads.
 - **HEIC, AVIF & SVG to JPG/PNG** (`/image/heic-converter`): Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG, PNG, or WebP with quality slider or target KB/MB size (for JPG and WebP, with an honest notice when full resolution cannot reach the target), white background fill for JPG, cancel support, plain single-file download or batch ZIP / separate-file downloads, and a warning above 50 MP. Uses native `createImageBitmap` first and lazily loads a self-hosted `libheif-js` WebAssembly decoder (`/heif/libheif.wasm`) when needed; SVGs load strictly via detached `<img>` elements.
-- **Crop & Edit Image** (`/image/editor`): Live preview crop (aspect presets and bounds), rotate, flip horizontal/vertical, and brightness, contrast, and grayscale adjustments.
+- **Crop & Edit Image** (`/image/editor`): Live preview crop (aspect presets and bounds), rotate, flip horizontal/vertical, and brightness, contrast, and grayscale adjustments, with optional target KB/MB size for JPG and WebP export (and an honest notice when the target cannot be reached).
 - **Watermark Image** (`/image/watermark`): Add a text or logo watermark with position, size, opacity, rotation, optional target KB/MB size for JPG and WebP outputs (with an honest notice if full resolution cannot reach the target), cancel support, and single-file, per-file, ZIP, or separate-file downloads.
 - **Favicon Generator** (`/image/favicon`): Create 16, 32, 180, 192, and 512 px PNG favicons—downloadable individually, all separately, or in a ZIP—with an HTML snippet.
 - **ID Card Merger** (`/image/id-card-merger`): Place front and back photos of an ID card (Aadhaar, driving licence, voter ID, or PAN) onto a single A4 page—stacked or side by side—at actual 85.6 × 54 mm card size or fitted to page, with margins and an optional purpose line, exported as PDF or PNG.
@@ -65,12 +65,12 @@
 
 ## QR Tools
 
-- **QR Code Generator** (`/qr/qr-generator`): Create downloadable static PNG QR codes locally using `qrcode` (256, 512, 768, or 1024 px; error correction L/M/Q/H; custom colors and quiet margin; no tracking redirects).
-- **QR Code Reader** (`/qr/qr-reader`): Scan and decode QR codes from uploaded images or live camera frames using the browser's built-in `BarcodeDetector` API.
-- **UPI QR Code Generator** (`/qr/upi-qr`): Create a static `upi://pay` PNG QR code from a UPI ID, payee name, optional INR amount, and note.
+- **QR Code Generator** (`/qr/qr-generator`): Create downloadable static PNG QR codes locally using `qrcode` (256, 512, 768, or 1024 px; error correction L/M/Q/H; custom colors and quiet margin; no tracking redirects), plus a **Bulk** mode (one text or link per line, up to 200 lines) exporting safe, uniquely named PNGs as a ZIP or separate files with cancel support and per-line failure reporting.
+- **QR Code Reader** (`/qr/qr-reader`): Scan and decode QR codes from one or multiple uploaded images (sequential queue with progress, cancel, one row per image showing decoded text or "No code found", Copy all, and formula-safe `.txt`/`.csv` download) or live camera frames using the browser's built-in `BarcodeDetector` API. Decoded text is treated as untrusted (links are never opened automatically; only manual `http`/`https` links are shown).
+- **UPI QR Code Generator** (`/qr/upi-qr`): Create a static `upi://pay` PNG QR code from a UPI ID, payee name, optional INR amount, and note (single-only; excluded from bulk mode).
 - **Wi-Fi QR Code Generator** (`/qr/wifi-qr`): Generate a scannable `WIFI:` PNG QR code for WPA/WPA2/WPA3, WEP, or open networks (with hidden-network toggle).
 - **Contact QR Code Generator (vCard)** (`/qr/contact-qr`): Generate a vCard 3.0 PNG QR code with name, phone, email, and postal address.
-- **Barcode Generator (Code 128 & EAN-13)** (`/qr/barcode-generator`): Generate Code 128 and EAN-13 barcodes via dynamically imported `JsBarcode`, validate the EAN-13 check digit (with one-click fix), and download as PNG or SVG.
+- **Barcode Generator (Code 128 & EAN-13)** (`/qr/barcode-generator`): Generate Code 128 and EAN-13 barcodes via dynamically imported `JsBarcode`, validate the EAN-13 check digit (with one-click fix), and download as PNG or SVG, plus a **Bulk** mode (up to 200 lines, per-line validation and EAN-13 check-digit errors with one-click fixes) exporting safe, uniquely named PNGs as a ZIP or separate files with cancel support.
 
 ## Utilities
 
@@ -82,9 +82,9 @@
 
 ## Developer Tools (`/developer`)
 
-- **Base64 Encoder & Decoder** (`/developer/base64`): Encode and decode UTF-8 text (including Hindi, Marathi, and emoji) or files/images to Base64/data URIs and back, with URL-safe mode.
+- **Base64 Encoder & Decoder** (`/developer/base64`): Encode and decode UTF-8 text (including Hindi, Marathi, and emoji) or files/images to Base64/data URIs and back with URL-safe mode. **File to Base64** mode accepts multiple files in a sequential queue with cancel, per-file status/error/copy/download/remove, deduplicated `.b64.txt` names, and ZIP (`base64-encoded.zip`) or separate staggered downloads; single-file selection keeps the existing preview and plain download UX. Text mode and **Base64 to File** pasted mode remain unchanged.
 - **JSON Formatter & Validator** (`/developer/json-formatter`): Format, minify, validate (using `JSON.parse` only, never `eval`), recursively sort keys, copy/download `.json`, and show exact error line and column.
-- **CSV ↔ JSON Converter** (`/developer/csv-json`): Convert CSV/TSV to JSON and JSON to CSV locally with auto delimiter detection (comma, semicolon, tab, pipe), optional header/type parsing, nested object flattening, table preview, and `.json`/`.csv` download.
+- **CSV ↔ JSON Converter** (`/developer/csv-json`): Convert CSV/TSV to JSON and JSON to CSV locally with auto delimiter detection (comma, semicolon, tab, pipe), optional header/type parsing, nested object flattening, table preview, and `.json`/`.csv` download. Includes a **Multiple files** mode reusing the same direction and options for a sequential queue with cancel, per-file row/column summaries and localized errors, remove, deduplicated output names, and ZIP (`converted-json.zip` / `converted-csv.zip`) or separate staggered downloads. **Text / Single file** mode remains unchanged.
 - **JWT Decoder** (`/developer/jwt-decoder`): Decode JWT headers and payloads locally and read `exp`, `iat`, and `nbf` claims in IST and UTC (does not verify signatures).
 - **UUID / ULID Generator** (`/developer/uuid-ulid`): Generate 1 to 500 RFC 4122 UUID v4 or monotonically sortable ULID strings locally using `crypto.getRandomValues`.
 - **Timestamp Converter** (`/developer/timestamp-converter`): Convert Unix epoch seconds or milliseconds to readable dates and back across IST, UTC, and device time.

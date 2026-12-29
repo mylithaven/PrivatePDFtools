@@ -280,25 +280,46 @@ export async function applyImageEdits(
       applyPixelAdjustments(ctx, sw, sh, options.brightness, options.contrast, options.grayscale);
     }
 
-    const quality =
-      options.format === 'image/png' ? undefined : clampQuality(options.quality, 0.92);
+    let blob: Blob;
+    let usedQuality: number | undefined;
+    let targetMet: boolean | undefined;
 
-    const blob = await new Promise<Blob>((resolve, reject) => {
-      outCanvas.toBlob(
-        (b) =>
-          b
-            ? resolve(b)
-            : reject(new ToolkitError('UNSUPPORTED_FORMAT', 'Could not export edited image.')),
-        options.format,
-        quality
-      );
-    });
+    if (
+      (options.format === 'image/jpeg' || options.format === 'image/webp') &&
+      options.targetSizeBytes &&
+      options.targetSizeBytes > 0
+    ) {
+      const encoded = await encodeCanvasToTargetSize(outCanvas, {
+        targetBytes: options.targetSizeBytes,
+        format: options.format,
+        filename: file.name,
+        signal: options.signal,
+      });
+      blob = encoded.blob;
+      usedQuality = encoded.quality;
+      targetMet = encoded.targetMet;
+    } else {
+      const quality =
+        options.format === 'image/png' ? undefined : clampQuality(options.quality, 0.92);
+      usedQuality = quality;
 
-    if (options.format === 'image/webp' && blob.type !== 'image/webp') {
-      throw new ToolkitError(
-        'UNSUPPORTED_FORMAT',
-        'WebP encoding is not supported in this browser. Try JPG or PNG.'
-      );
+      blob = await new Promise<Blob>((resolve, reject) => {
+        outCanvas.toBlob(
+          (b) =>
+            b
+              ? resolve(b)
+              : reject(new ToolkitError('UNSUPPORTED_FORMAT', 'Could not export edited image.')),
+          options.format,
+          quality
+        );
+      });
+
+      if (options.format === 'image/webp' && blob.type !== 'image/webp') {
+        throw new ToolkitError(
+          'UNSUPPORTED_FORMAT',
+          'WebP encoding is not supported in this browser. Try JPG or PNG.'
+        );
+      }
     }
 
     const ext = extensionForMime(options.format);
@@ -313,6 +334,8 @@ export async function applyImageEdits(
       height: sh,
       originalWidth: img.naturalWidth,
       originalHeight: img.naturalHeight,
+      usedQuality,
+      targetMet,
     };
   } catch (err) {
     throw normalizeError(err);

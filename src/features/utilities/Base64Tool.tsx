@@ -3,6 +3,7 @@ import { ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
 import { FilePanel } from './base64/FilePanel';
 import { TextPanel } from './base64/TextPanel';
+import { useBase64BatchState } from './base64/useBase64BatchState';
 import { useBase64State } from './base64/useBase64State';
 
 export interface Base64ToolProps {
@@ -12,6 +13,16 @@ export interface Base64ToolProps {
 export function Base64Tool({ onBack }: Base64ToolProps) {
   const { t } = useI18n();
   const state = useBase64State();
+  const batch = useBase64BatchState({
+    files: state.files,
+    includeDataUri: state.includeDataUri,
+    fileUrlSafe: state.fileUrlSafe,
+  });
+
+  const handleReset = () => {
+    batch.handleCancel();
+    state.handleReset();
+  };
 
   return (
     <ToolLayout
@@ -19,7 +30,7 @@ export function Base64Tool({ onBack }: Base64ToolProps) {
       description={t('base64.description')}
       onBack={onBack}
       backLabel={t('nav.more')}
-      onReset={state.hasContent ? state.handleReset : undefined}
+      onReset={state.hasContent ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-5)]">
           {/* Explicit not-encryption note */}
@@ -131,6 +142,22 @@ export function Base64Tool({ onBack }: Base64ToolProps) {
               onCustomMimeChange={state.setCustomMime}
               decodedFile={state.decodedFile}
               decodedImageUrl={state.decodedImageUrl}
+              batch={{
+                isBatchMode: batch.isBatchMode,
+                items: batch.items,
+                doneItems: batch.doneItems,
+                downloadMode: batch.downloadMode,
+                onDownloadModeChange: batch.setDownloadMode,
+                isEncoding: batch.isEncoding,
+                cancelled: batch.cancelled,
+                progressDone: batch.progressDone,
+                progressTotal: batch.progressTotal,
+                zipBlob: batch.zipBlob,
+                copiedId: batch.copiedId,
+                onCancel: batch.handleCancel,
+                onCopyItem: (item) => void batch.handleCopyItem(item),
+                onRemoveAt: state.handleRemoveFileAt,
+              }}
             />
           )}
         </div>

@@ -1,8 +1,12 @@
-import { AlertCircle, AlertTriangle, Check, Copy } from 'lucide-react';
+import { AlertTriangle, Check, Copy } from 'lucide-react';
 import { DownloadButton } from '../../../components/DownloadButton';
 import { FileDropzone } from '../../../components/FileDropzone';
 import { useI18n } from '../../../i18n';
 import { formatFileSize } from '../../../lib/format';
+import type { BatchDownloadMode } from '../../../components/BatchDownloadControls';
+import { Base64FileQueueList } from './Base64FileQueueList';
+import { Base64ToFilePanel } from './Base64ToFilePanel';
+import type { Base64QueueItem } from './base64BatchHelpers';
 import type { DecodedFileResult, FileDirection } from './useBase64State';
 
 interface FilePanelProps {
@@ -30,6 +34,22 @@ interface FilePanelProps {
   onCustomMimeChange: (value: string) => void;
   decodedFile: DecodedFileResult;
   decodedImageUrl: string | null;
+  batch: {
+    isBatchMode: boolean;
+    items: Base64QueueItem[];
+    doneItems: Array<{ name: string; blob: Blob }>;
+    downloadMode: BatchDownloadMode;
+    onDownloadModeChange: (mode: BatchDownloadMode) => void;
+    isEncoding: boolean;
+    cancelled: boolean;
+    progressDone: number;
+    progressTotal: number;
+    zipBlob: Blob | null;
+    copiedId: string | null;
+    onCancel: () => void;
+    onCopyItem: (item: Base64QueueItem) => void;
+    onRemoveAt: (index: number) => void;
+  };
 }
 
 export function FilePanel({
@@ -57,6 +77,7 @@ export function FilePanel({
   onCustomMimeChange,
   decodedFile,
   decodedImageUrl,
+  batch,
 }: FilePanelProps) {
   const { t } = useI18n();
   return (
@@ -114,9 +135,10 @@ export function FilePanel({
           <FileDropzone
             files={files}
             onFilesChange={onFilesChange}
-            multiple={false}
-            label={t('base64.file.dropzoneLabel')}
-            hint={t('base64.file.dropzoneHint')}
+            multiple
+            showFileList={!batch.isBatchMode}
+            label={t('base64.batch.dropzoneLabel')}
+            hint={t('base64.batch.dropzoneHint')}
           />
 
           <div className="flex flex-wrap items-center gap-4">
@@ -146,6 +168,24 @@ export function FilePanel({
             </label>
           </div>
 
+          {batch.isBatchMode ? (
+            <Base64FileQueueList
+              items={batch.items}
+              doneItems={batch.doneItems}
+              downloadMode={batch.downloadMode}
+              onDownloadModeChange={batch.onDownloadModeChange}
+              isEncoding={batch.isEncoding}
+              cancelled={batch.cancelled}
+              progressDone={batch.progressDone}
+              progressTotal={batch.progressTotal}
+              zipBlob={batch.zipBlob}
+              copiedId={batch.copiedId}
+              onCancel={batch.onCancel}
+              onCopyItem={batch.onCopyItem}
+              onRemoveAt={batch.onRemoveAt}
+            />
+          ) : (
+            <>
           {selectedImageUrl && (
             <div
               className="flex items-center gap-3 rounded-[var(--radius-md)] border p-3"
@@ -243,127 +283,20 @@ export function FilePanel({
               </div>
             </div>
           )}
+            </>
+          )}
         </div>
       ) : (
-        <div className="space-y-[var(--space-4)]">
-          <div className="space-y-1.5">
-            <label
-              htmlFor="b64-to-file-input"
-              className="block text-[var(--text-sm)] font-medium"
-              style={{ color: 'var(--color-text)' }}
-            >
-              {t('base64.file.pasteLabel')}
-            </label>
-            <textarea
-              id="b64-to-file-input"
-              rows={6}
-              value={decodeFileInput}
-              onChange={(e) => onDecodeFileInputChange(e.target.value)}
-              placeholder={t('base64.file.pastePlaceholder')}
-              className="w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-3)] font-mono text-[var(--text-xs)] break-all focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: 'var(--color-border)',
-                color: 'var(--color-text)',
-                outlineColor: 'var(--color-accent)',
-              }}
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2">
-            <div className="space-y-1">
-              <label
-                htmlFor="b64-filename"
-                className="block text-[var(--text-xs)] font-medium"
-                style={{ color: 'var(--color-text)' }}
-              >
-                {t('base64.file.filenameLabel')}
-              </label>
-              <input
-                id="b64-filename"
-                type="text"
-                value={customFilename}
-                onChange={(e) => onCustomFilenameChange(e.target.value)}
-                placeholder={decodedFile.filename}
-                className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)]"
-                style={{
-                  backgroundColor: 'var(--color-bg)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text)',
-                }}
-              />
-            </div>
-            <div className="space-y-1">
-              <label
-                htmlFor="b64-mime"
-                className="block text-[var(--text-xs)] font-medium"
-                style={{ color: 'var(--color-text)' }}
-              >
-                {t('base64.file.mimeLabel')}
-              </label>
-              <input
-                id="b64-mime"
-                type="text"
-                value={customMime}
-                onChange={(e) => onCustomMimeChange(e.target.value)}
-                placeholder={decodedFile.detectedMime ?? 'application/octet-stream'}
-                className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)]"
-                style={{
-                  backgroundColor: 'var(--color-bg)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text)',
-                }}
-              />
-            </div>
-          </div>
-
-          {decodedFile.error && (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-[var(--radius-md)] px-3 py-2.5 text-[var(--text-xs)] font-medium"
-              style={{
-                backgroundColor: 'var(--color-error-soft)',
-                color: 'var(--color-error)',
-              }}
-            >
-              <AlertCircle size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <span>{decodedFile.error}</span>
-            </div>
-          )}
-
-          {decodedFile.blob && !decodedFile.error && (
-            <div
-              className="space-y-3 rounded-[var(--radius-lg)] border p-[var(--space-4)]"
-              style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: 'var(--color-border)',
-              }}
-            >
-              {decodedImageUrl && (
-                <img
-                  src={decodedImageUrl}
-                  alt={t('base64.file.decodedPreviewAlt')}
-                  className="max-h-56 rounded border object-contain"
-                  style={{ borderColor: 'var(--color-border)' }}
-                />
-              )}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  <span className="font-medium" style={{ color: 'var(--color-text)' }}>
-                    {decodedFile.filename}
-                  </span>{' '}
-                  · {formatFileSize(decodedFile.size)} · {decodedFile.mime}
-                </div>
-                <DownloadButton
-                  blob={decodedFile.blob}
-                  filename={decodedFile.filename}
-                  label={t('base64.file.downloadFile')}
-                  showSize
-                />
-              </div>
-            </div>
-          )}
-        </div>
+        <Base64ToFilePanel
+          decodeFileInput={decodeFileInput}
+          onDecodeFileInputChange={onDecodeFileInputChange}
+          customFilename={customFilename}
+          onCustomFilenameChange={onCustomFilenameChange}
+          customMime={customMime}
+          onCustomMimeChange={onCustomMimeChange}
+          decodedFile={decodedFile}
+          decodedImageUrl={decodedImageUrl}
+        />
       )}
     </div>
   );

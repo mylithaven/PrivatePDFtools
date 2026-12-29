@@ -1,60 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  AlertTriangle,
-  Camera,
-  CameraOff,
-  Check,
-  Copy,
-  ExternalLink,
-  Info,
-} from 'lucide-react';
+import { AlertTriangle, Camera, CameraOff, Info } from 'lucide-react';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
+import { QrCameraResults } from './qrReader/QrCameraResults';
+import { QrImageResultsList } from './qrReader/QrImageResultsList';
+import { getBarcodeDetectorCtor, useQrBatchScanner } from './qrReader/useQrBatchScanner';
 
 export interface QrReaderToolProps {
   onBack: () => void;
 }
 
-interface BarcodeResult {
-  rawValue: string;
-}
-
-interface BarcodeDetectorInstance {
-  detect(source: ImageBitmap | HTMLVideoElement | HTMLCanvasElement): Promise<BarcodeResult[]>;
-}
-
-interface BarcodeDetectorConstructor {
-  new (options?: { formats?: string[] }): BarcodeDetectorInstance;
-  getSupportedFormats?: () => Promise<string[]>;
-}
-
-function getBarcodeDetectorCtor(): BarcodeDetectorConstructor | null {
-  if (typeof window === 'undefined') return null;
-  const ctor = (window as unknown as { BarcodeDetector?: BarcodeDetectorConstructor }).BarcodeDetector;
-  return typeof ctor === 'function' ? ctor : null;
-}
-
-function getSafeHttpUrl(raw: string): string | null {
-  try {
-    const parsed = new URL(raw.trim());
-    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
-      return parsed.href;
-    }
-    return null;
-  } catch {
-    return null;
-  }
-}
-
 export function QrReaderTool({ onBack }: QrReaderToolProps) {
   const { t, locale } = useI18n();
   const [detectorSupported, setDetectorSupported] = useState<boolean | null>(null);
-  const [scanFiles, setScanFiles] = useState<File[]>([]);
   const [scanError, setScanError] = useState<string | null>(null);
   const [scanStatus, setScanStatus] = useState<string | null>(null);
-  const [decodedResults, setDecodedResults] = useState<string[]>([]);
-  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [cameraResults, setCameraResults] = useState<string[]>([]);
 
   const [cameraActive, setCameraActive] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -111,45 +73,14 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
     };
   }, [stopCamera]);
 
-  const handleScanFilesChange = async (nextFiles: File[]) => {
+  const handleBeforeImageScan = useCallback(() => {
     stopCamera();
-    const selected = nextFiles.slice(0, 1);
-    setScanFiles(selected);
-    setDecodedResults([]);
+    setCameraResults([]);
     setScanError(null);
     setScanStatus(null);
-    setCopiedIndex(null);
+  }, [stopCamera]);
 
-    if (selected.length === 0) return;
-    const ctor = getBarcodeDetectorCtor();
-    if (!ctor) {
-      setScanError(t('qrReader.error.unsupported'));
-      return;
-    }
-
-    setScanStatus(t('qrReader.image.scanning'));
-    try {
-      const bitmap = await createImageBitmap(selected[0]);
-      try {
-        const detector = new ctor({ formats: ['qr_code'] });
-        const found = await detector.detect(bitmap);
-        const values = Array.from(
-          new Set(found.map((item) => item.rawValue.trim()).filter(Boolean))
-        );
-        if (values.length === 0) {
-          setScanError(t('qrReader.error.noQrFound'));
-        } else {
-          setDecodedResults(values);
-        }
-      } finally {
-        bitmap.close();
-      }
-    } catch {
-      setScanError(t('qrReader.error.imageScanFailed'));
-    } finally {
-      setScanStatus(null);
-    }
-  };
+  const batch = useQrBatchScanner(handleBeforeImageScan);
 
   const startCamera = async () => {
     const ctor = getBarcodeDetectorCtor();
@@ -162,9 +93,9 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
       return;
     }
 
+    batch.cancelScan();
     setScanError(null);
-    setDecodedResults([]);
-    setCopiedIndex(null);
+    setCameraResults([]);
     setScanStatus(t('qrReader.camera.starting'));
 
     try {
@@ -193,7 +124,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
               new Set(found.map((item) => item.rawValue.trim()).filter(Boolean))
             );
             if (values.length > 0) {
-              setDecodedResults(values);
+              setCameraResults(values);
               setScanStatus(t('qrReader.camera.detected'));
               stopCamera();
               return;
@@ -217,36 +148,18 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
     }
   };
 
-  const handleCopy = async (text: string, idx: number) => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand('copy');
-      document.body.removeChild(ta);
-    }
-    setCopiedIndex(idx);
-    window.setTimeout(() => setCopiedIndex(null), 2000);
-  };
-
   const handleReset = () => {
     stopCamera();
-    setScanFiles([]);
+    batch.resetBatch();
     setScanError(null);
     setScanStatus(null);
-    setDecodedResults([]);
-    setCopiedIndex(null);
+    setCameraResults([]);
   };
 
+  const activeError = scanError ?? batch.unsupportedError;
   const hasResettableState = Boolean(
-    scanFiles.length > 0 || decodedResults.length > 0 || cameraActive || scanError
+    batch.scanFiles.length > 0 || cameraResults.length > 0 || cameraActive || activeError
   );
-
   const generatorHref = locale === 'en' ? '/qr/qr-generator' : `/${locale}/qr/qr-generator`;
 
   return (
@@ -272,10 +185,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
               <p className="leading-snug">
                 {t('qrReader.unsupportedBeforeCode')} <strong>BarcodeDetector</strong>{' '}
                 {t('qrReader.unsupportedAfterCode')}{' '}
-                <a
-                  href={generatorHref}
-                  className="font-medium underline underline-offset-2"
-                >
+                <a href={generatorHref} className="font-medium underline underline-offset-2">
                   {t('qrReader.generatorLink')}
                 </a>
                 .
@@ -314,17 +224,13 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
 
               <div className="grid grid-cols-1 gap-[var(--space-4)] md:grid-cols-2">
                 <FileDropzone
-                  files={scanFiles}
-                  onFilesChange={(files) => void handleScanFilesChange(files)}
+                  files={batch.scanFiles}
+                  onFilesChange={batch.startBatchScan}
                   accept="image/*"
-                  multiple={false}
+                  multiple
                   showFileList={false}
-                  label={
-                    scanFiles.length > 0
-                      ? t('qrReader.dropzone.replace')
-                      : t('qrReader.dropzone.choose')
-                  }
-                  hint={t('qrReader.dropzone.hint')}
+                  label={t('qrReader.dropzone.chooseMultiple')}
+                  hint={t('qrReader.dropzone.hintMultiple')}
                 />
 
                 <div
@@ -339,7 +245,9 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
                     muted
                     playsInline
                     className={
-                      cameraActive ? 'max-h-56 w-full rounded-[var(--radius-md)] bg-black object-cover' : 'hidden'
+                      cameraActive
+                        ? 'max-h-56 w-full rounded-[var(--radius-md)] bg-black object-cover'
+                        : 'hidden'
                     }
                   />
                   {!cameraActive && (
@@ -379,7 +287,7 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
             </p>
           )}
 
-          {scanError && (
+          {activeError && (
             <div
               role="alert"
               className="flex items-start gap-[var(--space-2)] rounded-[var(--radius-md)] border p-[var(--space-3)] text-[var(--text-sm)]"
@@ -390,77 +298,26 @@ export function QrReaderTool({ onBack }: QrReaderToolProps) {
               }}
             >
               <AlertTriangle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
-              <p className="leading-snug">{scanError}</p>
+              <p className="leading-snug">{activeError}</p>
             </div>
           )}
 
-          {decodedResults.length > 0 && (
-            <div className="space-y-[var(--space-2)]">
-              <p className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                {t('qrReader.resultsHeading')}
-              </p>
-              {decodedResults.map((value, idx) => {
-                const safeUrl = getSafeHttpUrl(value);
-                const isCopied = copiedIndex === idx;
-                return (
-                  <div
-                    key={`${idx}-${value}`}
-                    className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between"
-                    style={{
-                      backgroundColor: 'var(--color-surface)',
-                      borderColor: 'var(--color-border)',
-                    }}
-                  >
-                    <p
-                      className="min-w-0 flex-1 break-all font-mono text-[var(--text-sm)]"
-                      style={{ color: 'var(--color-text)' }}
-                    >
-                      {value}
-                    </p>
-                    <div className="flex shrink-0 items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => void handleCopy(value, idx)}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 text-[var(--text-xs)] font-medium"
-                        style={{
-                          backgroundColor: 'var(--color-bg)',
-                          borderColor: isCopied ? 'var(--color-success)' : 'var(--color-border)',
-                          color: isCopied ? 'var(--color-success)' : 'var(--color-text)',
-                        }}
-                      >
-                        {isCopied ? (
-                          <>
-                            <Check size={14} strokeWidth={1.75} aria-hidden="true" />
-                            <span>{t('qrReader.copied')}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy size={14} strokeWidth={1.75} aria-hidden="true" />
-                            <span>{t('qrReader.copy')}</span>
-                          </>
-                        )}
-                      </button>
-                      {safeUrl && (
-                        <a
-                          href={safeUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-[var(--text-xs)] font-medium"
-                          style={{
-                            backgroundColor: 'var(--color-accent)',
-                            color: '#ffffff',
-                          }}
-                        >
-                          <span>{t('qrReader.openLink')}</span>
-                          <ExternalLink size={13} strokeWidth={1.75} aria-hidden="true" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          <QrImageResultsList
+            rows={batch.rows}
+            foundCount={batch.foundCount}
+            hasFinishedRows={batch.exportRows.length > 0}
+            isScanning={batch.isScanning}
+            cancelled={batch.cancelled}
+            progressDone={batch.progressDone}
+            progressTotal={batch.progressTotal}
+            txtContent={batch.txtContent}
+            txtBlob={batch.txtBlob}
+            csvBlob={batch.csvBlob}
+            onCancel={batch.cancelScan}
+            onRemoveAt={batch.removeRowAt}
+          />
+
+          <QrCameraResults values={cameraResults} />
         </div>
       }
     />
