@@ -84,15 +84,15 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'From PDF',
     title: 'PDF to Text',
-    description: 'Copy text out of a PDF or save it as a .txt file.',
-    keywords: ['extract text', 'copy text', 'pdf to txt', 'get text', 'selectable text'],
+    description: 'Extract selectable text from one or more PDFs into separate .txt files, a ZIP, or one combined .txt.',
+    keywords: ['extract text', 'copy text', 'pdf to txt', 'get text', 'selectable text', 'batch', 'combined txt'],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'PDF to Text Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Copy selectable text out of PDF documents locally in your browser or download it as a plain .txt file with no uploads.',
+      'Extract selectable text from one or more PDFs page by page locally. Save one .txt per PDF as ZIP/separate files, or one combined .txt with no uploads.',
     staticDescription:
-      'Pull embedded selectable text from a PDF page by page to copy to your clipboard or save as a .txt file. Runs completely in your browser with no server processing.',
+      'Pull embedded selectable text from one or multiple PDFs page by page to copy or download as separate .txt files, a ZIP archive, or one combined .txt with a heading per file. Runs completely in your browser with no server processing.',
     hi: {
       heading: 'PDF से text निकालें (.txt)',
       staticDescription:

@@ -113,8 +113,11 @@ test('flags single-file tools while keeping multiple and two-file tools unflagge
   assert.equal(byPath.get('/pdf/watermark')?.singleFileOnly, false);
   assert.equal(byPath.get('/pdf/metadata')?.tool.inputMode, 'multiple');
   assert.equal(byPath.get('/pdf/metadata')?.singleFileOnly, false);
+  assert.equal(byPath.get('/pdf/to-text')?.tool.inputMode, 'multiple');
+  assert.equal(byPath.get('/pdf/to-text')?.singleFileOnly, false);
   assert.equal(byPath.get('/pdf/split')?.singleFileOnly, true);
-  assert.equal(byPath.get('/convert/pdf-to-word')?.singleFileOnly, true);
+  assert.equal(byPath.get('/convert/pdf-to-word')?.tool.inputMode, 'multiple');
+  assert.equal(byPath.get('/convert/pdf-to-word')?.singleFileOnly, false);
   assert.equal(byPath.get('/utilities/zip')?.singleFileOnly, false);
 });
 
@@ -205,6 +208,12 @@ test('matches image, qr-reader, docx, text, and zip tools across groups with sin
   assert.equal(imageByPath.get('/image/metadata')?.tool.inputMode, 'multiple');
   assert.equal(imageByPath.get('/image/metadata')?.singleFileOnly, false);
   assert.equal(imageByPath.get('/image/ocr')?.group, 'Convert');
+  assert.equal(imageByPath.get('/image/ocr')?.tool.inputMode, 'multiple');
+  assert.equal(imageByPath.get('/image/ocr')?.singleFileOnly, false);
+  assert.equal(imageByPath.get('/image/hindi-ocr')?.tool.inputMode, 'multiple');
+  assert.equal(imageByPath.get('/image/hindi-ocr')?.singleFileOnly, false);
+  assert.equal(imageByPath.get('/image/marathi-ocr')?.tool.inputMode, 'multiple');
+  assert.equal(imageByPath.get('/image/marathi-ocr')?.singleFileOnly, false);
   assert.equal(imageByPath.get('/qr/qr-reader')?.group, 'Other');
   assert.equal(imageByPath.get('/qr/qr-reader')?.singleFileOnly, true);
 });

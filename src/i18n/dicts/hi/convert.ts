@@ -153,4 +153,27 @@ export const hiConvert: Partial<Record<TranslationKey, string>> = {
   'markdownToPdf.statusPartialReady': 'Exported {succeeded} of {total} Markdown files',
   'markdownToPdf.errorAllFailed': 'Could not convert any of the selected Markdown files.',
   'markdownToPdf.batchFilesLabel': 'PDFs',
+  'pdfToWord.dropzone.addMore': 'Add more PDF files',
+  'pdfToWord.previewAlt': 'First page preview of {name}',
+  'pdfToWord.removeAria': 'Remove {name}',
+  'pdfToWord.statusPending': 'Ready',
+  'pdfToWord.statusConvertingItem': 'Converting ({done}/{total})…',
+  'pdfToWord.statusDone': 'Done',
+  'pdfToWord.statusFailed': 'Failed',
+  'pdfToWord.statusLocked': 'Password needed',
+  'pdfToWord.actionConvert': 'Convert to Word',
+  'pdfToWord.actionConvertMany': 'Convert {count} files',
+  'pdfToWord.actionConverting': 'Converting to Word…',
+  'pdfToWord.statusSingleReady': '.docx created and ready to download',
+  'pdfToWord.statusBatchReady':
+    'Converted {count} PDFs to Word — ready as ZIP or separate downloads',
+  'pdfToWord.statusPartialReady': 'Converted {succeeded} of {total} PDFs to Word',
+  'pdfToWord.errorAllFailed': 'Could not convert any of the selected PDFs to Word.',
+  'pdfToWord.errorNoTextAll': 'No selectable text was found in any of the selected PDFs.',
+  'pdfToWord.itemNoTextError': 'No selectable text found (scanned PDF).',
+  'pdfToWord.noTextBatchOneBefore':
+    '1 PDF had no selectable text (scanned PDFs have no text layer)—try',
+  'pdfToWord.noTextBatchManyBefore':
+    '{count} PDFs had no selectable text (scanned PDFs have no text layer)—try',
+  'pdfToWord.batchFilesLabel': 'Word files',
 };

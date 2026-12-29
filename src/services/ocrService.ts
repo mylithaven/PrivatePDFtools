@@ -14,3 +14,8 @@ export {
 } from './ocr/ocrConfig';
 export { areOcrAssetsCached, cacheOcrAssetsOffline } from './ocr/ocrCache';
 export { runImageOcr, runScannedPdfOcr } from './ocr/ocrWorker';
+export {
+  createLocalOcrSession,
+  type CreateLocalOcrSessionOptions,
+  type OcrWorkerSession,
+} from './ocr/ocrSession';

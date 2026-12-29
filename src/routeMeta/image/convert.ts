@@ -58,16 +58,16 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
     category: 'image',
     group: 'Convert',
     title: 'Image to Text (OCR)',
-    description: 'Copy English text out of a screenshot, photo, or document picture.',
-    keywords: ['picture to text', 'screenshot to text', 'photo to text', 'read text in image', 'ocr', 'grab text', 'english ocr'],
+    description: 'Copy English text out of one or more screenshots, photos, or document pictures.',
+    keywords: ['picture to text', 'screenshot to text', 'photo to text', 'read text in image', 'ocr', 'grab text', 'english ocr', 'batch ocr'],
     accepts: ['image'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 9,
     seoTitle: 'Image to Text (English OCR) - Free | Private Toolkit',
     seoDescription:
-      'Copy English text out of screenshots and photos locally in your browser using bundled Tesseract.js with no uploads.',
+      'Extract English text from one or more screenshots and photos locally with Tesseract.js. Save one .txt per image (ZIP/separate) or one combined .txt.',
     staticDescription:
-      'Copy English text out of images, photos, and screenshots locally in your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+      'Copy English text out of one or more images, photos, and screenshots locally in your browser using a single reused OCR worker. Save one .txt per image (as a ZIP or separate downloads) or one combined .txt with zero server or CDN calls. Accuracy varies with image quality.',
     hi: {
       heading: 'फ़ोटो से text निकालें (OCR)',
       staticDescription:
@@ -84,7 +84,7 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
     category: 'image',
     group: 'Convert',
     title: 'Hindi Image to Text (OCR)',
-    description: 'Copy Hindi (हिन्दी) text out of a photo, scan, or screenshot.',
+    description: 'Extract Hindi (हिन्दी) text from one or more photos, scans, or screenshots.',
     keywords: [
       'hindi ocr',
       'hindi image to text',
@@ -94,14 +94,15 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
       'हिन्दी ocr',
       'हिंदी इमेज से टेक्स्ट',
       'ocr',
+      'batch ocr',
     ],
     accepts: ['image'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Hindi Image OCR (हिन्दी) | Private Toolkit',
     seoDescription:
-      'Extract Hindi (हिन्दी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
+      'Extract Hindi (Devanagari) text from one or more photos and screenshots locally with Tesseract.js. Save separate .txt/ZIP or one combined .txt.',
     staticDescription:
-      'Extract Hindi (हिन्दी / Devanagari) text from photos, scanned pages, and screenshots right inside your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+      'Extract Hindi (हिन्दी / Devanagari) text from one or more photos, scanned pages, and screenshots right inside your browser using a single reused OCR worker. Save one .txt per image (ZIP or separate) or one combined .txt with zero server or CDN calls. Accuracy varies with image quality.',
     hi: {
       heading: 'हिंदी फ़ोटो से text निकालें (OCR)',
       staticDescription:
@@ -118,7 +119,7 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
     category: 'image',
     group: 'Convert',
     title: 'Marathi Image to Text (OCR)',
-    description: 'Copy Marathi (मराठी) text out of a photo, scan, or screenshot.',
+    description: 'Extract Marathi (मराठी) text from one or more photos, scans, or screenshots.',
     keywords: [
       'marathi ocr',
       'marathi image to text',
@@ -128,14 +129,15 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
       'मराठी ocr',
       'मराठी इमेज टू टेक्स्ट',
       'ocr',
+      'batch ocr',
     ],
     accepts: ['image'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Marathi Image OCR (मराठी) | Private Toolkit',
     seoDescription:
-      'Extract Marathi (मराठी / Devanagari) text from photos, scans, and screenshots locally in your browser using bundled Tesseract.js with no uploads.',
+      'Extract Marathi (Devanagari) text from one or more photos and screenshots locally with Tesseract.js. Save separate .txt/ZIP or one combined .txt.',
     staticDescription:
-      'Extract Marathi (मराठी / Devanagari) text from photos, scanned pages, and screenshots right inside your browser. Copy the text or save a .txt file with zero server or CDN calls.',
+      'Extract Marathi (मराठी / Devanagari) text from one or more photos, scanned pages, and screenshots right inside your browser using a single reused OCR worker. Save one .txt per image (ZIP or separate) or one combined .txt with zero server or CDN calls. Accuracy varies with image quality.',
     hi: {
       heading: 'मराठी फ़ोटो से text निकालें (OCR)',
       staticDescription:

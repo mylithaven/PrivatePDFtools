@@ -7,6 +7,7 @@ export interface PdfToWordOptions {
   pageBreaks?: boolean;
   includePageLabels?: boolean;
   outputFilename?: string;
+  signal?: AbortSignal;
 }
 
 export interface PdfToWordResult {
@@ -173,14 +174,22 @@ export async function convertPdfToWord(
     throw new ToolkitError('INVALID_FILE', 'This PDF file appears to be empty.');
   }
 
+  if (options.signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
+  }
+
   const extracted = await extractTextFromPdf(
     file,
-    { password: options.password },
+    { password: options.password, signal: options.signal },
     (pct, msg) => {
       const scaled = Math.round(pct * 0.72);
       onProgress?.(scaled, msg);
     }
   );
+
+  if (options.signal?.aborted) {
+    throw new DOMException('Aborted', 'AbortError');
+  }
 
   if (!extracted.hasText) {
     onProgress?.(100, 'No selectable text found in this PDF.');

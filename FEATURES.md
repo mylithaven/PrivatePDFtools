@@ -32,7 +32,7 @@
 - **Lock PDF** (`/pdf/lock`): Batch password-protect one or more PDFs sequentially (with per-file current-password unlock for already-encrypted files, cancel support, and single-file, per-file, ZIP, or separate-file downloads) using one shared in-memory password (never saved or logged), 256-bit AES encryption, and optional print, copy, or edit permissions via local `qpdf-wasm` (~1.3 MB); text, fonts, and links stay selectable.
 - **Unlock PDF** (`/pdf/unlock`): Batch-remove password protection sequentially from one or more PDFs you know the password for (with one shared password cleared from memory immediately after unlocking, inline per-file prompts for files with a different password, cancel support, and single-file, per-file, ZIP, or separate-file downloads) via local `qpdf-wasm` (~1.3 MB); text, fonts, and links stay selectable.
 - **Text to PDF** (`/pdf/text-to-pdf`): Paste text or queue one or more `.txt` files sequentially (with per-file queue cards, error/status display, cancel support, and single-file, per-file, ZIP, or separate-file PDF downloads), set font size, margins, and A4/Letter size with automatic line wrapping and page breaks (standard Helvetica font).
-- **PDF to Text** (`/pdf/to-text`): Extract selectable text with `pdf.js`, toggle page headers, and copy or download `.txt`.
+- **PDF to Text** (`/pdf/to-text`): Extract selectable text page by page sequentially from one or more PDFs with `pdf.js` (with per-file password unlock, cancel support, and optional page headers), then copy or download one `.txt` per PDF (single file, per-file buttons, ZIP, or separate downloads) or one combined `.txt` with a heading per file. Scanned PDFs have no text layer and link to OCR.
 - **Compress PDF** (`/pdf/compress`): Re-render one or multiple PDFs page by page using chosen DPI and JPEG quality or a target file size (KB/MB), compare sizes, and download files separately or as a ZIP archive (or keep the original if output is larger).
 - **Scanned PDF to Text (OCR)** (`/pdf/ocr`): Render pages one at a time with `pdf.js` and run local English OCR (`tesseract.js`) at 150, 200, or 300 DPI with page progress, cancel support, and copy or `.txt` download.
 - **Hindi PDF OCR (हिन्दी)** (`/pdf/hindi-ocr`): Dedicated Hindi (Devanagari) scanned PDF OCR using locally bundled `tesseract.js` assets.
@@ -40,7 +40,7 @@
 
 ## Convert Tools
 
-- **PDF to Word** (`/convert/pdf-to-word`): Extract text from a PDF into a `.docx` file locally using `pdf.js` and `docx` (text only; layout and images are not preserved).
+- **PDF to Word** (`/convert/pdf-to-word`): Extract selectable text from one or more PDFs sequentially (with per-file password unlock, cancel support, and single-file, per-file, ZIP, or separate-file downloads) into `.docx` files locally using `pdf.js` and `docx` (text only; layout and images are not preserved; scanned PDFs have no text layer).
 - **Word to PDF** (`/convert/word-to-pdf`): Convert one or more `.docx` Word documents sequentially to individual PDFs locally using `mammoth` and `pdf-lib` (with per-file queue cards, cancel support, and single-file, per-file, ZIP, or separate-file downloads; basic layout and standard Helvetica font).
 - **Markdown to PDF** (`/convert/markdown-to-pdf`): Paste Markdown with live preview or queue one or more `.md` files sequentially (with per-file queue cards, cancel support, and single-file, per-file, ZIP, or separate-file PDF downloads), exporting PDFs with basic layout and clickable links (`http`/`https`/`mailto`).
 
@@ -59,9 +59,9 @@
 - **Remove Background** (`/image/remove-background`): Remove backgrounds locally with `Xenova/modnet` (quantized, 6.3 MB) and local ONNX Runtime, exporting a transparent PNG.
 - **Remove Photo Location & Info** (`/image/metadata`): Inspect EXIF/camera/capture/GPS tags across one or multiple JPG, PNG, and WebP files and remove metadata sequentially (with cancel support) by re-encoding through a browser canvas, exporting a single clean file or batch ZIP / separate-file downloads.
 - **Blur & Redact Image** (`/image/blur`): Draw rectangles to blur, pixelate, or black out faces, text, or private info with undo and full-resolution export.
-- **Image to Text (OCR)** (`/image/ocr`): Extract English text in a Web Worker using locally bundled `tesseract.js` assets (no CDN), with cancel, copy, `.txt` download, and Cache API caching for `/tesseract/` files.
-- **Hindi Image to Text (OCR)** (`/image/hindi-ocr`): Dedicated Hindi (Devanagari) image OCR using locally bundled `tesseract.js` assets.
-- **Marathi Image to Text (OCR)** (`/image/marathi-ocr`): Dedicated Marathi (Devanagari) image OCR using locally bundled `tesseract.js` assets.
+- **Image to Text (OCR)** (`/image/ocr`): Extract English text from one or more images sequentially using one reused local `tesseract.js` Web Worker (terminated at completion or cancel, no CDN), with per-image progress, cancel, accuracy warning, copy, one `.txt` per image (single, per-image, ZIP, or separate downloads) or one combined `.txt` with a heading per image, and Cache API caching for `/tesseract/` files.
+- **Hindi Image to Text (OCR)** (`/image/hindi-ocr`): Dedicated Hindi (Devanagari) multi-image OCR sharing the same reused-worker batch queue, progress, cancel, accuracy warning, and separate/ZIP/combined `.txt` export options.
+- **Marathi Image to Text (OCR)** (`/image/marathi-ocr`): Dedicated Marathi (Devanagari) multi-image OCR sharing the same reused-worker batch queue, progress, cancel, accuracy warning, and separate/ZIP/combined `.txt` export options.
 
 ## QR Tools
 

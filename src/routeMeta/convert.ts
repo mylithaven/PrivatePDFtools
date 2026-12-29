@@ -6,16 +6,16 @@ export const CONVERT_TOOL_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'From PDF',
     title: 'PDF to Word',
-    description: 'Save text from a PDF as a .docx file. Text only; layout and images are not preserved.',
+    description: 'Save text from one or more PDFs as .docx files. Text only; layout and images are not preserved.',
     keywords: ['pdf to docx', 'pdf to word', 'export word', 'convert pdf to doc', 'editable text'],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 11,
     seoTitle: 'PDF to Word (.docx) - No Upload | Private Toolkit',
     seoDescription:
-      'Extract selectable text from a PDF and save it as a .docx Word document locally in your browser using pdf.js and docx. Text only; no uploads.',
+      'Extract selectable text from one or more PDFs and save as .docx Word documents locally in your browser using pdf.js and docx. Text only; no uploads.',
     staticDescription:
-      'Extract selectable text from a PDF directly in your browser and download it as a .docx Word file. Text only; layout and images are not preserved. Scanned PDFs have no text layer.',
+      'Extract selectable text from one or more PDFs directly in your browser and download them as .docx Word files (individually or as a ZIP). Text only; layout and images are not preserved. Scanned PDFs have no text layer.',
     hi: {
       heading: 'PDF से Word बनाएँ',
       staticDescription:

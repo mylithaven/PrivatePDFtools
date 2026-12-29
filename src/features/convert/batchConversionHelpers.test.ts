@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  buildBatchDocxFilenames,
   buildBatchPdfFilenames,
+  buildBatchTxtFilenames,
   summarizeBatchCounts,
 } from './batchConversionHelpers';
 
@@ -38,6 +40,32 @@ test('buildBatchPdfFilenames ignores singleCustomFilename when queueing multiple
     singleCustomFilename: 'ignored-name',
   });
   assert.deepEqual(multi, ['a.pdf', 'b.pdf']);
+});
+
+test('buildBatchDocxFilenames deduplicates .docx names and handles single custom filename', () => {
+  const multi = buildBatchDocxFilenames(
+    ['Invoice.pdf', 'notes.PDF', 'invoice.pdf'],
+    { singleCustomFilename: 'ignored' }
+  );
+  assert.deepEqual(multi, ['Invoice.docx', 'notes.docx', 'invoice-2.docx']);
+
+  const single = buildBatchDocxFilenames(['scan.pdf'], {
+    singleCustomFilename: 'clean:contract.docx',
+  });
+  assert.deepEqual(single, ['cleancontract.docx']);
+});
+
+test('buildBatchTxtFilenames deduplicates .txt names and handles single custom filename', () => {
+  const multi = buildBatchTxtFilenames(
+    ['Report.pdf', 'notes.PDF', 'report.pdf'],
+    { singleCustomFilename: 'ignored' }
+  );
+  assert.deepEqual(multi, ['Report.txt', 'notes.txt', 'report-2.txt']);
+
+  const single = buildBatchTxtFilenames(['scan.pdf'], {
+    singleCustomFilename: 'my:notes?.txt',
+  });
+  assert.deepEqual(single, ['mynotes.txt']);
 });
 
 test('summarizeBatchCounts tallies done, error, and pending statuses', () => {

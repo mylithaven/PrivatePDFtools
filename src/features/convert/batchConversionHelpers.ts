@@ -11,8 +11,9 @@ export function appendUniqueFiles<T extends { file: File }>(
   return incoming.filter((file) => !existing.has(file));
 }
 
-export function buildBatchPdfFilenames(
+function buildBatchOutputFilenames(
   inputFilenames: readonly string[],
+  targetExtension: '.pdf' | '.docx' | '.txt',
   options: {
     stripExtension?: string;
     fallbackBase?: string;
@@ -29,11 +30,11 @@ export function buildBatchPdfFilenames(
     const cleaned = singleCustomFilename.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '');
     if (cleaned) {
       const base = getBaseName(cleaned, {
-        extension: '.pdf',
+        extension: targetExtension,
         sanitize: true,
         fallback: fallbackBase,
       });
-      return [`${base}.pdf`];
+      return [`${base}${targetExtension}`];
     }
   }
 
@@ -43,7 +44,48 @@ export function buildBatchPdfFilenames(
       sanitize: true,
       fallback: fallbackBase,
     });
-    return `${base}.pdf`;
+    return `${base}${targetExtension}`;
+  });
+}
+
+export function buildBatchPdfFilenames(
+  inputFilenames: readonly string[],
+  options: {
+    stripExtension?: string;
+    fallbackBase?: string;
+    singleCustomFilename?: string;
+  } = {}
+): string[] {
+  return buildBatchOutputFilenames(inputFilenames, '.pdf', options);
+}
+
+export function buildBatchDocxFilenames(
+  inputFilenames: readonly string[],
+  options: {
+    stripExtension?: string;
+    fallbackBase?: string;
+    singleCustomFilename?: string;
+  } = {}
+): string[] {
+  return buildBatchOutputFilenames(inputFilenames, '.docx', {
+    stripExtension: options.stripExtension ?? '.pdf',
+    fallbackBase: options.fallbackBase,
+    singleCustomFilename: options.singleCustomFilename,
+  });
+}
+
+export function buildBatchTxtFilenames(
+  inputFilenames: readonly string[],
+  options: {
+    stripExtension?: string;
+    fallbackBase?: string;
+    singleCustomFilename?: string;
+  } = {}
+): string[] {
+  return buildBatchOutputFilenames(inputFilenames, '.txt', {
+    stripExtension: options.stripExtension ?? '.pdf',
+    fallbackBase: options.fallbackBase,
+    singleCustomFilename: options.singleCustomFilename,
   });
 }
 
