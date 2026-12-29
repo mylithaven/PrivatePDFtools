@@ -39,7 +39,7 @@ export const mrSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/pdf/lock': {
     title: 'PDF लॉक करा – पासवर्ड लावा | Private Toolkit',
     description:
-      'तुमच्या PDF ला browser मध्येच 256-bit AES पासवर्ड लावा. text निवडता येण्याजोगा राहतो. लक्षात ठेवा: विसरलेला पासवर्ड परत मिळत नाही.',
+      'एक किंवा जास्त PDF ला पासवर्ड लावा. फाइल्स तुमच्या डिवाइसवर राहतात, पासवर्ड फक्त मेमोरीमध्ये राहतो आणि विसरलेला पासवर्ड परत मिळत नाही.',
   },
   '/pdf/to-images': {
     title: 'PDF मधून JPG, PNG फोटो बनवा | Private Toolkit',
@@ -54,7 +54,7 @@ export const mrSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/pdf/unlock': {
     title: 'PDF अनलॉक करा – पासवर्ड काढा | Private Toolkit',
     description:
-      'पासवर्ड असलेल्या PDF file मधून पासवर्ड काढून सेव्ह करा. उघडण्यासाठी सध्याचा पासवर्ड टाका — सगळं काम थेट browser मध्ये, अपलोडशिवाय.',
+      'तुम्हाला पासवर्ड माहीत असलेल्या PDF अनलॉक करा. text निवडता येतो, फाइल्स तुमच्या डिवाइसवर राहतात आणि पासवर्ड फक्त मेमोरीमध्ये राहतो.',
   },
   '/pdf/sign': {
     title: 'PDF वर सही करा – स्वाक्षरी जोडा | Private Toolkit',
