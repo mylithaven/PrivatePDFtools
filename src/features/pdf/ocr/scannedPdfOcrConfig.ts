@@ -1,5 +1,38 @@
 import type { TranslationKey } from '../../../i18n';
+import { dedupeOutputFilenames } from '../../../lib/batchNames';
+import { getBaseName } from '../../../lib/fileNames';
 import type { OcrLanguage, ScannedPdfOcrResult } from '../../../services/ocrService';
+
+export const SLOW_PDF_OCR_PAGE_THRESHOLD = 30;
+
+export type PdfOcrOutputMode = 'per-file' | 'combined';
+export type PdfOcrItemStatus = 'pending' | 'processing' | 'done' | 'empty' | 'error';
+
+export interface PdfOcrQueueItem {
+  id: string;
+  file: File;
+  pageCount: number | null;
+  thumbnailUrl: string | null;
+  metaLoading: boolean;
+  metaError: string | null;
+  needsPassword: boolean;
+  passwordError: string | null;
+  password?: string;
+  status: PdfOcrItemStatus;
+  error: string | null;
+  pageNumber: number | null;
+  totalPages: number | null;
+  pageProgress: number;
+  phase: 'rendering' | 'recognizing' | 'done' | null;
+  result: ScannedPdfOcrResult | null;
+}
+
+export interface PdfOcrExtractedEntry {
+  id: string;
+  sourceName: string;
+  outputName: string;
+  result: ScannedPdfOcrResult;
+}
 
 export const DPI_OPTIONS: ReadonlyArray<{ value: 150 | 200 | 300; label: string; hintKey: TranslationKey }> = [
   { value: 150, label: '150 DPI', hintKey: 'pdfOcr.dpi.150.hint' },
@@ -14,6 +47,7 @@ export const PDF_OCR_TOOL_COPY: Record<
     descriptionKey: TranslationKey;
     langNameKey: TranslationKey;
     downloadSuffix: string;
+    zipName: string;
   }
 > = {
   eng: {
@@ -21,20 +55,27 @@ export const PDF_OCR_TOOL_COPY: Record<
     descriptionKey: 'pdfOcr.eng.description',
     langNameKey: 'ocrOffline.lang.eng',
     downloadSuffix: '-ocr.txt',
+    zipName: 'scanned-pdf-ocr-text.zip',
   },
   hin: {
     titleKey: 'pdfOcr.hin.title',
     descriptionKey: 'pdfOcr.hin.description',
     langNameKey: 'ocrOffline.lang.hin',
     downloadSuffix: '-hindi-ocr.txt',
+    zipName: 'hindi-pdf-ocr-text.zip',
   },
   mar: {
     titleKey: 'pdfOcr.mar.title',
     descriptionKey: 'pdfOcr.mar.description',
     langNameKey: 'ocrOffline.lang.mar',
     downloadSuffix: '-marathi-ocr.txt',
+    zipName: 'marathi-pdf-ocr-text.zip',
   },
 };
+
+export function isLargePdfForOcr(pageCount: number | null): boolean {
+  return pageCount !== null && pageCount > SLOW_PDF_OCR_PAGE_THRESHOLD;
+}
 
 export function buildOcrCombinedText(
   result: Pick<ScannedPdfOcrResult, 'pages'> | null,
@@ -53,4 +94,69 @@ export function getOcrDownloadName(fileName: string | null, downloadSuffix: stri
   if (!fileName) return `ocr-pdf-text${downloadSuffix}`;
   const base = fileName.replace(/\.pdf$/i, '').trim() || 'document';
   return `${base}${downloadSuffix}`;
+}
+
+export function sanitizePdfOcrFilename(
+  raw: string,
+  downloadSuffix: string,
+  fallbackBase = 'ocr-pdf-text'
+): string {
+  const withoutExt = raw.trim().replace(/\.txt$/i, '').trim();
+  const safe = withoutExt
+    .replace(/[\\/:*?"<>|]+/g, '-')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (safe) {
+    return `${safe}.txt`;
+  }
+  return `${fallbackBase}${downloadSuffix}`;
+}
+
+export function buildBatchPdfOcrFilenames(
+  sourceNames: readonly string[],
+  downloadSuffix: string
+): string[] {
+  const suffixBase = downloadSuffix.replace(/\.txt$/i, '');
+  return dedupeOutputFilenames(sourceNames, (name) => {
+    const base = getBaseName(name, { sanitize: true, fallback: 'document' });
+    return `${base}${suffixBase}.txt`;
+  });
+}
+
+export function formatCombinedPdfOcrText(
+  entries: readonly PdfOcrExtractedEntry[],
+  includePageHeaders: boolean,
+  headingTemplate: string
+): string {
+  return entries
+    .filter((entry) => entry.result.hasText)
+    .map((entry) => {
+      const heading = headingTemplate.replace('{name}', entry.sourceName);
+      const body = buildOcrCombinedText(entry.result, includePageHeaders);
+      return `${heading}\n${body}`;
+    })
+    .join('\n\n');
+}
+
+export function summarizePdfOcrStats(entries: readonly PdfOcrExtractedEntry[]): {
+  wordCount: number;
+  characterCount: number;
+  avgConfidence: number;
+} {
+  if (entries.length === 0) {
+    return { wordCount: 0, characterCount: 0, avgConfidence: 0 };
+  }
+  let wordCount = 0;
+  let characterCount = 0;
+  let confidenceSum = 0;
+  for (const entry of entries) {
+    wordCount += entry.result.wordCount;
+    characterCount += entry.result.characterCount;
+    confidenceSum += entry.result.confidence;
+  }
+  return {
+    wordCount,
+    characterCount,
+    avgConfidence: Math.round(confidenceSum / entries.length),
+  };
 }

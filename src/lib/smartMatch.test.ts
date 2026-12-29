@@ -115,6 +115,12 @@ test('flags single-file tools while keeping multiple and two-file tools unflagge
   assert.equal(byPath.get('/pdf/metadata')?.singleFileOnly, false);
   assert.equal(byPath.get('/pdf/to-text')?.tool.inputMode, 'multiple');
   assert.equal(byPath.get('/pdf/to-text')?.singleFileOnly, false);
+  assert.equal(byPath.get('/pdf/ocr')?.tool.inputMode, 'multiple');
+  assert.equal(byPath.get('/pdf/ocr')?.singleFileOnly, false);
+  assert.equal(byPath.get('/pdf/hindi-ocr')?.tool.inputMode, 'multiple');
+  assert.equal(byPath.get('/pdf/hindi-ocr')?.singleFileOnly, false);
+  assert.equal(byPath.get('/pdf/marathi-ocr')?.tool.inputMode, 'multiple');
+  assert.equal(byPath.get('/pdf/marathi-ocr')?.singleFileOnly, false);
   assert.equal(byPath.get('/pdf/split')?.singleFileOnly, true);
   assert.equal(byPath.get('/convert/pdf-to-word')?.tool.inputMode, 'multiple');
   assert.equal(byPath.get('/convert/pdf-to-word')?.singleFileOnly, false);
@@ -200,6 +206,8 @@ test('matches image, qr-reader, docx, text, and zip tools across groups with sin
   assert.equal(imageByPath.get('/image/watermark')?.singleFileOnly, false);
   assert.equal(imageByPath.get('/image/heic-converter')?.tool.inputMode, 'multiple');
   assert.equal(imageByPath.get('/image/heic-converter')?.singleFileOnly, false);
+  assert.equal(imageByPath.get('/image/remove-background')?.tool.inputMode, 'multiple');
+  assert.equal(imageByPath.get('/image/remove-background')?.singleFileOnly, false);
   assert.equal(imageByPath.get('/image/favicon')?.singleFileOnly, true);
   assert.equal(imageByPath.get('/image/passport-photo-sheet')?.singleFileOnly, true);
   assert.equal(imageByPath.get('/image/screenshot-splitter')?.singleFileOnly, true);

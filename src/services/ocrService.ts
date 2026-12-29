@@ -19,3 +19,8 @@ export {
   type CreateLocalOcrSessionOptions,
   type OcrWorkerSession,
 } from './ocr/ocrSession';
+export {
+  runScannedPdfWithSession,
+  type RunScannedPdfWithSessionOptions,
+  type ScannedPdfPageProgress,
+} from './ocr/scannedPdfSession';

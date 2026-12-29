@@ -221,6 +221,8 @@ self.onmessage = (event: MessageEvent<RunMessage>) => {
       return;
     }
 
+    let inputTensor: unknown = null;
+    let rawOutput: unknown = null;
     try {
       const { model, processor, RawImage, deviceUsed } = pipeline;
       report(58, `Analyzing portrait (${width}×${height}) with ${deviceUsed === 'webgpu' ? 'WebGPU' : 'WASM'}…`);
@@ -236,10 +238,11 @@ self.onmessage = (event: MessageEvent<RunMessage>) => {
 
       const rawImage = new RawImage(rgb, width, height, 3);
       const inputs = await processor(rawImage);
+      inputTensor = inputs.pixel_values;
 
       report(72, 'Removing background locally…');
       const outputDict = (await model({ input: inputs.pixel_values })) as Record<string, unknown>;
-      const rawOutput = outputDict.output ?? Object.values(outputDict)[0];
+      rawOutput = outputDict.output ?? Object.values(outputDict)[0];
 
       if (!isOutputTensorLike(rawOutput) || !rawOutput.data || !Array.isArray(rawOutput.dims)) {
         throw new Error('Model returned an unexpected output format.');
@@ -280,6 +283,26 @@ self.onmessage = (event: MessageEvent<RunMessage>) => {
             ? `Background removal failed: ${err.message}`
             : 'Background removal failed. Please try another portrait image.',
       });
+    } finally {
+      disposeTensorIfSupported(inputTensor);
+      disposeTensorIfSupported(rawOutput);
+      inputTensor = null;
+      rawOutput = null;
     }
   })();
 };
+
+function disposeTensorIfSupported(value: unknown): void {
+  if (
+    typeof value === 'object' &&
+    value !== null &&
+    'dispose' in value &&
+    typeof (value as { dispose?: unknown }).dispose === 'function'
+  ) {
+    try {
+      (value as { dispose: () => void }).dispose();
+    } catch {
+      // Ignore disposal errors on runtime tensors that auto-free
+    }
+  }
+}

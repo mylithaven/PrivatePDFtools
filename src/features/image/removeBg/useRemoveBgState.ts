@@ -1,177 +1,337 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { BatchDownloadMode } from '../../../components/BatchDownloadControls';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
 import { useI18n } from '../../../i18n';
 import { getFriendlyErrorMessage } from '../../../lib';
-import {
-  getEstimatedModelBytes,
-  getPreferredLocalDevice,
-  isCacheApiAvailable,
-  isModelCached,
-  deleteModelCache,
-  downloadModelToCache,
-  type ModelDownloadProgress,
-} from '../../../services/backgroundRemovalConfig';
+import { runSequentialBatch } from '../../../lib/batchRunner';
+import { downloadFilesSequentially, type DownloadableFileItem } from '../../../lib/download';
 import {
   removeImageBackground,
+  terminateRemoveBgWorker,
   type RemoveBackgroundResult,
 } from '../../../services/removeBgService';
+import { createZipBlob } from '../../../services/zipService';
+import {
+  appendRemoveBgFiles,
+  buildBatchRemoveBgFilenames,
+  REMOVE_BG_BATCH_LIMIT,
+  revokeQueueItemUrls,
+  type RemoveBgQueueItem,
+} from './removeBgBatchHelpers';
+import { useRemoveBgModel } from './useRemoveBgModel';
 
 export function useRemoveBgState() {
   const { t, locale } = useI18n();
-  const preferredDevice = useMemo(() => getPreferredLocalDevice(), []);
-  const estimatedBytes = useMemo(() => getEstimatedModelBytes(preferredDevice), [preferredDevice]);
-  const cacheAvailable = useMemo(() => isCacheApiAvailable(), []);
-  const [modelReady, setModelReady] = useState(false);
-  const [checkingCache, setCheckingCache] = useState(true);
-  const [downloadingModel, setDownloadingModel] = useState(false);
-  const [downloadProgress, setDownloadProgress] = useState<ModelDownloadProgress | null>(null);
-  const [downloadError, setDownloadError] = useState<string | null>(null);
-  const [files, setFiles] = useState<File[]>([]);
-  const [inputPreviewUrl, setInputPreviewUrl] = useState<string | null>(null);
+  const model = useRemoveBgModel();
+
+  const [items, setItems] = useState<RemoveBgQueueItem[]>([]);
+  const [skippedOverLimit, setSkippedOverLimit] = useState(0);
   const [status, setStatus] = useState<ProcessingState>('idle');
   const [progress, setProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState('');
-  const [result, setResult] = useState<RemoveBackgroundResult | null>(null);
-  const downloadAbortRef = useRef<AbortController | null>(null);
-  const inputUrlRef = useRef<string | null>(null);
-  const resultUrlsRef = useRef<{ preview?: string; orig?: string }>({});
+  const [downloadMode, setDownloadMode] = useState<BatchDownloadMode>('zip');
+  const [zipBlob, setZipBlob] = useState<Blob | null>(null);
+  const [singleResult, setSingleResult] = useState<RemoveBackgroundResult | null>(null);
 
-  const file = files[0] ?? null;
+  const idCounter = useRef(0);
+  const itemsRef = useRef<RemoveBgQueueItem[]>([]);
+  const batchAbortRef = useRef<AbortController | null>(null);
+  const cancelDownloadsRef = useRef<(() => void) | null>(null);
   const isProcessing = status === 'processing';
 
   useEffect(() => {
-    let active = true;
-    void isModelCached(preferredDevice).then((cached) => {
-      if (!active) return;
-      setModelReady(cached);
-      setCheckingCache(false);
-    });
-    return () => {
-      active = false;
-    };
-  }, [preferredDevice]);
+    itemsRef.current = items;
+  }, [items]);
 
   useEffect(() => {
     return () => {
-      downloadAbortRef.current?.abort();
-      if (inputUrlRef.current) URL.revokeObjectURL(inputUrlRef.current);
-      if (resultUrlsRef.current.preview) URL.revokeObjectURL(resultUrlsRef.current.preview);
-      if (resultUrlsRef.current.orig) URL.revokeObjectURL(resultUrlsRef.current.orig);
+      batchAbortRef.current?.abort();
+      cancelDownloadsRef.current?.();
+      terminateRemoveBgWorker();
+      for (const item of itemsRef.current) {
+        revokeQueueItemUrls(item);
+      }
     };
   }, []);
 
-  const revokeResultUrls = () => {
-    if (resultUrlsRef.current.preview) URL.revokeObjectURL(resultUrlsRef.current.preview);
-    if (resultUrlsRef.current.orig) URL.revokeObjectURL(resultUrlsRef.current.orig);
-    resultUrlsRef.current = {};
+  const clearOutputs = () => {
+    cancelDownloadsRef.current?.();
+    cancelDownloadsRef.current = null;
+    setZipBlob(null);
+    setSingleResult(null);
+    setStatus('idle');
+    setProgress(0);
+    setStatusMessage('');
+    setItems((prev) =>
+      prev.map((item) => {
+        if (item.outputPreviewUrl) URL.revokeObjectURL(item.outputPreviewUrl);
+        return {
+          ...item,
+          status: 'pending',
+          progress: 0,
+          error: null,
+          outputName: null,
+          outputBlob: null,
+          outputPreviewUrl: null,
+          width: null,
+          height: null,
+          originalWidth: null,
+          originalHeight: null,
+        };
+      })
+    );
   };
 
-  const clearResult = () => {
-    revokeResultUrls();
-    setResult(null);
+  const handleFilesChange = (incoming: File[]) => {
+    const { added, skippedOverLimit: skipped } = appendRemoveBgFiles(
+      items,
+      incoming,
+      REMOVE_BG_BATCH_LIMIT
+    );
+    setSkippedOverLimit(skipped);
+    if (added.length === 0) return;
+
+    batchAbortRef.current?.abort();
+    terminateRemoveBgWorker();
+    clearOutputs();
+
+    const newItems: RemoveBgQueueItem[] = added.map((file) => {
+      idCounter.current += 1;
+      return {
+        id: `rmbg-${idCounter.current}`,
+        file,
+        inputPreviewUrl: URL.createObjectURL(file),
+        status: 'pending',
+        progress: 0,
+        error: null,
+        outputName: null,
+        outputBlob: null,
+        outputPreviewUrl: null,
+        width: null,
+        height: null,
+        originalWidth: null,
+        originalHeight: null,
+      };
+    });
+
+    setItems((prev) => [...prev, ...newItems]);
+  };
+
+  const handleRemove = (id: string) => {
+    if (isProcessing) return;
+    const target = items.find((item) => item.id === id);
+    if (target) revokeQueueItemUrls(target);
+    setSkippedOverLimit(0);
+    setItems((prev) => prev.filter((item) => item.id !== id));
+    clearOutputs();
+  };
+
+  const handleReset = () => {
+    batchAbortRef.current?.abort();
+    cancelDownloadsRef.current?.();
+    terminateRemoveBgWorker();
+    for (const item of itemsRef.current) {
+      revokeQueueItemUrls(item);
+    }
+    setItems([]);
+    setSkippedOverLimit(0);
+    setDownloadMode('zip');
+    setZipBlob(null);
+    setSingleResult(null);
     setStatus('idle');
     setProgress(0);
     setStatusMessage('');
   };
 
-  const handleFilesChange = (newFiles: File[]) => {
-    clearResult();
-    if (inputUrlRef.current) URL.revokeObjectURL(inputUrlRef.current);
-    if (newFiles.length > 0 && newFiles[0]) {
-      const f = newFiles[0];
-      setFiles([f]);
-      const url = URL.createObjectURL(f);
-      inputUrlRef.current = url;
-      setInputPreviewUrl(url);
-    } else {
-      setFiles([]);
-      setInputPreviewUrl(null);
-    }
-  };
-
-  const handleDownloadModel = async () => {
-    if (downloadingModel) return;
-    setDownloadingModel(true);
-    setDownloadError(null);
-    setDownloadProgress({ loadedBytes: 0, totalBytes: estimatedBytes, percent: 0, currentFile: '' });
-    const controller = new AbortController();
-    downloadAbortRef.current = controller;
-    try {
-      await downloadModelToCache((p) => {
-        setDownloadProgress(p);
-      }, controller.signal, preferredDevice);
-      setModelReady(true);
-      setDownloadingModel(false);
-      setDownloadProgress(null);
-    } catch (err: unknown) {
-      if (err instanceof Error && err.name === 'AbortError') {
-        setDownloadError(t('removeBg.downloadCancelled'));
-      } else {
-        setDownloadError(getFriendlyErrorMessage(err, locale));
-      }
-      setDownloadingModel(false);
-      setDownloadProgress(null);
-    }
-  };
-
-  const handleCancelDownload = () => {
-    downloadAbortRef.current?.abort();
-    setDownloadingModel(false);
-    setDownloadProgress(null);
-  };
-
-  const handleResetModel = async () => {
-    await deleteModelCache();
-    setModelReady(false);
-    setDownloadError(null);
+  const handleCancelRun = () => {
+    batchAbortRef.current?.abort();
+    terminateRemoveBgWorker();
   };
 
   const handleRun = async () => {
-    if (!file || isProcessing) return;
+    if (items.length === 0 || !model.modelReady || isProcessing) return;
+
+    batchAbortRef.current?.abort();
+    const controller = new AbortController();
+    batchAbortRef.current = controller;
+
+    clearOutputs();
+    const snapshot = [...items];
+    const total = snapshot.length;
+    const outputNames = buildBatchRemoveBgFilenames(snapshot.map((i) => i.file.name));
+
     setStatus('processing');
-    setProgress(0);
+    setProgress(1);
     setStatusMessage(t('removeBg.statusLoadingModel'));
-    revokeResultUrls();
+
+    let lastSingle: RemoveBackgroundResult | null = null;
     try {
-      const res = await removeImageBackground(file, (p, msg) => {
-        setProgress(p);
-        setStatusMessage(msg);
-      });
-      const previewUrl = URL.createObjectURL(res.blob);
-      const origUrl = URL.createObjectURL(file);
-      resultUrlsRef.current = { preview: previewUrl, orig: origUrl };
-      setResult({ ...res, previewUrl });
+      const batchOutcome = await runSequentialBatch(
+        snapshot,
+        async (item, index, signal) => {
+          const itemStart = (index / total) * 100;
+          const itemSpan = 100 / total;
+          setItems((prev) =>
+            prev.map((q) =>
+              q.id === item.id ? { ...q, status: 'processing', progress: 2, error: null } : q
+            )
+          );
+
+          try {
+            const res = await removeImageBackground(
+              item.file,
+              (pct, msg) => {
+                if (signal?.aborted) return;
+                const overall = Math.min(99, Math.round(itemStart + (pct / 100) * itemSpan));
+                setProgress(overall);
+                setStatusMessage(
+                  total > 1
+                    ? t('removeBg.statusImageStep')
+                        .replace('{done}', String(index + 1))
+                        .replace('{total}', String(total))
+                        .replace('{step}', msg)
+                    : msg
+                );
+                setItems((prev) =>
+                  prev.map((q) => (q.id === item.id ? { ...q, progress: pct } : q))
+                );
+              },
+              { signal, createOriginalPreview: false }
+            );
+
+            if (signal?.aborted) {
+              URL.revokeObjectURL(res.previewUrl);
+              throw new DOMException('Cancelled', 'AbortError');
+            }
+
+            const finalName = outputNames[index];
+            lastSingle = { ...res, name: finalName, originalPreviewUrl: item.inputPreviewUrl };
+            setItems((prev) =>
+              prev.map((q) =>
+                q.id === item.id
+                  ? {
+                      ...q,
+                      status: 'done',
+                      progress: 100,
+                      error: null,
+                      outputName: finalName,
+                      outputBlob: res.blob,
+                      outputPreviewUrl: res.previewUrl,
+                      width: res.width,
+                      height: res.height,
+                      originalWidth: res.originalWidth,
+                      originalHeight: res.originalHeight,
+                    }
+                  : q
+              )
+            );
+            return true;
+          } catch (err) {
+            if (signal?.aborted || (err instanceof Error && err.name === 'AbortError')) {
+              throw err;
+            }
+            const msg = getFriendlyErrorMessage(err, locale);
+            setItems((prev) =>
+              prev.map((q) =>
+                q.id === item.id ? { ...q, status: 'error', progress: 0, error: msg } : q
+              )
+            );
+            return false;
+          }
+        },
+        { signal: controller.signal }
+      );
+
+      if (batchOutcome.aborted || controller.signal.aborted) {
+        clearOutputs();
+        return;
+      }
+
+      const succeeded = batchOutcome.results.filter(Boolean).length;
+      if (succeeded === 0) {
+        setStatus('error');
+        setProgress(0);
+        setStatusMessage(t('removeBg.errorAllFailed'));
+        return;
+      }
+
+      if (total === 1 && lastSingle) {
+        setSingleResult(lastSingle);
+      }
+
       setStatus('success');
       setProgress(100);
-      setStatusMessage(t('removeBg.statusRemovedSuccess'));
-    } catch (err: unknown) {
-      setStatus('error');
-      setStatusMessage(getFriendlyErrorMessage(err, locale));
+      setStatusMessage(
+        total === 1
+          ? t('removeBg.statusRemovedSuccess')
+          : succeeded < total
+            ? t('removeBg.statusPartialReady')
+                .replace('{succeeded}', String(succeeded))
+                .replace('{total}', String(total))
+            : t('removeBg.statusBatchReady').replace('{count}', String(succeeded))
+      );
+    } finally {
+      // Terminate worker at batch end to release WASM/WebGPU inference memory
+      terminateRemoveBgWorker();
+      if (batchAbortRef.current === controller) {
+        batchAbortRef.current = null;
+      }
     }
   };
 
+  const downloadItems = useMemo<DownloadableFileItem[]>(
+    () =>
+      items
+        .filter((i): i is RemoveBgQueueItem & { outputBlob: Blob; outputName: string } =>
+          Boolean(i.status === 'done' && i.outputBlob && i.outputName)
+        )
+        .map((i) => ({ name: i.outputName, blob: i.outputBlob })),
+    [items]
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    if (downloadItems.length <= 1) {
+      setZipBlob(null);
+      return;
+    }
+    void createZipBlob(downloadItems)
+      .then((blob) => {
+        if (!cancelled) setZipBlob(blob);
+      })
+      .catch(() => {
+        if (!cancelled) setZipBlob(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [downloadItems]);
+
+  const handleDownloadAllSeparately = () => {
+    if (downloadItems.length === 0) return;
+    cancelDownloadsRef.current?.();
+    cancelDownloadsRef.current = downloadFilesSequentially(downloadItems, 180);
+  };
+
   return {
-    preferredDevice,
-    estimatedBytes,
-    cacheAvailable,
-    modelReady,
-    checkingCache,
-    downloadingModel,
-    downloadProgress,
-    downloadError,
-    files,
-    inputPreviewUrl,
+    ...model,
+    items,
+    files: useMemo(() => items.map((i) => i.file), [items]),
+    skippedOverLimit,
     status,
     progress,
     statusMessage,
-    result,
-    file,
     isProcessing,
+    downloadMode,
+    downloadItems,
+    zipBlob,
+    singleResult,
     handleFilesChange,
-    handleDownloadModel,
-    handleCancelDownload,
-    handleResetModel,
+    handleRemove,
+    handleReset,
     handleRun,
-    clearResult,
+    handleCancelRun,
+    handleDownloadModeChange: setDownloadMode,
+    handleDownloadAllSeparately,
   };
 }

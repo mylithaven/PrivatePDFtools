@@ -176,4 +176,69 @@ export const hiOcrAndBg: Partial<Record<TranslationKey, string>> = {
   'imageOcr.batchFilesLabel': 'text files',
   'imageOcr.combinedSummaryLabel': 'Combined from {count} images',
   'imageOcr.avgConfidence': '{confidence}% avg confidence',
+  'pdfOcr.accuracyWarning':
+    'OCR accuracy varies with scan sharpness, contrast, font, and lighting. Review extracted text carefully.',
+  'pdfOcr.dropzone.addMore': 'Add more PDFs',
+  'pdfOcr.removeAria': 'Remove {name}',
+  'pdfOcr.largePdfWarning':
+    '{count} pages — OCR on PDFs over 30 pages can be slow and use a lot of memory on phones.',
+  'pdfOcr.largePdfBatchWarning':
+    'One or more PDFs exceed 30 pages. OCR can be slow on phones — consider 150 DPI or running fewer files at a time.',
+  'pdfOcr.outputModeLabel': 'Output format',
+  'pdfOcr.outputModePerFile': 'One .txt per PDF',
+  'pdfOcr.outputModeCombined': 'One combined .txt',
+  'pdfOcr.outputModeCombinedHint':
+    'Combines extracted text in queue order with a heading for each PDF.',
+  'pdfOcr.fileHeadingLine': '=== {name} ===',
+  'pdfOcr.outputFilenameLabel': 'Output filename',
+  'pdfOcr.outputFilenamePlaceholder': 'ocr-pdf-text',
+  'pdfOcr.statusStarting': 'Starting local OCR worker…',
+  'pdfOcr.statusPending': 'Ready',
+  'pdfOcr.statusLocked': 'Password needed',
+  'pdfOcr.statusProcessing': 'Processing…',
+  'pdfOcr.statusRenderingPage': 'Rendering page {page} of {total}…',
+  'pdfOcr.statusRecognizingPage': 'OCR page {page} of {total} ({pct}%)…',
+  'pdfOcr.statusFileStep': 'PDF {done} of {total} — {step}',
+  'pdfOcr.statusDone': 'Done',
+  'pdfOcr.statusNoTextBadge': 'No text',
+  'pdfOcr.statusFailed': 'Failed',
+  'pdfOcr.actionRunMany': 'Run OCR ({count} PDFs)',
+  'pdfOcr.statusSingleReady': 'Text extracted and ready to copy or download',
+  'pdfOcr.statusCombinedReady': 'Combined text from {count} PDFs into one .txt',
+  'pdfOcr.statusBatchReady': 'Extracted {count} PDFs — ready as ZIP or separate downloads',
+  'pdfOcr.statusPartialReady': 'Extracted {succeeded} of {total} PDFs',
+  'pdfOcr.errorAllFailed': 'Could not extract text from any of the selected PDFs.',
+  'pdfOcr.errorNoTextAll':
+    'No readable {lang} text was detected in any of the selected PDFs.',
+  'pdfOcr.itemNoTextError': 'No readable text detected.',
+  'pdfOcr.noTextBatchOne':
+    '1 PDF had no readable {lang} text and was excluded from downloads.',
+  'pdfOcr.noTextBatchMany':
+    '{count} PDFs had no readable {lang} text and were excluded from downloads.',
+  'pdfOcr.batchFilesLabel': 'text files',
+  'pdfOcr.combinedSummaryLabel': 'Combined from {count} PDFs',
+  'removeBg.phoneSlowWarning':
+    'Running background removal on multiple photos can be slow and use a lot of memory on phones. Images are resized to at most 1024 px and processed one at a time.',
+  'removeBg.dropzone.chooseMany': 'Choose portrait photos (up to {max})',
+  'removeBg.dropzone.addMore': 'Add more photos',
+  'removeBg.dropzone.hintMany':
+    'JPG, PNG, WebP, or BMP. Up to {max} photos processed one at a time locally.',
+  'removeBg.batchLimitNotice':
+    'Only the first {max} photos are kept per run. {skipped} extra photo(s) were skipped to stay within device memory.',
+  'removeBg.removeAria': 'Remove {name}',
+  'removeBg.statusPending': 'Ready',
+  'removeBg.statusProcessing': 'Removing…',
+  'removeBg.statusDoneShort': 'Done',
+  'removeBg.statusFailed': 'Failed',
+  'removeBg.statusImageStep': 'Photo {done} of {total} — {step}',
+  'removeBg.actionRemoveMany': 'Remove Backgrounds ({count} photos)',
+  'removeBg.statusBatchReady':
+    'Removed backgrounds from {count} photos — ready as ZIP or separate PNGs',
+  'removeBg.statusPartialReady': 'Removed backgrounds from {succeeded} of {total} photos',
+  'removeBg.errorAllFailed':
+    'Could not remove the background from any of the selected photos.',
+  'removeBg.batchFilesLabel': 'transparent PNGs',
+  'removeBg.previewAltItem': 'Preview of {name}',
+  'removeBg.outputFilenameHint':
+    'Output resized to max {maxPx} px · worker stops when finished or cancelled to free memory.',
 };

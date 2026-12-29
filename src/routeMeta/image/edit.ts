@@ -186,16 +186,16 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     category: 'image',
     group: 'Edit',
     title: 'Remove Background',
-    description: 'Cut out backgrounds from portraits locally with AI (transparent PNG). Best for people and portraits.',
-    keywords: ['remove background', 'cutout', 'transparent background', 'portrait cutout', 'bg remover', 'modnet', 'png'],
+    description: 'Cut out backgrounds from up to 20 portraits locally with AI (ZIP or separate PNGs). Best for people and portraits.',
+    keywords: ['remove background', 'cutout', 'transparent background', 'portrait cutout', 'bg remover', 'modnet', 'png', 'batch'],
     accepts: ['image'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 6,
     seoTitle: 'Remove Portrait Background | Private Toolkit',
     seoDescription:
-      'Remove portrait backgrounds locally in your browser using MODNet (WebGPU/WASM) with no uploads or CDNs. Preview and download a transparent PNG.',
+      'Remove backgrounds from up to 20 portraits locally using MODNet (WebGPU/WASM) with no uploads or CDNs. Download transparent PNGs separately or as a ZIP.',
     staticDescription:
-      'Remove backgrounds from people and portrait photos directly in your browser using a locally cached MODNet model in a Web Worker. Download a transparent PNG with zero uploads or external CDNs.',
+      'Remove backgrounds from up to 20 people and portrait photos one at a time directly in your browser using a locally cached MODNet model at max 1024 px. Download transparent PNGs individually, separately, or as a ZIP with zero uploads or external CDNs.',
     hi: {
       heading: 'फ़ोटो का बैकग्राउंड हटाएँ',
       staticDescription:

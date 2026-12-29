@@ -109,15 +109,15 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'From PDF',
     title: 'Scanned PDF to Text (OCR)',
-    description: 'Read and copy English text from scanned or photo-based PDFs.',
-    keywords: ['ocr', 'scanned pdf', 'read scan', 'photo pdf to text', 'recognize text', 'english ocr'],
+    description: 'Read English text from one or more scanned PDFs into separate .txt files, a ZIP, or one combined .txt.',
+    keywords: ['ocr', 'scanned pdf', 'read scan', 'photo pdf to text', 'recognize text', 'english ocr', 'batch'],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Scanned PDF to Text (English OCR) | Private Toolkit',
     seoDescription:
-      'Read and copy English text from scanned PDFs page by page locally using bundled Tesseract.js OCR with zero uploads.',
+      'Extract English text from one or more scanned PDFs page by page locally with one reused Tesseract.js worker. Save separate .txt files, a ZIP, or combined text.',
     staticDescription:
-      'Read scanned PDF pages one at a time and recognise English text locally in your browser. Copy the combined text or download it as a .txt file with zero uploads.',
+      'Render scanned PDF pages one at a time across a queue of PDFs and recognise English text locally using one reused OCR worker. Download one .txt per PDF (ZIP or separate) or one combined .txt with zero uploads.',
     hi: {
       heading: 'स्कैन PDF से text निकालें (OCR)',
       staticDescription:
@@ -134,7 +134,7 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'From PDF',
     title: 'Hindi PDF OCR (हिन्दी)',
-    description: 'Read and extract Hindi (Devanagari) text from scanned PDFs locally.',
+    description: 'Extract Hindi (Devanagari) text from one or more scanned PDFs into separate .txt files, a ZIP, or combined text.',
     keywords: [
       'hindi ocr',
       'hindi pdf to text',
@@ -143,14 +143,15 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
       'हिन्दी ocr',
       'हिंदी पीडीएफ',
       'ocr',
+      'batch',
     ],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Hindi PDF OCR (हिन्दी) | Private Toolkit',
     seoDescription:
-      'Extract Hindi (हिन्दी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
+      'Extract Hindi (Devanagari) text from one or more scanned PDFs page by page locally with one reused Tesseract.js worker. Save as ZIP, separate, or combined .txt.',
     staticDescription:
-      'Render scanned Hindi PDF pages one at a time and recognise Devanagari (हिन्दी) text locally inside your browser. Copy the extracted Hindi text or download it as a .txt file without uploading your document.',
+      'Render scanned Hindi PDF pages one at a time across a queue of PDFs and recognise Devanagari (हिन्दी) text locally with one reused OCR worker. Save one .txt per PDF (ZIP or separate) or one combined .txt without uploads.',
     hi: {
       heading: 'हिन्दी PDF OCR (स्कैन PDF से text)',
       staticDescription:
@@ -167,7 +168,7 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'From PDF',
     title: 'Marathi PDF OCR (मराठी)',
-    description: 'Read and extract Marathi (Devanagari) text from scanned PDFs locally.',
+    description: 'Extract Marathi (Devanagari) text from one or more scanned PDFs into separate .txt files, a ZIP, or combined text.',
     keywords: [
       'marathi ocr',
       'marathi pdf to text',
@@ -176,14 +177,15 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
       'मराठी ocr',
       'मराठी पीडीएफ',
       'ocr',
+      'batch',
     ],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Marathi PDF OCR (मराठी) | Private Toolkit',
     seoDescription:
-      'Extract Marathi (मराठी / Devanagari) text from scanned PDFs page by page locally in your browser with bundled Tesseract.js OCR and zero uploads.',
+      'Extract Marathi (Devanagari) text from one or more scanned PDFs locally with one reused Tesseract.js worker. Save as ZIP, separate, or combined .txt.',
     staticDescription:
-      'Render scanned Marathi PDF pages one at a time and recognise Devanagari (मराठी) text locally inside your browser. Copy the extracted Marathi text or download it as a .txt file without uploading your document.',
+      'Render scanned Marathi PDF pages one at a time across a queue of PDFs and recognise Devanagari (मराठी) text locally with one reused OCR worker. Save one .txt per PDF (ZIP or separate) or one combined .txt without uploads.',
     hi: {
       heading: 'मराठी PDF OCR (स्कैन PDF से text)',
       staticDescription:
