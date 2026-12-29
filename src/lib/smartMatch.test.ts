@@ -141,6 +141,11 @@ test('matches image, qr-reader, docx, text, and zip tools across groups with sin
   assert.equal(docxMatch.byGroup.Popular[0]?.tool.path, '/convert/word-to-pdf');
   assert.ok(docxMatch.byGroup.Convert.some((m) => m.tool.path === '/convert/word-to-pdf'));
 
+  const multiDocx = matchTools(['docx'], 3);
+  const wordTool = multiDocx.byGroup.Convert.find((m) => m.tool.path === '/convert/word-to-pdf');
+  assert.equal(wordTool?.tool.inputMode, 'multiple');
+  assert.equal(wordTool?.singleFileOnly, false);
+
   const textMatch = matchTools(['text'], 1);
   assert.deepEqual(
     textMatch.byGroup.Popular.map((m) => m.tool.path),
@@ -148,6 +153,14 @@ test('matches image, qr-reader, docx, text, and zip tools across groups with sin
   );
   assert.equal(textMatch.byGroup.Secure[0]?.tool.path, '/private/email-header');
   assert.equal(textMatch.byGroup.Secure[0]?.singleFileOnly, true);
+
+  const multiText = matchTools(['text'], 3);
+  const mdTool = multiText.byGroup.Convert.find((m) => m.tool.path === '/convert/markdown-to-pdf');
+  const txtTool = multiText.byGroup.Convert.find((m) => m.tool.path === '/pdf/text-to-pdf');
+  assert.equal(mdTool?.tool.inputMode, 'multiple');
+  assert.equal(mdTool?.singleFileOnly, false);
+  assert.equal(txtTool?.tool.inputMode, 'multiple');
+  assert.equal(txtTool?.singleFileOnly, false);
 
   const zipMatch = matchTools(['zip'], 1);
   assert.equal(zipMatch.byGroup.Popular[0]?.tool.path, '/utilities/zip-editor');

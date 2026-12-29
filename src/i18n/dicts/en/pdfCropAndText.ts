@@ -86,11 +86,20 @@ export const enPdfCropAndText = {
   // Text to PDF
   'textToPdf.title': 'Text to PDF',
   'textToPdf.description':
-    'Paste plain text or upload a .txt file to create a PDF with automatic line wrapping and page breaks.',
-  'textToPdf.dropzone.choose': 'Upload a .txt file (optional)',
+    'Paste plain text or upload one or more .txt files to create PDFs with automatic line wrapping and page breaks.',
+  'textToPdf.dropzone.choose': 'Upload .txt files (optional)',
   'textToPdf.dropzone.replace': 'Replace .txt file',
-  'textToPdf.dropzone.hint': 'Tap to browse or drag and drop a plain text file',
+  'textToPdf.dropzone.addMore': 'Add more .txt files',
+  'textToPdf.dropzone.hint': 'Tap to browse or drag and drop one or more plain text files',
+  'textToPdf.removeAria': 'Remove {name}',
   'textToPdf.fileReadError': 'Could not read this text file.',
+  'textToPdf.errorEmptyFile': 'This text file is empty.',
+  'textToPdf.statusPending': 'Ready',
+  'textToPdf.statusConvertingItem': 'Converting ({done}/{total})…',
+  'textToPdf.statusDone': 'Done',
+  'textToPdf.statusFailed': 'Failed',
+  'textToPdf.multiFileNote':
+    'Each queued .txt file will become its own PDF using the settings below.',
   'textToPdf.contentLabel': 'Text content',
   'textToPdf.wordSingular': 'word',
   'textToPdf.wordPlural': 'words',
@@ -110,8 +119,14 @@ export const enPdfCropAndText = {
   'textToPdf.statusSaving': 'Saving PDF…',
   'textToPdf.statusCreatedOne': 'Created PDF with {count} page',
   'textToPdf.statusCreatedMany': 'Created PDF with {count} pages',
+  'textToPdf.statusSingleReady': 'PDF created and ready to download',
+  'textToPdf.statusBatchReady': 'Created {count} PDFs — ready as ZIP or separate downloads',
+  'textToPdf.statusPartialReady': 'Created {succeeded} of {total} PDFs',
+  'textToPdf.errorAllFailed': 'Could not convert any of the selected text files.',
+  'textToPdf.batchFilesLabel': 'PDFs',
   'textToPdf.actionCreating': 'Creating PDF…',
   'textToPdf.actionCreate': 'Create PDF',
+  'textToPdf.actionCreateMany': 'Create {count} PDFs',
   'textToPdf.replacedOne':
     '{count} character was not supported by the built-in Helvetica font and replaced with “?”.',
   'textToPdf.replacedMany':

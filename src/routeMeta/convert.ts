@@ -32,16 +32,16 @@ export const CONVERT_TOOL_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'To PDF',
     title: 'Word to PDF',
-    description: 'Turn a .docx Word document into a PDF. Basic conversion; complex layouts may differ.',
+    description: 'Turn one or more .docx Word documents into PDFs. Basic conversion; complex layouts may differ.',
     keywords: ['docx to pdf', 'word to pdf', 'doc to pdf', 'microsoft word', 'convert docx', 'document to pdf'],
     accepts: ['docx'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 1,
     seoTitle: 'Word to PDF (.docx) - No Upload | Private Toolkit',
     seoDescription:
-      'Convert .docx Word files to PDF in your browser with mammoth.js and pdf-lib. Supports headings, lists, tables, and images with no uploads.',
+      'Convert one or more .docx Word files to PDF in your browser with mammoth.js and pdf-lib. Supports headings, lists, tables, and images with no uploads.',
     staticDescription:
-      'Convert .docx Word documents into PDF files directly in your browser with support for headings, paragraphs, lists, tables, and embedded images. Basic conversion; complex layouts may differ.',
+      'Convert one or more .docx Word documents into separate PDF files (or a ZIP archive) directly in your browser with support for headings, paragraphs, lists, tables, and embedded images. Basic conversion; complex layouts may differ.',
     hi: {
       heading: 'Word से PDF बनाएँ',
       staticDescription:
@@ -58,16 +58,16 @@ export const CONVERT_TOOL_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'To PDF',
     title: 'Markdown to PDF',
-    description: 'Paste Markdown or upload a .md file, preview it live, and export a PDF. Basic layout.',
+    description: 'Paste Markdown or upload one or more .md files, preview live, and export PDFs. Basic layout.',
     keywords: ['markdown to pdf', 'md to pdf', 'convert markdown', 'readme to pdf', 'notes to pdf', 'pdf-lib'],
     accepts: ['text'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 2,
     seoTitle: 'Markdown to PDF (.md) - No Upload | Private Toolkit',
     seoDescription:
-      'Paste Markdown or upload a .md file with live preview and export a PDF locally using pdf-lib. Supports headings, bold/italic, lists, code, and links.',
+      'Paste Markdown or upload one or more .md files with live preview and export PDFs locally using pdf-lib. Supports headings, bold/italic, lists, code, and links.',
     staticDescription:
-      'Paste Markdown or upload a .md file, check the live preview, and export a clean A4 or Letter PDF right in your browser with pdf-lib. Basic layout supporting headings, bold/italic, lists, code blocks, and clickable links.',
+      'Paste Markdown or upload one or more .md files, check the live preview, and export clean A4 or Letter PDFs (individually or as a ZIP) right in your browser with pdf-lib. Basic layout supporting headings, bold/italic, lists, code blocks, and clickable links.',
     hi: {
       heading: 'Markdown से PDF बनाएँ',
       staticDescription:

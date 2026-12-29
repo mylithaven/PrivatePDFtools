@@ -15,6 +15,7 @@ interface MarkdownOptionsPanelProps {
   onOutputFilenameChange: (next: string) => void;
   pageNumbers: boolean;
   onPageNumbersChange: (next: boolean) => void;
+  showFilename?: boolean;
   isProcessing: boolean;
 }
 
@@ -29,6 +30,7 @@ export function MarkdownOptionsPanel({
   onOutputFilenameChange,
   pageNumbers,
   onPageNumbersChange,
+  showFilename = true,
   isProcessing,
 }: MarkdownOptionsPanelProps) {
   const { t } = useI18n();
@@ -115,29 +117,31 @@ export function MarkdownOptionsPanel({
         />
       </div>
 
-      <div className="space-y-1.5">
-        <label
-          htmlFor="md-filename"
-          className="block text-[var(--text-sm)] font-medium"
-          style={{ color: 'var(--color-text)' }}
-        >
-          {t('markdownToPdf.outputFilenameLabel')}
-        </label>
-        <input
-          id="md-filename"
-          type="text"
-          value={outputFilename}
-          onChange={(e) => onOutputFilenameChange(e.target.value)}
-          disabled={isProcessing}
-          placeholder={t('markdownToPdf.outputFilenamePlaceholder')}
-          className="min-h-[38px] w-full rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)]"
-          style={{
-            backgroundColor: 'var(--color-bg)',
-            borderColor: 'var(--color-border)',
-            color: 'var(--color-text)',
-          }}
-        />
-      </div>
+      {showFilename && (
+        <div className="space-y-1.5">
+          <label
+            htmlFor="md-filename"
+            className="block text-[var(--text-sm)] font-medium"
+            style={{ color: 'var(--color-text)' }}
+          >
+            {t('markdownToPdf.outputFilenameLabel')}
+          </label>
+          <input
+            id="md-filename"
+            type="text"
+            value={outputFilename}
+            onChange={(e) => onOutputFilenameChange(e.target.value)}
+            disabled={isProcessing}
+            placeholder={t('markdownToPdf.outputFilenamePlaceholder')}
+            className="min-h-[38px] w-full rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)]"
+            style={{
+              backgroundColor: 'var(--color-bg)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-text)',
+            }}
+          />
+        </div>
+      )}
 
       <label
         className="flex items-center gap-2 text-[var(--text-sm)] sm:col-span-2"

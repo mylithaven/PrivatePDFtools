@@ -1,12 +1,11 @@
-import { AlertTriangle, Info } from 'lucide-react';
-import { DownloadButton } from '../../components/DownloadButton';
+import { Info } from 'lucide-react';
 import { FileDropzone } from '../../components/FileDropzone';
-import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
-import { formatFileSize } from '../../lib';
 import { MarkdownEditorPanel } from './markdownToPdf/MarkdownEditorPanel';
+import { MarkdownFileList } from './markdownToPdf/MarkdownFileList';
 import { MarkdownOptionsPanel } from './markdownToPdf/MarkdownOptionsPanel';
+import { MarkdownResultPanel } from './markdownToPdf/MarkdownResultPanel';
 import { useMarkdownToPdfState } from './markdownToPdf/useMarkdownToPdfState';
 
 export interface MarkdownToPdfToolProps {
@@ -23,7 +22,11 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
       description={t('markdownToPdf.description')}
       onBack={onBack}
       backLabel={t('nav.convert')}
-      onReset={state.hasContent || state.files.length > 0 || state.result ? state.handleReset : undefined}
+      onReset={
+        state.hasContent || state.items.length > 0 || state.results.length > 0 || state.status !== 'idle'
+          ? state.handleReset
+          : undefined
+      }
       dropzone={
         <div className="space-y-[var(--space-4)]">
           {/* Clear basic-layout notice */}
@@ -44,30 +47,49 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
           </div>
 
           <FileDropzone
-            files={state.files}
+            files={state.items.map((item) => item.file)}
             onFilesChange={state.handleFilesChange}
             accept=".md,.markdown,.txt,text/markdown,text/plain"
-            multiple={false}
+            multiple
             disabled={state.isProcessing}
-            label={t('markdownToPdf.dropzone.label')}
+            label={
+              state.items.length > 0
+                ? t('markdownToPdf.dropzone.addMore')
+                : t('markdownToPdf.dropzone.label')
+            }
             hint={t('markdownToPdf.dropzone.hint')}
-            showFileList={true}
+            showFileList={false}
           />
+
+          <MarkdownFileList
+            items={state.items}
+            disabled={state.isProcessing}
+            showPerFileDownload={state.results.length > 1}
+            onRemove={state.handleRemoveItem}
+          />
+
+          {state.hasBatchFiles && (
+            <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+              {t('markdownToPdf.multiFileNote')}
+            </p>
+          )}
         </div>
       }
       settings={
         <div className="space-y-[var(--space-5)]">
-          <MarkdownEditorPanel
-            markdown={state.markdown}
-            onMarkdownChange={(next) => {
-              state.setMarkdown(next);
-              state.clearResult();
-            }}
-            mobileTab={state.mobileTab}
-            onMobileTabChange={state.setMobileTab}
-            onLoadSample={state.handleLoadSample}
-            isProcessing={state.isProcessing}
-          />
+          {!state.hasBatchFiles && (
+            <MarkdownEditorPanel
+              markdown={state.markdown}
+              onMarkdownChange={(next) => {
+                state.setMarkdown(next);
+                state.clearResult();
+              }}
+              mobileTab={state.mobileTab}
+              onMobileTabChange={state.setMobileTab}
+              onLoadSample={state.handleLoadSample}
+              isProcessing={state.isProcessing}
+            />
+          )}
 
           <MarkdownOptionsPanel
             pageSize={state.pageSize}
@@ -95,6 +117,7 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
               state.setPageNumbers(next);
               state.clearResult();
             }}
+            showFilename={!state.hasBatchFiles}
             isProcessing={state.isProcessing}
           />
         </div>
@@ -112,9 +135,29 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
             }}
           >
             <span>
-              {state.isProcessing ? t('markdownToPdf.actionExporting') : t('markdownToPdf.actionExport')}
+              {state.isProcessing
+                ? t('markdownToPdf.actionExporting')
+                : state.hasBatchFiles
+                  ? t('markdownToPdf.actionExportMany').replace('{count}', String(state.items.length))
+                  : t('markdownToPdf.actionExport')}
             </span>
           </button>
+          {state.isProcessing && (
+            <button
+              type="button"
+              onClick={state.handleCancel}
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text)',
+                fontSize: 'var(--text-sm)',
+                outlineColor: 'var(--color-accent)',
+              }}
+            >
+              {t('dropzone.cancel')}
+            </button>
+          )}
           {!state.hasContent && (
             <span className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
               {t('markdownToPdf.emptyHint')}
@@ -123,65 +166,18 @@ export function MarkdownToPdfTool({ onBack }: MarkdownToPdfToolProps) {
         </div>
       }
       result={
-        <>
-          <ProcessingStatus
-            state={state.status}
+        state.status !== 'idle' || state.results.length > 0 ? (
+          <MarkdownResultPanel
+            status={state.status}
             progress={state.progress}
-            message={state.statusMessage}
+            statusMessage={state.statusMessage}
+            results={state.results}
+            zipBlob={state.zipBlob}
+            downloadMode={state.downloadMode}
+            onDownloadModeChange={state.setDownloadMode}
+            onDownloadAllSeparately={state.handleDownloadAllSeparately}
           />
-          {state.result && state.status === 'success' && (
-            <div className="mt-[var(--space-4)] space-y-[var(--space-3)]">
-              <div
-                className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between"
-                style={{
-                  backgroundColor: 'var(--color-surface)',
-                  borderColor: 'var(--color-border)',
-                }}
-              >
-                <div className="text-[var(--text-sm)]">
-                  <p className="font-medium" style={{ color: 'var(--color-text)' }}>
-                    {state.result.name}
-                  </p>
-                  <p className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                    {state.result.pageCount}{' '}
-                    {state.result.pageCount === 1
-                      ? t('markdownToPdf.pageSingular')
-                      : t('markdownToPdf.pagePlural')}{' '}
-                    · {formatFileSize(state.result.blob.size)}
-                  </p>
-                </div>
-                <DownloadButton
-                  blob={state.result.blob}
-                  filename={state.result.name}
-                  label={t('markdownToPdf.downloadPdf')}
-                  showSize={true}
-                />
-              </div>
-
-              {state.result.replacedUnsupportedChars > 0 && (
-                <div
-                  role="status"
-                  className="flex items-start gap-2 rounded-[var(--radius-md)] border px-3 py-2.5 text-[var(--text-xs)]"
-                  style={{
-                    backgroundColor: 'var(--color-warning-soft)',
-                    borderColor: 'var(--color-warning)',
-                    color: 'var(--color-warning)',
-                  }}
-                >
-                  <AlertTriangle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                  <span>
-                    {state.result.replacedUnsupportedChars === 1
-                      ? t('markdownToPdf.replacedCharsOne')
-                      : t('markdownToPdf.replacedCharsMany').replace(
-                          '{count}',
-                          String(state.result.replacedUnsupportedChars)
-                        )}
-                  </span>
-                </div>
-              )}
-            </div>
-          )}
-        </>
+        ) : undefined
       }
     />
   );

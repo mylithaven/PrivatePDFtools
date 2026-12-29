@@ -31,7 +31,7 @@
 - **Redact PDF** (`/pdf/redact`): Black out sensitive details permanently. Every page is flattened into a fresh image on export (with black boxes burned into pixels), so hidden text, shared resources, links, comments, and interactive form fields cannot carry over; text is no longer selectable on any page.
 - **Lock PDF** (`/pdf/lock`): Batch password-protect one or more PDFs sequentially (with per-file current-password unlock for already-encrypted files, cancel support, and single-file, per-file, ZIP, or separate-file downloads) using one shared in-memory password (never saved or logged), 256-bit AES encryption, and optional print, copy, or edit permissions via local `qpdf-wasm` (~1.3 MB); text, fonts, and links stay selectable.
 - **Unlock PDF** (`/pdf/unlock`): Batch-remove password protection sequentially from one or more PDFs you know the password for (with one shared password cleared from memory immediately after unlocking, inline per-file prompts for files with a different password, cancel support, and single-file, per-file, ZIP, or separate-file downloads) via local `qpdf-wasm` (~1.3 MB); text, fonts, and links stay selectable.
-- **Text to PDF** (`/pdf/text-to-pdf`): Paste text or upload a `.txt` file, set font size, margins, and A4/Letter size with automatic line wrapping and page breaks.
+- **Text to PDF** (`/pdf/text-to-pdf`): Paste text or queue one or more `.txt` files sequentially (with per-file queue cards, error/status display, cancel support, and single-file, per-file, ZIP, or separate-file PDF downloads), set font size, margins, and A4/Letter size with automatic line wrapping and page breaks (standard Helvetica font).
 - **PDF to Text** (`/pdf/to-text`): Extract selectable text with `pdf.js`, toggle page headers, and copy or download `.txt`.
 - **Compress PDF** (`/pdf/compress`): Re-render one or multiple PDFs page by page using chosen DPI and JPEG quality or a target file size (KB/MB), compare sizes, and download files separately or as a ZIP archive (or keep the original if output is larger).
 - **Scanned PDF to Text (OCR)** (`/pdf/ocr`): Render pages one at a time with `pdf.js` and run local English OCR (`tesseract.js`) at 150, 200, or 300 DPI with page progress, cancel support, and copy or `.txt` download.
@@ -41,8 +41,8 @@
 ## Convert Tools
 
 - **PDF to Word** (`/convert/pdf-to-word`): Extract text from a PDF into a `.docx` file locally using `pdf.js` and `docx` (text only; layout and images are not preserved).
-- **Word to PDF** (`/convert/word-to-pdf`): Convert `.docx` Word documents to PDF locally using `mammoth` and `pdf-lib` (basic layout; standard Helvetica font).
-- **Markdown to PDF** (`/convert/markdown-to-pdf`): Paste Markdown or upload a `.md` file, preview it live, and export a PDF with basic layout and clickable links (`http`/`https`/`mailto`).
+- **Word to PDF** (`/convert/word-to-pdf`): Convert one or more `.docx` Word documents sequentially to individual PDFs locally using `mammoth` and `pdf-lib` (with per-file queue cards, cancel support, and single-file, per-file, ZIP, or separate-file downloads; basic layout and standard Helvetica font).
+- **Markdown to PDF** (`/convert/markdown-to-pdf`): Paste Markdown with live preview or queue one or more `.md` files sequentially (with per-file queue cards, cancel support, and single-file, per-file, ZIP, or separate-file PDF downloads), exporting PDFs with basic layout and clickable links (`http`/`https`/`mailto`).
 
 ## Image Tools
 

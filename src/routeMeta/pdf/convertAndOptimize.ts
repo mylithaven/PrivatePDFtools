@@ -200,16 +200,16 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'To PDF',
     title: 'Text to PDF',
-    description: 'Turn typed text or a .txt note into a clean PDF document.',
+    description: 'Turn typed text or one or more .txt notes into clean PDF documents.',
     keywords: ['txt to pdf', 'notes to pdf', 'paste text', 'write pdf', 'plain text'],
     accepts: ['text'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 3,
     seoTitle: 'Text to PDF Online - Free, No Upload | Private Toolkit',
     seoDescription:
-      'Convert typed text or uploaded .txt files into a clean paginated A4 or Letter PDF locally in your browser with no uploads.',
+      'Convert typed text or multiple .txt files into clean paginated A4 or Letter PDFs locally in your browser with no uploads.',
     staticDescription:
-      'Turn pasted plain text or a .txt file into a cleanly formatted A4 or Letter PDF with customisable font size and margins. Generated directly inside your browser.',
+      'Turn pasted plain text or one or more .txt files into cleanly formatted A4 or Letter PDFs (downloadable individually or as a ZIP) with customisable font size and margins. Generated directly inside your browser.',
     hi: {
       heading: 'Text से PDF बनाएँ (.txt)',
       staticDescription:

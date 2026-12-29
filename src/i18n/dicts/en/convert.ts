@@ -38,12 +38,18 @@ export const enConvert = {
   // Word to PDF (/convert/word-to-pdf)
   'wordToPdf.title': 'Word to PDF',
   'wordToPdf.description':
-    'Convert a .docx Word document into a PDF locally in your browser—supporting headings, paragraphs, lists, tables, and images.',
+    'Convert one or more .docx Word documents into PDFs locally in your browser—supporting headings, paragraphs, lists, tables, and images.',
   'wordToPdf.noticeBasic': 'Basic conversion; complex layouts may differ.',
-  'wordToPdf.dropzone.choose': 'Select a .docx file',
+  'wordToPdf.dropzone.choose': 'Select .docx files',
   'wordToPdf.dropzone.replace': 'Replace .docx file',
+  'wordToPdf.dropzone.addMore': 'Add more .docx files',
   'wordToPdf.dropzone.hint':
-    'Tap to browse or drag and drop a Word document (.docx only, no uploads)',
+    'Tap to browse or drag and drop one or more Word documents (.docx only, no uploads)',
+  'wordToPdf.removeAria': 'Remove {name}',
+  'wordToPdf.statusPending': 'Ready',
+  'wordToPdf.statusConvertingItem': 'Converting ({done}/{total})…',
+  'wordToPdf.statusDone': 'Done',
+  'wordToPdf.statusFailed': 'Failed',
   'wordToPdf.bodyFontSizeLabel': 'Body text size',
   'wordToPdf.marginsLabel': 'Margins',
   'wordToPdf.unitPt': 'pt',
@@ -57,6 +63,13 @@ export const enConvert = {
   'wordToPdf.statusPreparing': 'Preparing conversion…',
   'wordToPdf.actionConverting': 'Converting to PDF…',
   'wordToPdf.actionConvert': 'Convert to PDF',
+  'wordToPdf.actionConvertMany': 'Convert {count} files',
+  'wordToPdf.statusSingleReady': 'PDF created and ready to download',
+  'wordToPdf.statusBatchReady':
+    'Converted {count} Word documents — ready as ZIP or separate downloads',
+  'wordToPdf.statusPartialReady': 'Converted {succeeded} of {total} Word documents',
+  'wordToPdf.errorAllFailed': 'Could not convert any of the selected .docx files.',
+  'wordToPdf.batchFilesLabel': 'PDFs',
   'wordToPdf.replacedCharsOne':
     '1 character was not supported by the built-in Helvetica font and replaced with “?”.',
   'wordToPdf.replacedCharsMany':
@@ -80,13 +93,22 @@ export const enConvert = {
   // Markdown to PDF (/convert/markdown-to-pdf)
   'markdownToPdf.title': 'Markdown to PDF',
   'markdownToPdf.description':
-    'Paste Markdown or upload a .md file, preview it live, and export a clean PDF locally with pdf-lib.',
+    'Paste Markdown or upload one or more .md files, preview live, and export clean PDFs locally with pdf-lib.',
   'markdownToPdf.noticeTitle': 'Basic layout.',
   'markdownToPdf.noticeBody':
     'Supports headings, bold/italic, lists, code blocks, blockquotes, horizontal rules, and clickable links. Complex elements like tables or raw HTML are not rendered.',
-  'markdownToPdf.dropzone.label': 'Upload a .md file (optional)',
+  'markdownToPdf.dropzone.label': 'Upload .md files (optional)',
+  'markdownToPdf.dropzone.addMore': 'Add more .md files',
   'markdownToPdf.dropzone.hint':
-    'Or paste/type your Markdown directly in the editor below.',
+    'Tap to browse or drag and drop .md or .txt files, or paste Markdown below.',
+  'markdownToPdf.removeAria': 'Remove {name}',
+  'markdownToPdf.fileReadError': 'Could not read this Markdown file.',
+  'markdownToPdf.statusPending': 'Ready',
+  'markdownToPdf.statusConvertingItem': 'Converting ({done}/{total})…',
+  'markdownToPdf.statusDone': 'Done',
+  'markdownToPdf.statusFailed': 'Failed',
+  'markdownToPdf.multiFileNote':
+    'Each queued file will become its own PDF using the layout settings below.',
   'markdownToPdf.tabWrite': 'Write',
   'markdownToPdf.tabPreview': 'Preview',
   'markdownToPdf.editorTitle': 'Markdown editor & live preview',
@@ -111,10 +133,16 @@ export const enConvert = {
   'markdownToPdf.pageNumbersLabel': 'Add page numbers at the bottom',
   'markdownToPdf.actionExporting': 'Exporting…',
   'markdownToPdf.actionExport': 'Export PDF',
+  'markdownToPdf.actionExportMany': 'Export {count} PDFs',
   'markdownToPdf.emptyHint': 'Paste Markdown or upload a .md file to export.',
   'markdownToPdf.statusBuilding': 'Building PDF with pdf-lib…',
   'markdownToPdf.statusCreatedOne': 'Created {name} ({count} page)',
   'markdownToPdf.statusCreatedMany': 'Created {name} ({count} pages)',
+  'markdownToPdf.statusBatchReady':
+    'Exported {count} Markdown PDFs — ready as ZIP or separate downloads',
+  'markdownToPdf.statusPartialReady': 'Exported {succeeded} of {total} Markdown files',
+  'markdownToPdf.errorAllFailed': 'Could not convert any of the selected Markdown files.',
+  'markdownToPdf.batchFilesLabel': 'PDFs',
   'markdownToPdf.pageSingular': 'page',
   'markdownToPdf.pagePlural': 'pages',
   'markdownToPdf.downloadPdf': 'Download PDF',
