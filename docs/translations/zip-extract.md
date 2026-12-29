@@ -2,7 +2,7 @@
 
 Draft translation tables per `TR-2`, `TR-3`, `TR-4`, and `TR-5`.
 
-> **Do not load yet.** These keys currently use English fallbacks in `src/i18n/dicts/hi/` and `src/i18n/dicts/mr/` (except `smartDrop.dragAdd*` which also stay as English fallbacks until approved). Marathi drafts should be reviewed by a native Marathi reader before loading.
+> **Loaded after review (`TR-2`),** except `home.popularTools` (skipped per review). Applied fixes to `smartDrop.dragAdd*`, `zipExtract.actionExtract`, `zipExtract.actionSendPdfs`, `zipExtract.actionSendImages`, and `zipExtract.clearSelection`.
 
 ---
 
@@ -10,9 +10,9 @@ Draft translation tables per `TR-2`, `TR-3`, `TR-4`, and `TR-5`.
 
 | key | English | Hindi (`hi`) | Marathi (`mr`) |
 | --- | --- | --- | --- |
-| `smartDrop.dragAddFiles` | Drop to add files | फ़ाइलें जोड़ने के लिए छोड़ें | फाइल्स जोडण्यासाठी सोडा |
-| `smartDrop.dragAddOne` | Drop to add 1 file | 1 फ़ाइल जोड़ने के लिए छोड़ें | 1 फाइल जोडण्यासाठी सोडा |
-| `smartDrop.dragAddMany` | Drop to add {count} files | {count} फ़ाइलें जोड़ने के लिए छोड़ें | {count} फाइल्स जोडण्यासाठी सोडा |
+| `smartDrop.dragAddFiles` | Drop to add files | फ़ाइलें जोड़ने के लिए यहाँ छोड़ें | फाइल्स जोडण्यासाठी इथे सोडा |
+| `smartDrop.dragAddOne` | Drop to add 1 file | 1 फ़ाइल जोड़ने के लिए यहाँ छोड़ें | 1 फाइल जोडण्यासाठी इथे सोडा |
+| `smartDrop.dragAddMany` | Drop to add {count} files | {count} फ़ाइलें जोड़ने के लिए यहाँ छोड़ें | {count} फाइल्स जोडण्यासाठी इथे सोडा |
 
 ---
 
@@ -42,7 +42,7 @@ Draft translation tables per `TR-2`, `TR-3`, `TR-4`, and `TR-5`.
 | `zipExtract.clearSearch` | Clear search | खोज साफ़ करें | शोध साफ करा |
 | `zipExtract.noSearchMatches` | No files match your search. | आपकी खोज से कोई फ़ाइल नहीं मिली। | तुमच्या शोधाशी जुळणारी कोणतीही फाइल नाही. |
 | `zipExtract.selectAll` | Select all | सभी चुनें | सर्व निवडा |
-| `zipExtract.clearSelection` | Clear selection | चुनाव हटाएँ | निवड साफ करा |
+| `zipExtract.clearSelection` | Clear selection | चयन हटाएँ | निवड साफ करा |
 | `zipExtract.expandFolder` | Expand folder | फ़ोल्डर खोलें | फोल्डर उघडा |
 | `zipExtract.collapseFolder` | Collapse folder | फ़ोल्डर समेटें | फोल्डर बंद करा |
 | `zipExtract.selectFolder` | Select folder | फ़ोल्डर चुनें | फोल्डर निवडा |
@@ -53,9 +53,9 @@ Draft translation tables per `TR-2`, `TR-3`, `TR-4`, and `TR-5`.
 | `zipExtract.treeAriaLabel` | Files and folders inside this ZIP | इस ZIP के अंदर की फ़ाइलें और फ़ोल्डर | या ZIP मधील फाइल्स आणि फोल्डर |
 | `zipExtract.phoneDownloadNote` | Many separate downloads can be blocked on phones, so saving as a ZIP is safer. | फ़ोन पर कई अलग-अलग डाउनलोड रुक सकते हैं, इसलिए ZIP के रूप में सेव करना ज़्यादा सुरक्षित है। | फोनवर अनेक स्वतंत्र डाउनलोड थांबू शकतात, त्यामुळे ZIP म्हणून सेव्ह करणं जास्त सुरक्षित आहे. |
 | `zipExtract.privacyNote` | Your file stays in this tab and clears when you close this box. | आपकी फ़ाइल इसी टैब में रहती है और यह बॉक्स बंद करते ही हट जाती है। | तुमची फाइल याच टॅबमध्ये राहते आणि हा बॉक्स बंद करताच साफ होते. |
-| `zipExtract.actionExtract` | Extract selected | चुनी हुई निकालें | निवडलेल्या बाहेर काढा |
-| `zipExtract.actionSendImages` | Send images to image tools | फ़ोटो को फ़ोटो टूल में भेजें | फोटो फोटो टूलमध्ये पाठवा |
-| `zipExtract.actionSendPdfs` | Send PDFs to PDF tools | PDF को PDF टूल में भेजें | PDF हे PDF टूलमध्ये पाठवा |
+| `zipExtract.actionExtract` | Extract selected | चुनी हुई फ़ाइलें निकालें | निवडलेल्या फाइल्स बाहेर काढा |
+| `zipExtract.actionSendImages` | Send images to image tools | फ़ोटो को फ़ोटो टूल में भेजें | फोटो इमेज टूलमध्ये पाठवा |
+| `zipExtract.actionSendPdfs` | Send PDFs to PDF tools | PDF को PDF टूल में भेजें | PDF फाइल्स PDF टूलमध्ये पाठवा |
 | `zipExtract.actionEditZip` | Edit this ZIP | इस ZIP को एडिट करें | ही ZIP एडिट करा |
 | `zipExtract.actionSaveZip` | Save selected as a new ZIP | चुनी हुई फ़ाइलों की नई ZIP बनाएँ | निवडलेल्या फाइल्सची नवीन ZIP बनवा |
 | `zipExtract.workingExtract` | Extracting selected files… | चुनी हुई फ़ाइलें निकाली जा रही हैं… | निवडलेल्या फाइल्स काढत आहे… |

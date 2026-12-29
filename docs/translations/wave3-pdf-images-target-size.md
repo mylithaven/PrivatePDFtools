@@ -2,7 +2,7 @@
 
 Draft translation table per `TR-2`, `TR-3`, `TR-4`, and `TR-5`.
 
-> **Do not load new fallbacks without review.** New keys below currently use English fallbacks in `src/i18n/dicts/{hi,mr}/pdfSecuritySign.ts`, and updated `routeMeta` EN copy in `src/routeMeta/pdf/convertAndOptimize.ts` awaits Hindi and Marathi SEO review.
+> **Loaded after review (`TR-2`)** into `src/i18n/dicts/{hi,mr}/pdfSecuritySign.ts`. Updated `routeMeta` EN copy in `src/routeMeta/pdf/convertAndOptimize.ts` still awaits Hindi and Marathi SEO review.
 
 ---
 

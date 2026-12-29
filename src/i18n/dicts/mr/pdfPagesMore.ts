@@ -4,14 +4,14 @@ export const mrPdfPagesMore: Partial<Record<TranslationKey, string>> = {
   // Extract PDF Pages
   'extractPages.title': 'PDF मधून पानं काढा (Extract Pages)',
   'extractPages.description':
-    'पानांच्या प्रिव्ह्यूवर टॅप करून तुम्हाला नवीन PDF किंवा ZIP मध्ये सेव्ह करायची पानं निवडा.',
+    'पानांच्या प्रिव्ह्यूवर टॅप करून तुम्हाला एक एकत्र PDF, स्वतंत्र PDF किंवा ZIP मध्ये सेव्ह करायची पानं निवडा.',
   'extractPages.dropzone.choose': 'एक PDF file निवडा',
   'extractPages.dropzone.replace': 'PDF file बदला',
   'extractPages.dropzone.hint': 'PDF निवडण्यासाठी टॅप करा किंवा ड्रॅग करून सोडा',
   'extractPages.statusRendering': 'पानांचे प्रिव्ह्यू तयार होत आहेत…',
   'extractPages.statusRenderingPage': 'पान {done} / {total} तयार होत आहे…',
   'extractPages.statusPreparing': 'पानं तयार होत आहेत…',
-  'extractPages.statusExtractedZip': '{count} PDF एका ZIP मध्ये काढल्या',
+  'extractPages.statusExtractedZip': '{count} PDF काढल्या — ZIP किंवा स्वतंत्र डाउनलोडसाठी तयार',
   'extractPages.statusExtractedOne': '{count} पान काढले',
   'extractPages.statusExtractedMany': '{count} पानं काढली',
   'extractPages.passwordNote':
@@ -24,7 +24,7 @@ export const mrPdfPagesMore: Partial<Record<TranslationKey, string>> = {
   'extractPages.pageLabel': 'पान {page}',
   'extractPages.outputFormatLabel': 'आउटपुट फॉरमॅट',
   'extractPages.modeSingle': 'एकच PDF',
-  'extractPages.modeZip': 'वेगवेगळ्या (ZIP)',
+  'extractPages.modeZip': 'स्वतंत्र PDF',
   'extractPages.actionExtracting': 'पानं काढत आहे…',
   'extractPages.actionSelectFirst': 'काढण्यासाठी पानं निवडा',
   'extractPages.actionExtractOne': '{count} पान काढा',
@@ -88,10 +88,10 @@ export const mrPdfPagesMore: Partial<Record<TranslationKey, string>> = {
 
   // Reverse PDF Pages
   'reversePdf.title': 'PDF पानं उलटी (Reverse) करा',
-  'reversePdf.description': 'PDF उलटी करा जेणेकरून शेवटचे पान पहिल्यांदा येईल.',
-  'reversePdf.dropzone.choose': 'एक PDF file निवडा',
+  'reversePdf.description': 'एक किंवा अनेक PDF उलट्या करा जेणेकरून शेवटचे पान पहिल्यांदा येईल.',
+  'reversePdf.dropzone.choose': 'PDF फाइल्स निवडा',
   'reversePdf.dropzone.replace': 'PDF file बदला',
-  'reversePdf.dropzone.hint': 'PDF निवडण्यासाठी टॅप करा किंवा ड्रॅग करून सोडा',
+  'reversePdf.dropzone.hint': 'एक किंवा अनेक PDF निवडण्यासाठी टॅप करा किंवा ड्रॅग करून सोडा',
   'reversePdf.passwordNote':
     'हा पासवर्ड फक्त मेमरीमध्ये file उघडण्यासाठी वापरला जातो. सेव्ह करताना अनलॉक PDF पानं image मधून पुन्हा बनवली जातात.',
   'reversePdf.pageSingular': 'पान',
@@ -107,14 +107,14 @@ export const mrPdfPagesMore: Partial<Record<TranslationKey, string>> = {
   'reversePdf.actionSaving': 'सेव्ह होत आहे…',
   'reversePdf.actionReverseSave': 'उलटवून PDF सेव्ह करा',
   'reversePdf.actionSave': 'PDF सेव्ह करा',
-  'reversePdf.dropzone.addMore': 'Add more PDFs',
-  'reversePdf.previewAlt': 'First page preview of {name}',
-  'reversePdf.removeAria': 'Remove {name}',
-  'reversePdf.statusPreparing': 'Preparing PDFs…',
-  'reversePdf.actionReverseMany': 'Reverse {count} PDFs',
-  'reversePdf.statusSingleReady': 'PDF saved and ready to download',
-  'reversePdf.statusBatchReady': 'Reversed {count} PDFs — ready as ZIP or separate downloads',
-  'reversePdf.batchFilesLabel': 'PDFs',
+  'reversePdf.dropzone.addMore': 'आणखी PDF जोडा',
+  'reversePdf.previewAlt': '{name} च्या पहिल्या पानाचा प्रिव्ह्यू',
+  'reversePdf.removeAria': 'काढा: {name}',
+  'reversePdf.statusPreparing': 'PDF तयार होत आहेत…',
+  'reversePdf.actionReverseMany': '{count} PDF उलट्या करा',
+  'reversePdf.statusSingleReady': 'PDF सेव्ह झाली आणि डाउनलोडसाठी तयार आहे',
+  'reversePdf.statusBatchReady': '{count} PDF उलट्या झाल्या — ZIP किंवा स्वतंत्र डाउनलोडसाठी तयार',
+  'reversePdf.batchFilesLabel': 'PDF',
   'reversePdf.downloadPdf': 'PDF डाउनलोड करा',
 
   // Add Blank Pages & Resize

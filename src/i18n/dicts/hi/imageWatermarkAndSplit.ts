@@ -46,9 +46,9 @@ export const hiImageWatermarkAndSplit: Partial<Record<TranslationKey, string>> =
   'imageWatermark.format.webp': 'WebP',
   'imageWatermark.qualityLabel': 'Quality:',
   'imageWatermark.losslessOrOriginalHint':
-    'Target file size applies when Output format is set to JPG or WebP.',
+    'तय फ़ाइल साइज़ तब लागू होता है जब आउटपुट फ़ॉर्मेट JPG या WebP चुना हो।',
   'imageWatermark.targetNotMet':
-    'Could not reach the target size at full resolution ({size}). Try WebP or resize smaller.',
+    'पूरे रेज़ोल्यूशन पर तय साइज़ तक नहीं पहुँच सका ({size})। WebP चुनें या साइज़ थोड़ा छोटा करें।',
   'imageWatermark.actionBusy': 'वॉटरमार्क लग रहा है…',
   'imageWatermark.actionSingle': 'वॉटरमार्क लगाएँ',
   'imageWatermark.actionMultiple': '{count} फ़ोटो पर वॉटरमार्क लगाएँ',
@@ -57,7 +57,7 @@ export const hiImageWatermarkAndSplit: Partial<Record<TranslationKey, string>> =
   'imageWatermark.doneSingle': 'तैयार: {name}',
   'imageWatermark.doneMultiple':
     '{count} फ़ोटो पर वॉटरमार्क लग गया — ZIP या अलग-अलग डाउनलोड के लिए तैयार',
-  'imageWatermark.statusZipReady': 'Watermarked {count} images (ZIP ready)',
+  'imageWatermark.statusZipReady': '{count} फ़ोटो पर वॉटरमार्क लग गया (ZIP तैयार है)',
   'imageWatermark.zipCountSummary': '{count} वॉटरमार्क की हुई फ़ोटो',
   'imageWatermark.downloadZip': 'ZIP डाउनलोड करें',
   'imageWatermark.downloadSingle': 'डाउनलोड करें',
@@ -65,7 +65,7 @@ export const hiImageWatermarkAndSplit: Partial<Record<TranslationKey, string>> =
   // Screenshot Splitter
   'screenshotSplitter.title': 'स्क्रीनशॉट स्प्लिटर',
   'screenshotSplitter.description':
-    'लंबे स्क्रीनशॉट या चौड़ी इमेज को बराबर हिस्सों या पिक्सल ऊँचाई/चौड़ाई में बाँटें। फ़ोटो की ZIP या मल्टी-पेज A4 PDF में डाउनलोड करें।',
+    'लंबे स्क्रीनशॉट या चौड़ी इमेज को बराबर हिस्सों या पिक्सल ऊँचाई/चौड़ाई में बाँटें। हिस्से अलग-अलग, ZIP में या मल्टी-पेज A4 PDF में डाउनलोड करें।',
   'screenshotSplitter.privacyBeforeStrong':
     'टुकड़े करना, ZIP पैकेजिंग और A4 PDF बनाना पूरी तरह आपके ब्राउज़र के अंदर',
   'screenshotSplitter.privacyAnd': 'और',
@@ -91,7 +91,7 @@ export const hiImageWatermarkAndSplit: Partial<Record<TranslationKey, string>> =
     'अगर इमेज की {axis} बराबर नहीं बँटती है, तो बचा हुआ हिस्सा आखिरी टुकड़े में रहता है।',
   'screenshotSplitter.downloadAsLabel': 'किस रूप में डाउनलोड करें',
   'screenshotSplitter.outputFormatAria': 'आउटपुट फ़ॉर्मेट',
-  'screenshotSplitter.output.zip': 'ZIP इमेज',
+  'screenshotSplitter.output.zip': 'इमेज के टुकड़े',
   'screenshotSplitter.output.pdf': 'A4 PDF',
   'screenshotSplitter.tileQualityLabel': 'टुकड़ों की फ़ोटो फ़ॉर्मेट',
   'screenshotSplitter.tileFormatAria': 'टुकड़ों का फ़ॉर्मेट',
@@ -103,13 +103,13 @@ export const hiImageWatermarkAndSplit: Partial<Record<TranslationKey, string>> =
   'screenshotSplitter.orientation.landscape': 'आड़ा (297 × 210 mm)',
   'screenshotSplitter.pdfMarginLabel': 'पेज का किनारा (Margin)',
   'screenshotSplitter.actionBusy': 'टुकड़े हो रहे हैं…',
-  'screenshotSplitter.actionZip': '{count} इमेज में बाँटें (ZIP)',
+  'screenshotSplitter.actionZip': '{count} इमेज में बाँटें',
   'screenshotSplitter.actionPdf': '{count}-पेज वाली A4 PDF बनाएँ',
   'screenshotSplitter.preparingZip': 'टुकड़ों की इमेज तैयार हो रही हैं…',
   'screenshotSplitter.preparingPdf': 'मल्टी-पेज A4 PDF तैयार हो रही है…',
   'screenshotSplitter.exportedSummary': '{count} हिस्से आपके ब्राउज़र में लोकल तैयार हो गए।',
   'screenshotSplitter.downloadZip': 'इमेज की ZIP डाउनलोड करें',
-  'screenshotSplitter.downloadTile': 'Download',
+  'screenshotSplitter.downloadTile': 'डाउनलोड करें',
   'screenshotSplitter.downloadPdf': 'A4 PDF डाउनलोड करें',
   'screenshotSplitter.previewHeadingOne': 'स्प्लिट प्रीव्यू ({count} हिस्सा)',
   'screenshotSplitter.previewHeadingMany': 'स्प्लिट प्रीव्यू ({count} हिस्से)',

@@ -2,7 +2,7 @@
 
 Draft translation table per `TR-2`, `TR-3`, `TR-4`, and `TR-5`.
 
-> **Do not load yet.** These keys currently use English fallbacks in `src/i18n/dicts/hi/{image,imageEdit}.ts` and `src/i18n/dicts/mr/{image,imageEdit}.ts`. Marathi drafts should be reviewed by a native Marathi reader before loading.
+> **Loaded after review (`TR-2`)** into `src/i18n/dicts/hi/{image,imageEdit}.ts` and `src/i18n/dicts/mr/{image,imageEdit}.ts`.
 
 ---
 

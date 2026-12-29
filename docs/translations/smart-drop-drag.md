@@ -1,6 +1,6 @@
 # SmartDrop Drag-Over Translation Drafts (For Review)
 
-These keys currently use English fallbacks in `src/i18n/dicts/hi/smartDrop.ts` and `src/i18n/dicts/mr/smartDrop.ts` until reviewed.
+Loaded into `src/i18n/dicts/hi/smartDrop.ts` and `src/i18n/dicts/mr/smartDrop.ts` after review (`TR-2`), with the requested Marathi wording (`इथे सोडा`).
 
 ## Hindi (`hi`)
 
@@ -14,6 +14,6 @@ These keys currently use English fallbacks in `src/i18n/dicts/hi/smartDrop.ts` a
 
 | key | English | translation |
 | --- | --- | --- |
-| `smartDrop.dragAddFiles` | Drop to add files | फाइल्स जोडण्यासाठी येथे सोडा |
-| `smartDrop.dragAddOne` | Drop to add 1 file | 1 फाइल जोडण्यासाठी येथे सोडा |
-| `smartDrop.dragAddMany` | Drop to add {count} files | {count} फाइल्स जोडण्यासाठी येथे सोडा |
+| `smartDrop.dragAddFiles` | Drop to add files | फाइल्स जोडण्यासाठी इथे सोडा |
+| `smartDrop.dragAddOne` | Drop to add 1 file | 1 फाइल जोडण्यासाठी इथे सोडा |
+| `smartDrop.dragAddMany` | Drop to add {count} files | {count} फाइल्स जोडण्यासाठी इथे सोडा |

@@ -2,7 +2,7 @@
 
 Draft translation table per `TR-2`, `TR-3`, `TR-4`, and `TR-5`.
 
-> **Do not load new fallbacks without review.** New keys below currently use English fallbacks in `src/i18n/dicts/{hi,mr}/pdfSecuritySign.ts`, and updated `routeMeta` EN copy in `src/routeMeta/pdf/secure.ts` awaits Hindi and Marathi SEO review.
+> **Loaded after review (`TR-2`)** into `src/i18n/dicts/{hi,mr}/pdfSecuritySign.ts` with the requested fix for `unlockPdf.sharedPasswordLabel`. Updated `routeMeta` EN copy in `src/routeMeta/pdf/secure.ts` still awaits Hindi and Marathi SEO review.
 
 ---
 
@@ -38,7 +38,7 @@ Draft translation table per `TR-2`, `TR-3`, `TR-4`, and `TR-5`.
 | `unlockPdf.statusItemUnlocked` | Unlocked | अनलॉक हो गई | अनलॉक झाली |
 | `unlockPdf.ownPasswordButton` | Own password | अलग पासवर्ड | वेगळा पासवर्ड |
 | `unlockPdf.perFilePasswordNote` | Enter this PDF’s own password. Used only in browser memory and never stored. | इस PDF का अपना पासवर्ड डालें। यह सिर्फ़ ब्राउज़र मेमोरी में इस्तेमाल होता है और कभी सेव नहीं होता। | या PDF चा स्वतःचा पासवर्ड टाका. फक्त ब्राउझर मेमरीमध्ये वापरला जातो आणि कधीही सेव्ह होत नाही. |
-| `unlockPdf.sharedPasswordLabel` | Shared PDF password | साझा PDF पासवर्ड | सामायिक PDF पासवर्ड |
+| `unlockPdf.sharedPasswordLabel` | Shared PDF password | सभी PDF के लिए एक पासवर्ड | सर्व PDF साठी एकच पासवर्ड |
 | `unlockPdf.sharedPasswordHint` | Applied to all selected PDFs and cleared automatically after unlocking. Files with a different password will ask inline. | चुनी गई सभी PDF पर लागू होगा और अनलॉक होने के बाद अपने-आप साफ़ हो जाएगा। अलग पासवर्ड वाली फ़ाइलें वहीं पासवर्ड पूछेंगी। | निवडलेल्या सर्व PDF साठी वापरला जाईल आणि अनलॉक झाल्यावर आपोआप साफ होईल. वेगळा पासवर्ड असलेल्या फाइल्स तेथेच पासवर्ड विचारतील. |
 | `unlockPdf.actionUnlockMany` | Unlock {count} PDFs | {count} PDF अनलॉक करें | {count} PDF अनलॉक करा |
 | `unlockPdf.statusSingleReady` | PDF unlocked and ready to download | PDF अनलॉक हो गई और डाउनलोड के लिए तैयार है | PDF अनलॉक झाली आणि डाउनलोडसाठी तयार आहे |

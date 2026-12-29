@@ -2,7 +2,7 @@
 
 Draft translation tables per `TR-2`, `TR-3`, `TR-4`, and `TR-5`.
 
-> **Do not load yet.** These keys currently use English fallbacks in `src/i18n/dicts/hi/privateLockAndEmail.ts` and `src/i18n/dicts/mr/privateLockAndEmail.ts`. Marathi drafts should be reviewed by a native Marathi reader before loading.
+> **Loaded after review (`TR-2`)** into `src/i18n/dicts/hi/privateLockAndEmail.ts` and `src/i18n/dicts/mr/privateLockAndEmail.ts`.
 
 ---
 

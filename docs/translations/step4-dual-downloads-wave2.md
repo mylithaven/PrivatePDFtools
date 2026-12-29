@@ -2,7 +2,7 @@
 
 Draft translation table per `TR-2`, `TR-3`, `TR-4`, and `TR-5`.
 
-> **Do not load new fallbacks without review.** New keys below currently use English fallbacks in `src/i18n/dicts/{hi,mr}/pdf.ts` and `src/i18n/dicts/{hi,mr}/imageWatermarkAndSplit.ts`, while updated English wording for dual ZIP/separate downloads is listed below so Hindi and Marathi strings can stay aligned when reviewed.
+> **Loaded after review (`TR-2`)** into `src/i18n/dicts/{hi,mr}/pdf.ts`, `pdfPagesMore.ts`, `image.ts`, and `imageWatermarkAndSplit.ts`.
 
 ---
 

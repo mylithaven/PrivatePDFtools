@@ -39,39 +39,39 @@ export const hiCommon: Partial<Record<TranslationKey, string>> = {
 
   // DownloadButton
   'downloadButton.label': 'डाउनलोड करें',
-  'downloadButton.fileNameLabel': 'File name',
+  'downloadButton.fileNameLabel': 'फ़ाइल नाम',
 
-  // Target size & batch controls (English fallback pending review: docs/translations/batch-wave1.md)
-  'targetSize.modeLabel': 'Size mode',
-  'targetSize.modeQuality': 'Quality preset',
-  'targetSize.modeTarget': 'Target file size',
-  'targetSize.targetLabel': 'Max size per file',
-  'targetSize.unitAriaLabel': 'Target file size unit',
-  'targetSize.hint': 'Automatically lowers quality to try to stay under this size.',
-  'targetSize.invalid': 'Enter a positive target size.',
-  'batch.downloadModeLabel': 'Download option',
-  'batch.downloadModeZip': 'ZIP archive',
-  'batch.downloadModeSeparate': 'Separate files',
-  'batch.downloadAllSeparately': 'Download all separately',
-  'batch.downloadZip': 'Download ZIP',
-  'batch.statOriginal': 'Original',
-  'batch.statResult': 'Result',
-  'batch.statChange': 'Change',
-  'batch.statFiles': 'Files',
+  // Target size & batch controls
+  'targetSize.modeLabel': 'साइज़ मोड',
+  'targetSize.modeQuality': 'क्वालिटी प्रीसेट',
+  'targetSize.modeTarget': 'लक्ष्य फ़ाइल साइज़',
+  'targetSize.targetLabel': 'प्रति फ़ाइल अधिकतम साइज़',
+  'targetSize.unitAriaLabel': 'लक्ष्य फ़ाइल साइज़ इकाई',
+  'targetSize.hint': 'इस साइज़ से कम रखने के लिए क्वालिटी अपने आप घटाई जाती है।',
+  'targetSize.invalid': 'कृपया शून्य से बड़ा लक्ष्य साइज़ डालें।',
+  'batch.downloadModeLabel': 'डाउनलोड विकल्प',
+  'batch.downloadModeZip': 'ZIP फ़ाइल',
+  'batch.downloadModeSeparate': 'अलग-अलग फ़ाइलें',
+  'batch.downloadAllSeparately': 'सभी अलग-अलग डाउनलोड करें',
+  'batch.downloadZip': 'ZIP डाउनलोड करें',
+  'batch.statOriginal': 'मूल साइज़',
+  'batch.statResult': 'परिणाम',
+  'batch.statChange': 'बदलाव',
+  'batch.statFiles': 'फ़ाइलें',
   'batch.largerWarningSingle':
-    'The output file is larger than the original. Try lowering quality, or keep your original file.',
+    'बनी फ़ाइल मूल फ़ाइल से बड़ी है। क्वालिटी कम करके देखें, या मूल फ़ाइल ही रखें।',
   'batch.largerWarningBatch':
-    'Some output files ended up larger than their originals. You can download the originals individually below.',
+    'कुछ बनी फ़ाइलें अपनी मूल फ़ाइल से बड़ी हो गईं। आप नीचे से मूल फ़ाइलें अलग-अलग डाउनलोड कर सकते हैं।',
   'batch.targetUnmetSingle':
-    'Could not shrink all the way down to the requested size. Smallest result is ready below.',
+    'फ़ाइल तय किए गए साइज़ तक छोटी नहीं हो सकी। सबसे छोटा संभव परिणाम नीचे तैयार है।',
   'batch.targetUnmetBatch':
-    '{count} files could not reach the requested size even at minimum quality. Smallest results are ready below.',
+    '{count} फ़ाइलें सबसे कम क्वालिटी पर भी तय साइज़ तक नहीं पहुँच सकीं। सबसे छोटे संभव परिणाम नीचे तैयार हैं।',
 
-  // Hub highlight strips (English fallback pending review: docs/translations/hub-strips.md)
+  // Hub highlight strips
   'hubStrip.qr':
-    'Static codes, no tracking links · Test UPI with ₹1 first · Works offline after you open each tool once',
+    'स्टैटिक कोड, कोई ट्रैकिंग लिंक नहीं · पहले ₹1 से UPI टेस्ट करें · हर टूल एक बार खोलने के बाद ऑफ़लाइन भी चलता है',
   'hubStrip.private':
-    'Your files never leave your device · AES-256 encryption in your browser · Passwords are never saved',
+    'आपकी फ़ाइलें आपके डिवाइस से बाहर नहीं जातीं · आपके ब्राउज़र में AES-256 एन्क्रिप्शन · पासवर्ड कभी सेव नहीं होते',
 
   // ToolLayout
   'toolLayout.defaultPrivacyNote':
