@@ -1,15 +1,17 @@
-import { AlertTriangle, Archive, FolderOpen } from 'lucide-react';
+import { AlertTriangle, Archive, FolderOpen, FolderOutput } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
 import { useZipToolState } from './zip/useZipToolState';
 import { ZipCreatePanel } from './zip/ZipCreatePanel';
+import { ZipExtractPanel } from './zip/ZipExtractPanel';
 import { ZipOpenPanel } from './zip/ZipOpenPanel';
 
 export interface ZipToolProps {
   onBack: () => void;
+  onNavigate?: (path: string) => void;
 }
 
-export function ZipTool({ onBack }: ZipToolProps) {
+export function ZipTool({ onBack, onNavigate }: ZipToolProps) {
   const { t } = useI18n();
   const state = useZipToolState();
 
@@ -48,7 +50,7 @@ export function ZipTool({ onBack }: ZipToolProps) {
           <div
             role="tablist"
             aria-label={t('zipTool.modeAriaLabel')}
-            className="grid max-w-sm grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
+            className="grid max-w-lg grid-cols-3 gap-1 rounded-[var(--radius-md)] border p-1"
             style={{
               backgroundColor: 'var(--color-bg)',
               borderColor: 'var(--color-border)',
@@ -58,6 +60,7 @@ export function ZipTool({ onBack }: ZipToolProps) {
               [
                 { id: 'create', label: t('zipTool.mode.create'), icon: Archive },
                 { id: 'open', label: t('zipTool.mode.open'), icon: FolderOpen },
+                { id: 'extract', label: t('zipTool.mode.extract'), icon: FolderOutput },
               ] as const
             ).map(({ id, label, icon: Icon }) => {
               const active = state.mode === id;
@@ -98,6 +101,12 @@ export function ZipTool({ onBack }: ZipToolProps) {
               onAddFiles={state.handleAddFiles}
               onRemoveFile={state.handleRemoveCreateFile}
               onCreateZip={() => void state.handleCreateZip()}
+            />
+          ) : state.mode === 'extract' ? (
+            <ZipExtractPanel
+              zipFiles={state.extractZipFiles}
+              onZipFilesChange={state.handleExtractZipChange}
+              onNavigate={onNavigate}
             />
           ) : (
             <ZipOpenPanel

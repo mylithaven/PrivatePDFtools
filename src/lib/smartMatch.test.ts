@@ -236,6 +236,10 @@ test('universal file tools (zip, sha256, lock-file, base64) handle audio, video,
       match.byGroup.Secure.map((m) => m.tool.path),
       ['/private/sha256', '/private/lock-file']
     );
+    assert.equal(match.byGroup.Secure[0]?.tool.inputMode, 'multiple');
+    assert.equal(match.byGroup.Secure[0]?.singleFileOnly, false);
+    assert.equal(match.byGroup.Secure[1]?.tool.inputMode, 'multiple');
+    assert.equal(match.byGroup.Secure[1]?.singleFileOnly, false);
     assert.deepEqual(
       match.byGroup.Other.map((m) => m.tool.path),
       ['/utilities/zip', '/developer/base64']

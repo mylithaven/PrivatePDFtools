@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { AlertCircle, AlertTriangle, ArrowLeft, FileArchive, Loader2, Search, X } from 'lucide-react';
 import { useI18n } from '../../i18n';
-import { downloadBlob } from '../../lib/download';
+import { downloadBlob, downloadFilesSequentially } from '../../lib/download';
 import { ToolkitError } from '../../lib/errors';
 import type { FileKind } from '../../lib/fileKinds';
 import { getBaseName } from '../../lib/fileNames';
@@ -29,6 +29,8 @@ export interface ZipExtractViewProps {
   onExtractedFiles: (files: File[]) => void;
   onChainFiles: (files: File[], kind: 'image' | 'pdf') => void;
   onEditZip: (zipFile: File) => void;
+  allowSeparateDownload?: boolean;
+  extractActionLabel?: string;
 }
 
 export function ZipExtractView({
@@ -37,10 +39,13 @@ export function ZipExtractView({
   onExtractedFiles,
   onChainFiles,
   onEditZip,
+  allowSeparateDownload = false,
+  extractActionLabel,
 }: ZipExtractViewProps) {
   const { t } = useI18n();
   const searchId = useId();
   const mountedRef = useRef(true);
+  const cancelSeparateRef = useRef<(() => void) | null>(null);
 
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -52,11 +57,13 @@ export function ZipExtractView({
   const [progress, setProgress] = useState(0);
   const [actionError, setActionError] = useState<string | null>(null);
   const [savedCount, setSavedCount] = useState<number | null>(null);
+  const [separateCount, setSeparateCount] = useState<number | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      cancelSeparateRef.current?.();
     };
   }, []);
 
@@ -70,8 +77,11 @@ export function ZipExtractView({
     setExpandedFolders(new Set());
     setWorkingAction(null);
     setProgress(0);
+    cancelSeparateRef.current?.();
+    cancelSeparateRef.current = null;
     setActionError(null);
     setSavedCount(null);
+    setSeparateCount(null);
 
     listZip(zipFile)
       .then((result) => {
@@ -253,11 +263,41 @@ export function ZipExtractView({
     }
   };
 
+  const handleDownloadSeparate = async () => {
+    if (!hasSelection) return setActionError(t('zipExtract.noFilesSelected'));
+    cancelSeparateRef.current?.();
+    setActionError(null);
+    setSavedCount(null);
+    setSeparateCount(null);
+    setWorkingAction('separate');
+    setProgress(0);
+    try {
+      const extracted = await extractEntries(zipFile, Array.from(selectedPaths), (pct) => {
+        if (mountedRef.current) setProgress(pct);
+      });
+      if (!mountedRef.current) return;
+      if (extracted.length === 0) {
+        setActionError(t('zipExtract.noFilesSelected'));
+        return;
+      }
+      cancelSeparateRef.current = downloadFilesSequentially(
+        extracted.map((file) => ({ name: file.name, blob: file })),
+        180
+      );
+      setSeparateCount(extracted.length);
+    } catch (err) {
+      if (mountedRef.current) reportError(err);
+    } finally {
+      if (mountedRef.current) setWorkingAction(null);
+    }
+  };
+
   const handleSaveAsZip = async () => {
     if (!hasSelection) return setActionError(t('zipExtract.noFilesSelected'));
     const paths = Array.from(selectedPaths);
     setActionError(null);
     setSavedCount(null);
+    setSeparateCount(null);
     setWorkingAction('save-zip');
     setProgress(0);
     try {
@@ -403,10 +443,13 @@ export function ZipExtractView({
             progress={progress}
             actionError={actionError}
             savedCount={savedCount}
+            separateCount={separateCount}
             hasSelection={hasSelection}
             imageCount={imagePaths.length}
             pdfCount={pdfPaths.length}
+            extractActionLabel={extractActionLabel}
             onExtractSelected={handleExtractSelected}
+            onDownloadSeparate={allowSeparateDownload ? handleDownloadSeparate : undefined}
             onSaveAsZip={handleSaveAsZip}
             onEditZip={() => onEditZip(zipFile)}
             onSendImages={() => handleSendByKind('image')}

@@ -36,6 +36,9 @@ export function useZipToolState() {
   const [entries, setEntries] = useState<ZipEntryItem[]>([]);
   const [extractingPath, setExtractingPath] = useState<string | null>(null);
 
+  // Extract ZIP state
+  const [extractZipFiles, setExtractZipFiles] = useState<File[]>([]);
+
   const totalCreateBytes = useMemo(
     () => createFiles.reduce((sum, file) => sum + file.size, 0),
     [createFiles]
@@ -173,9 +176,19 @@ export function useZipToolState() {
     setLoadedZip(null);
     setEntries([]);
     setExtractingPath(null);
+    setExtractZipFiles([]);
   };
 
-  const hasState = createFiles.length > 0 || openFiles.length > 0 || Boolean(zipBlob) || entries.length > 0;
+  const handleExtractZipChange = (nextFiles: File[]) => {
+    setExtractZipFiles(nextFiles.slice(0, 1));
+  };
+
+  const hasState =
+    createFiles.length > 0 ||
+    openFiles.length > 0 ||
+    extractZipFiles.length > 0 ||
+    Boolean(zipBlob) ||
+    entries.length > 0;
 
   return {
     mode,
@@ -197,12 +210,14 @@ export function useZipToolState() {
     loadedZip,
     entries,
     extractingPath,
+    extractZipFiles,
     hasState,
     handleAddFiles,
     handleRemoveCreateFile,
     handleCreateZip,
     handleOpenZipChange,
     handleDownloadEntry,
+    handleExtractZipChange,
     handleReset,
   };
 }

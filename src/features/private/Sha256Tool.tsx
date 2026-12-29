@@ -2,6 +2,7 @@ import { ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
 import { CompareTwoFilesPanel } from './sha256/CompareTwoFilesPanel';
 import { Sha256FileInputPanel } from './sha256/Sha256FileInputPanel';
+import { Sha256MultiFilePanel } from './sha256/Sha256MultiFilePanel';
 import { Sha256OutputCard } from './sha256/Sha256OutputCard';
 import { Sha256VerifyCard } from './sha256/Sha256VerifyCard';
 import { useSha256State } from './sha256/useSha256State';
@@ -27,7 +28,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
           <div
             role="tablist"
             aria-label={t('sha256.modeAriaLabel')}
-            className="grid max-w-md grid-cols-3 gap-1 rounded-[var(--radius-md)] border p-1"
+            className="grid max-w-2xl grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1 sm:grid-cols-4"
             style={{
               backgroundColor: 'var(--color-bg)',
               borderColor: 'var(--color-border)',
@@ -36,6 +37,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
             {(
               [
                 { id: 'file', label: t('sha256.mode.file') },
+                { id: 'multi', label: t('sha256.mode.multi') },
                 { id: 'text', label: t('sha256.mode.text') },
                 { id: 'compare', label: t('sha256.mode.compare') },
               ] as const
@@ -67,6 +69,13 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
               onUppercaseChange={state.setUppercase}
               onHasFilesChange={state.setCompareHasFiles}
               resetSignal={state.compareResetSignal}
+            />
+          ) : state.mode === 'multi' ? (
+            <Sha256MultiFilePanel
+              uppercase={state.uppercase}
+              onUppercaseChange={state.setUppercase}
+              onHasFilesChange={state.setMultiHasFiles}
+              resetSignal={state.multiResetSignal}
             />
           ) : state.mode === 'file' ? (
             <Sha256FileInputPanel
@@ -113,7 +122,7 @@ export function Sha256Tool({ onBack }: Sha256ToolProps) {
             </div>
           )}
 
-          {state.mode !== 'compare' && (
+          {state.mode !== 'compare' && state.mode !== 'multi' && (
             <>
               <Sha256OutputCard
                 mode={state.mode}

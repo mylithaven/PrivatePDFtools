@@ -30,6 +30,7 @@ export function isModifiedLinkClick(e: MouseEvent<HTMLAnchorElement>): boolean {
 
 export interface ToolRouteProps {
   onBack: () => void;
+  onNavigate?: (path: string) => void;
 }
 
 export interface ToolRoute extends ToolRouteMeta {

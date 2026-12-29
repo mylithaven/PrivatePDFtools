@@ -10,17 +10,20 @@ import {
 } from 'lucide-react';
 import { useI18n } from '../../i18n';
 
-export type WorkingAction = 'extract' | 'images' | 'pdfs' | 'save-zip' | null;
+export type WorkingAction = 'extract' | 'separate' | 'images' | 'pdfs' | 'save-zip' | null;
 
 export interface ZipExtractActionsProps {
   workingAction: WorkingAction;
   progress: number;
   actionError: string | null;
   savedCount: number | null;
+  separateCount?: number | null;
   hasSelection: boolean;
   imageCount: number;
   pdfCount: number;
+  extractActionLabel?: string;
   onExtractSelected: () => void;
+  onDownloadSeparate?: () => void;
   onSaveAsZip: () => void;
   onEditZip: () => void;
   onSendImages: () => void;
@@ -32,10 +35,13 @@ export function ZipExtractActions({
   progress,
   actionError,
   savedCount,
+  separateCount = null,
   hasSelection,
   imageCount,
   pdfCount,
+  extractActionLabel,
   onExtractSelected,
+  onDownloadSeparate,
   onSaveAsZip,
   onEditZip,
   onSendImages,
@@ -47,13 +53,15 @@ export function ZipExtractActions({
   const workingLabel =
     workingAction === 'extract'
       ? t('zipExtract.workingExtract')
-      : workingAction === 'images'
-        ? t('zipExtract.workingImages')
-        : workingAction === 'pdfs'
-          ? t('zipExtract.workingPdfs')
-          : workingAction === 'save-zip'
-            ? t('zipExtract.workingSaveZip')
-            : '';
+      : workingAction === 'separate'
+        ? t('zipTool.extract.workingSeparate')
+        : workingAction === 'images'
+          ? t('zipExtract.workingImages')
+          : workingAction === 'pdfs'
+            ? t('zipExtract.workingPdfs')
+            : workingAction === 'save-zip'
+              ? t('zipExtract.workingSaveZip')
+              : '';
 
   return (
     <div className="space-y-[var(--space-3)]">
@@ -98,6 +106,22 @@ export function ZipExtractActions({
         </div>
       )}
 
+      {separateCount !== null && (
+        <div
+          role="status"
+          className="flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-success-soft)] px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-xs)] font-medium text-[var(--color-success)]"
+        >
+          <span className="sd-tick inline-flex shrink-0" aria-hidden="true">
+            <Check size={16} strokeWidth={2.25} />
+          </span>
+          <p>
+            {separateCount === 1
+              ? t('zipTool.extract.downloadedSeparateOne')
+              : t('zipTool.extract.downloadedSeparateMany').replace('{count}', String(separateCount))}
+          </p>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 gap-[var(--space-2)] sm:grid-cols-2">
         <button
           type="button"
@@ -106,8 +130,20 @@ export function ZipExtractActions({
           className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--radius-md)] bg-[var(--color-accent)] px-[var(--space-4)] text-[var(--text-sm)] font-semibold text-white transition-opacity duration-150 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2"
         >
           <FolderOutput size={17} strokeWidth={1.75} aria-hidden="true" />
-          <span>{t('zipExtract.actionExtract')}</span>
+          <span>{extractActionLabel ?? t('zipExtract.actionExtract')}</span>
         </button>
+
+        {onDownloadSeparate && (
+          <button
+            type="button"
+            onClick={onDownloadSeparate}
+            disabled={busy || !hasSelection}
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-[var(--space-3)] text-[var(--text-sm)] font-semibold text-[var(--color-text)] transition-colors duration-150 hover:border-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2"
+          >
+            <FolderOutput size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>{t('zipTool.extract.downloadSeparate')}</span>
+          </button>
+        )}
 
         <button
           type="button"

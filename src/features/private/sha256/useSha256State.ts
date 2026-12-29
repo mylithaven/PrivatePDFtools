@@ -26,6 +26,8 @@ export function useSha256State() {
   const [confirmedLargeFile, setConfirmedLargeFile] = useState(false);
   const [compareHasFiles, setCompareHasFiles] = useState(false);
   const [compareResetSignal, setCompareResetSignal] = useState(0);
+  const [multiHasFiles, setMultiHasFiles] = useState(false);
+  const [multiResetSignal, setMultiResetSignal] = useState(0);
 
   const selectedFile = files[0] ?? null;
   const isLargeFile =
@@ -83,7 +85,7 @@ export function useSha256State() {
         return;
       }
 
-      if (mode === 'compare') {
+      if (mode === 'compare' || mode === 'multi') {
         setComputing(false);
         return;
       }
@@ -158,12 +160,15 @@ export function useSha256State() {
     setCopied(false);
     setConfirmedLargeFile(false);
     setCompareResetSignal((n) => n + 1);
+    setMultiResetSignal((n) => n + 1);
   };
 
   const canReset =
     mode === 'compare'
       ? compareHasFiles
-      : Boolean(selectedFile || text || expectedHash);
+      : mode === 'multi'
+        ? multiHasFiles
+        : Boolean(selectedFile || text || expectedHash);
 
   return {
     mode,
@@ -184,6 +189,8 @@ export function useSha256State() {
     setConfirmedLargeFile,
     setCompareHasFiles,
     compareResetSignal,
+    setMultiHasFiles,
+    multiResetSignal,
     comparison,
     canReset,
     handleCopy,

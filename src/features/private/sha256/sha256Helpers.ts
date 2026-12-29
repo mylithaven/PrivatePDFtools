@@ -1,4 +1,4 @@
-export type HashInputMode = 'file' | 'text' | 'compare';
+export type HashInputMode = 'file' | 'multi' | 'text' | 'compare';
 
 export const HEX_64_REGEX = /^[0-9a-f]{64}$/;
 

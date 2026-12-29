@@ -157,6 +157,43 @@ export const mrPrivateLockAndEmail = {
     'हा मजकूर डिक्रिप्ट करताना डिवाइसची मेमरी संपली.',
   'lockFile.service.wrongTextPassphrase':
     'पासफ्रेज चुकीचा आहे, किंवा हा एनक्रिप्ट केलेला मजकूर बदलला किंवा अपूर्ण आहे.',
+  'lockFile.dropzone.chooseLockMany': 'Choose files to lock',
+  'lockFile.dropzone.chooseUnlockMany': 'Choose .locked files to unlock',
+  'lockFile.dropzone.addMore': 'Add more files',
+  'lockFile.dropzone.hintLockMany':
+    'PDF, Word, Excel, images, ZIP, text, or any file · Each file gets a fresh salt & IV · No uploads',
+  'lockFile.dropzone.hintUnlockMany':
+    'Drop one or more .locked files to restore their original names and contents',
+  'lockFile.removeAria': 'Remove {name}',
+  'lockFile.statusPending': 'Ready',
+  'lockFile.statusProcessing': 'Processing…',
+  'lockFile.statusDone': 'Done',
+  'lockFile.statusFailed': 'Failed',
+  'lockFile.statusFileStep': 'File {done} of {total} — {step}',
+  'lockFile.action.lockMany': 'Lock {count} files',
+  'lockFile.action.unlockMany': 'Unlock {count} files',
+  'lockFile.cancel': 'Cancel',
+  'lockFile.fields.sharedLockHint':
+    'One passphrase locks every file in the queue using a fresh random salt and IV per file. Held only in memory.',
+  'lockFile.fields.sharedUnlockHint':
+    'One passphrase is tried for each .locked file in memory. Original names and types are restored after unlocking.',
+  'lockFile.fields.lostWarningBanner':
+    'If you forget this passphrase, nothing can recover locked files.',
+  'lockFile.statusBatchLocked': 'Locked {count} files — ready as ZIP or separate downloads',
+  'lockFile.statusBatchUnlocked': 'Unlocked {count} files — original names restored',
+  'lockFile.statusPartialLocked': 'Locked {succeeded} of {total} files',
+  'lockFile.statusPartialUnlocked': 'Unlocked {succeeded} of {total} files',
+  'lockFile.errorAllFailedLock': 'Could not lock any of the selected files.',
+  'lockFile.errorAllFailedUnlock':
+    'Could not unlock any of the selected files. Check the passphrase and try again.',
+  'lockFile.errorWrongPassphraseFile':
+    'Incorrect passphrase for this file, or the file was modified.',
+  'lockFile.batchLockedFilesLabel': 'locked files',
+  'lockFile.batchUnlockedFilesLabel': 'unlocked files',
+  'lockFile.restoredAsLabel': 'Restored as {name}',
+  'lockFile.largeFileConfirmPending': 'Confirm large file first',
+  'lockFile.mixedDetectedNotice':
+    'Queue contains both plain and .locked files. Choose Lock or Unlock above.',
 
   // Email Header Analyzer
   'emailHeader.title': 'ईमेल हेडर तपासणी टूल',

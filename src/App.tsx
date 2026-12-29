@@ -259,7 +259,7 @@ export default function App() {
       const relatedTools = getRelatedTools(matchedTool, 4);
       return (
         <>
-          <ToolComponent onBack={() => navigateInLocale(backPath)} />
+          <ToolComponent onBack={() => navigateInLocale(backPath)} onNavigate={navigateInLocale} />
           {guide && <ToolInfoSection content={guide} />}
           <RelatedTools tools={relatedTools} onNavigate={navigateInLocale} />
         </>

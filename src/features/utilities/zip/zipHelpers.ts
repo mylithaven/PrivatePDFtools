@@ -1,4 +1,4 @@
-export type ZipMode = 'create' | 'open';
+export type ZipMode = 'create' | 'open' | 'extract';
 export type ZipCompression = 'DEFLATE' | 'STORE';
 
 export interface ZipEntryItem {

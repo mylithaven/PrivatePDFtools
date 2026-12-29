@@ -32,15 +32,15 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     category: 'private',
     group: 'Privacy Tools',
     title: 'SHA-256 Hash Generator & Verifier',
-    description: 'Compute SHA-256 hashes for files or text, compare two files side by side, or verify against an expected hash locally.',
-    keywords: ['sha256', 'sha-256', 'hash', 'checksum', 'verify hash', 'file hash', 'compare two files', 'identical files', 'crypto subtle digest', 'integrity check'],
+    description: 'Compute SHA-256 hashes for single or multiple files (export checksums.sha256), text, compare two files, or verify against a checksum list locally.',
+    keywords: ['sha256', 'sha-256', 'hash', 'checksum', 'checksums.sha256', 'sha256sum', 'batch hash', 'multiple files hash', 'verify hash', 'file hash', 'compare two files', 'identical files', 'crypto subtle digest', 'integrity check'],
     accepts: [...FILE_KINDS_ORDER],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'SHA-256 Hash & File Compare | Private Toolkit',
     seoDescription:
-      'Calculate SHA-256 hashes locally, compare two files to see if they are identical or different, or verify against an expected checksum. Zero uploads.',
+      'Hash single or multiple files (checksums.sha256), text, or compare two files in browser memory with Web Crypto. Large files load fully into RAM.',
     staticDescription:
-      'Compute SHA-256 checksums for files or UTF-8 text, compare two files side by side (Identical vs Different), and verify against an expected hash using Web Crypto. A match is meaningful only if the expected hash came from a trusted source.',
+      'Compute SHA-256 checksums for one file, multiple files in sequence (table, copy/download checksums.sha256, and verify against a pasted list), or UTF-8 text, and compare two files side by side using Web Crypto. Web Crypto loads each file completely into device memory (not streamed), so files over 250 MB show a warning. A match is meaningful only if the expected hash came from a trusted source.',
     hi: {
       heading: 'SHA-256 हैश जनरेटर और फ़ाइल तुलना',
       staticDescription:
@@ -82,9 +82,11 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     category: 'private',
     group: 'Privacy Tools',
     title: 'Lock & Unlock Files or Text',
-    description: 'Encrypt any file or pasted text locally with Web Crypto AES-256-GCM and PBKDF2-SHA256 (600,000 iterations).',
+    description: 'Lock or unlock multiple files or pasted text locally with Web Crypto AES-256-GCM (PBKDF2-SHA256) and fresh salt and IV per file.',
     keywords: [
       'lock file',
+      'lock multiple files',
+      'batch encrypt files',
       'encrypt file',
       'unlock file',
       'decrypt file',
@@ -101,12 +103,12 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
       'file locker',
     ],
     accepts: [...FILE_KINDS_ORDER],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Lock Files & Encrypt Text (AES-256) | Private Toolkit',
     seoDescription:
-      'Encrypt any file or pasted text locally with Web Crypto AES-256-GCM and PBKDF2-SHA256 (600,000 iterations). Zero uploads or stored passphrases.',
+      'Lock or unlock multiple files or pasted text locally with AES-256-GCM (PBKDF2-SHA256). Fresh salt & IV per file; passphrase stays in memory.',
     staticDescription:
-      'Lock or unlock any file type (Word .docx, Excel .xlsx, PDF, photos, ZIP) or encrypt and decrypt pasted text as copyable output in browser memory using Web Crypto AES-256-GCM with 600,000 PBKDF2-SHA256 iterations and random salt/IV. If you forget the passphrase, nothing can recover it.',
+      'Lock or unlock multiple files of any type (Word .docx, Excel .xlsx, PDF, photos, ZIP) with one in-memory passphrase, or encrypt and decrypt pasted text locally using Web Crypto AES-256-GCM with 600,000 PBKDF2-SHA256 iterations and a fresh random salt and IV per file. Download restored or locked files individually or as a ZIP. If you forget the passphrase, nothing can recover it.',
     hi: {
       heading: 'फ़ाइल व टेक्स्ट लॉक और अनलॉक करें',
       staticDescription:

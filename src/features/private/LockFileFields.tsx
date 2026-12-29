@@ -5,6 +5,7 @@ export type LockFileMode = 'lock' | 'unlock';
 
 interface LockFileFieldsProps {
   mode: LockFileMode;
+  queueCount?: number;
   password: string;
   onPasswordChange: (value: string) => void;
   confirmPassword: string;
@@ -26,6 +27,7 @@ const INPUT_CLASS =
 
 export function LockFileFields({
   mode,
+  queueCount = 1,
   password,
   onPasswordChange,
   confirmPassword,
@@ -42,6 +44,7 @@ export function LockFileFields({
   disabled,
 }: LockFileFieldsProps) {
   const { t } = useI18n();
+  const isBatch = queueCount > 1;
 
   if (mode === 'unlock') {
     return (
@@ -88,7 +91,7 @@ export function LockFileFields({
           </button>
         </div>
         <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-          {t('lockFile.fields.unlockHint')}
+          {isBatch ? t('lockFile.fields.sharedUnlockHint') : t('lockFile.fields.unlockHint')}
         </p>
       </div>
     );
@@ -212,44 +215,54 @@ export function LockFileFields({
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <label
-          htmlFor="lock-file-output-name"
-          className="block text-[var(--text-sm)] font-medium"
-          style={{ color: 'var(--color-text)' }}
-        >
-          {t('lockFile.fields.outputFilename')}
-        </label>
-        <input
-          id="lock-file-output-name"
-          type="text"
-          value={outputFilename}
-          disabled={disabled}
-          onChange={(e) => onOutputFilenameChange(e.target.value)}
-          placeholder={t('lockFile.fields.outputPlaceholder')}
-          className={INPUT_CLASS}
-          style={{
-            backgroundColor: 'var(--color-bg)',
-            borderColor: 'var(--color-border)',
-            color: 'var(--color-text)',
-            outlineColor: 'var(--color-accent)',
-          }}
-        />
-        {resolvedOutputFilename && (
-          <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text)' }}>
-            <span style={{ color: 'var(--color-text-muted)' }}>
-              {t('lockFile.fields.savedAsLabel')}{' '}
-            </span>
-            <span className="font-mono break-all">{resolvedOutputFilename}</span>
+      {isBatch ? (
+        <div className="space-y-1 text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+          <p>{t('lockFile.fields.sharedLockHint')}</p>
+          <p>{t('lockFile.fields.lockedContainerNote')}</p>
+          <p className="font-medium" style={{ color: 'var(--color-warning)' }}>
+            {t('lockFile.fields.saveWarning')}
           </p>
-        )}
-        <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-          {t('lockFile.fields.lockedContainerNote')}
-        </p>
-        <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-          {t('lockFile.fields.saveWarning')}
-        </p>
-      </div>
+        </div>
+      ) : (
+        <div className="space-y-1.5">
+          <label
+            htmlFor="lock-file-output-name"
+            className="block text-[var(--text-sm)] font-medium"
+            style={{ color: 'var(--color-text)' }}
+          >
+            {t('lockFile.fields.outputFilename')}
+          </label>
+          <input
+            id="lock-file-output-name"
+            type="text"
+            value={outputFilename}
+            disabled={disabled}
+            onChange={(e) => onOutputFilenameChange(e.target.value)}
+            placeholder={t('lockFile.fields.outputPlaceholder')}
+            className={INPUT_CLASS}
+            style={{
+              backgroundColor: 'var(--color-bg)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-text)',
+              outlineColor: 'var(--color-accent)',
+            }}
+          />
+          {resolvedOutputFilename && (
+            <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text)' }}>
+              <span style={{ color: 'var(--color-text-muted)' }}>
+                {t('lockFile.fields.savedAsLabel')}{' '}
+              </span>
+              <span className="font-mono break-all">{resolvedOutputFilename}</span>
+            </p>
+          )}
+          <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+            {t('lockFile.fields.lockedContainerNote')}
+          </p>
+          <p className="text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-warning)' }}>
+            {t('lockFile.fields.saveWarning')}
+          </p>
+        </div>
+      )}
     </div>
   );
 }
