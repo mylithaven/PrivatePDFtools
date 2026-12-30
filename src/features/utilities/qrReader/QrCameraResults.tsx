@@ -66,11 +66,12 @@ export function QrCameraResults({ values }: QrCameraResultsProps) {
               <button
                 type="button"
                 onClick={() => void handleCopy(value, idx)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 text-[var(--text-xs)] font-medium"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] border px-3 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                 style={{
                   backgroundColor: 'var(--color-bg)',
                   borderColor: isCopied ? 'var(--color-success)' : 'var(--color-border)',
                   color: isCopied ? 'var(--color-success)' : 'var(--color-text)',
+                  outlineColor: 'var(--color-accent)',
                 }}
               >
                 {isCopied ? (
@@ -90,10 +91,11 @@ export function QrCameraResults({ values }: QrCameraResultsProps) {
                   href={safeUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-[var(--text-xs)] font-medium"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[var(--radius-sm)] px-3 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{
                     backgroundColor: 'var(--color-accent)',
                     color: '#ffffff',
+                    outlineColor: 'var(--color-accent)',
                   }}
                 >
                   <span>{t('qrReader.openLink')}</span>

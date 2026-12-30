@@ -47,6 +47,19 @@ export async function encryptFileBytes(
 
   const subtle = getSubtleCrypto();
   const iterations = options?.iterations ?? DEFAULT_PBKDF2_ITERATIONS;
+  if (
+    !Number.isInteger(iterations) ||
+    iterations < DEFAULT_PBKDF2_ITERATIONS ||
+    iterations > MAX_PBKDF2_ITERATIONS
+  ) {
+    throw new ToolkitError(
+      'UNKNOWN',
+      formatMsg('lockFile.service.invalidIterations', {
+        min: DEFAULT_PBKDF2_ITERATIONS.toLocaleString('en-US'),
+        max: MAX_PBKDF2_ITERATIONS.toLocaleString('en-US'),
+      })
+    );
+  }
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(SALT_LENGTH));
   const iv = globalThis.crypto.getRandomValues(new Uint8Array(IV_LENGTH));
 

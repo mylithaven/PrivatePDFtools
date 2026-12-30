@@ -41,7 +41,7 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
     seoDescription:
       'Convert iPhone HEIC/HEIF, AVIF, and SVG images to JPG, PNG, or WebP locally with optional target KB/MB size and batch ZIP or separate downloads.',
     staticDescription:
-      'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG, PNG, or WebP right inside your browser, with optional target KB/MB size for JPG/WebP and ZIP or separate downloads. Uses native decoding first and a lazy-loaded local libheif WebAssembly fallback with zero uploads or CDNs.',
+      'Convert iPhone HEIC/HEIF photos, AVIF pictures, and SVG graphics to JPG, PNG, or WebP right inside your browser, with optional target KB/MB size for JPG/WebP and ZIP or separate downloads. Uses built-in decoding first and a small local helper from this site when needed, with zero uploads.',
     hi: {
       heading: 'HEIC, AVIF और SVG से JPG/PNG',
       staticDescription:
@@ -65,18 +65,18 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
     smartDropRank: 9,
     seoTitle: 'Image to Text (English OCR) - Free | Private Toolkit',
     seoDescription:
-      'Extract English text from one or more screenshots and photos locally with Tesseract.js. Save one .txt per image (ZIP/separate) or one combined .txt.',
+      'Read English text from one or more screenshots and photos right in your browser. Save one .txt per image (ZIP or separate) or one combined .txt.',
     staticDescription:
-      'Copy English text out of one or more images, photos, and screenshots locally in your browser using a single reused OCR worker. Save one .txt per image (as a ZIP or separate downloads) or one combined .txt with zero server or CDN calls. Accuracy varies with image quality.',
+      'Copy English text out of one or more images, photos, and screenshots directly in your browser with no uploads. Save one .txt per image (as a ZIP or separate downloads) or one combined .txt. Accuracy varies with image quality.',
     hi: {
       heading: 'फ़ोटो से text निकालें (OCR)',
       staticDescription:
-        'स्क्रीनशॉट, दस्तावेज़ या फ़ोटो में लिखा English text सीधे अपने browser में पढ़ें। निकाला गया text कॉपी करें या .txt file डाउनलोड करें — बिना file upload के।',
+        'एक ही लोकल OCR वर्कर से एक या ज़्यादा फ़ोटो से English text निकालें। हर फ़ोटो की अलग .txt (ZIP या अलग-अलग) या एक combined .txt सेव करें — बिना सर्वर या CDN के। सटीकता फ़ोटो की स्पष्टता पर निर्भर करती है।',
     },
     mr: {
       heading: 'फोटोमधून text काढा (OCR)',
       staticDescription:
-        'स्क्रीनशॉट, कागदपत्र किंवा फोटोमधील English text थेट तुमच्या browser मध्ये वाचा. काढलेलं text कॉपी करा किंवा .txt file डाउनलोड करा — अपलोडशिवाय.',
+        'एकाच लोकल OCR वर्करने एक किंवा अनेक फोटोमधून English text काढा. वेगळ्या .txt (ZIP किंवा स्वतंत्र) किंवा एक एकत्रित .txt सेव्ह करा — सर्व्हर किंवा CDN शिवाय. अचूकता फोटोच्या स्पष्टतेवर अवलंबून असते.',
     },
   },
   {
@@ -100,18 +100,18 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
     inputMode: 'multiple',
     seoTitle: 'Hindi Image OCR (हिन्दी) | Private Toolkit',
     seoDescription:
-      'Extract Hindi (Devanagari) text from one or more photos and screenshots locally with Tesseract.js. Save separate .txt/ZIP or one combined .txt.',
+      'Read Hindi (Devanagari) text from one or more photos and screenshots right in your browser. Save separate .txt/ZIP or one combined .txt.',
     staticDescription:
-      'Extract Hindi (हिन्दी / Devanagari) text from one or more photos, scanned pages, and screenshots right inside your browser using a single reused OCR worker. Save one .txt per image (ZIP or separate) or one combined .txt with zero server or CDN calls. Accuracy varies with image quality.',
+      'Extract Hindi (हिन्दी / Devanagari) text from one or more photos, scanned pages, and screenshots right inside your browser with no uploads. Save one .txt per image (ZIP or separate) or one combined .txt. Accuracy varies with image quality.',
     hi: {
       heading: 'हिंदी फ़ोटो से text निकालें (OCR)',
       staticDescription:
-        'फ़ोटो, स्कैन किए गए पेज और स्क्रीनशॉट से हिंदी (हिन्दी / देवनागरी) text सीधे अपने browser में निकालें। text को कॉपी करें या .txt file के रूप में सेव करें — बिना किसी सर्वर या CDN कॉल के।',
+        'एक ही लोकल OCR वर्कर से एक या ज़्यादा फ़ोटो व स्क्रीनशॉट से हिंदी (देवनागरी) text निकालें। हर फ़ोटो की अलग .txt (ZIP या अलग-अलग) या एक combined .txt सेव करें — बिना सर्वर या CDN के।',
     },
     mr: {
       heading: 'हिंदी फोटोमधून text काढा (OCR)',
       staticDescription:
-        'फोटो, स्कॅन केलेली पाने आणि स्क्रीनशॉटमधून हिंदी (हिन्दी / देवनागरी) text थेट तुमच्या browser मध्ये वाचा. text कॉपी करा किंवा .txt file सेव्ह करा — कोणत्याही सर्व्हर किंवा CDN कॉलशिवाय.',
+        'एकाच लोकल OCR वर्करने एक किंवा अनेक फोटो व स्क्रीनशॉटमधून हिंदी (देवनागरी) text काढा. वेगळ्या .txt (ZIP किंवा स्वतंत्र) किंवा एक एकत्रित .txt सेव्ह करा — सर्व्हर किंवा CDN शिवाय.',
     },
   },
   {
@@ -135,18 +135,18 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
     inputMode: 'multiple',
     seoTitle: 'Marathi Image OCR (मराठी) | Private Toolkit',
     seoDescription:
-      'Extract Marathi (Devanagari) text from one or more photos and screenshots locally with Tesseract.js. Save separate .txt/ZIP or one combined .txt.',
+      'Read Marathi (Devanagari) text from one or more photos and screenshots right in your browser. Save separate .txt/ZIP or one combined .txt.',
     staticDescription:
-      'Extract Marathi (मराठी / Devanagari) text from one or more photos, scanned pages, and screenshots right inside your browser using a single reused OCR worker. Save one .txt per image (ZIP or separate) or one combined .txt with zero server or CDN calls. Accuracy varies with image quality.',
+      'Extract Marathi (मराठी / Devanagari) text from one or more photos, scanned pages, and screenshots right inside your browser with no uploads. Save one .txt per image (ZIP or separate) or one combined .txt. Accuracy varies with image quality.',
     hi: {
       heading: 'मराठी फ़ोटो से text निकालें (OCR)',
       staticDescription:
-        'फ़ोटो, स्कैन किए गए पेज और स्क्रीनशॉट से मराठी (देवनागरी) text सीधे अपने browser में निकालें। text को कॉपी करें या .txt file के रूप में सेव करें — बिना किसी सर्वर या CDN कॉल के।',
+        'एक ही लोकल OCR वर्कर से एक या ज़्यादा फ़ोटो व स्क्रीनशॉट से मराठी (देवनागरी) text निकालें। हर फ़ोटो की अलग .txt (ZIP या अलग-अलग) या एक combined .txt सेव करें — बिना सर्वर या CDN के।',
     },
     mr: {
       heading: 'मराठी फोटोमधून text काढा (OCR)',
       staticDescription:
-        'फोटो, स्कॅन केलेली पाने आणि स्क्रीनशॉटमधून मराठी (देवनागरी) text थेट तुमच्या browser मध्ये वाचा. text कॉपी करा किंवा .txt file सेव्ह करा — कोणत्याही सर्व्हर किंवा CDN कॉलशिवाय.',
+        'एकाच लोकल OCR वर्करने एक किंवा अनेक फोटो व स्क्रीनशॉटमधून मराठी (देवनागरी) text काढा. वेगळ्या .txt (ZIP किंवा स्वतंत्र) किंवा एक एकत्रित .txt सेव्ह करा — सर्व्हर किंवा CDN शिवाय.',
     },
   },
 ];

@@ -24,7 +24,7 @@ export const hiSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/convert/pdf-to-word': {
     title: 'PDF से Word बनाएँ (.docx) | Private Toolkit',
     description:
-      'PDF का text निकालकर .docx Word file में सेव करें। केवल text निकलता है, layout और फ़ोटो नहीं। बिना upload के browser में काम।',
+      'एक या ज़्यादा PDF का text निकालकर .docx में सेव करें। केवल text निकलता है, layout और फ़ोटो नहीं। बिना upload के browser में काम।',
   },
   '/pdf/ocr': {
     title: 'स्कैन PDF से text (OCR) | Private Toolkit',
@@ -129,7 +129,7 @@ export const hiSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/pdf/to-text': {
     title: 'PDF से text निकालें (.txt) | Private Toolkit',
     description:
-      'PDF का सेलेक्ट होने वाला text निकालें, तुरंत कॉपी करें या .txt file डाउनलोड करें। सारा काम सीधे browser में, बिना upload के।',
+      'एक या ज़्यादा PDF से पेज दर पेज text निकालें। अलग .txt (ZIP या अलग-अलग) या एक combined .txt सेव करें — सीधे browser में, बिना upload के।',
   },
   '/pdf/text-to-pdf': {
     title: 'Text से PDF बनाएँ (.txt) | Private Toolkit',

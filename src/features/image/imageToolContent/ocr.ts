@@ -4,11 +4,11 @@ export const OCR_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
   '/image/ocr': {
     steps: [
       'Choose a photo or screenshot containing English text.',
-      'Click Extract text to run local Tesseract.js OCR in a Web Worker.',
+      'Click Extract text to read the text right inside your browser.',
       'Copy the recognized text or download it as a .txt file.',
     ],
     privacyLines: [
-      'OCR runs inside a local Web Worker using bundled Tesseract.js core and English data hosted on this site with no CDN requests.',
+      'Text reading runs in the background inside your browser using local engine files and English data served from this site.',
       'Your image and extracted text never leave your browser.',
     ],
     faqs: [
@@ -18,7 +18,7 @@ export const OCR_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
       {
         question: 'Can I use Image OCR offline?',
-        answer: 'Yes. Click "Make OCR available offline" on the tool page to cache the local OCR worker, WASM cores, and language data in browser storage.',
+        answer: 'Yes. Click "Make OCR available offline" on the tool page to save the local text-reading files and language data in browser storage.',
       },
       {
         question: 'Why does OCR accuracy vary between images?',
@@ -79,11 +79,11 @@ export const OCR_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
   '/image/hindi-ocr': {
     steps: [
       'Choose a clear photo, scan, or screenshot containing Hindi (Devanagari) text.',
-      'Click Extract text to run local Tesseract.js Hindi OCR inside a Web Worker.',
+      'Click Extract text to read the Hindi text right inside your browser.',
       'Copy the recognized Hindi text or save it as a .txt file.',
     ],
     privacyLines: [
-      'OCR runs inside a local Web Worker using bundled Tesseract.js core and Hindi trained data (~1.4 MB) hosted on this site with no CDN requests.',
+      'Text reading runs in the background inside your browser using local engine files and Hindi language data (~1.4 MB) served from this site.',
       'Your image and extracted Hindi text never leave your browser.',
     ],
     faqs: [
@@ -93,7 +93,7 @@ export const OCR_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
       {
         question: 'Can I use Hindi Image OCR offline?',
-        answer: 'Yes. Click "Make OCR available offline" on the page to cache the local worker, WASM cores, and Hindi language data in browser storage.',
+        answer: 'Yes. Click "Make OCR available offline" on the page to save the local text-reading files and Hindi language data in browser storage.',
       },
       {
         question: 'Need English or Marathi image OCR instead?',
@@ -154,11 +154,11 @@ export const OCR_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
   '/image/marathi-ocr': {
     steps: [
       'Choose a clear photo, scan, or screenshot containing Marathi (Devanagari) text.',
-      'Click Extract text to run local Tesseract.js Marathi OCR inside a Web Worker.',
+      'Click Extract text to read the Marathi text right inside your browser.',
       'Copy the recognized Marathi text or save it as a .txt file.',
     ],
     privacyLines: [
-      'OCR runs inside a local Web Worker using bundled Tesseract.js core and Marathi trained data (~1.9 MB) hosted on this site with no CDN requests.',
+      'Text reading runs in the background inside your browser using local engine files and Marathi language data (~1.9 MB) served from this site.',
       'Your image and extracted Marathi text never leave your browser.',
     ],
     faqs: [
@@ -168,7 +168,7 @@ export const OCR_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
       {
         question: 'Can I use Marathi Image OCR offline?',
-        answer: 'Yes. Click "Make OCR available offline" on the page to cache the local worker, WASM cores, and Marathi language data in browser storage.',
+        answer: 'Yes. Click "Make OCR available offline" on the page to save the local text-reading files and Marathi language data in browser storage.',
       },
       {
         question: 'Need English or Hindi image OCR instead?',

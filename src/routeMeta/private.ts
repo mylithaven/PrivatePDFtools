@@ -38,9 +38,9 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     inputMode: 'multiple',
     seoTitle: 'SHA-256 Hash & File Compare | Private Toolkit',
     seoDescription:
-      'Hash single or multiple files (checksums.sha256), text, or compare two files in browser memory with Web Crypto. Large files load fully into RAM.',
+      'Check SHA-256 hashes for one or more files, text, or compare two files right in your browser. Very large files load fully into device memory.',
     staticDescription:
-      'Compute SHA-256 checksums for one file, multiple files in sequence (table, copy/download checksums.sha256, and verify against a pasted list), or UTF-8 text, and compare two files side by side using Web Crypto. Web Crypto loads each file completely into device memory (not streamed), so files over 250 MB show a warning. A match is meaningful only if the expected hash came from a trusted source.',
+      'Calculate SHA-256 checksums for one file, multiple files in sequence (table, copy/download checksums.sha256, and verify against a pasted list), or text, and compare two files side by side in your browser. Each file loads completely into device memory (not streamed), so files over 250 MB show a warning. A match is meaningful only if the expected hash came from a trusted source.',
     hi: {
       heading: 'SHA-256 हैश जनरेटर और फ़ाइल तुलना',
       staticDescription:
@@ -82,7 +82,7 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     category: 'private',
     group: 'Privacy Tools',
     title: 'Lock & Unlock Files or Text',
-    description: 'Lock or unlock multiple files or pasted text locally with Web Crypto AES-256-GCM (PBKDF2-SHA256) and fresh salt and IV per file.',
+    description: 'Lock or unlock multiple files or pasted text with strong password-based encryption in your browser; your password is never stored.',
     keywords: [
       'lock file',
       'lock multiple files',
@@ -106,9 +106,9 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     inputMode: 'multiple',
     seoTitle: 'Lock Files & Encrypt Text (AES-256) | Private Toolkit',
     seoDescription:
-      'Lock or unlock multiple files or pasted text locally with AES-256-GCM (PBKDF2-SHA256). Fresh salt & IV per file; passphrase stays in memory.',
+      'Lock or unlock multiple files or pasted text with strong password-based encryption in your browser. Your password is never stored or sent.',
     staticDescription:
-      'Lock or unlock multiple files of any type (Word .docx, Excel .xlsx, PDF, photos, ZIP) with one in-memory passphrase, or encrypt and decrypt pasted text locally using Web Crypto AES-256-GCM with 600,000 PBKDF2-SHA256 iterations and a fresh random salt and IV per file. Download restored or locked files individually or as a ZIP. If you forget the passphrase, nothing can recover it.',
+      'Lock or unlock multiple files of any type (Word .docx, Excel .xlsx, PDF, photos, ZIP) with one password kept only in memory, or lock and unlock pasted text right in your browser using strong password-based encryption with a fresh random code per file. Download locked or restored files individually or as a ZIP. If you forget the password, nothing can recover it.',
     hi: {
       heading: 'फ़ाइल व टेक्स्ट लॉक और अनलॉक करें',
       staticDescription:

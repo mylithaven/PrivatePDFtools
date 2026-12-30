@@ -83,7 +83,7 @@ export const PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       "In single mode, paste an expected hash for Match / Does not match; in Compare two files mode, read Identical or Different immediately.",
     ],
     privacyLines: [
-      "Hashing runs strictly inside your browser memory using Web Crypto (crypto.subtle.digest).",
+      "Checking runs strictly inside your browser memory using your browser’s built-in file-hashing feature.",
       "No files, text, or hashes are uploaded, stored, or sent anywhere. A match is meaningful only if the expected hash came from a trusted source.",
     ],
     faqs: [
@@ -233,7 +233,7 @@ export const PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       "For text, choose Encrypt text or Decrypt text, paste your text and passphrase, and copy the resulting PTLOCKTXT1: message or decrypted text.",
     ],
     privacyLines: [
-      "Encryption and decryption run strictly in browser memory using Web Crypto AES-256-GCM with 600,000 PBKDF2-SHA256 iterations and random salt and IV per encryption.",
+      "Locking and unlocking run strictly in browser memory using strong password-based encryption (600,000 strengthening rounds and a fresh random code per file or message).",
       "If you forget the passphrase, nothing can recover it. Neither your data nor your passphrase is ever stored or sent.",
     ],
     faqs: [
@@ -243,7 +243,7 @@ export const PRIVATE_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
       {
         question: "How is this different from Lock PDF under PDF Tools?",
-        answer: "Lock PDF creates a standard password-protected PDF that opens directly in Adobe Reader, Chrome, or Preview. This tool encrypts any file format or pasted text with AES-256-GCM and 600,000 PBKDF2-SHA256 iterations.",
+        answer: "Lock PDF creates a standard password-protected PDF that opens directly in Adobe Reader, Chrome, or Preview. This tool protects any file format or pasted text with strong password-based encryption in your browser; your password is never stored.",
       },
       {
         question: "Can a forgotten passphrase be recovered?",

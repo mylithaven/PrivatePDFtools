@@ -4,7 +4,7 @@ export const sections: GuideSection[] = [
   {
     "paragraphs": [
       "Scanned PDFs and phone photos store words as pictures, so you cannot select, copy, or search the text inside them. Use Hindi PDF OCR for multi-page PDF documents or Hindi Image to Text for single screenshots and photos.",
-      "Recognition runs locally inside your browser using Tesseract.js with the Hindi language file—your letters, notices, forms, or book pages are never uploaded to a server."
+      "Text reading runs locally inside your browser using the Hindi language file—your letters, notices, forms, or book pages are never uploaded to a server."
     ]
   },
   {
@@ -22,7 +22,7 @@ export const sections: GuideSection[] = [
   {
     "heading": "First-time download and offline use",
     "paragraphs": [
-      "Connect to the internet the first time you use this tool so your browser can load and cache the local Tesseract worker, WASM cores, and Hindi trained data (~1.4 MB language file, ~13 MB total offline cache).",
+      "Connect to the internet the first time you use this tool so your browser can load and save the local text-reading files and Hindi language data (~1.4 MB language file, ~13 MB total offline cache).",
       "You can also click Make OCR available offline inside the tool to cache everything ahead of time. These files are served from this site, and your documents stay on your device."
     ]
   },

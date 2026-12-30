@@ -241,10 +241,11 @@ export function QrImageResultsList({
                               href={valUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="inline-flex min-h-[36px] items-center gap-1 rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium"
+                              className="inline-flex min-h-[36px] items-center gap-1 rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                               style={{
                                 borderColor: 'var(--color-border)',
                                 color: 'var(--color-accent)',
+                                outlineColor: 'var(--color-accent)',
                               }}
                             >
                               <span>{t('qrReader.openLink')}</span>
@@ -264,11 +265,12 @@ export function QrImageResultsList({
                     type="button"
                     onClick={() => void handleCopyRow(row.id, joinedText)}
                     aria-label={t('qrReader.batch.copyAria').replace('{name}', row.file.name)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border px-3 text-[var(--text-xs)] font-medium"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border px-3 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                     style={{
                       backgroundColor: 'var(--color-bg)',
                       borderColor: rowCopied ? 'var(--color-success)' : 'var(--color-border)',
                       color: rowCopied ? 'var(--color-success)' : 'var(--color-text)',
+                      outlineColor: 'var(--color-accent)',
                     }}
                   >
                     {rowCopied ? (
@@ -284,11 +286,12 @@ export function QrImageResultsList({
                     href={singleSafeUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border px-3 text-[var(--text-xs)] font-medium"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border px-3 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
                     style={{
                       backgroundColor: 'var(--color-bg)',
                       borderColor: 'var(--color-border)',
                       color: 'var(--color-accent)',
+                      outlineColor: 'var(--color-accent)',
                     }}
                   >
                     <span>{t('qrReader.openLink')}</span>
@@ -299,11 +302,12 @@ export function QrImageResultsList({
                   type="button"
                   onClick={() => onRemoveAt(idx)}
                   aria-label={t('qrReader.batch.removeAria').replace('{name}', row.file.name)}
-                  className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] border"
+                  className="inline-flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] border focus-visible:outline-2 focus-visible:outline-offset-2"
                   style={{
                     backgroundColor: 'var(--color-bg)',
                     borderColor: 'var(--color-border)',
                     color: 'var(--color-text-muted)',
+                    outlineColor: 'var(--color-accent)',
                   }}
                 >
                   <X size={16} aria-hidden="true" />

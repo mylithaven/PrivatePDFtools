@@ -4,7 +4,7 @@ export const sections: GuideSection[] = [
   {
     "paragraphs": [
       "Government circulars, land notices, application forms, and book scans are often shared as image-only PDFs or phone photos. Use Marathi PDF OCR for scanned PDFs and Marathi Image to Text for standalone images.",
-      "All text recognition runs inside your browser with Tesseract.js and the Marathi trained model, so sensitive records never leave your phone or computer."
+      "All text reading runs inside your browser with the Marathi language file, so sensitive records never leave your phone or computer."
     ]
   },
   {
@@ -22,7 +22,7 @@ export const sections: GuideSection[] = [
   {
     "heading": "First-time download and offline use",
     "paragraphs": [
-      "Connect to the internet the first time you use this tool so your browser can save the local Tesseract worker, WASM cores, and Marathi trained data (~1.9 MB language file, ~13 MB total offline cache).",
+      "Connect to the internet the first time you use this tool so your browser can save the local text-reading files and Marathi language data (~1.9 MB language file, ~13 MB total offline cache).",
       "You can also tap Make OCR available offline inside the tool before travelling or working offline. Nothing you scan is sent over the network."
     ]
   },

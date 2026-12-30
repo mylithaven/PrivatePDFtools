@@ -2,13 +2,13 @@ export const enOcrAndBg = {
   // Scanned PDF OCR (/pdf/ocr, /pdf/hindi-ocr, /pdf/marathi-ocr)
   'pdfOcr.eng.title': 'Scanned PDF to Text',
   'pdfOcr.eng.description':
-    'Extract English text from one or more scanned PDFs page by page locally using one reused Tesseract.js worker.',
+    'Read English text from one or more scanned PDFs page by page right in your browser, with no uploads.',
   'pdfOcr.hin.title': 'Hindi PDF OCR (हिन्दी)',
   'pdfOcr.hin.description':
-    'Extract Hindi (Devanagari) text from one or more scanned PDFs page by page locally using one reused Tesseract.js worker.',
+    'Read Hindi (Devanagari) text from one or more scanned PDFs page by page right in your browser, with no uploads.',
   'pdfOcr.mar.title': 'Marathi PDF OCR (मराठी)',
   'pdfOcr.mar.description':
-    'Extract Marathi (Devanagari) text from one or more scanned PDFs page by page locally using one reused Tesseract.js worker.',
+    'Read Marathi (Devanagari) text from one or more scanned PDFs page by page right in your browser, with no uploads.',
   'pdfOcr.accuracyWarning':
     'OCR accuracy varies with scan sharpness, contrast, font, and lighting. Review extracted text carefully.',
   'pdfOcr.dropzone.choose': 'Choose scanned PDFs',
@@ -29,7 +29,7 @@ export const enOcrAndBg = {
   'pdfOcr.dpi.200.hint': 'Balanced',
   'pdfOcr.dpi.300.hint': 'Crisper',
   'pdfOcr.workerHint':
-    'Pages are rendered and recognized one at a time in {lang} using one reused local OCR worker (no uploads). Terminated when finished or cancelled.',
+    'Pages are read one at a time in {lang} inside your browser (no uploads). Processing stops and frees memory when finished or cancelled.',
   'pdfOcr.includeHeadersTitle': 'Include page headers',
   'pdfOcr.includeHeadersHint': 'Adds “--- Page N ---” between pages.',
   'pdfOcr.toggleOn': 'On',
@@ -43,7 +43,7 @@ export const enOcrAndBg = {
   'pdfOcr.outputFilenameLabel': 'Output filename',
   'pdfOcr.outputFilenamePlaceholder': 'ocr-pdf-text',
   'pdfOcr.statusPreparing': 'Preparing scanned PDF…',
-  'pdfOcr.statusStarting': 'Starting local OCR worker…',
+  'pdfOcr.statusStarting': 'Starting text reader…',
   'pdfOcr.statusPending': 'Ready',
   'pdfOcr.statusLocked': 'Password needed',
   'pdfOcr.statusProcessing': 'Processing…',
@@ -86,13 +86,13 @@ export const enOcrAndBg = {
   // Image OCR (/image/ocr and shared Hin/Mar variants)
   'imageOcr.eng.title': 'Image OCR',
   'imageOcr.eng.description':
-    'Extract English text from one or more images locally using a single reused Tesseract.js worker. Save one .txt per image (ZIP or separate) or one combined .txt.',
+    'Read English text from one or more images in your browser. Save one .txt per image (ZIP or separate) or one combined .txt.',
   'imageOcr.hin.title': 'Hindi Image OCR (हिन्दी)',
   'imageOcr.hin.description':
-    'Extract Hindi (Devanagari) text from one or more photos and screenshots locally using a single reused Tesseract.js worker. Save one .txt per image or one combined .txt.',
+    'Read Hindi (Devanagari) text from one or more photos and screenshots in your browser. Save one .txt per image or one combined .txt.',
   'imageOcr.mar.title': 'Marathi Image OCR (मराठी)',
   'imageOcr.mar.description':
-    'Extract Marathi (Devanagari) text from one or more photos and screenshots locally using a single reused Tesseract.js worker. Save one .txt per image or one combined .txt.',
+    'Read Marathi (Devanagari) text from one or more photos and screenshots in your browser. Save one .txt per image or one combined .txt.',
   'imageOcr.accuracyWarning':
     'OCR accuracy varies with image sharpness, contrast, font, and lighting. Review extracted text carefully before using it.',
   'imageOcr.dropzone.choose': 'Choose images',
@@ -103,7 +103,7 @@ export const enOcrAndBg = {
   'imageOcr.removeAria': 'Remove {name}',
   'imageOcr.languageLine': 'Language: {lang} (bundled locally)',
   'imageOcr.workerHint':
-    'Runs in one reused Web Worker using local WASM core (~3.8 MB) and {lang} trained data ({size}) from this host with no CDN calls. Terminated when finished or cancelled.',
+    'Runs in the background inside your browser using local engine files (~3.8 MB) and {lang} language data ({size}) from this site. Stops when finished or cancelled.',
   'imageOcr.outputModeLabel': 'Output format',
   'imageOcr.outputModePerFile': 'One .txt per image',
   'imageOcr.outputModeCombined': 'One combined .txt',
@@ -112,7 +112,7 @@ export const enOcrAndBg = {
   'imageOcr.fileHeadingLine': '=== {name} ===',
   'imageOcr.outputFilenameLabel': 'Output filename',
   'imageOcr.outputFilenamePlaceholder': 'ocr-text',
-  'imageOcr.statusStarting': 'Starting OCR worker…',
+  'imageOcr.statusStarting': 'Starting text reader…',
   'imageOcr.statusPending': 'Ready',
   'imageOcr.statusProcessing': 'Reading…',
   'imageOcr.statusProcessingPct': 'Reading ({pct}%)…',
@@ -160,15 +160,15 @@ export const enOcrAndBg = {
   'removeBg.modelReadyTitle': 'Local AI model ready ({size})',
   'removeBg.modelReadyDesc':
     'Cached in browser storage ({cacheName}) · {mode}. Connect to the internet the first time you use this tool. Your files are not uploaded.',
-  'removeBg.modeWebGpu': 'WebGPU ready (WASM fallback)',
-  'removeBg.modeWasm': 'WASM mode',
+  'removeBg.modeWebGpu': 'Fast graphics mode (with standard fallback)',
+  'removeBg.modeWasm': 'Standard browser mode',
   'removeBg.removeCache': 'Remove cached model',
   'removeBg.downloadTitle': 'One-time local model download (~{size})',
   'removeBg.downloadDescBefore':
-    'Connect to the internet the first time you use this tool. Your files are not uploaded. Downloads Xenova/modnet (quantized, 6.3 MB) and the local ONNX Runtime ({runtimeSize}) directly from this site and caches them under',
-  'removeBg.downloadDescAfter': '. Zero third-party CDNs.',
-  'removeBg.runtimeWebGpu': 'WebGPU + WASM, 16.1 MB',
-  'removeBg.runtimeWasm': 'WASM, 13.6 MB',
+    'Connect to the internet the first time you use this tool. Your files are not uploaded. Downloads the portrait cutout model (6.3 MB) and local helper files ({runtimeSize}) directly from this site and saves them under',
+  'removeBg.downloadDescAfter': '. No outside servers are contacted.',
+  'removeBg.runtimeWebGpu': 'Fast + standard, 16.1 MB',
+  'removeBg.runtimeWasm': 'Standard, 13.6 MB',
   'removeBg.cacheUnavailable':
     'Your browser does not expose the Cache API (it may be blocked in private mode).',
   'removeBg.startingDownload': 'Starting…',
@@ -181,7 +181,7 @@ export const enOcrAndBg = {
   'removeBg.cancel': 'Cancel',
   'removeBg.dropzone.label': 'Choose a portrait photo',
   'removeBg.dropzone.hint':
-    'JPG, PNG, WebP, or BMP. Processed in a Web Worker on your device.',
+    'JPG, PNG, WebP, or BMP. Processed in the background on your device.',
   'removeBg.selectedImage': 'Selected image',
   'removeBg.actionRemoving': 'Removing background…',
   'removeBg.actionRemove': 'Remove background',
@@ -241,5 +241,5 @@ export const enOcrAndBg = {
   'removeBg.batchFilesLabel': 'transparent PNGs',
   'removeBg.previewAltItem': 'Preview of {name}',
   'removeBg.outputFilenameHint':
-    'Output resized to max {maxPx} px · worker stops when finished or cancelled to free memory.',
+    'Output resized to max {maxPx} px · background processing stops when finished or cancelled to free memory.',
 } as const;

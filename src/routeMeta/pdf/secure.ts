@@ -90,7 +90,7 @@ export const PDF_SECURE_META: ToolRouteMeta[] = [
     seoDescription:
       'Lock one or more PDFs with a password in your browser. Files stay on your device, passwords stay in memory, and forgotten passwords cannot be recovered.',
     staticDescription:
-      'Add a password and optional print, copy, or edit permissions to one or more PDFs directly in your browser using qpdf-wasm with 256-bit AES encryption. Selectable text stays intact, downloads are available individually or as a ZIP, and passwords stay strictly in memory.',
+      'Add a password and optional print, copy, or edit permissions to one or more PDFs right in your browser with strong 256-bit encryption. Selectable text stays intact, downloads are available individually or as a ZIP, and passwords stay strictly in memory.',
     hi: {
       heading: 'PDF लॉक करें (पासवर्ड लगाएँ)',
       staticDescription:
@@ -115,7 +115,7 @@ export const PDF_SECURE_META: ToolRouteMeta[] = [
     seoDescription:
       'Unlock PDFs you know the password for and save without a password. Files stay on your device, text stays selectable, and passwords stay in memory.',
     staticDescription:
-      'Remove password protection from one or more PDFs you own and know the password for right in your browser using qpdf-wasm. Use one shared password or enter per-file passwords inline; decryption is lossless, downloads work individually or as a ZIP, and passwords are never stored or logged.',
+      'Remove password protection from one or more PDFs you own and know the password for right in your browser. Use one shared password or enter per-file passwords inline; text stays selectable, downloads work individually or as a ZIP, and passwords are never stored.',
     hi: {
       heading: 'PDF अनलॉक करें (पासवर्ड हटाएँ)',
       staticDescription:

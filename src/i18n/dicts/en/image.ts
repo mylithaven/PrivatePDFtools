@@ -88,7 +88,7 @@ export const enImage = {
   'heicConverter.targetNotMet':
     'Could not reach the target size at full resolution ({size}). Try WebP or resize smaller.',
   'heicConverter.decoderHint':
-    'Tries your browser’s built-in decoder first (0 KB on Safari). If unsupported, loads a local 1.4 MB libheif WebAssembly decoder from this site—never a CDN.',
+    'Tries your browser’s built-in photo decoder first (no extra download on Safari). If unsupported, loads a small 1.4 MB helper from this site—never from an outside server.',
   'heicConverter.limitsHint':
     'Limits: Primary still image only for Live Photos or multi-image HEIC files. Images above 50 MP show a warning and may use significant memory. EXIF/GPS metadata is stripped on export.',
   'heicConverter.statusConvertingPrefix': 'Converting',
@@ -110,7 +110,7 @@ export const enImage = {
   'heicConverter.downloadAllPrefix': 'Download all',
   'heicConverter.zipSuffix': '(ZIP)',
   'heicConverter.previewAltPrefix': 'Preview of',
-  'heicConverter.decoder.libheifWasm': 'libheif WASM',
+  'heicConverter.decoder.libheifWasm': 'Local HEIC helper',
   'heicConverter.decoder.imgElement': 'Browser image',
   'heicConverter.decoder.native': 'Native decoder',
   'heicConverter.privacyNote':

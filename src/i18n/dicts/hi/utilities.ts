@@ -45,17 +45,17 @@ export const hiUtilities: Partial<Record<TranslationKey, string>> = {
   'zipTool.open.clickToDownload': 'डाउनलोड करने के लिए किसी भी फ़ाइल पर क्लिक करें',
   'zipTool.open.saving': 'सेव हो रहा है…',
   'zipTool.open.download': 'डाउनलोड',
-  'zipTool.mode.extract': 'Extract',
-  'zipTool.extract.dropzoneLabel': 'Choose a ZIP file to extract',
+  'zipTool.mode.extract': 'निकालें (Extract)',
+  'zipTool.extract.dropzoneLabel': 'निकालने के लिए ZIP फ़ाइल चुनें',
   'zipTool.extract.dropzoneHint':
-    'Browse the folder tree, choose files, save a new ZIP, download separately, or send them to another tool. Password-protected ZIPs are not supported.',
+    'फ़ोल्डर ट्री देखें, फ़ाइलें चुनें, नई ZIP सेव करें, अलग-अलग डाउनलोड करें, या किसी दूसरे टूल में भेजें। पासवर्ड लगी ZIP फ़ाइलें सपोर्ट नहीं होतीं।',
   'zipTool.extract.limitsNote':
-    'Safety limits: up to 2,000 entries and 1 GB unpacked (warns above 300 MB). Nested ZIPs are kept as single files and never opened.',
-  'zipTool.extract.sendToTool': 'Send selected to a tool',
-  'zipTool.extract.downloadSeparate': 'Download selected separately',
-  'zipTool.extract.downloadedSeparateOne': 'Started download for 1 file.',
-  'zipTool.extract.downloadedSeparateMany': 'Started staggered downloads for {count} files.',
-  'zipTool.extract.workingSeparate': 'Preparing separate downloads…',
+    'सुरक्षा सीमाएँ: अधिकतम 2,000 फ़ाइलें/फ़ोल्डर और अनज़िप होने पर 1 GB (300 MB से ऊपर चेतावनी)। अंदर की ZIP फ़ाइलों को एकल फ़ाइल के रूप में रखा जाता है और कभी खोला नहीं जाता।',
+  'zipTool.extract.sendToTool': 'चुनी हुई फ़ाइलें टूल में भेजें',
+  'zipTool.extract.downloadSeparate': 'चुनी हुई फ़ाइलें अलग-अलग डाउनलोड करें',
+  'zipTool.extract.downloadedSeparateOne': '1 फ़ाइल का डाउनलोड शुरू किया गया।',
+  'zipTool.extract.downloadedSeparateMany': '{count} फ़ाइलों के अलग-अलग डाउनलोड शुरू किए गए।',
+  'zipTool.extract.workingSeparate': 'अलग-अलग डाउनलोड तैयार किए जा रहे हैं…',
 
   // Word & Character Counter
   'wordCounter.title': 'शब्द और अक्षर गिनती (Word Counter)',

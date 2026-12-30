@@ -71,7 +71,7 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
     seoDescription:
       'Local browser privacy tools: AES-256 File Locker for any file, Password Generator, SHA-256 Verifier, and Clean URL. Zero uploads or tracking.',
     staticDescription:
-      'Privacy-focused browser utilities including AES-256-GCM Lock & Unlock Any File, a Password & Passphrase Generator (crypto.getRandomValues), SHA-256 Hash Verifier, and Clean URL. Everything runs in memory and is never saved or sent.',
+      'Privacy-focused browser tools including strong password-based file and text locking, a Password & Passphrase Generator, SHA-256 File Verifier, and Clean URL. Everything runs in memory and is never saved or sent.',
   },
   {
     path: '/guides',

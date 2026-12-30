@@ -54,7 +54,7 @@ export const mrSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/image/ocr': {
     title: 'फोटोमधून text काढा (OCR) | Private Toolkit',
     description:
-      'JPG किंवा PNG फोटो, स्क्रीनशॉट किंवा पावतीमधील text ओळखा आणि कॉपी करा किंवा .txt file डाउनलोड करा. अपलोडशिवाय थेट browser मध्ये.',
+      'एक किंवा अनेक फोटोमधून English text काढा. वेगळ्या .txt (ZIP किंवा स्वतंत्र) किंवा एक एकत्रित .txt सेव्ह करा — अपलोडशिवाय.',
   },
   '/image/blur': {
     title: 'फोटो ब्लर किंवा ब्लॅकआउट करा | Private Toolkit',
@@ -139,7 +139,7 @@ export const mrSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/private/lock-file': {
     title: 'फाइल व मजकूर लॉक (AES-256) | Private Toolkit',
     description:
-      'AES-256-GCM आणि 600,000 PBKDF2-SHA256 फेऱ्यांनी कोणतीही file किंवा मजकूर थेट browser मध्ये लॉक व अनलॉक करा. अपलोड किंवा पासवर्ड सेव्ह नाही.',
+      'मजबूत पासवर्ड-आधारित एन्क्रिप्शनने कोणतीही file किंवा मजकूर थेट browser मध्ये लॉक व अनलॉक करा. अपलोड किंवा पासवर्ड सेव्ह नाही.',
   },
   '/private/email-header': {
     title: 'ईमेल हेडर तपासणी टूल (.eml) | Private Toolkit',
@@ -149,12 +149,12 @@ export const mrSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/image/hindi-ocr': {
     title: 'हिंदी फोटो OCR – text काढा | Private Toolkit',
     description:
-      'फोटो, स्क्रीनशॉट किंवा स्कॅनमधून हिंदी (देवनागरी) text वाचा, कॉपी करा किंवा .txt file सेव्ह करा. अपलोडशिवाय थेट browser मध्ये.',
+      'एक किंवा अनेक फोटोमधून हिंदी (देवनागरी) text काढा. वेगळ्या .txt/ZIP किंवा एक एकत्रित .txt सेव्ह करा — अपलोडशिवाय.',
   },
   '/image/marathi-ocr': {
     title: 'मराठी फोटो OCR – text काढा | Private Toolkit',
     description:
-      'फोटो, स्क्रीनशॉट किंवा स्कॅनमधून मराठी (देवनागरी) text वाचा, कॉपी करा किंवा .txt file सेव्ह करा. अपलोडशिवाय थेट browser मध्ये.',
+      'एक किंवा अनेक फोटोमधून मराठी (देवनागरी) text काढा. वेगळ्या .txt/ZIP किंवा एक एकत्रित .txt सेव्ह करा — अपलोडशिवाय.',
   },
   '/image/favicon': {
     title: 'फेव्हिकॉन जनरेटर (PNG व ZIP) | Private Toolkit',

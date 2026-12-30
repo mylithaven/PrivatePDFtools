@@ -19,12 +19,12 @@ export const CONVERT_TOOL_META: ToolRouteMeta[] = [
     hi: {
       heading: 'PDF से Word बनाएँ',
       staticDescription:
-        'PDF से text निकालकर .docx Word file डाउनलोड करें। ध्यान दें: केवल text निकलता है, डिज़ाइन और फ़ोटो सेव नहीं होते। स्कैन PDF में text लेयर नहीं होती।',
+        'एक या ज़्यादा PDF से text निकालकर अलग-अलग .docx Word फ़ाइलें या ZIP डाउनलोड करें। ध्यान दें: केवल text निकलता है, डिज़ाइन और फ़ोटो सेव नहीं होते। स्कैन PDF में text लेयर नहीं होती।',
     },
     mr: {
       heading: 'PDF मधून Word बनवा',
       staticDescription:
-        'PDF मधून text काढून .docx Word file डाउनलोड करा. लक्षात ठेवा: फक्त text निघतं, डिझाइन आणि फोटो सेव्ह होत नाहीत. स्कॅन PDF मध्ये text लेयर नसते.',
+        'एक किंवा अनेक PDF मधून text काढून स्वतंत्र .docx Word फाइल्स किंवा ZIP डाउनलोड करा. लक्षात ठेवा: फक्त text निघते, डिझाइन आणि फोटो सेव्ह होत नाहीत. स्कॅन PDF मध्ये text लेयर नसते.',
     },
   },
   {

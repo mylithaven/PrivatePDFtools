@@ -45,17 +45,17 @@ export const mrUtilities: Partial<Record<TranslationKey, string>> = {
   'zipTool.open.clickToDownload': 'डाउनलोड करण्यासाठी कोणत्याही फाइलवर क्लिक करा',
   'zipTool.open.saving': 'सेव्ह होत आहे…',
   'zipTool.open.download': 'डाउनलोड',
-  'zipTool.mode.extract': 'Extract',
-  'zipTool.extract.dropzoneLabel': 'Choose a ZIP file to extract',
+  'zipTool.mode.extract': 'काढा (Extract)',
+  'zipTool.extract.dropzoneLabel': 'काढण्यासाठी ZIP फाइल निवडा',
   'zipTool.extract.dropzoneHint':
-    'Browse the folder tree, choose files, save a new ZIP, download separately, or send them to another tool. Password-protected ZIPs are not supported.',
+    'फोल्डर ट्री पहा, फाइल्स निवडा, नवीन ZIP सेव्ह करा, वेगवेगळ्या डाउनलोड करा, किंवा दुसऱ्या टूलमध्ये पाठवा. पासवर्ड असलेल्या ZIP फाइल्स सपोर्ट होत नाहीत.',
   'zipTool.extract.limitsNote':
-    'Safety limits: up to 2,000 entries and 1 GB unpacked (warns above 300 MB). Nested ZIPs are kept as single files and never opened.',
-  'zipTool.extract.sendToTool': 'Send selected to a tool',
-  'zipTool.extract.downloadSeparate': 'Download selected separately',
-  'zipTool.extract.downloadedSeparateOne': 'Started download for 1 file.',
-  'zipTool.extract.downloadedSeparateMany': 'Started staggered downloads for {count} files.',
-  'zipTool.extract.workingSeparate': 'Preparing separate downloads…',
+    'सुरक्षा मर्यादा: कमाल 2,000 नोंदी आणि अनझिप झाल्यावर 1 GB (300 MB पेक्षा जास्त चेतावणी). आतील ZIP फाइल्स एकच फाइल म्हणून ठेवल्या जातात आणि कधीही उघडल्या जात नाहीत.',
+  'zipTool.extract.sendToTool': 'निवडलेल्या फाइल्स टूलमध्ये पाठवा',
+  'zipTool.extract.downloadSeparate': 'निवडलेल्या फाइल्स वेगवेगळ्या डाउनलोड करा',
+  'zipTool.extract.downloadedSeparateOne': '1 फाइलचा डाउनलोड सुरू केला.',
+  'zipTool.extract.downloadedSeparateMany': '{count} फाइल्सचे वेगवेगळे डाउनलोड सुरू केले.',
+  'zipTool.extract.workingSeparate': 'वेगवेगळे डाउनलोड तयार केले जात आहेत…',
 
   // Word & Character Counter
   'wordCounter.title': 'शब्द आणि अक्षर मोजणी (Word Counter)',

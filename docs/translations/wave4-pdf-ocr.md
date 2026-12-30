@@ -7,12 +7,12 @@ Do NOT load into `src/i18n/dicts/{hi,mr}/ocrAndBg.ts` until reviewed.
 
 | Key | English | Hindi (`hi`) draft | Marathi (`mr`) draft |
 | --- | --- | --- | --- |
-| `pdfOcr.eng.description` | Extract English text from one or more scanned PDFs page by page locally using one reused Tesseract.js worker. | एक या अधिक स्कैन PDF से एक ही Tesseract.js वर्कर की मदद से पेज-दर-पेज English text स्थानीय रूप से निकालें। | एकापेक्षा जास्त स्कॅन PDF मधून एकाच Tesseract.js वर्करच्या मदतीने पान-दर-पान English text स्थानिक पातळीवर काढा. |
-| `pdfOcr.hin.description` | Extract Hindi (Devanagari) text from one or more scanned PDFs page by page locally using one reused Tesseract.js worker. | एक या अधिक स्कैन PDF से एक ही Tesseract.js वर्कर की मदद से पेज-दर-पेज हिंदी (देवनागरी) text स्थानीय रूप से निकालें। | एकापेक्षा जास्त स्कॅन PDF मधून एकाच Tesseract.js वर्करच्या मदतीने पान-दर-पान हिंदी (देवनागरी) text स्थानिक पातळीवर काढा. |
-| `pdfOcr.mar.description` | Extract Marathi (Devanagari) text from one or more scanned PDFs page by page locally using one reused Tesseract.js worker. | एक या अधिक स्कैन PDF से एक ही Tesseract.js वर्कर की मदद से पेज-दर-पेज मराठी (देवनागरी) text स्थानीय रूप से निकालें। | एकापेक्षा जास्त स्कॅन PDF मधून एकाच Tesseract.js वर्करच्या मदतीने पान-दर-पान मराठी (देवनागरी) text स्थानिक पातळीवर काढा. |
+| `pdfOcr.eng.description` | Read English text from one or more scanned PDFs page by page right in your browser, with no uploads. | बिना अपलोड के सीधे अपने ब्राउज़र में एक या अधिक स्कैन PDF से पेज-दर-पेज English text पढ़ें। | अपलोडशिवाय थेट तुमच्या ब्राउझरमध्ये एकापेक्षा जास्त स्कॅन PDF मधून पान-दर-पान English text वाचा. |
+| `pdfOcr.hin.description` | Read Hindi (Devanagari) text from one or more scanned PDFs page by page right in your browser, with no uploads. | बिना अपलोड के सीधे अपने ब्राउज़र में एक या अधिक स्कैन PDF से पेज-दर-पेज हिंदी (देवनागरी) text पढ़ें। | अपलोडशिवाय थेट तुमच्या ब्राउझरमध्ये एकापेक्षा जास्त स्कॅन PDF मधून पान-दर-पान हिंदी (देवनागरी) text वाचा. |
+| `pdfOcr.mar.description` | Read Marathi (Devanagari) text from one or more scanned PDFs page by page right in your browser, with no uploads. | बिना अपलोड के सीधे अपने ब्राउज़र में एक या अधिक स्कैन PDF से पेज-दर-पेज मराठी (देवनागरी) text पढ़ें। | अपलोडशिवाय थेट तुमच्या ब्राउझरमध्ये एकापेक्षा जास्त स्कॅन PDF मधून पान-दर-पान मराठी (देवनागरी) text वाचा. |
 | `pdfOcr.dropzone.choose` | Choose scanned PDFs | स्कैन PDF चुनें | स्कॅन PDF निवडा |
 | `pdfOcr.dropzone.hint` | Tap to browse or drag and drop one or more scanned PDFs | एक या अधिक स्कैन PDF चुनने के लिए टैप करें या यहाँ खींचकर छोड़ें | एक किंवा जास्त स्कॅन PDF निवडण्यासाठी टॅप करा किंवा इथे ड्रॅग करून सोडा |
-| `pdfOcr.workerHint` | Pages are rendered and recognized one at a time in {lang} using one reused local OCR worker (no uploads). Terminated when finished or cancelled. | एक ही लोकल OCR वर्कर की मदद से पेज एक-एक करके {lang} में पढ़े जाते हैं (कोई अपलोड नहीं)। काम पूरा होने या रद्द करने पर वर्कर बंद कर दिया जाता है। | एकाच लोकल OCR वर्करच्या मदतीने पाने एक-एक करून {lang} मध्ये वाचली जातात (अपलोड नाही). काम पूर्ण झाल्यावर किंवा रद्द केल्यावर वर्कर बंद केला जातो. |
+| `pdfOcr.workerHint` | Pages are read one at a time in {lang} inside your browser (no uploads). Processing stops and frees memory when finished or cancelled. | पेज एक-एक करके {lang} में आपके ब्राउज़र के अंदर ही पढ़े जाते हैं (कोई अपलोड नहीं)। पूरा होने या रद्द करने पर प्रोसेस रुककर मेमोरी खाली कर देता है। | पाने एक-एक करून {lang} मध्ये तुमच्या ब्राउझरमध्येच वाचली जातात (अपलोड नाही). काम पूर्ण झाल्यावर किंवा रद्द केल्यावर प्रक्रिया थांबून मेमरी मोकळी होते. |
 
 ## New keys
 
@@ -30,7 +30,7 @@ Do NOT load into `src/i18n/dicts/{hi,mr}/ocrAndBg.ts` until reviewed.
 | `pdfOcr.fileHeadingLine` | === {name} === | === {name} === | === {name} === |
 | `pdfOcr.outputFilenameLabel` | Output filename | आउटपुट फ़ाइल का नाम | आउटपुट फाइलचे नाव |
 | `pdfOcr.outputFilenamePlaceholder` | ocr-pdf-text | ocr-pdf-text | ocr-pdf-text |
-| `pdfOcr.statusStarting` | Starting local OCR worker… | लोकल OCR वर्कर शुरू हो रहा है… | लोकल OCR वर्कर सुरू होत आहे… |
+| `pdfOcr.statusStarting` | Starting text reader… | टेक्स्ट रीडर शुरू हो रहा है… | टेक्स्ट रीडर सुरू होत आहे… |
 | `pdfOcr.statusPending` | Ready | तैयार | तयार |
 | `pdfOcr.statusLocked` | Password needed | पासवर्ड चाहिए | पासवर्ड आवश्यक |
 | `pdfOcr.statusProcessing` | Processing… | प्रोसेस हो रहा है… | प्रोसेस होत आहे… |

@@ -54,7 +54,7 @@ export const hiSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/image/ocr': {
     title: 'फ़ोटो से text निकालें (OCR) | Private Toolkit',
     description:
-      'JPG या PNG फ़ोटो, स्क्रीनशॉट या रसीद से text पहचानें और copy करें या .txt file डाउनलोड करें। बिना upload के सीधे आपके browser में।',
+      'एक या ज़्यादा फ़ोटो से English text निकालें। अलग .txt (ZIP या अलग-अलग) या एक combined .txt सेव करें — बिना upload के।',
   },
   '/image/blur': {
     title: 'फ़ोटो ब्लर या ब्लैकआउट करें | Private Toolkit',
@@ -139,7 +139,7 @@ export const hiSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/private/lock-file': {
     title: 'फ़ाइल व टेक्स्ट लॉक (AES-256) | Private Toolkit',
     description:
-      'AES-256-GCM और 600,000 PBKDF2-SHA256 राउंड से कोई भी file या टेक्स्ट browser में लॉक व अनलॉक करें। कोई upload या पासवर्ड स्टोरेज नहीं।',
+      'मज़बूत पासवर्ड-आधारित एन्क्रिप्शन से कोई भी file या टेक्स्ट browser में लॉक व अनलॉक करें। कोई upload या पासवर्ड स्टोरेज नहीं।',
   },
   '/private/email-header': {
     title: 'ईमेल हेडर जाँच टूल (.eml) | Private Toolkit',
@@ -149,12 +149,12 @@ export const hiSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/image/hindi-ocr': {
     title: 'हिंदी फ़ोटो से text निकालें (OCR) | Private Toolkit',
     description:
-      'फ़ोटो, स्क्रीनशॉट या स्कैन से हिंदी (देवनागरी) text निकालें, कॉपी करें या .txt file डाउनलोड करें। बिना upload के सीधे आपके browser में।',
+      'एक या ज़्यादा फ़ोटो से हिंदी (देवनागरी) text निकालें। अलग .txt/ZIP या एक combined .txt सेव करें — बिना upload के।',
   },
   '/image/marathi-ocr': {
     title: 'मराठी फ़ोटो से text निकालें (OCR) | Private Toolkit',
     description:
-      'फ़ोटो, स्क्रीनशॉट या स्कैन से मराठी (देवनागरी) text निकालें, कॉपी करें या .txt file डाउनलोड करें। बिना upload के सीधे आपके browser में।',
+      'एक या ज़्यादा फ़ोटो से मराठी (देवनागरी) text निकालें। अलग .txt/ZIP या एक combined .txt सेव करें — बिना upload के।',
   },
   '/image/favicon': {
     title: 'फ़ेविकॉन जनरेटर (PNG व ZIP) | Private Toolkit',

@@ -8,7 +8,7 @@ export const OPTIMIZE_EDIT_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> 
       'Compress locally and download images individually or as a ZIP.',
     ],
     privacyLines: [
-      'Images are decoded and re-encoded locally using a Web Worker and browser Canvas.',
+      'Images are decoded and saved right in the background inside your browser.',
       'Your photos stay in device memory and are never uploaded.',
     ],
     faqs: [
@@ -83,7 +83,7 @@ export const OPTIMIZE_EDIT_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> 
       'Apply the resize and download images individually or in a ZIP.',
     ],
     privacyLines: [
-      'Resizing runs locally on browser Canvas and OffscreenCanvas inside a Web Worker.',
+      'Resizing runs right inside your browser in the background—nothing is uploaded.',
       'No images ever leave your browser or touch an external server.',
     ],
     faqs: [
@@ -158,7 +158,7 @@ export const OPTIMIZE_EDIT_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> 
       'Convert locally and download each file or a ZIP archive.',
     ],
     privacyLines: [
-      'Format conversion runs inside your browser using Canvas and a Web Worker.',
+      'Format conversion runs right inside your browser in the background.',
       'No files are uploaded to any conversion server.',
     ],
     faqs: [
@@ -234,12 +234,12 @@ export const OPTIMIZE_EDIT_IMAGE_TOOL_CONTENT: Record<string, ToolGuideContent> 
     ],
     privacyLines: [
       'All decoding and conversion stays strictly inside your browser memory with zero uploads.',
-      'If your browser lacks native HEIC support, a local 1.4 MB libheif WebAssembly decoder loads from this site—never from a CDN.',
+      'If your browser lacks built-in HEIC support, a small 1.4 MB helper loads from this site—never from an outside server.',
     ],
     faqs: [
       {
         question: 'Why does Safari convert HEIC instantly without downloading a decoder?',
-        answer: 'iOS and macOS Safari include native HEIC decoding via createImageBitmap, so no extra download is needed. Other browsers lazily load the self-hosted libheif WebAssembly decoder only when needed.',
+        answer: 'iOS and macOS Safari already know how to open HEIC photos, so no extra download is needed. Other browsers download the small local helper from this site only when needed.',
       },
       {
         question: 'Is it safe to convert SVG files?',

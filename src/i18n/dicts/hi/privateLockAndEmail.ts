@@ -2,10 +2,10 @@ export const hiPrivateLockAndEmail = {
   // Lock & Unlock Files or Text
   'lockFile.title': 'फ़ाइल व टेक्स्ट लॉक और अनलॉक करें',
   'lockFile.description':
-    'किसी भी फ़ाइल पर पासवर्ड लगाएँ या पेस्ट किए टेक्स्ट को सीधे ब्राउज़र में AES-256-GCM (PBKDF2-SHA256, 600,000 राउंड) से एन्क्रिप्ट करें।',
-  'lockFile.infoBeforeAlgo': 'फ़ाइलें और टेक्स्ट ब्राउज़र की मेमोरी में',
+    'अपने ब्राउज़र में मज़बूत पासवर्ड-आधारित एन्क्रिप्शन से किसी भी फ़ाइल या पेस्ट किए टेक्स्ट को सुरक्षित करें; आपका पासवर्ड कभी सेव नहीं होता।',
+  'lockFile.infoBeforeAlgo': 'फ़ाइलें और टेक्स्ट ब्राउज़र मेमोरी में लॉक होते हैं:',
   'lockFile.infoBetweenAlgo':
-    '(PBKDF2-SHA256, 600,000 राउंड, रैंडम सॉल्ट और IV) से एन्क्रिप्ट होते हैं। असली फ़ाइल नाम',
+    '(मज़बूत की-स्ट्रेंथनिंग और हर फ़ाइल के लिए नए रैंडम कोड के साथ)। असली फ़ाइल नाम अंदर छुपे रहते हैं',
   'lockFile.infoAfterExt': 'फ़ाइलों के अंदर सुरक्षित रहते हैं; पासफ़्रेज़ कभी सेव या भेजे नहीं जाते।',
   'lockFile.infoNoRecovery': 'यदि आप पासफ़्रेज़ भूल जाते हैं, तो कुछ भी इसे वापस नहीं ला सकता।',
   'lockFile.infoPdfHintBefore': 'क्या आपको सामान्य PDF पासवर्ड चाहिए? PDF टूल्स में',
@@ -32,7 +32,7 @@ export const hiPrivateLockAndEmail = {
   'lockFile.error.missingUnlockPassword': 'इस फ़ाइल को अनलॉक करने के लिए पासवर्ड लिखें।',
   'lockFile.error.passwordMismatch': 'पासवर्ड मेल नहीं खाते। पुष्टि के लिए दोबारा लिखें।',
   'lockFile.resultLockedNote':
-    'AES-256-GCM से एन्क्रिप्ट हो गई। इस .locked फ़ाइल को आप कभी भी यहीं अनलॉक कर सकते हैं।',
+    'आपके ब्राउज़र में मज़बूत पासवर्ड-आधारित एन्क्रिप्शन से सुरक्षित। इस .locked फ़ाइल को कभी भी यहीं अनलॉक करें।',
   'lockFile.resultUnlockedNote': 'ब्राउज़र मेमोरी में डिक्रिप्ट और सत्यापित हो गई।',
   'lockFile.downloadLocked': 'लॉक की गई फ़ाइल डाउनलोड करें',
   'lockFile.downloadUnlocked': 'अनलॉक की गई फ़ाइल डाउनलोड करें',
@@ -68,10 +68,10 @@ export const hiPrivateLockAndEmail = {
     'लॉक करने से पहले पासवर्ड सुरक्षित लिख लें — खोया हुआ पासवर्ड वापस नहीं मिल सकता।',
   'lockFile.text.warningStrong': 'यदि आप पासफ़्रेज़ भूल जाते हैं, तो कुछ भी इसे वापस नहीं ला सकता।',
   'lockFile.text.warningBeforeAlgo':
-    'एन्क्रिप्टेड टेक्स्ट हर बार रैंडम सॉल्ट व IV, Web Crypto',
+    'एन्क्रिप्टेड टेक्स्ट हर बार नया रैंडम कोड इस्तेमाल करता है,',
   'lockFile.text.warningAnd': 'और',
   'lockFile.text.warningAfterAlgo': 'उपयोग करता है। कुछ भी सेव या बाहर नहीं भेजा जाता।',
-  'lockFile.text.algoIterations': 'PBKDF2-SHA256 (600,000 राउंड)',
+  'lockFile.text.algoIterations': 'मज़बूत की-स्ट्रेंथनिंग (600,000 राउंड)',
   'lockFile.text.actionAriaLabel': 'टेक्स्ट एन्क्रिप्शन क्रिया',
   'lockFile.text.encrypt': 'टेक्स्ट एन्क्रिप्ट करें',
   'lockFile.text.decrypt': 'टेक्स्ट डिक्रिप्ट करें',
@@ -97,11 +97,11 @@ export const hiPrivateLockAndEmail = {
   'lockFile.text.encrypting': 'टेक्स्ट एन्क्रिप्ट हो रहा है…',
   'lockFile.text.decrypting': 'टेक्स्ट डिक्रिप्ट हो रहा है…',
   'lockFile.text.derivingEncrypt':
-    '256-बिट की (PBKDF2 600,000 राउंड) बनाकर एन्क्रिप्ट हो रहा है…',
+    'पासवर्ड मज़बूत किया जा रहा है (600,000 राउंड) और लॉक हो रहा है…',
   'lockFile.text.derivingDecrypt':
-    '256-बिट की (PBKDF2 600,000 राउंड) बनाकर डिक्रिप्ट हो रहा है…',
+    'पासवर्ड जाँचा जा रहा है (600,000 राउंड) और अनलॉक हो रहा है…',
   'lockFile.text.encryptedSuccess':
-    'टेक्स्ट AES-256-GCM से लोकली एन्क्रिप्ट हो गया। नीचे दिया आउटपुट कॉपी करें और पासफ़्रेज़ अलग सुरक्षित रखें।',
+    'टेक्स्ट आपके ब्राउज़र में मज़बूत पासवर्ड-आधारित एन्क्रिप्शन से लॉक हो गया। नीचे दिया आउटपुट कॉपी करें और पासफ़्रेज़ अलग से सुरक्षित रखें।',
   'lockFile.text.decryptedSuccess': 'ब्राउज़र मेमोरी में टेक्स्ट डिक्रिप्ट और सत्यापित हो गया।',
   'lockFile.text.outputEncryptLabel': 'एन्क्रिप्टेड आउटपुट (कॉपी करने लायक टेक्स्ट)',
   'lockFile.text.outputDecryptLabel': 'डिक्रिप्ट किया गया टेक्स्ट',
@@ -112,7 +112,7 @@ export const hiPrivateLockAndEmail = {
 
   // Lock file service errors & progress
   'lockFile.service.webCryptoUnavailable':
-    'इस ब्राउज़र संदर्भ में Web Crypto (crypto.subtle) उपलब्ध नहीं है।',
+    'इस ब्राउज़र में बिल्ट-इन एन्क्रिप्शन उपलब्ध नहीं है।',
   'lockFile.service.randomUnavailable':
     'सुरक्षित रैंडम जनरेटर (crypto.getRandomValues) उपलब्ध नहीं है।',
   'lockFile.service.metaTooLarge': 'फ़ाइल नाम की जानकारी एन्क्रिप्ट करने के लिए बहुत बड़ी है।',
@@ -142,7 +142,7 @@ export const hiPrivateLockAndEmail = {
     'यह टेक्स्ट मान्य एन्क्रिप्टेड टेक्स्ट नहीं है (Base64 डिकोडिंग विफल)।',
   'lockFile.service.enterTextToEncrypt': 'एन्क्रिप्ट करने के लिए टेक्स्ट लिखें या पेस्ट करें।',
   'lockFile.service.enterTextPassphraseEncrypt': 'टेक्स्ट एन्क्रिप्ट करने के लिए पासफ़्रेज़ लिखें।',
-  'lockFile.service.invalidIterations': 'PBKDF2 राउंड {min} और {max} के बीच होने चाहिए।',
+  'lockFile.service.invalidIterations': 'की-स्ट्रेंथनिंग राउंड {min} से {max} के बीच होने चाहिए।',
   'lockFile.service.enterTextPassphraseDecrypt': 'टेक्स्ट डिक्रिप्ट करने के लिए पासफ़्रेज़ लिखें।',
   'lockFile.service.missingPrefix': '{prefix} से शुरू होने वाला एन्क्रिप्टेड टेक्स्ट पेस्ट करें',
   'lockFile.service.emptyTextPayload': 'एन्क्रिप्टेड टेक्स्ट डेटा खाली है।',
@@ -154,43 +154,43 @@ export const hiPrivateLockAndEmail = {
     'इस टेक्स्ट को डिक्रिप्ट करते समय डिवाइस की मेमोरी भर गई।',
   'lockFile.service.wrongTextPassphrase':
     'पासफ़्रेज़ ग़लत है, या यह एन्क्रिप्टेड टेक्स्ट अधूरा है या बदल गया है।',
-  'lockFile.dropzone.chooseLockMany': 'Choose files to lock',
-  'lockFile.dropzone.chooseUnlockMany': 'Choose .locked files to unlock',
-  'lockFile.dropzone.addMore': 'Add more files',
+  'lockFile.dropzone.chooseLockMany': 'लॉक करने के लिए फ़ाइलें चुनें',
+  'lockFile.dropzone.chooseUnlockMany': 'अनलॉक करने के लिए .locked फ़ाइलें चुनें',
+  'lockFile.dropzone.addMore': 'और फ़ाइलें जोड़ें',
   'lockFile.dropzone.hintLockMany':
-    'PDF, Word, Excel, images, ZIP, text, or any file · Each file gets a fresh salt & IV · No uploads',
+    'PDF, Word, Excel, फ़ोटो, ZIP, टेक्स्ट या कोई भी फ़ाइल · हर फ़ाइल को नया सॉल्ट व IV मिलता है · कोई अपलोड नहीं',
   'lockFile.dropzone.hintUnlockMany':
-    'Drop one or more .locked files to restore their original names and contents',
-  'lockFile.removeAria': 'Remove {name}',
-  'lockFile.statusPending': 'Ready',
-  'lockFile.statusProcessing': 'Processing…',
-  'lockFile.statusDone': 'Done',
-  'lockFile.statusFailed': 'Failed',
-  'lockFile.statusFileStep': 'File {done} of {total} — {step}',
-  'lockFile.action.lockMany': 'Lock {count} files',
-  'lockFile.action.unlockMany': 'Unlock {count} files',
-  'lockFile.cancel': 'Cancel',
+    'मूल नाम और सामग्री वापस पाने के लिए एक या अधिक .locked फ़ाइलें छोड़ें',
+  'lockFile.removeAria': '{name} हटाएँ',
+  'lockFile.statusPending': 'तैयार',
+  'lockFile.statusProcessing': 'प्रोसेस हो रहा है…',
+  'lockFile.statusDone': 'पूरा हुआ',
+  'lockFile.statusFailed': 'विफल',
+  'lockFile.statusFileStep': 'फ़ाइल {done} / {total} — {step}',
+  'lockFile.action.lockMany': '{count} फ़ाइलें लॉक करें',
+  'lockFile.action.unlockMany': '{count} फ़ाइलें अनलॉक करें',
+  'lockFile.cancel': 'रद्द करें',
   'lockFile.fields.sharedLockHint':
-    'One passphrase locks every file in the queue using a fresh random salt and IV per file. Held only in memory.',
+    'एक ही पासफ़्रेज़ हर फ़ाइल को अलग रैंडम सॉल्ट और IV से लॉक करता है। पासफ़्रेज़ सिर्फ़ मेमोरी में रहता है।',
   'lockFile.fields.sharedUnlockHint':
-    'One passphrase is tried for each .locked file in memory. Original names and types are restored after unlocking.',
+    'हर .locked फ़ाइल पर यही पासफ़्रेज़ मेमोरी में आज़माया जाता है। अनलॉक के बाद मूल नाम और प्रकार वापस मिल जाते हैं।',
   'lockFile.fields.lostWarningBanner':
-    'If you forget this passphrase, nothing can recover locked files.',
-  'lockFile.statusBatchLocked': 'Locked {count} files — ready as ZIP or separate downloads',
-  'lockFile.statusBatchUnlocked': 'Unlocked {count} files — original names restored',
-  'lockFile.statusPartialLocked': 'Locked {succeeded} of {total} files',
-  'lockFile.statusPartialUnlocked': 'Unlocked {succeeded} of {total} files',
-  'lockFile.errorAllFailedLock': 'Could not lock any of the selected files.',
+    'यदि आप यह पासफ़्रेज़ भूल जाते हैं, तो लॉक की गई फ़ाइलों को कुछ भी वापस नहीं ला सकता।',
+  'lockFile.statusBatchLocked': '{count} फ़ाइलें लॉक हो गईं — ZIP या अलग डाउनलोड के लिए तैयार',
+  'lockFile.statusBatchUnlocked': '{count} फ़ाइलें अनलॉक हो गईं — मूल नाम वापस आ गए',
+  'lockFile.statusPartialLocked': '{total} में से {succeeded} फ़ाइलें लॉक हुईं',
+  'lockFile.statusPartialUnlocked': '{total} में से {succeeded} फ़ाइलें अनलॉक हुईं',
+  'lockFile.errorAllFailedLock': 'चुनी गई किसी भी फ़ाइल को लॉक नहीं किया जा सका।',
   'lockFile.errorAllFailedUnlock':
-    'Could not unlock any of the selected files. Check the passphrase and try again.',
+    'चुनी गई किसी भी फ़ाइल को अनलॉक नहीं किया जा सका। पासफ़्रेज़ जाँचकर फिर कोशिश करें।',
   'lockFile.errorWrongPassphraseFile':
-    'Incorrect passphrase for this file, or the file was modified.',
-  'lockFile.batchLockedFilesLabel': 'locked files',
-  'lockFile.batchUnlockedFilesLabel': 'unlocked files',
-  'lockFile.restoredAsLabel': 'Restored as {name}',
-  'lockFile.largeFileConfirmPending': 'Confirm large file first',
+    'इस फ़ाइल के लिए पासफ़्रेज़ ग़लत है, या फ़ाइल बदल गई है।',
+  'lockFile.batchLockedFilesLabel': 'लॉक फ़ाइलें',
+  'lockFile.batchUnlockedFilesLabel': 'अनलॉक फ़ाइलें',
+  'lockFile.restoredAsLabel': '{name} के रूप में वापस मिला',
+  'lockFile.largeFileConfirmPending': 'पहले बड़ी फ़ाइल की पुष्टि करें',
   'lockFile.mixedDetectedNotice':
-    'Queue contains both plain and .locked files. Choose Lock or Unlock above.',
+    'सूची में सामान्य और .locked दोनों फ़ाइलें हैं। ऊपर से लॉक या अनलॉक चुनें।',
 
   // Email Header Analyzer
   'emailHeader.title': 'ईमेल हेडर जाँच टूल',

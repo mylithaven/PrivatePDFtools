@@ -7,8 +7,7 @@ import {
 } from '../../features/private/lockFile/lockFileBatchHelpers';
 import { ToolkitError } from '../../lib/errors';
 import { decryptFileBytes, encryptFileBytes } from './lockFileCrypto';
-
-const TEST_ITERATIONS = 100_000;
+import { DEFAULT_PBKDF2_ITERATIONS } from './lockFileHelpers';
 
 function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
@@ -39,9 +38,14 @@ test('batch lock/unlock round trip for 3 files uses fresh distinct salt and IV p
     const encrypted = await encryptFileBytes(
       item.bytes,
       { name: item.name, type: item.type },
-      passphrase,
-      { iterations: TEST_ITERATIONS }
+      passphrase
     );
+    const headerIterations = new DataView(
+      encrypted.buffer,
+      encrypted.byteOffset,
+      encrypted.byteLength
+    ).getUint32(8, false);
+    assert.ok(headerIterations >= DEFAULT_PBKDF2_ITERATIONS);
     encryptedList.push(encrypted);
   }
 
@@ -65,8 +69,7 @@ test('wrong passphrase throws WRONG_PASSWORD without leaking either passphrase',
   const encrypted = await encryptFileBytes(
     new TextEncoder().encode('sensitive payload'),
     { name: 'secret.txt', type: 'text/plain' },
-    rightPassphrase,
-    { iterations: TEST_ITERATIONS }
+    rightPassphrase
   );
 
   await assert.rejects(

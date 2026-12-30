@@ -45,7 +45,7 @@ export const enPrivate = {
   // SHA-256 Hash Generator & Verifier
   'sha256.title': 'SHA-256 Hash Generator & Verifier',
   'sha256.description':
-    'Pick a file or paste text to compute its SHA-256 checksum locally with Web Crypto (crypto.subtle.digest), compare two files, or verify against an expected hash.',
+    'Pick a file or paste text to calculate its SHA-256 checksum right in your browser, compare two files, or verify against an expected hash.',
   'sha256.modeAriaLabel': 'Hash input type',
   'sha256.mode.file': 'File',
   'sha256.mode.text': 'Text',
@@ -79,7 +79,7 @@ export const enPrivate = {
   'sha256.trustNote':
     'A match is meaningful only if the expected hash came from a trusted source.',
   'sha256.error.webCryptoUnavailable':
-    'Web Crypto (crypto.subtle.digest) is unavailable in this browser.',
+    'Built-in file checking is unavailable in this browser.',
   'sha256.error.fileMemory':
     'Your device ran out of memory while hashing this file. Try again on a computer or use a smaller file.',
   'sha256.error.textMemory':
@@ -88,7 +88,7 @@ export const enPrivate = {
     'Could not hash this file. It may be too large for your device memory — try a computer.',
   'sha256.error.textFailed': 'Could not compute the SHA-256 hash for this text.',
   'sha256.compare.note':
-    'Both files are hashed entirely in your browser memory using Web Crypto. Very large files may be slow or fail on phones.',
+    'Both files are checked entirely in your browser memory. Very large files may be slow or fail on phones.',
   'sha256.compare.fileA': 'File A',
   'sha256.compare.fileB': 'File B',
   'sha256.compare.chooseSlot': 'Choose {label}',
@@ -109,7 +109,7 @@ export const enPrivate = {
     'File sizes match ({bytes} bytes), but SHA-256 hashes differ.',
   'sha256.mode.multi': 'Multiple files',
   'sha256.multi.memoryNote':
-    'Web Crypto loads each file completely into device memory (not streamed), hashes one file at a time, and may be slow or fail on phones for very large files.',
+    'Your browser loads each file completely into device memory (not streamed), hashes one file at a time, and may be slow or fail on phones for very large files.',
   'sha256.multi.dropzoneChoose': 'Choose one or more files to hash',
   'sha256.multi.dropzoneHint': 'Any file type · Hashed one at a time locally with crypto.subtle.digest',
   'sha256.multi.hashingProgress': 'Hashing file {done} of {total}…',

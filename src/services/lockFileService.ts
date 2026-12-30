@@ -1,8 +1,10 @@
 export {
   buildLockedFileName,
+  DEFAULT_PBKDF2_ITERATIONS,
   generateStrongFilePassword,
   isLockedFileHeader,
   looksLikeLockedText,
+  MIN_PBKDF2_ITERATIONS,
   MIN_TEXT_PBKDF2_ITERATIONS,
   sanitizeRestoredFileName,
   TEXT_ENVELOPE_PREFIX,

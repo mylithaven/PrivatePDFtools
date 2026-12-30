@@ -66,13 +66,13 @@ export const enPages = {
   'home.faq.q4.question':
     'Which languages are supported for reading text from scans or images?',
   'home.faq.q4.answer':
-    'Dedicated OCR tools support English, Hindi (हिन्दी), and Marathi (मराठी) for both images and scanned PDFs, using locally bundled Tesseract.js data without calling any external servers.',
+    'Dedicated tools read English, Hindi (हिन्दी), and Marathi (मराठी) text from both images and scanned PDFs using language files served from this site—never external servers.',
   'home.faq.q5.question': 'Why can very large files feel slow on a phone?',
   'home.faq.q5.answer':
     'Because everything runs inside your device memory rather than on a remote server, huge PDFs, long documents, or high-resolution images depend on your device memory and speed.',
   'home.faq.q6.question': 'Which tools need one online use before working offline?',
   'home.faq.q6.answer':
-    'On your first visit, only the main app is saved offline. Every individual PDF, Convert, Image, and QR tool saves its own files the first time you open it while online—including OCR (Tesseract engine & English, Hindi, or Marathi language data), Remove Background (AI model & ONNX Runtime), and Lock & Unlock PDF (qpdf-wasm). Open any tool once while online and it will work offline afterward.',
+    'On your first visit, only the main app is saved offline. Every individual PDF, Convert, Image, and QR tool saves its own files the first time you open it while online—including text-reading OCR (English, Hindi, or Marathi language data), Remove Background (portrait model & helper files), and Lock & Unlock PDF (local PDF encryption engine). Open any tool once while online and it will work offline afterward.',
 
   // About page
   'about.title': 'About Private Toolkit',
@@ -99,16 +99,16 @@ export const enPages = {
     'Your browser opens files directly into local memory (including via Home Smart Drop) instead of uploading them to a server or writing them to persistent storage.',
   'about.how.step2Title': 'Process it inside your browser.',
   'about.how.step2Body':
-    'Open-source browser libraries (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode, and Canvas) perform the edit on your own device.',
+    'Open-source tools run directly inside your browser to read, edit, compress, convert, lock, and unlock PDFs, images, ZIP archives, and QR codes on your own device.',
   'about.how.step3Title': 'Download and close.',
   'about.how.step3Body':
     'Save the finished file straight to your device. Closing the tab or clicking Reset clears the working copy from memory.',
   'about.how.offlineTitle': 'Offline use:',
   'about.how.offlineBodyBeforeCode':
-    'Your first visit saves only the main app shell. Every PDF, Convert, Image, and QR tool—including heavy tools like OCR (Tesseract data), Remove Background (local AI model & ONNX Runtime), and Lock & Unlock PDF (',
-  'about.how.offlineBodyCode': 'qpdf-wasm',
+    'Your first visit saves only the main app shell. Every PDF, Convert, Image, and QR tool—including heavy tools like text-reading OCR (language files), Remove Background (local portrait model), and ',
+  'about.how.offlineBodyCode': 'Lock & Unlock PDF',
   'about.how.offlineBodyAfterCode':
-    ')—needs one online visit or run so your browser can save its files for offline use.',
+    '—needs one online visit or run so your browser can save its files for offline use.',
   'about.limits.heading': 'What is not supported (and why)',
   'about.limits.intro':
     'Some common file tasks are left out on purpose because doing them reliably requires server-side software and uploading your files:',
@@ -117,10 +117,10 @@ export const enPages = {
     'Converting presentations, spreadsheets, or intricate Word layouts faithfully normally needs server software (such as LibreOffice), which would mean uploading your file. Basic .docx conversion is available locally in Convert Files.',
   'about.limits.item2Title': 'Recovering forgotten PDF passwords:',
   'about.limits.item2BodyBeforeCode':
-    'Lock PDF and Unlock PDF use ',
-  'about.limits.item2BodyCode': 'qpdf-wasm',
+    'Lock PDF and Unlock PDF use a ',
+  'about.limits.item2BodyCode': 'local PDF engine',
   'about.limits.item2BodyAfterCode':
-    ' locally in memory (keeping text selectable), so locking requires choosing a password and unlocking requires knowing the existing one—forgotten passwords cannot be recovered or bypassed.',
+    ' in memory (keeping text selectable), so locking requires choosing a password and unlocking requires knowing the existing one—forgotten passwords cannot be recovered or bypassed.',
   'about.limits.item3Title': 'Other OCR languages:',
   'about.limits.item3Body':
     'Bundling models for dozens of languages would make hosting and downloads very large, so local OCR supports English, Hindi, and Marathi via dedicated PDF and Image OCR tools.',
@@ -148,12 +148,12 @@ export const enPages = {
     'Private Toolkit is built so your documents and images stay on your device from start to finish.',
   'privacy.files.heading': 'What happens to your files',
   'privacy.files.body1':
-    'When you select or drop a file, your browser reads it directly into local memory and processes it on your device using client-side libraries (pdf-lib, pdf.js, qpdf-wasm, JSZip, Tesseract.js, ONNX Runtime / Transformers.js, mammoth, docx, qrcode, and the Canvas API). No file data is sent over the network, uploaded to a server, or shared with third-party services.',
+    'When you select or drop a file, your browser reads it directly into local memory and processes it on your device using built-in browser features and open-source tools hosted on this site. No file data is sent over the network, uploaded to a server, or shared with third-party services.',
   'privacy.files.body2':
-    'Preview and download URLs are created locally and revoked after use. Removing a file, resetting a tool, or closing the tab clears the working copy from memory.',
+    'Preview and download links are created locally and cleared after use. Removing a file, resetting a tool, or closing the tab clears the working copy from memory.',
   'privacy.host.heading': 'What the host serves',
   'privacy.host.body':
-    'The host only delivers the application code and self-hosted runtime files required to run the toolkit in your browser: HTML, stylesheets, JavaScript modules, the local PDF.js worker script, and optional local model files (such as OCR data and the background removal model). Heavy processing libraries and models are loaded only when you choose to use a tool that needs them.',
+    'The host only delivers the website code and local helper files needed to run the tools in your browser: pages, styles, scripts, the local PDF reader helper, and optional local model files (such as text-reading language data and the portrait cutout model). Heavy files and models load only when you open a tool that needs them.',
   'privacy.notStored.heading': 'What is not stored',
   'privacy.notStored.item1':
     'No file contents, thumbnails, or converted outputs are saved on any server.',
@@ -180,13 +180,13 @@ export const enPages = {
     ' Your first visit only caches the main app shell. All individual PDF, Convert, Image, and QR tools save their own code the first time you open them while online. In addition, the ',
   'privacy.limits.offlineOcrBold': 'PDF and Image OCR tools',
   'privacy.limits.offlinePart2':
-    ' (English, Hindi, and Marathi) need one online use (or clicking “Make OCR available offline”) to cache the Tesseract engine and that tool’s language data, ',
+    ' (English, Hindi, and Marathi) need one online use (or clicking “Make OCR available offline”) to save the local text-reading engine and that tool’s language data, ',
   'privacy.limits.offlineBgBold': 'Remove Background',
   'privacy.limits.offlinePart3':
-    ' needs one online use to download and cache the local AI model and ONNX Runtime, and ',
+    ' needs one online use to download and save the local portrait model and helper files, and ',
   'privacy.limits.offlineUnlockBold': 'Lock & Unlock PDF',
-  'privacy.limits.offlinePart4': ' needs one online use to cache ',
-  'privacy.limits.offlineCode': 'qpdf-wasm',
+  'privacy.limits.offlinePart4': ' needs one online use to save its ',
+  'privacy.limits.offlineCode': 'local PDF engine',
   'privacy.limits.offlinePart5': '.',
   'privacy.limits.hosting':
     'Standard hosting infrastructure may log basic HTTP request details (such as IP address, timestamp, browser user agent, and requested code assets) for delivery and security, though it never receives your file contents.',

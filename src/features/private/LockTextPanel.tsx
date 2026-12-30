@@ -14,7 +14,7 @@ interface LockTextPanelProps {
 }
 
 export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanelProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const state = useLockTextState({ resetSignal, onHasContentChange });
 
   return (
@@ -37,7 +37,14 @@ export function LockTextPanel({ resetSignal, onHasContentChange }: LockTextPanel
         <p className="leading-snug">
           <strong>{t('lockFile.text.warningStrong')}</strong>{' '}
           {t('lockFile.text.warningBeforeAlgo')}{' '}
-          <strong>AES-256-GCM</strong>, {t('lockFile.text.warningAnd')}{' '}
+          <strong>
+            {locale === 'en'
+              ? 'strong password-based encryption'
+              : locale === 'hi'
+                ? 'मज़बूत पासवर्ड-आधारित एन्क्रिप्शन'
+                : 'मजबूत पासवर्ड-आधारित एन्क्रिप्शन'}
+          </strong>
+          , {t('lockFile.text.warningAnd')}{' '}
           <strong>{t('lockFile.text.algoIterations')}</strong>.{' '}
           {t('lockFile.text.warningAfterAlgo')}
         </p>

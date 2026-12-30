@@ -152,7 +152,7 @@ export const mrCommon: Partial<Record<TranslationKey, string>> = {
   'ocrOffline.cachingFile': '{filename} सेव्ह होत आहे ({index}/{total})…',
   'ocrOffline.cachedFile': '{filename} सेव्ह झाले ({index}/{total})',
   'ocrOffline.readyDesc':
-    'OCR वर्कर, WASM कोर आणि {lang} भाषा डेटा ({size}) या डिवाइसवर सेव्ह आहेत. हे टूल पहिल्यांदा वापरताना इंटरनेटशी जोडा. तुमच्या फाइल्स अपलोड केल्या जात नाहीत.',
+    'ऑफलाइन वापरासाठी लोकल {lang} मजकूर वाचणाऱ्या फाइल्स ({size}) या डिव्हाइसवर सेव्ह आहेत. तुमच्या फाइल्स अपलोड होत नाहीत.',
   'ocrOffline.notReadyDesc':
     'हे टूल पहिल्यांदा वापरताना इंटरनेटशी जोडा. तुमच्या फाइल्स अपलोड केल्या जात नाहीत. इंटरनेटशिवाय वापरण्यासाठी लोकल {lang} OCR फाइल्स ({size}) ब्राउझरमध्ये सेव्ह करा.',
 

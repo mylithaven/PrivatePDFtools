@@ -2,10 +2,10 @@ export const enPrivateLockAndEmail = {
   // Lock & Unlock Files or Text
   'lockFile.title': 'Lock & Unlock Files or Text',
   'lockFile.description':
-    'Password-protect any file or encrypt pasted text locally using AES-256-GCM (PBKDF2-SHA256, 600,000 iterations) in your browser.',
-  'lockFile.infoBeforeAlgo': 'Files and text are encrypted in browser memory using',
+    'Password-protect any file or pasted text with strong password-based encryption in your browser; your password is never stored.',
+  'lockFile.infoBeforeAlgo': 'Files and text are locked in browser memory using',
   'lockFile.infoBetweenAlgo':
-    '(PBKDF2-SHA256, 600,000 iterations, random salt and IV). Original filenames stay encrypted inside',
+    '(with strong key strengthening and a fresh random code per file). Original filenames stay hidden inside',
   'lockFile.infoAfterExt': 'files; passphrases are never stored or sent.',
   'lockFile.infoNoRecovery': 'If you forget the passphrase, nothing can recover it.',
   'lockFile.infoPdfHintBefore': 'Need a native PDF password? Use',
@@ -32,7 +32,7 @@ export const enPrivateLockAndEmail = {
   'lockFile.error.missingUnlockPassword': 'Enter the password to unlock this file.',
   'lockFile.error.passwordMismatch': 'Passwords do not match. Re-type to confirm.',
   'lockFile.resultLockedNote':
-    'Encrypted with AES-256-GCM. Unlock this .locked file anytime right here.',
+    'Protected with strong password-based encryption in your browser. Unlock this .locked file anytime right here.',
   'lockFile.resultUnlockedNote': 'Decrypted and verified in browser memory.',
   'lockFile.downloadLocked': 'Download locked file',
   'lockFile.downloadUnlocked': 'Download unlocked file',
@@ -69,10 +69,10 @@ export const enPrivateLockAndEmail = {
     'Save your password before locking—lost passwords cannot be recovered.',
   'lockFile.text.warningStrong': 'If you forget the passphrase, nothing can recover it.',
   'lockFile.text.warningBeforeAlgo':
-    'Encrypted text uses a random salt and IV per encryption, Web Crypto',
+    'Encrypted text uses a fresh random code every time,',
   'lockFile.text.warningAnd': 'and',
   'lockFile.text.warningAfterAlgo': 'Nothing is saved or sent anywhere.',
-  'lockFile.text.algoIterations': 'PBKDF2-SHA256 (600,000 iterations)',
+  'lockFile.text.algoIterations': 'strong key strengthening (600,000 rounds)',
   'lockFile.text.actionAriaLabel': 'Text encryption action',
   'lockFile.text.encrypt': 'Encrypt text',
   'lockFile.text.decrypt': 'Decrypt text',
@@ -98,11 +98,11 @@ export const enPrivateLockAndEmail = {
   'lockFile.text.encrypting': 'Encrypting text…',
   'lockFile.text.decrypting': 'Decrypting text…',
   'lockFile.text.derivingEncrypt':
-    'Deriving 256-bit key (PBKDF2 600,000 iterations) & encrypting…',
+    'Strengthening password (600,000 rounds) & locking…',
   'lockFile.text.derivingDecrypt':
-    'Deriving 256-bit key (PBKDF2 600,000 iterations) & decrypting…',
+    'Checking password (600,000 rounds) & unlocking…',
   'lockFile.text.encryptedSuccess':
-    'Text encrypted locally with AES-256-GCM. Copy the output below and store your passphrase separately.',
+    'Text locked with strong password-based encryption in your browser. Copy the output below and store your passphrase separately.',
   'lockFile.text.decryptedSuccess': 'Text decrypted and authenticated in browser memory.',
   'lockFile.text.outputEncryptLabel': 'Encrypted output (copyable text)',
   'lockFile.text.outputDecryptLabel': 'Decrypted text',
@@ -113,7 +113,7 @@ export const enPrivateLockAndEmail = {
 
   // Lock file service errors & progress
   'lockFile.service.webCryptoUnavailable':
-    'Web Crypto (crypto.subtle) is unavailable in this browser context.',
+    'Built-in browser encryption is unavailable in this browser.',
   'lockFile.service.randomUnavailable':
     'Secure randomness (crypto.getRandomValues) is unavailable.',
   'lockFile.service.metaTooLarge': 'Filename metadata is too large to encrypt.',
@@ -143,7 +143,8 @@ export const enPrivateLockAndEmail = {
     'This text is not valid encrypted text (Base64 decoding failed).',
   'lockFile.service.enterTextToEncrypt': 'Enter or paste text to encrypt.',
   'lockFile.service.enterTextPassphraseEncrypt': 'Enter a passphrase to encrypt this text.',
-  'lockFile.service.invalidIterations': 'PBKDF2 iterations must be between {min} and {max}.',
+  'lockFile.service.invalidIterations':
+    'Key-strengthening rounds must be between {min} and {max}.',
   'lockFile.service.enterTextPassphraseDecrypt': 'Enter the passphrase to decrypt this text.',
   'lockFile.service.missingPrefix': 'Paste encrypted text starting with {prefix}',
   'lockFile.service.emptyTextPayload': 'Encrypted text payload is empty.',

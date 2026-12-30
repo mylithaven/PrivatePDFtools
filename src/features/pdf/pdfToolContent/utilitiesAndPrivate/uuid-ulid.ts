@@ -22,7 +22,7 @@ export const UTILITIES_PRIVATE_UUID_ULID_CONTENT: Record<string, ToolGuideConten
       },
       {
         question: "Does this generator use secure randomness?",
-        answer: "Yes. Both UUID v4 bytes and ULID random bits come directly from the browser’s Web Crypto API (crypto.getRandomValues).",
+        answer: "Yes. Both UUID v4 and ULID random values come directly from your browser’s built-in secure random number generator.",
       },
     ],
     hi: {

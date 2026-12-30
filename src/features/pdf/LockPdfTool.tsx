@@ -13,7 +13,7 @@ export interface LockPdfToolProps {
 }
 
 export function LockPdfTool({ onBack }: LockPdfToolProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const {
     items,
     openPassword,
@@ -81,7 +81,13 @@ export function LockPdfTool({ onBack }: LockPdfToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              {t('lockPdf.noticeBeforeCode')} <code>qpdf-wasm</code> {t('lockPdf.noticeAfterCode')}
+              {t('lockPdf.noticeBeforeCode')}{' '}
+              {locale === 'en'
+                ? 'a small local file'
+                : locale === 'hi'
+                  ? 'एक छोटी लोकल फ़ाइल'
+                  : 'एक छोटी लोकल फाइल'}{' '}
+              {t('lockPdf.noticeAfterCode')}
             </p>
           </div>
 

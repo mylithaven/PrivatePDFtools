@@ -19,12 +19,12 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     hi: {
       heading: 'फ़ोटो क्रॉप और एडिट करें',
       staticDescription:
-        'फ़ोटो को क्रॉप करें, घुमाएँ, पलटें और ब्राइटनेस, कॉन्ट्रास्ट या ब्लैक एंड वाइट रंग बदलें। लाइव प्रीव्यू देखें और बिना file upload के browser में ही सेव करें।',
+        'फ़ोटो को क्रॉप करें, घुमाएँ, पलटें और ब्राइटनेस, कॉन्ट्रास्ट या ब्लैक एंड वाइट रंग बदलें। JPG व WebP के लिए आप तय फ़ाइल साइज़ (KB/MB) भी सेट कर सकते हैं—सब काम बिना file upload के browser में ही होता है।',
     },
     mr: {
       heading: 'फोटो क्रॉप आणि एडिट करा',
       staticDescription:
-        'फोटो क्रॉप करा, फिरवा, उलटवा आणि ब्राइटनेस, कॉन्ट्रास्ट किंवा ब्लॅक अँड व्हाइट बदला. थेट प्रिव्ह्यू पहा आणि अपलोडशिवाय browser मध्येच सेव्ह करा.',
+        'फोटो क्रॉप करा, फिरवा, उलटवा आणि ब्राइटनेस, कॉन्ट्रास्ट किंवा ब्लॅक अँड व्हाइट बदला. JPG व WebP साठी तुम्ही लक्ष्य फाइल साइज (KB/MB) देखील देऊ शकता—सर्व काम अपलोडशिवाय browser मध्येच होते.',
     },
   },
   {
@@ -193,7 +193,7 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     smartDropRank: 6,
     seoTitle: 'Remove Portrait Background | Private Toolkit',
     seoDescription:
-      'Remove backgrounds from up to 20 portraits locally using MODNet (WebGPU/WASM) with no uploads or CDNs. Download transparent PNGs separately or as a ZIP.',
+      'Remove backgrounds from up to 20 portraits right in your browser with no uploads. Download transparent PNGs separately or as a ZIP. Best for portraits.',
     staticDescription:
       'Remove backgrounds from up to 20 people and portrait photos one at a time directly in your browser using a locally cached MODNet model at max 1024 px. Download transparent PNGs individually, separately, or as a ZIP with zero uploads or external CDNs.',
     hi: {

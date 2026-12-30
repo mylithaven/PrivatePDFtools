@@ -8,8 +8,8 @@ export const OPTIMIZE_OCR_OCR_CONTENT: Record<string, ToolGuideContent> = {
       "Copy the combined text or download it as a .txt file.",
     ],
     privacyLines: [
-      "Pages render with pdf.js and run through local bundled Tesseract.js files in a Web Worker.",
-      "No page images, OCR data, or recognized text are sent to external servers or CDNs.",
+      "Pages are prepared and read inside your browser using local files served from this site.",
+      "No page images, language data, or recognised text are sent to external servers.",
     ],
     faqs: [
       {
@@ -18,11 +18,11 @@ export const OPTIMIZE_OCR_OCR_CONTENT: Record<string, ToolGuideContent> = {
       },
       {
         question: "Can I stop a long OCR job partway through?",
-        answer: "Yes. Click Cancel at any time to terminate the OCR worker.",
+        answer: "Yes. Click Cancel at any time to stop reading pages immediately.",
       },
       {
         question: "Can I cache the OCR files for offline use?",
-        answer: "Yes. Click \"Make OCR available offline\" on the page to store the local worker, WASM cores, and language data in browser cache.",
+        answer: "Yes. Click \"Make OCR available offline\" on the page to save the local text-reading files and language data in browser storage.",
       },
     ],
     hi: {
@@ -83,7 +83,7 @@ export const OPTIMIZE_OCR_OCR_CONTENT: Record<string, ToolGuideContent> = {
       "Copy the extracted Hindi text or download it as a .txt file.",
     ],
     privacyLines: [
-      "Pages render with pdf.js and run through local bundled Tesseract.js worker, WASM cores, and Hindi trained data (~1.4 MB).",
+      "Pages are prepared and read inside your browser using local text-reading files and Hindi language data (~1.4 MB) served from this site.",
       "No PDF pages, language files, or extracted Hindi text leave your browser or contact external CDNs.",
     ],
     faqs: [
@@ -158,7 +158,7 @@ export const OPTIMIZE_OCR_OCR_CONTENT: Record<string, ToolGuideContent> = {
       "Copy the extracted Marathi text or download it as a .txt file.",
     ],
     privacyLines: [
-      "Pages render with pdf.js and run through local bundled Tesseract.js worker, WASM cores, and Marathi trained data (~1.9 MB).",
+      "Pages are prepared and read inside your browser using local text-reading files and Marathi language data (~1.9 MB) served from this site.",
       "No PDF pages, language files, or extracted Marathi text leave your browser or contact external CDNs.",
     ],
     faqs: [

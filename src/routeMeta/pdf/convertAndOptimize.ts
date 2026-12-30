@@ -96,12 +96,12 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     hi: {
       heading: 'PDF से text निकालें (.txt)',
       staticDescription:
-        'PDF के अंदर से सेलेक्ट होने वाला text पेज दर पेज निकालें और कॉपी करें या .txt file के रूप में सेव करें। पूरा काम आपके browser में होता है, बिना सर्वर के।',
+        'एक या ज़्यादा PDF से सेलेक्ट होने वाला text पेज दर पेज निकालें और कॉपी करें या अलग-अलग .txt फ़ाइलें, ZIP या हर फ़ाइल के हेडिंग के साथ एक combined .txt डाउनलोड करें। पूरा काम आपके browser में होता है, बिना सर्वर के।',
     },
     mr: {
       heading: 'PDF मधून text काढा (.txt)',
       staticDescription:
-        'PDF मधील निवडता येणारे text पान-दर-पान काढा आणि कॉपी करा किंवा .txt file म्हणून सेव्ह करा. सगळं काम तुमच्या browser मध्ये होतं, सर्व्हरशिवाय.',
+        'एक किंवा अनेक PDF मधील निवडता येणारे text पान-दर-पान काढा आणि कॉपी करा किंवा वेगवेगळ्या .txt फाइल्स, ZIP किंवा प्रत्येक फाइलच्या हेडिंगसह एक एकत्रित .txt डाउनलोड करा. सगळं काम तुमच्या browser मध्ये होतं, सर्व्हरशिवाय.',
     },
   },
   {
@@ -115,9 +115,9 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     inputMode: 'multiple',
     seoTitle: 'Scanned PDF to Text (English OCR) | Private Toolkit',
     seoDescription:
-      'Extract English text from one or more scanned PDFs page by page locally with one reused Tesseract.js worker. Save separate .txt files, a ZIP, or combined text.',
+      'Read English text from one or more scanned PDFs page by page right in your browser. Save separate .txt files, a ZIP, or combined text with no uploads.',
     staticDescription:
-      'Render scanned PDF pages one at a time across a queue of PDFs and recognise English text locally using one reused OCR worker. Download one .txt per PDF (ZIP or separate) or one combined .txt with zero uploads.',
+      'Read scanned PDF pages one at a time across a queue of PDFs and copy English text directly in your browser. Download one .txt per PDF (ZIP or separate) or one combined .txt with zero uploads.',
     hi: {
       heading: 'स्कैन PDF से text निकालें (OCR)',
       staticDescription:
@@ -149,9 +149,9 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     inputMode: 'multiple',
     seoTitle: 'Hindi PDF OCR (हिन्दी) | Private Toolkit',
     seoDescription:
-      'Extract Hindi (Devanagari) text from one or more scanned PDFs page by page locally with one reused Tesseract.js worker. Save as ZIP, separate, or combined .txt.',
+      'Read Hindi (Devanagari) text from one or more scanned PDFs page by page right in your browser. Save as ZIP, separate, or combined .txt with no uploads.',
     staticDescription:
-      'Render scanned Hindi PDF pages one at a time across a queue of PDFs and recognise Devanagari (हिन्दी) text locally with one reused OCR worker. Save one .txt per PDF (ZIP or separate) or one combined .txt without uploads.',
+      'Read scanned Hindi PDF pages one at a time across a queue of PDFs and copy Devanagari (हिन्दी) text directly in your browser. Save one .txt per PDF (ZIP or separate) or one combined .txt without uploads.',
     hi: {
       heading: 'हिन्दी PDF OCR (स्कैन PDF से text)',
       staticDescription:
@@ -183,9 +183,9 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     inputMode: 'multiple',
     seoTitle: 'Marathi PDF OCR (मराठी) | Private Toolkit',
     seoDescription:
-      'Extract Marathi (Devanagari) text from one or more scanned PDFs locally with one reused Tesseract.js worker. Save as ZIP, separate, or combined .txt.',
+      'Read Marathi (Devanagari) text from one or more scanned PDFs page by page in your browser. Save as ZIP, separate, or combined .txt with no uploads.',
     staticDescription:
-      'Render scanned Marathi PDF pages one at a time across a queue of PDFs and recognise Devanagari (मराठी) text locally with one reused OCR worker. Save one .txt per PDF (ZIP or separate) or one combined .txt without uploads.',
+      'Read scanned Marathi PDF pages one at a time across a queue of PDFs and copy Devanagari (मराठी) text directly in your browser. Save one .txt per PDF (ZIP or separate) or one combined .txt without uploads.',
     hi: {
       heading: 'मराठी PDF OCR (स्कैन PDF से text)',
       staticDescription:

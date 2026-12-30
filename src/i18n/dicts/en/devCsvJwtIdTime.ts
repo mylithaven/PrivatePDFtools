@@ -111,7 +111,7 @@ export const enDevCsvJwtIdTime = {
   'uuidUlid.description':
     'Generate cryptographically random RFC 4122 UUID v4 identifiers and sortable ULIDs in bulk using crypto.getRandomValues.',
   'uuidUlid.privacyNote':
-    'Generated locally using Web Crypto (crypto.getRandomValues). Zero network calls, nothing saved.',
+    'Generated locally using your browser’s built-in secure randomness. Zero network calls, nothing saved.',
   'uuidUlid.typeLegend': 'ID type',
   'uuidUlid.type.uuidHint': '36 chars · random RFC 4122',
   'uuidUlid.type.ulidHint': '26 chars · sortable + timestamp',

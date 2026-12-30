@@ -61,11 +61,11 @@ export const mrImageEdit: Partial<Record<TranslationKey, string>> = {
   'imageEditor.adjust.grayscaleOff': 'ग्रेस्केल: बंद',
   'imageEditor.exportFormatLabel': 'सेव्ह फॉरमॅट',
   'imageEditor.exportFormatAriaLabel': 'सेव्ह फॉरमॅट',
-  'imageEditor.qualityLabel': 'Quality',
+  'imageEditor.qualityLabel': 'क्वालिटी',
   'imageEditor.losslessTargetHint':
-    'Target file size and quality apply to JPG and WebP. PNG is lossless.',
+    'लक्ष्य फाइल साइज आणि क्वालिटी JPG व WebP वर लागू होतात. PNG लॉसलेस आहे.',
   'imageEditor.targetNotMet':
-    'Could not reach the target size ({size}). Try WebP or crop smaller first.',
+    'लक्ष्य साइजपर्यंत पोहोचता आले नाही ({size}). WebP वापरा किंवा आधी लहान क्रॉप करा.',
   'imageEditor.statusApplying': 'बदल लागू होत आहेत…',
   'imageEditor.statusSaved': '{width}×{height} मध्ये सेव्ह झाले',
   'imageEditor.actionSaving': 'सेव्ह होत आहे…',

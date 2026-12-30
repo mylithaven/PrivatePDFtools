@@ -24,4 +24,4 @@ Do NOT load into `src/i18n/dicts/{hi,mr}/ocrAndBg.ts` until reviewed.
 | `removeBg.errorAllFailed` | Could not remove the background from any of the selected photos. | चुनी गई किसी भी फ़ोटो का बैकग्राउंड नहीं हटाया जा सका। | निवडलेल्या कोणत्याही फोटोचा बॅकग्राउंड काढता आला नाही. |
 | `removeBg.batchFilesLabel` | transparent PNGs | पारदर्शी PNG | पारदर्शक PNG |
 | `removeBg.previewAltItem` | Preview of {name} | {name} का प्रीव्यू | {name} चा प्रिव्ह्यू |
-| `removeBg.outputFilenameHint` | Output resized to max {maxPx} px · worker stops when finished or cancelled to free memory. | नतीजा अधिकतम {maxPx} px तक — मेमोरी खाली करने के लिए काम पूरा या रद्द होते ही वर्कर बंद हो जाता है। | परिणाम जास्तीत जास्त {maxPx} px — मेमरी रिकामी करण्यासाठी काम पूर्ण किंवा रद्द झाल्यावर वर्कर बंद होतो. |
+| `removeBg.outputFilenameHint` | Output resized to max {maxPx} px · background processing stops when finished or cancelled to free memory. | नतीजा अधिकतम {maxPx} px तक — मेमोरी खाली करने के लिए काम पूरा या रद्द होते ही बैकग्राउंड प्रोसेसिंग बंद हो जाती है। | परिणाम जास्तीत जास्त {maxPx} px — मेमरी रिकामी करण्यासाठी काम पूर्ण किंवा रद्द झाल्यावर बॅकग्राउंड प्रक्रिया थांबते. |

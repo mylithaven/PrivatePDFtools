@@ -3,13 +3,13 @@ import type { ToolGuideContent } from '../../../pdf/pdfToolContent/types';
 export const CREATE_PRIVACY_IMAGE_REMOVE_BACKGROUND_CONTENT: Record<string, ToolGuideContent> = {
   '/image/remove-background': {
     steps: [
-      'Click Download model to cache the local Xenova/modnet model and ONNX Runtime in your browser (~20–23 MB, stored under toolkit-models-v1).',
+      'Click Download model to save the local portrait cutout model and helper files in your browser (~20–23 MB, stored under toolkit-models-v1).',
       'Choose a portrait or photo of a person (images are automatically resized to at most 1024 px for smooth local processing).',
       'Click Remove background, preview the transparent result on the checkerboard, and download as a PNG.',
     ],
     privacyLines: [
-      'The AI model runs strictly inside a browser Web Worker using self-hosted files under /models/ and /ort/ with remote downloads disabled.',
-      'Your photos never leave your device, and no third-party CDNs or Hugging Face servers are contacted.',
+      'The portrait model runs in the background inside your browser using files served from this site, with outside downloads disabled.',
+      'Your photos never leave your device, and no outside servers are contacted.',
     ],
     faqs: [
       {
@@ -22,7 +22,7 @@ export const CREATE_PRIVACY_IMAGE_REMOVE_BACKGROUND_CONTENT: Record<string, Tool
       },
       {
         question: 'Why are images resized to 1024 px before removing the background?',
-        answer: 'Resizing the longest edge to 1024 px keeps memory use and processing time practical on laptops and mobile phones, while WebGPU acceleration is used when supported with automatic WASM fallback.',
+        answer: 'Resizing the longest edge to 1024 px keeps memory use and processing time practical on laptops and mobile phones. Faster graphics support is used when available, with an automatic standard fallback.',
       },
     ],
     hi: {

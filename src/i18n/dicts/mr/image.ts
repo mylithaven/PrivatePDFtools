@@ -88,7 +88,7 @@ export const mrImage: Partial<Record<TranslationKey, string>> = {
   'heicConverter.targetNotMet':
     'मूळ रेझोल्यूशनवर लक्ष्य साइजपर्यंत पोहोचता आले नाही ({size}). WebP वापरा किंवा आकार लहान करा.',
   'heicConverter.decoderHint':
-    'आधी तुमच्या browser चा बिल्ट-इन डिकोडर वापरला जातो (Safari वर 0 KB). सपोर्ट नसेल तर या साइटवरून 1.4 MB चा लोकल libheif WebAssembly डिकोडर लोड होतो — CDN वरून नाही.',
+    'आधी तुमच्या ब्राउझरचा बिल्ट-इन फोटो डिकोडर वापरतो (Safari वर अतिरिक्त डाउनलोड नाही). सपोर्ट नसल्यास याच साइटवरून 1.4 MB चा छोटा हेल्पर लोड होतो — बाहेरील सर्व्हरवरून नाही.',
   'heicConverter.limitsHint':
     'मर्यादा: Live Photos किंवा मल्टी-इमेज HEIC files मध्ये फक्त मुख्य फोटो घेतला जातो. 50 MP पेक्षा मोठ्या फोटोसाठी इशारा दिसतो आणि जास्त मेमरी लागू शकते. सेव्ह करताना EXIF/GPS माहिती काढून टाकली जाते.',
   'heicConverter.statusConvertingPrefix': 'बदलत आहे:',
@@ -109,7 +109,7 @@ export const mrImage: Partial<Record<TranslationKey, string>> = {
   'heicConverter.downloadAllPrefix': 'सर्व डाउनलोड करा:',
   'heicConverter.zipSuffix': '(ZIP)',
   'heicConverter.previewAltPrefix': 'प्रीव्ह्यू:',
-  'heicConverter.decoder.libheifWasm': 'libheif WASM',
+  'heicConverter.decoder.libheifWasm': 'लोकल HEIC हेल्पर',
   'heicConverter.decoder.imgElement': 'browser इमेज',
   'heicConverter.decoder.native': 'नेटिव्ह डिकोडर',
   'heicConverter.privacyNote':

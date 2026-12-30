@@ -11,7 +11,7 @@ export interface UnlockPdfToolProps {
 }
 
 export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const {
     items,
     password,
@@ -72,7 +72,12 @@ export function UnlockPdfTool({ onBack }: UnlockPdfToolProps) {
               aria-hidden="true"
             />
             <p className="leading-snug">
-              {t('unlockPdf.noticeBeforeCode')} <code>qpdf-wasm</code>{' '}
+              {t('unlockPdf.noticeBeforeCode')}{' '}
+              {locale === 'en'
+                ? 'a small local file'
+                : locale === 'hi'
+                  ? 'एक छोटी लोकल फ़ाइल'
+                  : 'एक छोटी लोकल फाइल'}{' '}
               {t('unlockPdf.noticeAfterCode')}
             </p>
           </div>

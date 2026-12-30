@@ -308,13 +308,13 @@ export const EDIT_SECURE_PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       "Click Lock PDF and download your 256-bit AES password-protected PDF.",
     ],
     privacyLines: [
-      "Encryption runs locally inside your browser via qpdf-wasm (~1.3 MB) with zero server calls or uploads.",
-      "Passwords stay strictly in memory, console output is suppressed during encryption, and password fields clear right after success.",
+      "Locking runs right inside your browser using a small local file (~1.3 MB) with no server calls or uploads.",
+      "Passwords stay strictly in memory, error logs stay muted during locking, and password fields clear right after success.",
     ],
     faqs: [
       {
         question: "Does locking keep text selectable and original PDF layout intact?",
-        answer: "Yes. qpdf-wasm encrypts the PDF structure directly with 256-bit AES rather than converting pages to images, so fonts, links, and selectable text are preserved.",
+        answer: "Yes. This tool applies strong 256-bit password protection directly to the PDF structure rather than turning pages into images, so fonts, links, and selectable text stay intact.",
       },
       {
         question: "Can my password be recovered if I forget it?",
@@ -383,13 +383,13 @@ export const EDIT_SECURE_PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       "Click Unlock PDF to decrypt it locally and download the unlocked copy.",
     ],
     privacyLines: [
-      "Decryption runs inside your browser using a locally bundled qpdf-wasm binary with zero CDN or server calls.",
-      "Your password is only used in memory during decryption, cleared automatically afterward, and never stored or logged.",
+      "Unlocking runs inside your browser using a small local file served from this site, with no outside server calls.",
+      "Your password is only used in memory during unlocking, cleared automatically afterward, and never stored or logged.",
     ],
     faqs: [
       {
         question: "Does unlocking keep text selectable and original quality?",
-        answer: "Yes. Unlike image-based fallbacks, qpdf-wasm performs lossless PDF decryption so fonts, links, vectors, and selectable text are preserved.",
+        answer: "Yes. Unlike tools that turn pages into images, this tool unlocks the real PDF file so fonts, links, drawings, and selectable text stay intact.",
       },
       {
         question: "Can Unlock PDF crack a PDF if I forgot the password?",
@@ -397,7 +397,7 @@ export const EDIT_SECURE_PDF_TOOL_CONTENT: Record<string, ToolGuideContent> = {
       },
       {
         question: "Is my password stored, logged, or sent over the network?",
-        answer: "No. Console output from qpdf is suppressed during decryption, nothing is written to storage, and the input is cleared right after unlocking succeeds.",
+        answer: "No. Debug output is muted during unlocking, nothing is written to storage, and the input is cleared right after unlocking succeeds.",
       },
     ],
     hi: {

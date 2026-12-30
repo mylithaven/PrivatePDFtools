@@ -24,7 +24,7 @@ export const mrSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/convert/pdf-to-word': {
     title: 'PDF मधून Word बनवा (.docx) | Private Toolkit',
     description:
-      'PDF मधील text काढून .docx Word file मध्ये सेव्ह करा. फक्त text निघतं, डिझाइन आणि फोटो नाही. अपलोडशिवाय browser मध्ये काम.',
+      'एक किंवा अनेक PDF मधील text काढून .docx मध्ये सेव्ह करा. फक्त text निघतं, डिझाइन आणि फोटो नाही. अपलोडशिवाय browser मध्ये काम.',
   },
   '/pdf/ocr': {
     title: 'स्कॅन PDF मधून text (OCR) | Private Toolkit',
@@ -129,7 +129,7 @@ export const mrSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/pdf/to-text': {
     title: 'PDF मधून text काढा (.txt) | Private Toolkit',
     description:
-      'PDF मधून निवडता येणारे text काढा, लगेच कॉपी करा किंवा .txt file डाउनलोड करा. सगळं काम थेट browser मध्ये, अपलोडशिवाय.',
+      'एक किंवा अनेक PDF मधून पान-दर-पान text काढा. वेगळ्या .txt (ZIP किंवा स्वतंत्र) किंवा एक एकत्रित .txt सेव्ह करा — थेट browser मध्ये, अपलोडशिवाय.',
   },
   '/pdf/text-to-pdf': {
     title: 'Text मधून PDF बनवा (.txt) | Private Toolkit',
