@@ -148,6 +148,7 @@ export function BulkQrPanel({ rawText, onRawTextChange }: BulkQrPanelProps) {
           zipFilename="qr-codes.zip"
           downloadMode={s.downloadMode}
           onDownloadModeChange={s.setDownloadMode}
+          editableName
           zipDownloadLabel={t('qrBulk.downloadZip')}
           singleDownloadLabel={t('qrPanel.downloadPng')}
         />

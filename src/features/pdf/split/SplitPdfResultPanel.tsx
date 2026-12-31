@@ -50,7 +50,7 @@ export function SplitPdfResultPanel({
             downloadMode={downloadMode}
             onDownloadModeChange={onDownloadModeChange}
             onDownloadAllSeparately={onDownloadAllSeparately}
-            editableName={outputFiles.length === 1}
+            editableName
             singleDownloadLabel={t('splitPdf.downloadPdf')}
             zipDownloadLabel={t('splitPdf.downloadZip')}
           />

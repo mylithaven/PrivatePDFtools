@@ -1,16 +1,50 @@
+import { useMemo } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { DownloadButton } from '../../../components/DownloadButton';
 import { useI18n } from '../../../i18n';
+import { getBaseName } from '../../../lib/fileNames';
 import { EmailHeaderAuthSection } from './EmailHeaderAuthSection';
 import { EmailHeaderHopsSection } from './EmailHeaderHopsSection';
 import { buildSenderRows } from './emailHeaderDisplay';
+import {
+  buildEmailHeaderBatchTextReport,
+  buildEmailHeaderJsonReport,
+  type EmailHeaderReportEntry,
+} from './emailHeaderExport';
 import type { EmailHeaderAnalysis } from './emailHeaderParser';
 
 export interface EmailHeaderResultsProps {
   analysis: EmailHeaderAnalysis;
+  activeLabel?: string;
+  reportEntries?: readonly EmailHeaderReportEntry[];
 }
 
-export function EmailHeaderResults({ analysis }: EmailHeaderResultsProps) {
+export function EmailHeaderResults({
+  analysis,
+  activeLabel = 'email-headers',
+  reportEntries,
+}: EmailHeaderResultsProps) {
   const { t } = useI18n();
+
+  const entries = useMemo<readonly EmailHeaderReportEntry[]>(
+    () => (reportEntries && reportEntries.length > 0 ? reportEntries : [{ label: activeLabel, analysis }]),
+    [reportEntries, activeLabel, analysis]
+  );
+
+  const exportInfo = useMemo(() => {
+    if (analysis.headers.length === 0) return null;
+    const isBatch = entries.length > 1;
+    const base = isBatch
+      ? 'email-headers-report'
+      : getBaseName(activeLabel, { fallback: 'email-headers', sanitize: true });
+    return {
+      isBatch,
+      txtBlob: new Blob([buildEmailHeaderBatchTextReport(entries)], { type: 'text/plain;charset=utf-8' }),
+      txtName: `${base}.txt`,
+      jsonBlob: new Blob([buildEmailHeaderJsonReport(entries)], { type: 'application/json;charset=utf-8' }),
+      jsonName: `${base}.json`,
+    };
+  }, [analysis.headers.length, entries, activeLabel]);
 
   if (analysis.headers.length === 0) {
     return (
@@ -27,6 +61,32 @@ export function EmailHeaderResults({ analysis }: EmailHeaderResultsProps) {
 
   return (
     <div className="space-y-[var(--space-6)]">
+      {exportInfo && (
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <span className="truncate text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-text-muted)' }}>
+            {exportInfo.isBatch
+              ? t('emailHeader.exportBatchLabel').replace('{count}', String(entries.length))
+              : activeLabel}
+          </span>
+          <div className="flex flex-wrap items-end gap-2">
+            <DownloadButton
+              blob={exportInfo.txtBlob}
+              filename={exportInfo.txtName}
+              label={exportInfo.isBatch ? t('emailHeader.exportAllTxt') : t('emailHeader.exportTxt')}
+              variant="secondary"
+              editableName
+            />
+            <DownloadButton
+              blob={exportInfo.jsonBlob}
+              filename={exportInfo.jsonName}
+              label={exportInfo.isBatch ? t('emailHeader.exportAllJson') : t('emailHeader.exportJson')}
+              variant="secondary"
+              editableName
+            />
+          </div>
+        </div>
+      )}
+
       {/* Sender & routing identity */}
       <section className="space-y-[var(--space-3)]" aria-labelledby="identity-heading">
         <h2 id="identity-heading" className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>

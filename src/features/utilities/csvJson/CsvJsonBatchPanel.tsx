@@ -244,6 +244,7 @@ export function CsvJsonBatchPanel({
               zipFilename={zipFilename}
               downloadMode={downloadMode}
               onDownloadModeChange={onDownloadModeChange}
+              editableName
               singleDownloadLabel={downloadLabel}
             />
           )}

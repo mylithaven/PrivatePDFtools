@@ -50,7 +50,7 @@ export function ExtractPagesResultPanel({
             downloadMode={downloadMode}
             onDownloadModeChange={onDownloadModeChange}
             onDownloadAllSeparately={onDownloadAllSeparately}
-            editableName={outputFiles.length === 1}
+            editableName
             singleDownloadLabel={t('extractPages.downloadPdf')}
             zipDownloadLabel={t('extractPages.downloadZip')}
           />

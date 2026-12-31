@@ -49,7 +49,7 @@ export const mrSeoPagesAndGuides: Partial<Record<string, LocaleSeoEntry>> = {
   '/private': {
     title: 'प्रायव्हसी टूल्स – पासवर्ड व File लॉक | Private Toolkit',
     description:
-      'मजबूत पासवर्ड बनवा, SHA-256 तपासा, ट्रॅकिंग लिंक स्वच्छ करा, AES-256 ने file लॉक करा आणि ईमेल हेडर पहा — अपलोडशिवाय.',
+      'मजबूत पासवर्ड जनरेटर, SHA-256 तपासणी, ट्रॅकिंग लिंक स्वच्छता, पासवर्ड-आधारित फाइल लॉक आणि ईमेल हेडर टूल्स — अपलोडशिवाय.',
   },
   '/guides': {
     title: 'PDF आणि फोटो गाइड्स | Private Toolkit',

@@ -55,7 +55,6 @@ export function ZipEditorTool({ onBack }: ZipEditorToolProps) {
             exported={editor.exported}
             outputFilename={editor.outputFilename}
             lastExportRemovedCount={editor.lastExportRemovedCount}
-            onDownload={editor.downloadExport}
           />
         ) : undefined
       }

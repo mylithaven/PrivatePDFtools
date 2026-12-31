@@ -36,6 +36,7 @@ const RESIZE_TARGET_OPTIONS: Array<{
 
 interface PageToolsSettingsPanelProps {
   pageCount: number;
+  batchMode?: boolean;
   isProcessing: boolean;
   insertEnabled: boolean;
   onToggleInsert: () => void;
@@ -59,6 +60,7 @@ interface PageToolsSettingsPanelProps {
 
 export function PageToolsSettingsPanel({
   pageCount,
+  batchMode = false,
   isProcessing,
   insertEnabled,
   onToggleInsert,
@@ -83,34 +85,47 @@ export function PageToolsSettingsPanel({
 
   return (
     <div className="space-y-[var(--space-6)]">
-      {/* Insert blank pages */}
-      <div className="space-y-[var(--space-3)]">
-        <div className="flex items-center justify-between gap-[var(--space-3)]">
-          <span
-            className="font-semibold"
-            style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
-          >
-            {t('pageTools.insertTitle')}
-          </span>
-          <button
-            type="button"
-            aria-pressed={insertEnabled}
-            disabled={isProcessing}
-            onClick={onToggleInsert}
-            className="min-h-[36px] rounded-[var(--radius-sm)] border px-3 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{
-              backgroundColor: insertEnabled ? 'var(--color-accent-soft)' : 'var(--color-bg)',
-              borderColor: insertEnabled ? 'var(--color-accent)' : 'var(--color-border)',
-              color: insertEnabled ? 'var(--color-accent)' : 'var(--color-text-muted)',
-              outlineColor: 'var(--color-accent)',
-            }}
-          >
-            {insertEnabled ? t('pageTools.toggleOn') : t('pageTools.toggleOff')}
-          </button>
-        </div>
+      {/* Insert blank pages (single PDF only) */}
+      {batchMode ? (
+        <p
+          role="note"
+          className="rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-xs)] leading-snug"
+          style={{
+            backgroundColor: 'var(--color-accent-soft)',
+            borderColor: 'var(--color-border)',
+            color: 'var(--color-text)',
+          }}
+        >
+          {t('pageTools.batchResizeNote')}
+        </p>
+      ) : (
+        <div className="space-y-[var(--space-3)]">
+          <div className="flex items-center justify-between gap-[var(--space-3)]">
+            <span
+              className="font-semibold"
+              style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+            >
+              {t('pageTools.insertTitle')}
+            </span>
+            <button
+              type="button"
+              aria-pressed={insertEnabled}
+              disabled={isProcessing}
+              onClick={onToggleInsert}
+              className="min-h-[36px] rounded-[var(--radius-sm)] border px-3 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{
+                backgroundColor: insertEnabled ? 'var(--color-accent-soft)' : 'var(--color-bg)',
+                borderColor: insertEnabled ? 'var(--color-accent)' : 'var(--color-border)',
+                color: insertEnabled ? 'var(--color-accent)' : 'var(--color-text-muted)',
+                outlineColor: 'var(--color-accent)',
+              }}
+            >
+              {insertEnabled ? t('pageTools.toggleOn') : t('pageTools.toggleOff')}
+            </button>
+          </div>
 
-        {insertEnabled && (
-          <div className="space-y-[var(--space-3)]">
+          {insertEnabled && (
+            <div className="space-y-[var(--space-3)]">
             <div className="space-y-1">
               <span
                 className="block text-[var(--text-xs)] font-medium"
@@ -248,7 +263,8 @@ export function PageToolsSettingsPanel({
             )}
           </div>
         )}
-      </div>
+        </div>
+      )}
 
       {/* Resize pages */}
       <div
@@ -262,21 +278,23 @@ export function PageToolsSettingsPanel({
           >
             {t('pageTools.resizeTitle')}
           </span>
-          <button
-            type="button"
-            aria-pressed={resizeEnabled}
-            disabled={isProcessing}
-            onClick={onToggleResize}
-            className="min-h-[36px] rounded-[var(--radius-sm)] border px-3 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{
-              backgroundColor: resizeEnabled ? 'var(--color-accent-soft)' : 'var(--color-bg)',
-              borderColor: resizeEnabled ? 'var(--color-accent)' : 'var(--color-border)',
-              color: resizeEnabled ? 'var(--color-accent)' : 'var(--color-text-muted)',
-              outlineColor: 'var(--color-accent)',
-            }}
-          >
-            {resizeEnabled ? t('pageTools.toggleOn') : t('pageTools.toggleOff')}
-          </button>
+          {!batchMode && (
+            <button
+              type="button"
+              aria-pressed={resizeEnabled}
+              disabled={isProcessing}
+              onClick={onToggleResize}
+              className="min-h-[36px] rounded-[var(--radius-sm)] border px-3 text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+              style={{
+                backgroundColor: resizeEnabled ? 'var(--color-accent-soft)' : 'var(--color-bg)',
+                borderColor: resizeEnabled ? 'var(--color-accent)' : 'var(--color-border)',
+                color: resizeEnabled ? 'var(--color-accent)' : 'var(--color-text-muted)',
+                outlineColor: 'var(--color-accent)',
+              }}
+            >
+              {resizeEnabled ? t('pageTools.toggleOn') : t('pageTools.toggleOff')}
+            </button>
+          )}
         </div>
 
         {resizeEnabled && (

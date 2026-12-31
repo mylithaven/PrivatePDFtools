@@ -59,6 +59,7 @@ export function ImageCompressResultPanel({
             downloadMode={downloadMode}
             onDownloadModeChange={onDownloadModeChange}
             onDownloadAllSeparately={onDownloadAllSeparately}
+            editableName
             singleDownloadLabel={t('imageCompress.downloadImage')}
             zipDownloadLabel={t('imageCompress.downloadZip')}
           />

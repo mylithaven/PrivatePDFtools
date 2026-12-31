@@ -32,7 +32,7 @@ export function BatchDownloadControls({
   onDownloadAllSeparately,
   onZipDownloaded,
   onSingleDownloaded,
-  editableName = false,
+  editableName = true,
   disabled = false,
   singleDownloadLabel,
   zipDownloadLabel,

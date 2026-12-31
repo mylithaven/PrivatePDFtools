@@ -1,6 +1,12 @@
 import type { TranslationKey } from '../../../i18n';
-import { dedupeOutputFilenames } from '../../../lib/batchNames';
-import { getBaseName } from '../../../lib/fileNames';
+import { buildSuffixedFilename, dedupeOutputFilenames } from '../../../lib/batchNames';
+import {
+  buildEditableDownloadFilename,
+  clampFilenameBase,
+  getBaseName,
+  MAX_OUTPUT_FILENAME_BASE_LENGTH,
+  splitFilenameParts,
+} from '../../../lib/fileNames';
 import type { OcrLanguage, ScannedPdfOcrResult } from '../../../services/ocrService';
 
 export const SLOW_PDF_OCR_PAGE_THRESHOLD = 30;
@@ -92,7 +98,18 @@ export function buildOcrCombinedText(
 
 export function getOcrDownloadName(fileName: string | null, downloadSuffix: string): string {
   if (!fileName) return `ocr-pdf-text${downloadSuffix}`;
-  const base = fileName.replace(/\.pdf$/i, '').trim() || 'document';
+  const { base: suffixBase } = splitFilenameParts(downloadSuffix);
+  const maxBaseLength = Math.max(
+    0,
+    MAX_OUTPUT_FILENAME_BASE_LENGTH - Array.from(suffixBase).length
+  );
+  const rawBase = getBaseName(fileName, {
+    extension: '.pdf',
+    sanitize: true,
+    fallback: 'document',
+  });
+  const base =
+    clampFilenameBase(rawBase, maxBaseLength) || clampFilenameBase('document', maxBaseLength);
   return `${base}${downloadSuffix}`;
 }
 
@@ -101,26 +118,18 @@ export function sanitizePdfOcrFilename(
   downloadSuffix: string,
   fallbackBase = 'ocr-pdf-text'
 ): string {
-  const withoutExt = raw.trim().replace(/\.txt$/i, '').trim();
-  const safe = withoutExt
-    .replace(/[\\/:*?"<>|]+/g, '-')
-    .replace(/\s+/g, ' ')
-    .trim();
-  if (safe) {
-    return `${safe}.txt`;
-  }
-  return `${fallbackBase}${downloadSuffix}`;
+  return buildEditableDownloadFilename(raw, `${fallbackBase}${downloadSuffix}`);
 }
 
 export function buildBatchPdfOcrFilenames(
   sourceNames: readonly string[],
   downloadSuffix: string
 ): string[] {
-  const suffixBase = downloadSuffix.replace(/\.txt$/i, '');
-  return dedupeOutputFilenames(sourceNames, (name) => {
-    const base = getBaseName(name, { sanitize: true, fallback: 'document' });
-    return `${base}${suffixBase}.txt`;
-  });
+  const { base: suffixBase } = splitFilenameParts(downloadSuffix);
+  const suffixExt = downloadSuffix.slice(suffixBase.length) || '.txt';
+  return dedupeOutputFilenames(sourceNames, (name) =>
+    buildSuffixedFilename(name, suffixBase, suffixExt, 'document')
+  );
 }
 
 export function formatCombinedPdfOcrText(

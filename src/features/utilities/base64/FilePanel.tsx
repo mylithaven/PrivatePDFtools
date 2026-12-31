@@ -255,7 +255,7 @@ export function FilePanel({
                   color: 'var(--color-text)',
                 }}
               />
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-end gap-2">
                 <button
                   type="button"
                   disabled={!fileBase64 || fileEncoding}
@@ -279,6 +279,7 @@ export function FilePanel({
                   filename={`${selectedFile?.name ?? 'encoded'}.b64.txt`}
                   label={t('base64.file.downloadTxt')}
                   showSize
+                  editableName
                 />
               </div>
             </div>

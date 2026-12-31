@@ -58,24 +58,24 @@ export const PDF_EDIT_META: ToolRouteMeta[] = [
     category: 'pdf',
     group: 'Edit',
     title: 'Add Blank Pages & Resize',
-    description: 'Add empty pages anywhere or resize pages to A4 or Letter.',
-    keywords: ['blank page', 'empty page', 'insert page', 'resize pdf', 'a4', 'letter', 'paper size', 'page size'],
+    description: 'Add empty pages to one PDF or batch-resize multiple PDFs to A4 or Letter.',
+    keywords: ['blank page', 'empty page', 'insert page', 'resize pdf', 'batch resize pdf', 'a4', 'letter', 'paper size', 'page size'],
     accepts: ['pdf'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     seoTitle: 'Add Blank Pages & Resize PDF | Private Toolkit',
     seoDescription:
-      'Insert blank pages at any spot and resize existing PDF pages to standard A4 or Letter paper size locally in your browser.',
+      'Insert blank pages at any spot in a PDF or batch-resize multiple PDFs to A4 or Letter paper size locally with ZIP or separate downloads.',
     staticDescription:
-      'Insert blank pages at the start, end, or around a specific page, and resize existing PDF pages to A4 or Letter dimensions. Runs locally in your browser with no uploads.',
+      'Insert blank pages at the start, end, or around a specific page in one PDF, or resize one or multiple PDFs to A4 or Letter dimensions with ZIP or separate downloads. Runs locally in your browser with no uploads.',
     hi: {
       heading: 'खाली पेज जोड़ें और PDF साइज़ बदलें',
       staticDescription:
-        'PDF के शुरू, आखिर या किसी तय पेज के पहले/बाद में खाली पेज जोड़ें, और मौजूदा पेजों को A4 या Letter साइज़ में बदलें। बिना upload के browser में काम।',
+        'एक PDF में खाली पेज जोड़ें, या एक अथवा ज़्यादा PDF के सभी पेजों को A4 या Letter साइज़ में बदलकर ZIP या अलग डाउनलोड करें। बिना upload के browser में काम।',
     },
     mr: {
       heading: 'रिकामी पानं जोडा आणि PDF साइज बदला',
       staticDescription:
-        'PDF च्या सुरुवातीला, शेवटी किंवा ठरावीक पानाआधी/नंतर रिकामी पानं जोडा आणि विद्यमान पानं A4 किंवा Letter साइजमध्ये बदला. अपलोडशिवाय browser मध्ये काम.',
+        'एका PDF मध्ये रिकामी पानं जोडा किंवा एक अथवा अनेक PDF ची पानं A4 किंवा Letter साइजमध्ये बदलून ZIP किंवा स्वतंत्र डाउनलोड करा. अपलोडशिवाय browser मध्ये काम.',
     },
   },
   {

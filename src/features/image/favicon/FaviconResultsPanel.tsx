@@ -48,6 +48,7 @@ export function FaviconResultsPanel({
           downloadMode={downloadMode}
           onDownloadModeChange={onDownloadModeChange}
           onDownloadAllSeparately={onDownloadAllSeparately}
+          editableName
           zipDownloadLabel={t('favicon.downloadZip')}
         />
       </div>

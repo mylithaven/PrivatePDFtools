@@ -188,7 +188,7 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
             <ProcessingStatus state={status} progress={progress} message={statusMessage} />
             {result && status === 'success' && (
               <div className="space-y-[var(--space-3)]">
-                <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-end sm:justify-between">
                   <p
                     className="tabular-nums"
                     style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
@@ -202,6 +202,7 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
                     blob={result.blob}
                     filename={result.name}
                     label={t('imageEditor.download')}
+                    editableName
                   />
                 </div>
                 {result.targetMet === false && (

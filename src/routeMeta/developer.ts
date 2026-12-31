@@ -32,24 +32,24 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     category: 'developer',
     group: 'Developer Tools',
     title: 'JSON Formatter & Validator',
-    description: 'Format, minify, and validate JSON with exact error line and column, optional key sorting, and copy or download. Uses JSON.parse only.',
-    keywords: ['json formatter', 'json validator', 'minify json', 'prettify json', 'sort json keys', 'json error line column', 'json lint'],
-    accepts: [],
-    inputMode: 'text',
+    description: 'Format, minify, and validate pasted JSON or multiple .json files with error line and column, optional key sorting, and ZIP or separate downloads. Uses JSON.parse only.',
+    keywords: ['json formatter', 'json validator', 'batch json', 'minify json', 'prettify json', 'sort json keys', 'json error line column', 'json lint'],
+    accepts: ['text'],
+    inputMode: 'multiple',
     seoTitle: 'JSON Formatter, Minifier & Validator | Private Toolkit',
     seoDescription:
-      'Format, minify, and validate JSON locally using JSON.parse only (no eval). Shows error line and column, optional key sorting, and copy/download.',
+      'Format, minify, and validate pasted JSON or multiple .json files locally using JSON.parse only (no eval). ZIP or separate downloads.',
     staticDescription:
-      'Format, minify, and validate JSON directly in browser memory using JSON.parse only with error line/column pointers, recursive key sorting, copy, and .json download.',
+      'Format, minify, and validate pasted JSON or multiple .json files directly in browser memory using JSON.parse only with error line/column pointers, recursive key sorting, copy, and ZIP or separate .json downloads.',
     hi: {
       heading: 'JSON फ़ॉर्मेट और वैलिडेटर',
       staticDescription:
-        'JSON को सीधे अपने browser में फ़ॉर्मेट, छोटा (minify) और चेक करें। गलती होने पर सही लाइन और कॉलम नंबर दिखता है, और कुंजियाँ (keys) A–Z क्रम में लगाई जा सकती हैं। बिना eval और बिना upload के।',
+        'JSON टेक्स्ट या एक से ज़्यादा .json फ़ाइलों को सीधे अपने browser में फ़ॉर्मेट, छोटा (minify) और चेक करें। गलती होने पर सही लाइन और कॉलम नंबर दिखता है, की A–Z क्रम में लगाई जा सकती हैं, और ZIP या अलग डाउनलोड मिलता है। बिना eval और बिना upload के।',
     },
     mr: {
       heading: 'JSON फॉरमॅट आणि पडताळणी',
       staticDescription:
-        'JSON थेट तुमच्या browser मध्ये फॉरमॅट, लहान (minify) आणि तपासा. चूक असल्यास अचूक ओळ आणि स्तंभ क्रमांक दिसतो, तसेच की (keys) A–Z क्रमाने लावता येतात. eval किंवा अपलोडशिवाय.',
+        'JSON मजकूर किंवा अनेक .json फाइल्स थेट तुमच्या browser मध्ये फॉरमॅट, लहान (minify) आणि तपासा. चूक असल्यास अचूक ओळ व स्तंभ क्रमांक दिसतो, की A–Z क्रमाने लावता येतात आणि ZIP किंवा स्वतंत्र डाउनलोड मिळते. eval किंवा अपलोडशिवाय.',
     },
   },
   {

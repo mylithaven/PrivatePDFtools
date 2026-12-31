@@ -157,4 +157,17 @@ export const hiPdfPagesMore: Partial<Record<TranslationKey, string>> = {
   'pageTools.actionBuilding': 'PDF बन रही है…',
   'pageTools.actionApply': 'लागू करें और PDF बनाएँ',
   'pageTools.downloadPdf': 'PDF डाउनलोड करें',
+  'pageTools.dropzone.addMore': 'और PDF फ़ाइलें जोड़ें',
+  'pageTools.queueAria': 'चुनी गई PDF फ़ाइलें',
+  'pageTools.removeAria': '{name} हटाएँ',
+  'pageTools.downloadOne': 'डाउनलोड',
+  'pageTools.batchResizeNote':
+    'एक से ज़्यादा PDF चुनी गई हैं: सभी फ़ाइलों के पेज A4 या Letter में बदले जाएँगे। खाली पेज जोड़ने का विकल्प केवल एक PDF पर लागू होता है।',
+  'pageTools.statusBatchFile': '{total} में से {done} का साइज़ बदल रहा है: {name}…',
+  'pageTools.statusBatchReady': '{count} PDF का साइज़ बदल गया — ZIP या अलग डाउनलोड के लिए तैयार',
+  'pageTools.statusPartialReady': '{total} में से {succeeded} PDF का साइज़ बदला',
+  'pageTools.errorAllFailed': 'चुनी गई किसी भी PDF का साइज़ नहीं बदला जा सका।',
+  'pageTools.actionResizeMany': '{count} PDF का साइज़ बदलें',
+  'pageTools.cancel': 'रद्द करें',
+  'pageTools.batchFilesLabel': 'PDF',
 };

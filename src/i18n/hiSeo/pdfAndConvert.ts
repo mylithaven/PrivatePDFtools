@@ -29,12 +29,12 @@ export const hiSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/pdf/ocr': {
     title: 'स्कैन PDF से text (OCR) | Private Toolkit',
     description:
-      'स्कैन या फ़ोटो वाली PDF से English text पढ़ें और copy करें या .txt में सेव करें। पूरा काम आपके browser में, बिना upload के।',
+      'सीधे ब्राउज़र में एक या अधिक स्कैन PDF से पेज-दर-पेज English text पढ़ें। अलग .txt फ़ाइलें, ZIP या combined .txt सेव करें — बिना upload के।',
   },
   '/pdf/rotate': {
     title: 'PDF घुमाएँ – पेज सीधा करें | Private Toolkit',
     description:
-      'टेढ़े या उल्टे PDF पेज को सीधे अपने browser में 90° या 180° घुमाकर सीधा करें। सारा काम बिना file upload के फ़्री होता है।',
+      'PDF के पेज अलग-अलग या बैच में कई PDF के सभी पेज 90°, 180° या 270° घुमाएँ (ZIP/अलग डाउनलोड)। बिना upload के सीधे browser में।',
   },
   '/pdf/lock': {
     title: 'PDF लॉक करें – पासवर्ड लगाएँ | Private Toolkit',
@@ -74,12 +74,12 @@ export const hiSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/pdf/hindi-ocr': {
     title: 'हिंदी PDF OCR – स्कैन PDF से text | Private Toolkit',
     description:
-      'स्कैन या फ़ोटो वाली हिंदी PDF से text पढ़ें, copy करें या .txt file में सेव करें। देवनागरी OCR सीधे आपके browser में, बिना upload के।',
+      'सीधे ब्राउज़र में एक या अधिक स्कैन PDF से पेज-दर-पेज हिंदी (देवनागरी) text पढ़ें। अलग .txt फ़ाइलें, ZIP या combined .txt सेव करें — बिना upload के।',
   },
   '/pdf/marathi-ocr': {
     title: 'मराठी PDF OCR – स्कैन PDF से text | Private Toolkit',
     description:
-      'स्कैन या फ़ोटो वाली मराठी PDF से text पढ़ें, copy करें या .txt file में सेव करें। देवनागरी OCR सीधे आपके browser में, बिना upload के।',
+      'सीधे ब्राउज़र में एक या अधिक स्कैन PDF से पेज-दर-पेज मराठी (देवनागरी) text पढ़ें। अलग .txt फ़ाइलें, ZIP या combined .txt सेव करें — बिना upload के।',
   },
   '/pdf/redact': {
     title: 'PDF रिडैक्ट करें – काला बॉक्स | Private Toolkit',
@@ -119,7 +119,7 @@ export const hiSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/pdf/page-tools': {
     title: 'PDF में खाली पेज व साइज़ बदलें | Private Toolkit',
     description:
-      'PDF में कहीं भी खाली पेज जोड़ें या सभी पेजों को A4 अथवा Letter साइज़ में बदलें। सारा काम सीधे browser में, बिना upload के।',
+      'एक PDF में खाली पेज जोड़ें या एक अथवा कई PDF के पेजों को A4 अथवा Letter साइज़ में बदलें (ZIP या अलग डाउनलोड)। बिना upload के सीधे browser में।',
   },
   '/pdf/crop': {
     title: 'PDF क्रॉप करें – मार्जिन काटें | Private Toolkit',

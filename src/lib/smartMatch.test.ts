@@ -26,7 +26,6 @@ test('no-file and text tools from developer, qr, utilities, and private are excl
   );
 
   for (const textOnlyPath of [
-    '/developer/json-formatter',
     '/developer/jwt-decoder',
     '/developer/uuid-ulid',
     '/developer/timestamp-converter',
@@ -123,6 +122,8 @@ test('flags single-file tools while keeping multiple and two-file tools unflagge
   assert.equal(byPath.get('/pdf/hindi-ocr')?.singleFileOnly, false);
   assert.equal(byPath.get('/pdf/marathi-ocr')?.tool.inputMode, 'multiple');
   assert.equal(byPath.get('/pdf/marathi-ocr')?.singleFileOnly, false);
+  assert.equal(byPath.get('/pdf/page-tools')?.tool.inputMode, 'multiple');
+  assert.equal(byPath.get('/pdf/page-tools')?.singleFileOnly, false);
   assert.equal(byPath.get('/pdf/split')?.singleFileOnly, true);
   assert.equal(byPath.get('/convert/pdf-to-word')?.tool.inputMode, 'multiple');
   assert.equal(byPath.get('/convert/pdf-to-word')?.singleFileOnly, false);
@@ -163,15 +164,19 @@ test('matches image, qr-reader, docx, text, and zip tools across groups with sin
     ['/developer/csv-json', '/convert/markdown-to-pdf', '/pdf/text-to-pdf', '/private/email-header']
   );
   assert.equal(textMatch.byGroup.Secure[0]?.tool.path, '/private/email-header');
-  assert.equal(textMatch.byGroup.Secure[0]?.singleFileOnly, true);
+  assert.equal(textMatch.byGroup.Secure[0]?.tool.inputMode, 'multiple');
+  assert.equal(textMatch.byGroup.Secure[0]?.singleFileOnly, false);
 
   const multiText = matchTools(['text'], 3);
   const mdTool = multiText.byGroup.Convert.find((m) => m.tool.path === '/convert/markdown-to-pdf');
   const txtTool = multiText.byGroup.Convert.find((m) => m.tool.path === '/pdf/text-to-pdf');
+  const jsonTool = multiText.byGroup.Other.find((m) => m.tool.path === '/developer/json-formatter');
   assert.equal(mdTool?.tool.inputMode, 'multiple');
   assert.equal(mdTool?.singleFileOnly, false);
   assert.equal(txtTool?.tool.inputMode, 'multiple');
   assert.equal(txtTool?.singleFileOnly, false);
+  assert.equal(jsonTool?.tool.inputMode, 'multiple');
+  assert.equal(jsonTool?.singleFileOnly, false);
 
   const zipMatch = matchTools(['zip'], 1);
   assert.equal(zipMatch.byGroup.Popular[0]?.tool.path, '/utilities/zip-editor');

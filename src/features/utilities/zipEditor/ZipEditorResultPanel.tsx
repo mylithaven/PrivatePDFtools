@@ -1,4 +1,5 @@
-import { CheckCircle2, Download } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
+import { DownloadButton } from '../../../components/DownloadButton';
 import { useI18n } from '../../../i18n';
 import { formatFileSize } from '../../../lib/format';
 import { formatSizeDelta } from '../../../lib/zipPaths';
@@ -8,14 +9,12 @@ export interface ZipEditorResultPanelProps {
   exported: ZipExportResult;
   outputFilename: string;
   lastExportRemovedCount: number | null;
-  onDownload: () => void;
 }
 
 export function ZipEditorResultPanel({
   exported,
   outputFilename,
   lastExportRemovedCount,
-  onDownload,
 }: ZipEditorResultPanelProps) {
   const { t } = useI18n();
 
@@ -67,20 +66,13 @@ export function ZipEditorResultPanel({
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={onDownload}
-        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] px-5 font-semibold sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2"
-        style={{
-          backgroundColor: 'var(--color-accent)',
-          color: '#ffffff',
-          fontSize: 'var(--text-sm)',
-          outlineColor: 'var(--color-accent)',
-        }}
-      >
-        <Download size={17} strokeWidth={2} aria-hidden="true" />
-        <span>{t('zipEditor.download')}</span>
-      </button>
+      <DownloadButton
+        blob={exported.blob}
+        filename={outputFilename}
+        label={t('zipEditor.download')}
+        showSize
+        editableName
+      />
     </div>
   );
 }

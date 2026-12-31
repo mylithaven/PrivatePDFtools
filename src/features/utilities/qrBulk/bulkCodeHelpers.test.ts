@@ -30,7 +30,7 @@ test('sanitizeBulkFilenameSlug and buildBulkPngFilenames produce safe unique PNG
   assert.equal(sanitizeBulkFilenameSlug('https://www.example.com/a?b=1'), 'example-com-a-b-1');
   assert.equal(sanitizeBulkFilenameSlug('../../etc/passwd'), 'etc-passwd');
   assert.equal(sanitizeBulkFilenameSlug('!!!'), 'item');
-  assert.equal(sanitizeBulkFilenameSlug(`https://${'a'.repeat(60)}`).length, 40);
+  assert.equal(sanitizeBulkFilenameSlug(`https://${'a'.repeat(75)}`).length, 60);
 
   const lines = [
     { lineNumber: 1, value: 'https://example.com' },

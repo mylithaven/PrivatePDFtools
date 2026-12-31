@@ -9,7 +9,7 @@ import {
 test('sanitizeFilenamePart and getBarcodeBaseFilename clean, clamp, and fall back safely', () => {
   assert.equal(sanitizeFilenamePart(' PRIV/2026:001 '), 'PRIV-2026-001');
   assert.equal(sanitizeFilenamePart('!!!'), 'barcode');
-  assert.equal(sanitizeFilenamePart('a'.repeat(55)).length, 40);
+  assert.equal(sanitizeFilenamePart('a'.repeat(75)).length, 60);
   assert.equal(getBarcodeBaseFilename('CODE128', 'ITEM 42'), 'code128-ITEM-42');
   assert.equal(getBarcodeBaseFilename('EAN13', '8901234567890'), 'ean13-8901234567890');
 });

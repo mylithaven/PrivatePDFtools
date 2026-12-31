@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { DownloadableFileItem } from '../../../lib/download';
 import { downloadBlob } from '../../../lib/download';
 import { normalizeError } from '../../../lib/errors';
 import { setIncoming } from '../../../services/handoffStore';
@@ -6,6 +7,8 @@ import { createZipBlob } from '../../../services/zipService';
 import {
   buildFilesFromQuickActionResults,
   buildQuickActionZipName,
+  getDefaultSuffixForAction,
+  mimeForOutputExtension,
   resolveQuickActionOutputNames,
   type QuickActionId,
 } from '../quickActionNaming';
@@ -17,7 +20,6 @@ export type QuickActionOutputChoice = 'zip' | 'separate';
 export interface UseQuickActionResultsStateParams {
   actionId: QuickActionId;
   result: QuickActionRunResult;
-  suffix: string;
   onUseInAnotherTool?: () => void;
   onExtractZip?: (zipFile: File) => void;
 }
@@ -25,31 +27,52 @@ export interface UseQuickActionResultsStateParams {
 export function useQuickActionResultsState({
   actionId,
   result,
-  suffix,
   onUseInAnotherTool,
   onExtractZip,
 }: UseQuickActionResultsStateParams) {
-  const [outputChoice, setOutputChoice] = useState<QuickActionOutputChoice>('zip');
+  const isSingleOutput = result.items.length === 1;
+  const defaultSuffix = getDefaultSuffixForAction(actionId);
+
+  const [outputChoice, setOutputChoice] = useState<QuickActionOutputChoice>(() =>
+    result.items.length === 1 ? 'separate' : 'zip'
+  );
+  const [singleEditedName, setSingleEditedName] = useState<string | null>(null);
   const [downloadingAll, setDownloadingAll] = useState(false);
   const [preparingExtract, setPreparingExtract] = useState(false);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [zipStatus, setZipStatus] = useState<'idle' | 'creating' | 'ready' | 'error'>('idle');
+  const [zipBlob, setZipBlob] = useState<Blob | null>(null);
   const zipFileRef = useRef<File | null>(null);
   const zipPromiseRef = useRef<Promise<File> | null>(null);
 
   const outputNames = useMemo(
-    () => resolveQuickActionOutputNames(result.items, suffix),
-    [result.items, suffix]
+    () => resolveQuickActionOutputNames(result.items, defaultSuffix),
+    [result.items, defaultSuffix]
   );
 
   const zipFilename = useMemo(
-    () => buildQuickActionZipName(actionId, suffix),
-    [actionId, suffix]
+    () => buildQuickActionZipName(actionId, defaultSuffix),
+    [actionId, defaultSuffix]
   );
+
+  const downloadItems = useMemo<DownloadableFileItem[]>(
+    () =>
+      result.items.map((item, idx) => ({
+        blob: item.blob,
+        name: outputNames[idx],
+      })),
+    [result.items, outputNames]
+  );
+
+  useEffect(() => {
+    setOutputChoice(result.items.length === 1 ? 'separate' : 'zip');
+    setSingleEditedName(null);
+  }, [result]);
 
   useEffect(() => {
     zipFileRef.current = null;
     zipPromiseRef.current = null;
+    setZipBlob(null);
     setZipStatus('idle');
     return () => {
       zipFileRef.current = null;
@@ -70,8 +93,8 @@ export function useQuickActionResultsState({
         blob: item.blob,
       }))
     )
-      .then((zipBlob) => {
-        const file = new File([zipBlob], zipFilename, { type: 'application/zip' });
+      .then((createdBlob) => {
+        const file = new File([createdBlob], zipFilename, { type: 'application/zip' });
         zipFileRef.current = file;
         return file;
       })
@@ -83,10 +106,12 @@ export function useQuickActionResultsState({
   }, [outputNames, result.items, zipFilename]);
 
   useEffect(() => {
-    if (outputChoice !== 'zip' || result.items.length === 0 || zipFileRef.current) {
-      if (outputChoice === 'zip' && zipFileRef.current) {
-        setZipStatus('ready');
-      }
+    if (isSingleOutput || outputChoice !== 'zip' || result.items.length === 0) {
+      return;
+    }
+    if (zipFileRef.current) {
+      setZipBlob(zipFileRef.current);
+      setZipStatus('ready');
       return;
     }
 
@@ -95,11 +120,15 @@ export function useQuickActionResultsState({
     setDownloadError(null);
 
     getOrCreateZipFile()
-      .then(() => {
-        if (!cancelled) setZipStatus('ready');
+      .then((file) => {
+        if (!cancelled) {
+          setZipBlob(file);
+          setZipStatus('ready');
+        }
       })
       .catch((err) => {
         if (!cancelled) {
+          setZipBlob(null);
           setZipStatus('error');
           setDownloadError(normalizeError(err).message);
         }
@@ -108,29 +137,15 @@ export function useQuickActionResultsState({
     return () => {
       cancelled = true;
     };
-  }, [getOrCreateZipFile, outputChoice, result.items.length]);
+  }, [getOrCreateZipFile, isSingleOutput, outputChoice, result.items.length]);
 
   const savedPercent = calculateSavedPercent(result.totalOriginalSize, result.totalNewSize);
   const unmetTarget = hasAnyUnmetTarget(result.items);
   const busy = downloadingAll || preparingExtract;
 
-  const handleDownloadAll = async () => {
+  const handleDownloadAllSeparately = async () => {
     if (result.items.length === 0 || busy) return;
     setDownloadError(null);
-
-    if (outputChoice === 'zip') {
-      setDownloadingAll(true);
-      try {
-        const zipFile = await getOrCreateZipFile();
-        downloadBlob(zipFile, zipFilename);
-      } catch (err) {
-        setDownloadError(normalizeError(err).message);
-      } finally {
-        setDownloadingAll(false);
-      }
-      return;
-    }
-
     setDownloadingAll(true);
     try {
       for (let i = 0; i < result.items.length; i += 1) {
@@ -159,24 +174,36 @@ export function useQuickActionResultsState({
   };
 
   const handleUseInAnotherTool = () => {
-    const resultFiles = buildFilesFromQuickActionResults(result.items, suffix);
+    if (isSingleOutput && singleEditedName) {
+      const item = result.items[0];
+      const type = item.blob.type || mimeForOutputExtension(item.ext);
+      setIncoming([new File([item.blob], singleEditedName, { type, lastModified: Date.now() })]);
+      onUseInAnotherTool?.();
+      return;
+    }
+    const resultFiles = buildFilesFromQuickActionResults(result.items, defaultSuffix);
     if (resultFiles.length === 0) return;
     setIncoming(resultFiles);
     onUseInAnotherTool?.();
   };
 
   return {
+    isSingleOutput,
     outputChoice,
     setOutputChoice,
+    setSingleEditedName,
     downloadingAll,
     preparingExtract,
     downloadError,
     zipStatus,
+    zipBlob,
+    zipFilename,
+    downloadItems,
     outputNames,
     savedPercent,
     unmetTarget,
     busy,
-    handleDownloadAll,
+    handleDownloadAllSeparately,
     handleExtractHere,
     handleUseInAnotherTool,
   };

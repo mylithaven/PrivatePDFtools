@@ -1,4 +1,5 @@
-import { AlertTriangle, Download } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
+import { BatchDownloadControls } from '../../../components/BatchDownloadControls';
 import { DownloadButton } from '../../../components/DownloadButton';
 import { ProcessingStatus, type ProcessingState } from '../../../components/ProcessingStatus';
 import { useI18n } from '../../../i18n';
@@ -46,7 +47,6 @@ export function CompressPdfResultPanel({
       )
     : 0;
   const batchHasLarger = Boolean(batchResult?.results.some((r) => r.isLarger));
-  const separateButtonIsPrimary = downloadMode === 'separate';
 
   return (
     <div className="space-y-[var(--space-4)]">
@@ -137,7 +137,7 @@ export function CompressPdfResultPanel({
           )}
 
           {singleResult && singleFile ? (
-            <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-center sm:justify-end">
+            <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:flex-wrap sm:items-end sm:justify-end">
               {singleResult.isLarger ? (
                 <>
                   <DownloadButton
@@ -145,12 +145,14 @@ export function CompressPdfResultPanel({
                     filename={singleResult.name}
                     label={t('compressPdf.downloadAnyway')}
                     variant="secondary"
+                    editableName
                   />
                   <DownloadButton
                     blob={singleFile}
                     filename={singleFile.name}
                     label={t('compressPdf.downloadOriginal')}
                     variant="primary"
+                    editableName
                   />
                 </>
               ) : (
@@ -158,40 +160,21 @@ export function CompressPdfResultPanel({
                   blob={singleResult.blob}
                   filename={singleResult.name}
                   label={t('compressPdf.downloadCompressed')}
+                  editableName
                 />
               )}
             </div>
           ) : (
-            <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-center sm:justify-end">
-              <button
-                type="button"
-                onClick={onDownloadAllSeparately}
-                className={`inline-flex min-h-[44px] w-full items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-5)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 sm:w-auto ${
-                  separateButtonIsPrimary ? '' : 'border'
-                }`}
-                style={{
-                  backgroundColor: separateButtonIsPrimary
-                    ? 'var(--color-accent)'
-                    : 'var(--color-surface)',
-                  borderColor: separateButtonIsPrimary ? undefined : 'var(--color-border)',
-                  color: separateButtonIsPrimary ? '#ffffff' : 'var(--color-text)',
-                  fontSize: 'var(--text-sm)',
-                  outlineColor: 'var(--color-accent)',
-                }}
-              >
-                <Download size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
-                <span>{t('compressPdf.downloadAllSeparately')}</span>
-              </button>
-              {zipBlob && (
-                <DownloadButton
-                  blob={zipBlob}
-                  filename="compressed-pdfs.zip"
-                  label={t('compressPdf.downloadZip')}
-                  showSize
-                  variant={separateButtonIsPrimary ? 'secondary' : 'primary'}
-                />
-              )}
-            </div>
+            <BatchDownloadControls
+              items={batchResult.results.map((res) => ({ blob: res.blob, name: res.name }))}
+              zipBlob={zipBlob}
+              zipFilename="compressed-pdfs.zip"
+              downloadMode={downloadMode}
+              onDownloadAllSeparately={onDownloadAllSeparately}
+              editableName
+              zipDownloadLabel={t('compressPdf.downloadZip')}
+              separateDownloadLabel={t('compressPdf.downloadAllSeparately')}
+            />
           )}
         </div>
       )}

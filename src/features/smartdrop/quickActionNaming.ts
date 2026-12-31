@@ -1,4 +1,9 @@
-import { getBaseName } from '../../lib/fileNames';
+import { buildSuffixedFilename, dedupeOutputFilenames } from '../../lib/batchNames';
+import {
+  clampFilenameBase,
+  INVALID_FILENAME_CHARS_RE,
+  MAX_OUTPUT_FILENAME_BASE_LENGTH,
+} from '../../lib/fileNames';
 
 export type ImageQuickActionId =
   | 'compress-target'
@@ -35,12 +40,12 @@ export function getDefaultSuffixForAction(actionId: QuickActionId): string {
 }
 
 /**
- * Normalizes a user-supplied filename suffix (sanitizing illegal path chars
- * and ensuring a leading separator when non-empty).
+ * Normalizes a user-supplied filename suffix (sanitizing illegal path chars,
+ * ensuring a leading separator when non-empty, and clamping to 60 characters).
  */
 export function normalizeSuffix(rawSuffix: string): string {
   const cleaned = rawSuffix
-    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
+    .replace(INVALID_FILENAME_CHARS_RE, '')
     .trim()
     .replace(/^\.+|\.+$/g, '');
 
@@ -48,53 +53,8 @@ export function normalizeSuffix(rawSuffix: string): string {
     return '';
   }
 
-  if (cleaned.startsWith('-') || cleaned.startsWith('_')) {
-    return cleaned;
-  }
-
-  return `-${cleaned}`;
-}
-
-function splitNameParts(filename: string): { stem: string; extWithDot: string } {
-  const dotIndex = filename.lastIndexOf('.');
-  if (dotIndex > 0) {
-    return {
-      stem: filename.slice(0, dotIndex),
-      extWithDot: filename.slice(dotIndex),
-    };
-  }
-  return {
-    stem: filename || 'file',
-    extWithDot: '',
-  };
-}
-
-/**
- * Guarantees every filename in the list is unique (case-insensitive)
- * by appending `-2`, `-3`, ... before the extension when needed.
- */
-export function dedupeOutputNames(candidates: readonly string[]): string[] {
-  const used = new Set<string>();
-
-  return candidates.map((rawCandidate) => {
-    const cleanCandidate = rawCandidate.trim() || 'file';
-    const key = cleanCandidate.toLowerCase();
-
-    if (!used.has(key)) {
-      used.add(key);
-      return cleanCandidate;
-    }
-
-    const { stem, extWithDot } = splitNameParts(cleanCandidate);
-    let counter = 2;
-    let next = `${stem}-${counter}${extWithDot}`;
-    while (used.has(next.toLowerCase())) {
-      counter += 1;
-      next = `${stem}-${counter}${extWithDot}`;
-    }
-    used.add(next.toLowerCase());
-    return next;
-  });
+  const withSeparator = cleaned.startsWith('-') || cleaned.startsWith('_') ? cleaned : `-${cleaned}`;
+  return clampFilenameBase(withSeparator, MAX_OUTPUT_FILENAME_BASE_LENGTH);
 }
 
 export function buildSingleOutputFilename(
@@ -104,11 +64,13 @@ export function buildSingleOutputFilename(
   ext: string
 ): string {
   const cleanExt = ext.replace(/^\./, '') || 'pdf';
-  const base = firstSourceName
-    ? getBaseName(firstSourceName, { fallback: fallbackBase, sanitize: true })
-    : fallbackBase;
   const suffix = normalizeSuffix(rawSuffix);
-  return `${base}${suffix}.${cleanExt}`;
+  return buildSuffixedFilename(
+    firstSourceName ?? fallbackBase,
+    suffix,
+    `.${cleanExt}`,
+    fallbackBase
+  );
 }
 
 export function buildItemDisplayFilename(
@@ -117,14 +79,23 @@ export function buildItemDisplayFilename(
 ): string {
   const suffix = normalizeSuffix(rawSuffix);
   const cleanExt = item.ext.replace(/^\./, '') || 'bin';
-  const safeStem = item.stem.replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim() || 'file';
 
   if (typeof item.pageNumber === 'number') {
     const padWidth = Math.max(2, String(item.totalPages ?? item.pageNumber).length);
     const padded = String(item.pageNumber).padStart(padWidth, '0');
-    return `${safeStem}${suffix}-${padded}.${cleanExt}`;
+    const fullSuffix = `${suffix}-${padded}`;
+    const maxStemLength = Math.max(
+      0,
+      MAX_OUTPUT_FILENAME_BASE_LENGTH - Array.from(fullSuffix).length
+    );
+    const safeStem =
+      clampFilenameBase(item.stem, maxStemLength) || clampFilenameBase('file', maxStemLength);
+    return `${safeStem}${fullSuffix}.${cleanExt}`;
   }
 
+  const maxStemLength = Math.max(0, MAX_OUTPUT_FILENAME_BASE_LENGTH - Array.from(suffix).length);
+  const safeStem =
+    clampFilenameBase(item.stem, maxStemLength) || clampFilenameBase('file', maxStemLength);
   return `${safeStem}${suffix}.${cleanExt}`;
 }
 
@@ -136,18 +107,17 @@ export function resolveQuickActionOutputNames(
   items: readonly QuickActionOutputItemMeta[],
   rawSuffix: string
 ): string[] {
-  const rawNames = items.map((item) => buildItemDisplayFilename(item, rawSuffix));
-  return dedupeOutputNames(rawNames);
+  return dedupeOutputFilenames(
+    items.map((item) => item.sourceName),
+    (_sourceName, idx) => buildItemDisplayFilename(items[idx], rawSuffix)
+  );
 }
 
 export function buildQuickActionZipName(actionId: QuickActionId, rawSuffix: string): string {
   const suffix = normalizeSuffix(rawSuffix);
   const groupPrefix = actionId.startsWith('pdf-') ? 'quick-pdfs' : 'quick-images';
-  if (suffix) {
-    return `${groupPrefix}${suffix}.zip`;
-  }
-  const fallbackTag = actionId === 'convert' ? '-converted' : '';
-  return `${groupPrefix}${fallbackTag}.zip`;
+  const effectiveSuffix = suffix || (actionId === 'convert' ? '-converted' : '');
+  return buildSuffixedFilename(groupPrefix, effectiveSuffix, '.zip', groupPrefix);
 }
 
 export function mimeForOutputExtension(ext: string): string {

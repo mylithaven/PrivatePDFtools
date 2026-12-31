@@ -2,6 +2,10 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { QrCode } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { useI18n } from '../../i18n';
+import {
+  buildEditableDownloadFilename,
+  MAX_OUTPUT_FILENAME_BASE_LENGTH,
+} from '../../lib/fileNames';
 
 export type ErrorCorrectionLevel = 'L' | 'M' | 'Q' | 'H';
 
@@ -145,11 +149,10 @@ export function QrCodeCanvasPanel({
     };
   }, [payload, validationError, size, ecLevel, marginModules, fgColor, bgColor]);
 
-  const downloadFilename = useMemo(() => {
-    const clean = filename.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '');
-    if (!clean) return `${defaultFilename}.png`;
-    return clean.toLowerCase().endsWith('.png') ? clean : `${clean}.png`;
-  }, [filename, defaultFilename]);
+  const downloadFilename = useMemo(
+    () => buildEditableDownloadFilename(filename, `${defaultFilename}.png`),
+    [filename, defaultFilename]
+  );
 
   const activeError = validationError ?? qrError;
   const hasValidPayload = Boolean(payload?.trim()) && !activeError;
@@ -299,6 +302,7 @@ export function QrCodeCanvasPanel({
             id={`${idPrefix}-filename`}
             type="text"
             value={filename}
+            maxLength={MAX_OUTPUT_FILENAME_BASE_LENGTH}
             onChange={(e) => setFilename(e.target.value)}
             placeholder={defaultFilename}
             className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -362,6 +366,8 @@ export function QrCodeCanvasPanel({
             blob={qrBlob}
             filename={downloadFilename}
             label={`${t('qrPanel.downloadPng')} (${size}×${size})`}
+            editableName
+            className="sm:w-full sm:flex-wrap sm:justify-center"
           />
         )}
 

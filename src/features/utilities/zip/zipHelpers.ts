@@ -1,3 +1,9 @@
+import {
+  buildEditableDownloadFilename,
+  INVALID_FILENAME_CHARS_RE,
+  splitFilenameParts,
+} from '../../../lib/fileNames';
+
 export type ZipMode = 'create' | 'open' | 'extract';
 export type ZipCompression = 'DEFLATE' | 'STORE';
 
@@ -8,15 +14,13 @@ export interface ZipEntryItem {
 }
 
 export function sanitizeZipFilename(raw: string): string {
-  const cleaned = raw.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '');
-  if (!cleaned) return 'archive.zip';
-  return cleaned.toLowerCase().endsWith('.zip') ? cleaned : `${cleaned}.zip`;
+  return buildEditableDownloadFilename(raw, 'archive.zip');
 }
 
 export function getSafeEntryDownloadName(entryPath: string): string {
   const parts = entryPath.split('/').filter(Boolean);
   const base = parts[parts.length - 1] ?? 'file';
-  const cleaned = base.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').trim();
+  const cleaned = base.replace(INVALID_FILENAME_CHARS_RE, '_').trim();
   return cleaned || 'file';
 }
 
@@ -27,9 +31,7 @@ export function getUniqueEntryName(name: string, used: Set<string>): string {
     return safe;
   }
 
-  const dotIndex = safe.lastIndexOf('.');
-  const stem = dotIndex > 0 ? safe.slice(0, dotIndex) : safe;
-  const ext = dotIndex > 0 ? safe.slice(dotIndex) : '';
+  const { base: stem, extension: ext } = splitFilenameParts(safe);
   let counter = 2;
   let candidate = `${stem} (${counter})${ext}`;
   while (used.has(candidate.toLowerCase())) {

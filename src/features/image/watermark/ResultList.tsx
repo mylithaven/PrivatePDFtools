@@ -56,7 +56,7 @@ export function ResultList({
             downloadMode={downloadMode}
             onDownloadModeChange={onDownloadModeChange}
             onDownloadAllSeparately={onDownloadAllSeparately}
-            editableName={items.length === 1}
+            editableName
             singleDownloadLabel={t('imageWatermark.downloadSingle')}
             zipDownloadLabel={t('imageWatermark.downloadZip')}
           />

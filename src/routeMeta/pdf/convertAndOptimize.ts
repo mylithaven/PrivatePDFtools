@@ -121,12 +121,12 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     hi: {
       heading: 'स्कैन PDF से text निकालें (OCR)',
       staticDescription:
-        'स्कैन या फ़ोटो वाली PDF के एक-एक पेज से English text सीधे अपने browser में पढ़ें। सारा text कॉपी करें या .txt file डाउनलोड करें, बिना file upload के।',
+        'सीधे ब्राउज़र में एक या अधिक स्कैन PDF से पेज-दर-पेज English text पढ़ें। अलग .txt फ़ाइलें, ZIP या combined .txt सेव करें — बिना upload के।',
     },
     mr: {
       heading: 'स्कॅन PDF मधून text काढा (OCR)',
       staticDescription:
-        'स्कॅन किंवा फोटो असलेल्या PDF च्या एका-एका पानावरून English text थेट तुमच्या browser मध्ये वाचा. सगळं text कॉपी करा किंवा .txt file डाउनलोड करा, अपलोडशिवाय.',
+        'थेट ब्राउझरमध्ये एकापेक्षा जास्त स्कॅन PDF मधून पान-दर-पान English text वाचा. वेगळ्या .txt फाइल्स, ZIP किंवा एकत्रित .txt सेव्ह करा — अपलोडशिवाय.',
     },
   },
   {
@@ -155,12 +155,12 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     hi: {
       heading: 'हिन्दी PDF OCR (स्कैन PDF से text)',
       staticDescription:
-        'स्कैन की हुई हिन्दी PDF के एक-एक पेज से देवनागरी (हिन्दी) text सीधे अपने browser में पढ़ें। सारा text कॉपी करें या .txt file डाउनलोड करें — बिना file upload के।',
+        'सीधे ब्राउज़र में एक या अधिक स्कैन PDF से पेज-दर-पेज हिंदी (देवनागरी) text पढ़ें। अलग .txt फ़ाइलें, ZIP या combined .txt सेव करें — बिना upload के।',
     },
     mr: {
       heading: 'हिंदी PDF OCR (स्कॅन PDF मधून text)',
       staticDescription:
-        'स्कॅन केलेल्या हिंदी PDF च्या एका-एका पानावरून देवनागरी (हिन्दी) text थेट तुमच्या browser मध्ये वाचा. सगळं text कॉपी करा किंवा .txt file डाउनलोड करा — अपलोडशिवाय.',
+        'थेट ब्राउझरमध्ये एकापेक्षा जास्त स्कॅन PDF मधून पान-दर-पान हिंदी (देवनागरी) text वाचा. वेगळ्या .txt फाइल्स, ZIP किंवा एकत्रित .txt सेव्ह करा — अपलोडशिवाय.',
     },
   },
   {
@@ -189,12 +189,12 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     hi: {
       heading: 'मराठी PDF OCR (स्कैन PDF से text)',
       staticDescription:
-        'स्कैन की हुई मराठी PDF के एक-एक पेज से देवनागरी (मराठी) text सीधे अपने browser में पढ़ें। निकाला गया text कॉपी करें या .txt file डाउनलोड करें — बिना file upload के।',
+        'सीधे ब्राउज़र में एक या अधिक स्कैन PDF से पेज-दर-पेज मराठी (देवनागरी) text पढ़ें। अलग .txt फ़ाइलें, ZIP या combined .txt सेव करें — बिना upload के।',
     },
     mr: {
       heading: 'मराठी PDF OCR (स्कॅन PDF मधून text)',
       staticDescription:
-        'स्कॅन केलेल्या मराठी PDF च्या एका-एका पानावरून देवनागरी (मराठी) text थेट तुमच्या browser मध्ये वाचा. काढलेलं text कॉपी करा किंवा .txt file डाउनलोड करा — अपलोडशिवाय.',
+        'थेट ब्राउझरमध्ये एकापेक्षा जास्त स्कॅन PDF मधून पान-दर-पान मराठी (देवनागरी) text वाचा. वेगळ्या .txt फाइल्स, ZIP किंवा एकत्रित .txt सेव्ह करा — अपलोडशिवाय.',
     },
   },
   {

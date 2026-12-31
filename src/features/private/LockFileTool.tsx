@@ -325,7 +325,7 @@ export function LockFileTool({ onBack }: LockFileToolProps) {
                       ? t('lockFile.downloadLocked')
                       : t('lockFile.downloadUnlocked')
                   }
-                  editableName={state.downloadItems.length === 1}
+                  editableName
                 />
               </div>
             )}

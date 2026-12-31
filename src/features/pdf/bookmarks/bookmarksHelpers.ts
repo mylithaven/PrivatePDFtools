@@ -1,8 +1,22 @@
+import {
+  clampFilenameBase,
+  getBaseName,
+  MAX_OUTPUT_FILENAME_BASE_LENGTH,
+} from '../../../lib/fileNames';
 import { normalizeBookmarkLevels, type PdfBookmarkItem } from '../../../services/pdf/bookmarks';
 
+const BOOKMARKED_SUFFIX = '-bookmarked';
+
 export function buildOutputFilename(originalName: string): string {
-  const base = originalName.replace(/\.pdf$/i, '').trim() || 'document';
-  return `${base}-bookmarked.pdf`;
+  const maxBaseLength = Math.max(0, MAX_OUTPUT_FILENAME_BASE_LENGTH - BOOKMARKED_SUFFIX.length);
+  const rawBase = getBaseName(originalName, {
+    extension: '.pdf',
+    sanitize: true,
+    fallback: 'document',
+  });
+  const base =
+    clampFilenameBase(rawBase, maxBaseLength) || clampFilenameBase('document', maxBaseLength);
+  return `${base}${BOOKMARKED_SUFFIX}.pdf`;
 }
 
 export function clampBookmarkPage(rawValue: string | number, pageCount: number): number {

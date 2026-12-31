@@ -1,5 +1,9 @@
 import { ToolkitError } from '../lib/errors';
-import { getBaseName } from '../lib/fileNames';
+import {
+  clampFilenameBase,
+  getBaseName,
+  MAX_OUTPUT_FILENAME_BASE_LENGTH,
+} from '../lib/fileNames';
 import { A4_MM, MM_TO_PT } from './idCardMergerService';
 import { loadPdfLib } from './pdfService';
 import { createZipBlob, type ZipEntry } from './zipService';
@@ -58,9 +62,10 @@ export interface ScreenshotSplitResult {
 }
 
 export function sanitizeBaseName(fileName: string): string {
-  const raw = getBaseName(fileName || 'screenshot').trim();
+  const raw = getBaseName(fileName || 'screenshot', { sanitize: true, fallback: 'screenshot' });
   const cleaned = raw.replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '');
-  return cleaned || 'screenshot';
+  const clamped = clampFilenameBase(cleaned, MAX_OUTPUT_FILENAME_BASE_LENGTH).replace(/-+$/, '');
+  return clamped || 'screenshot';
 }
 
 export function buildTileFileName(

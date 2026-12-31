@@ -42,8 +42,6 @@ export const mrQuickActions = {
   "quickActions.pdfCompressTarget": "ठरवलेला KB",
   "quickActions.pdfMergeNote": "यादीच्या क्रमाने {count} PDF फाइल्स एका फाइलमध्ये जोडल्या जात आहेत.",
   "quickActions.pdfSplitNote": "निवडलेल्या PDF फाइल्सचे प्रत्येक पान स्वतंत्र फाइल म्हणून सेव्ह होईल.",
-  "quickActions.suffixLabel": "फाइलनाव सफिक्स",
-  "quickActions.suffixHint": "एक्सटेन्शनच्या आधी जोडले जाते (सफिक्स नको असल्यास रिकामे ठेवा).",
   "quickActions.runButton": "आत्ता चालवा",
   "quickActions.runningButton": "प्रक्रिया सुरू आहे…",
   "quickActions.cancelButton": "रद्द करा",

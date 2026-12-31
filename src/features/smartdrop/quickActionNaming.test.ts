@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { MAX_OUTPUT_FILENAME_BASE_LENGTH, splitFilenameParts } from '../../lib/fileNames';
 import {
   buildFilesFromQuickActionResults,
   buildQuickActionZipName,
   buildSingleOutputFilename,
-  dedupeOutputNames,
   getDefaultSuffixForAction,
   normalizeSuffix,
   resolveQuickActionOutputNames,
@@ -23,25 +23,7 @@ test('normalizeSuffix sanitizes unsafe characters and ensures clean separators',
   assert.equal(normalizeSuffix('-compressed'), '-compressed');
   assert.equal(normalizeSuffix('_small'), '_small');
   assert.equal(normalizeSuffix('  web/v2?*  '), '-webv2');
-});
-
-test('dedupeOutputNames produces zero duplicates across matching stems and cases', () => {
-  const result = dedupeOutputNames([
-    'photo.jpg',
-    'photo.jpg',
-    'PHOTO.JPG',
-    'photo-2.jpg',
-    'photo.jpg',
-  ]);
-
-  assertAllUniqueCaseInsensitive(result);
-  assert.deepEqual(result, [
-    'photo.jpg',
-    'photo-2.jpg',
-    'PHOTO-3.JPG',
-    'photo-2-2.jpg',
-    'photo-4.jpg',
-  ]);
+  assert.equal(normalizeSuffix('x'.repeat(80)).length, MAX_OUTPUT_FILENAME_BASE_LENGTH);
 });
 
 test('resolveQuickActionOutputNames prevents duplicates when converting mixed extensions to same format', () => {
@@ -95,11 +77,39 @@ test('resolveQuickActionOutputNames numbers split PDF pages cleanly and prevents
 });
 
 test('buildSingleOutputFilename and buildQuickActionZipName produce clean, safe names', () => {
+  assert.equal(buildSingleOutputFilename('images.pdf', 'merged', getDefaultSuffixForAction('pdf-merge'), 'pdf'), 'images-merged.pdf');
   assert.equal(buildSingleOutputFilename('invoice.pdf', 'merged', '-merged', 'pdf'), 'invoice-merged.pdf');
   assert.equal(buildSingleOutputFilename(undefined, 'images', 'pack', '.pdf'), 'images-pack.pdf');
   assert.equal(buildQuickActionZipName('compress-target', '-compressed'), 'quick-images-compressed.zip');
   assert.equal(buildQuickActionZipName('convert', ''), 'quick-images-converted.zip');
   assert.equal(buildQuickActionZipName('pdf-split', 'split'), 'quick-pdfs-split.zip');
+
+  const clamped = buildSingleOutputFilename(`${'a'.repeat(80)}.pdf`, 'merged', '-merged', 'pdf');
+  const { base, extension } = splitFilenameParts(clamped);
+  assert.equal(extension, '.pdf');
+  assert.equal(base.length, MAX_OUTPUT_FILENAME_BASE_LENGTH);
+  assert.ok(base.endsWith('-merged'));
+});
+
+test('resolveQuickActionOutputNames clamps long stems to 60 chars while keeping suffixes and page numbers', () => {
+  const longStem = 'b'.repeat(80);
+  const [singleName] = resolveQuickActionOutputNames(
+    [{ stem: longStem, ext: 'pdf', sourceName: `${longStem}.pdf` }],
+    '-compressed'
+  );
+  const singleParts = splitFilenameParts(singleName);
+  assert.equal(singleParts.extension, '.pdf');
+  assert.equal(singleParts.base.length, MAX_OUTPUT_FILENAME_BASE_LENGTH);
+  assert.ok(singleParts.base.endsWith('-compressed'));
+
+  const [splitName] = resolveQuickActionOutputNames(
+    [{ stem: longStem, ext: 'pdf', sourceName: `${longStem}.pdf`, pageNumber: 3, totalPages: 12 }],
+    '-page'
+  );
+  const splitParts = splitFilenameParts(splitName);
+  assert.equal(splitParts.extension, '.pdf');
+  assert.equal(splitParts.base.length, MAX_OUTPUT_FILENAME_BASE_LENGTH);
+  assert.ok(splitParts.base.endsWith('-page-03'));
 });
 
 test('buildFilesFromQuickActionResults builds deduplicated File objects for handoff', () => {

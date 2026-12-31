@@ -55,7 +55,7 @@ test('buildBatchPdfOcrFilenames deduplicates colliding PDF names cleanly', () =>
 });
 
 test('sanitizePdfOcrFilename strips unsafe characters and ensures .txt extension', () => {
-  assert.equal(sanitizePdfOcrFilename('  my:file?.txt ', '-ocr.txt'), 'my-file-.txt');
+  assert.equal(sanitizePdfOcrFilename('  my:file?.txt ', '-ocr.txt'), 'myfile.txt');
   assert.equal(sanitizePdfOcrFilename('   ', '-hindi-ocr.txt', 'fallback'), 'fallback-hindi-ocr.txt');
 });
 

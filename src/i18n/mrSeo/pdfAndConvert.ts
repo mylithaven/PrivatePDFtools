@@ -29,12 +29,12 @@ export const mrSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/pdf/ocr': {
     title: 'स्कॅन PDF मधून text (OCR) | Private Toolkit',
     description:
-      'स्कॅन किंवा फोटोच्या PDF मधून English text वाचा आणि कॉपी किंवा .txt मध्ये सेव्ह करा. सगळं काम तुमच्या browser मध्ये, अपलोडशिवाय.',
+      'थेट ब्राउझरमध्ये एकापेक्षा जास्त स्कॅन PDF मधून पान-दर-पान English text वाचा. वेगळ्या .txt फाइल्स, ZIP किंवा एकत्रित .txt सेव्ह करा — अपलोडशिवाय.',
   },
   '/pdf/rotate': {
     title: 'PDF फिरवा – पानं सरळ करा | Private Toolkit',
     description:
-      'वाकडी किंवा उलटी PDF पानं थेट तुमच्या browser मध्ये 90° किंवा 180° फिरवून सरळ करा. सगळं काम file अपलोडशिवाय आणि मोफत होतं.',
+      'PDF ची पानं स्वतंत्र किंवा बॅचमध्ये अनेक PDF ची सर्व पानं 90°, 180° किंवा 270° फिरवा (ZIP/वेगळे डाउनलोड). अपलोडशिवाय थेट browser मध्ये.',
   },
   '/pdf/lock': {
     title: 'PDF लॉक करा – पासवर्ड लावा | Private Toolkit',
@@ -74,12 +74,12 @@ export const mrSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/pdf/hindi-ocr': {
     title: 'हिंदी PDF OCR – स्कॅन PDF मधून text | Private Toolkit',
     description:
-      'स्कॅन किंवा फोटो असलेल्या हिंदी PDF मधून देवनागरी text वाचा, कॉपी करा किंवा .txt file मध्ये सेव्ह करा. सगळं काम थेट browser मध्ये.',
+      'थेट ब्राउझरमध्ये एकापेक्षा जास्त स्कॅन PDF मधून पान-दर-पान हिंदी (देवनागरी) text वाचा. वेगळ्या .txt फाइल्स, ZIP किंवा एकत्रित .txt सेव्ह करा — अपलोडशिवाय.',
   },
   '/pdf/marathi-ocr': {
     title: 'मराठी PDF OCR – स्कॅन PDF मधून text | Private Toolkit',
     description:
-      'स्कॅन किंवा फोटो असलेल्या मराठी PDF मधून देवनागरी text वाचा, कॉपी करा किंवा .txt file मध्ये सेव्ह करा. सगळं काम थेट browser मध्ये.',
+      'थेट ब्राउझरमध्ये एकापेक्षा जास्त स्कॅन PDF मधून पान-दर-पान मराठी (देवनागरी) text वाचा. वेगळ्या .txt फाइल्स, ZIP किंवा एकत्रित .txt सेव्ह करा — अपलोडशिवाय.',
   },
   '/pdf/redact': {
     title: 'PDF रिडॅक्ट करा – काळा बॉक्स | Private Toolkit',
@@ -119,7 +119,7 @@ export const mrSeoPdfAndConvert: Partial<Record<string, LocaleSeoEntry>> = {
   '/pdf/page-tools': {
     title: 'PDF मध्ये रिकामी पानं व साइज बदला | Private Toolkit',
     description:
-      'PDF मध्ये कुठेही रिकामी पानं जोडा किंवा सर्व पानं A4 अथवा Letter साइजमध्ये बदला. सगळं काम थेट browser मध्ये, अपलोडशिवाय.',
+      'एका PDF मध्ये रिकामी पानं जोडा किंवा एक अथवा अनेक PDF ची पानं A4 अथवा Letter साइजमध्ये बदला (ZIP किंवा स्वतंत्र डाउनलोड). अपलोडशिवाय थेट browser मध्ये.',
   },
   '/pdf/crop': {
     title: 'PDF क्रॉप करा – मार्जिन कापा | Private Toolkit',

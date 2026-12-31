@@ -9,7 +9,7 @@ export const mrSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/image/remove-background': {
     title: 'फोटोचा बॅकग्राउंड काढा – PNG | Private Toolkit',
     description:
-      'माणसांच्या आणि पोर्ट्रेट फोटोचा बॅकग्राउंड काढून transparent PNG बनवा. सगळं काम तुमच्या browser मध्ये होतं, अपलोडशिवाय.',
+      'अपलोडशिवाय थेट ब्राउझरमध्ये 20 पर्यंत पोर्ट्रेट फोटोचा बॅकग्राउंड काढा. पारदर्शक PNG वेगवेगळे किंवा ZIP मध्ये डाउनलोड करा. पोर्ट्रेटसाठी सर्वोत्तम.',
   },
   '/image/metadata': {
     title: 'फोटोची location आणि EXIF काढा | Private Toolkit',
@@ -44,7 +44,7 @@ export const mrSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/developer/json-formatter': {
     title: 'JSON फॉरमॅट आणि तपासणी टूल | Private Toolkit',
     description:
-      'JSON नीट फॉरमॅट करा, लहान (minify) करा आणि अचूक ओळ-स्तंभासह चूक तपासा. फक्त JSON.parse वापरून थेट browser मध्ये चालतं.',
+      'मजकूर किंवा अनेक .json फाइल्स एकत्र फॉरमॅट, minify आणि ओळ-स्तंभासह तपासा (ZIP/वेगळ्या). फक्त JSON.parse ने थेट browser मध्ये.',
   },
   '/utilities/age-calculator': {
     title: 'वय मोजणी टूल (वर्षे, महिने, दिवस) | Private Toolkit',
@@ -104,7 +104,7 @@ export const mrSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/qr/qr-reader': {
     title: 'QR कोड रीडर आणि स्कॅनर – मोफत | Private Toolkit',
     description:
-      'निवडलेल्या फोटोतून किंवा डिवाइस कॅमेऱ्याने QR कोड थेट browser मध्ये स्कॅन करा (BarcodeDetector API ने). तुमचे फोटो किंवा व्हिडिओ अपलोड होत नाहीत.',
+      'एक किंवा अधिक फोटो (एक-एक करून) किंवा कॅमेऱ्याने QR कोड स्कॅन करा. निकाल कॉपी किंवा .txt/.csv डाउनलोड करा. अपलोडशिवाय थेट browser मध्ये.',
   },
   '/qr/wifi-qr': {
     title: 'Wi-Fi QR कोड बनवा – मोफत | Private Toolkit',
@@ -144,7 +144,7 @@ export const mrSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/private/email-header': {
     title: 'ईमेल हेडर तपासणी टूल (.eml) | Private Toolkit',
     description:
-      'पेस्ट केलेले ईमेल हेडर किंवा .eml file मधून Received हॉप्स (क्रमाने), From/Reply-To/Return-Path आणि नोंदवलेले SPF/DKIM/DMARC निकाल पहा. अपलोड नाही.',
+      'हेडर किंवा अनेक .eml/.txt फाइल्समधून Received हॉप्स, From/Reply-To आणि नोंदवलेले SPF/DKIM/DMARC पहा व .txt/.json रिपोर्ट घ्या. अपलोड नाही.',
   },
   '/image/hindi-ocr': {
     title: 'हिंदी फोटो OCR – text काढा | Private Toolkit',

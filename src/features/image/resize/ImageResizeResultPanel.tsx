@@ -59,6 +59,7 @@ export function ImageResizeResultPanel({
             downloadMode={downloadMode}
             onDownloadModeChange={onDownloadModeChange}
             onDownloadAllSeparately={onDownloadAllSeparately}
+            editableName
             singleDownloadLabel={t('imageResize.downloadImage')}
             zipDownloadLabel={t('imageResize.downloadZip')}
           />

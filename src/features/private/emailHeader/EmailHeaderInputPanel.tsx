@@ -1,12 +1,17 @@
 import { AlertCircle, ShieldAlert, Trash2 } from 'lucide-react';
 import { FileDropzone } from '../../../components/FileDropzone';
 import { useI18n } from '../../../i18n';
+import { EmailHeaderFileList, type EmailHeaderFileItem } from './EmailHeaderFileList';
 
 export interface EmailHeaderInputPanelProps {
   rawInput: string;
   files: File[];
+  fileItems: readonly EmailHeaderFileItem[];
+  selectedId: string | null;
   fileError: string | null;
   onFilesChange: (incoming: File[]) => void;
+  onSelectItem: (id: string) => void;
+  onRemoveItem: (id: string) => void;
   onLoadSample: () => void;
   onTextChange: (nextValue: string) => void;
   onReset: () => void;
@@ -15,8 +20,12 @@ export interface EmailHeaderInputPanelProps {
 export function EmailHeaderInputPanel({
   rawInput,
   files,
+  fileItems,
+  selectedId,
   fileError,
   onFilesChange,
+  onSelectItem,
+  onRemoveItem,
   onLoadSample,
   onTextChange,
   onReset,
@@ -53,11 +62,20 @@ export function EmailHeaderInputPanel({
         files={files}
         onFilesChange={onFilesChange}
         accept=".eml,.txt,message/rfc822,text/plain"
-        multiple={false}
-        label={t('emailHeader.dropzone.choose')}
+        multiple
+        label={fileItems.length > 0 ? t('emailHeader.dropzone.addMore') : t('emailHeader.dropzone.choose')}
         hint={t('emailHeader.dropzone.hint')}
-        showFileList={true}
+        showFileList={false}
       />
+
+      {fileItems.length > 0 && (
+        <EmailHeaderFileList
+          items={fileItems}
+          selectedId={selectedId}
+          onSelect={onSelectItem}
+          onRemove={onRemoveItem}
+        />
+      )}
 
       {fileError && (
         <div

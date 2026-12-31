@@ -326,7 +326,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
               message={loader.saveMessage}
             />
             {loader.downloadBlob && loader.saveStatus === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-end sm:justify-between">
                 <p
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
@@ -339,6 +339,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
                   blob={loader.downloadBlob}
                   filename={loader.downloadName}
                   label={t('rotatePdf.downloadPdf')}
+                  editableName
                 />
               </div>
             )}

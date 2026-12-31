@@ -93,7 +93,7 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
           <div className="space-y-[var(--space-4)]">
             <ProcessingStatus state={state.status} progress={state.progress} message={state.statusMessage} />
             {state.resultBlob && state.status === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-end sm:justify-between">
                 <p
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
@@ -106,6 +106,7 @@ export function MergePdfTool({ onBack }: MergePdfToolProps) {
                   blob={state.resultBlob}
                   filename={state.downloadFilename}
                   label={t('mergePdf.downloadPdf')}
+                  editableName
                 />
               </div>
             )}

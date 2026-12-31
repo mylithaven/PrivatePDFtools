@@ -155,4 +155,17 @@ export const enPdfPagesMore = {
   'pageTools.actionBuilding': 'Building PDF…',
   'pageTools.actionApply': 'Apply & build PDF',
   'pageTools.downloadPdf': 'Download PDF',
+  'pageTools.dropzone.addMore': 'Add more PDF files',
+  'pageTools.queueAria': 'Selected PDF files',
+  'pageTools.removeAria': 'Remove {name}',
+  'pageTools.downloadOne': 'Download',
+  'pageTools.batchResizeNote':
+    'Multiple PDFs selected: resizing all pages to A4 or Letter runs on every file. Insert blank pages applies to a single PDF only.',
+  'pageTools.statusBatchFile': 'Resizing {done} of {total}: {name}…',
+  'pageTools.statusBatchReady': 'Resized {count} PDFs — ready as ZIP or separate downloads',
+  'pageTools.statusPartialReady': 'Resized {succeeded} of {total} PDFs',
+  'pageTools.errorAllFailed': 'Could not resize any of the selected PDFs.',
+  'pageTools.actionResizeMany': 'Resize {count} PDFs',
+  'pageTools.cancel': 'Cancel',
+  'pageTools.batchFilesLabel': 'PDFs',
 } as const;

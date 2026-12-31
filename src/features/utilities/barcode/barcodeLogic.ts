@@ -1,3 +1,8 @@
+import {
+  clampFilenameBase,
+  MAX_OUTPUT_FILENAME_BASE_LENGTH,
+} from '../../../lib/fileNames';
+
 export type BarcodeFormat = 'CODE128' | 'EAN13';
 
 export interface ValidationState {
@@ -19,7 +24,8 @@ export function computeEan13CheckDigit(first12: string): number {
 
 export function sanitizeFilenamePart(value: string): string {
   const cleaned = value.trim().replace(/[^a-zA-Z0-9_-]+/g, '-').replace(/^-+|-+$/g, '');
-  return cleaned.slice(0, 40) || 'barcode';
+  const clamped = clampFilenameBase(cleaned, MAX_OUTPUT_FILENAME_BASE_LENGTH).replace(/-+$/, '');
+  return clamped || 'barcode';
 }
 
 export function getBarcodeBaseFilename(format: BarcodeFormat, rawValue: string): string {

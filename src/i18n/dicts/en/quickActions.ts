@@ -40,8 +40,6 @@ export const enQuickActions = {
   'quickActions.pdfCompressTarget': 'Target KB',
   'quickActions.pdfMergeNote': 'Merging {count} PDFs in list order into a single file.',
   'quickActions.pdfSplitNote': 'Each page from your selected PDFs will be saved as a separate file.',
-  'quickActions.suffixLabel': 'Filename suffix',
-  'quickActions.suffixHint': 'Added before the extension (leave blank for no suffix).',
   'quickActions.runButton': 'Run quick action',
   'quickActions.runningButton': 'Processing…',
   'quickActions.cancelButton': 'Cancel',

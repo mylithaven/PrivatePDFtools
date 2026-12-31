@@ -1,3 +1,5 @@
+import { buildEditableDownloadFilename } from '../../../lib/fileNames';
+
 export interface PdfItem {
   id: string;
   file: File;
@@ -11,9 +13,7 @@ export interface PdfItem {
 }
 
 export function sanitizePdfFilename(raw: string): string {
-  const trimmed = raw.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '');
-  if (!trimmed) return 'merged.pdf';
-  return trimmed.toLowerCase().endsWith('.pdf') ? trimmed : `${trimmed}.pdf`;
+  return buildEditableDownloadFilename(raw, 'merged.pdf');
 }
 
 export function movePdfItem(

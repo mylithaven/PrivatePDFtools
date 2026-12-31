@@ -203,6 +203,7 @@ export function ImageRemoveBgTool({ onBack }: ImageRemoveBgToolProps) {
                   downloadMode={state.downloadMode}
                   onDownloadModeChange={state.handleDownloadModeChange}
                   onDownloadAllSeparately={state.handleDownloadAllSeparately}
+                  editableName
                 />
               </div>
             )}

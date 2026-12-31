@@ -61,6 +61,7 @@ export function ImageConvertResultPanel({
             downloadMode={downloadMode}
             onDownloadModeChange={onDownloadModeChange}
             onDownloadAllSeparately={onDownloadAllSeparately}
+            editableName
             singleDownloadLabel={t('imageConvert.download').replace('{format}', selectedFormatLabel)}
             zipDownloadLabel={t('imageConvert.downloadZip')}
           />

@@ -1,5 +1,10 @@
-import { dedupeOutputFilenames } from '../../../lib/batchNames';
-import { getBaseName } from '../../../lib/fileNames';
+import { buildSuffixedFilename, dedupeOutputFilenames } from '../../../lib/batchNames';
+import {
+  clampFilenameBase,
+  getBaseName,
+  MAX_OUTPUT_FILENAME_BASE_LENGTH,
+  splitFilenameParts,
+} from '../../../lib/fileNames';
 import type { OcrResult } from '../../../services/ocrService';
 
 export type ImageOcrOutputMode = 'per-file' | 'combined';
@@ -16,16 +21,24 @@ export function sanitizeOcrFilename(
   suffix: string,
   fallbackBase = 'ocr-text'
 ): string {
-  const cleaned = rawName.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '');
+  const { base: suffixBase } = splitFilenameParts(suffix);
+  const suffixExt = suffix.slice(suffixBase.length) || '.txt';
+  const trimmed = rawName.trim();
   const withoutSuffix =
-    suffix !== '.txt' && cleaned.toLowerCase().endsWith(suffix.toLowerCase())
-      ? cleaned.slice(0, -suffix.length)
-      : cleaned;
-  const base = getBaseName(withoutSuffix || fallbackBase, {
-    extension: '.txt',
+    suffixBase && trimmed.toLowerCase().endsWith(suffix.toLowerCase())
+      ? trimmed.slice(0, -suffix.length)
+      : trimmed;
+  const maxBaseLength = Math.max(
+    0,
+    MAX_OUTPUT_FILENAME_BASE_LENGTH - Array.from(suffixBase).length
+  );
+  const rawBase = getBaseName(withoutSuffix, {
+    extension: suffixExt,
     sanitize: true,
     fallback: fallbackBase,
   });
+  const base =
+    clampFilenameBase(rawBase, maxBaseLength) || clampFilenameBase(fallbackBase, maxBaseLength);
   return `${base}${suffix}`;
 }
 
@@ -46,10 +59,11 @@ export function buildBatchOcrFilenames(
     }
   }
 
-  return dedupeOutputFilenames(inputNames, (name) => {
-    const base = getBaseName(name, { sanitize: true, fallback: fallbackBase });
-    return `${base}${suffix}`;
-  });
+  const { base: suffixBase } = splitFilenameParts(suffix);
+  const suffixExt = suffix.slice(suffixBase.length) || '.txt';
+  return dedupeOutputFilenames(inputNames, (name) =>
+    buildSuffixedFilename(name, suffixBase, suffixExt, fallbackBase)
+  );
 }
 
 export function formatCombinedOcrText(

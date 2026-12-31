@@ -45,8 +45,14 @@ export function RemoveBgPreview({ inputPreviewUrl, result, originalFileName }: R
           )}
         </div>
         {result && (
-          <div className="mt-4 flex justify-end">
-            <DownloadButton blob={result.blob} filename={outputName} label={t('removeBg.downloadTransparentPng')} />
+          <div className="mt-4 flex w-full justify-end">
+            <DownloadButton
+              blob={result.blob}
+              filename={outputName}
+              label={t('removeBg.downloadTransparentPng')}
+              editableName
+              className="sm:w-full sm:flex-wrap sm:justify-end"
+            />
           </div>
         )}
       </div>

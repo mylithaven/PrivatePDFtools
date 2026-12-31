@@ -193,7 +193,7 @@ export function ZipCreatePanel({
             </p>
           )}
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-end gap-3">
             <button
               type="button"
               disabled={creating}
@@ -218,6 +218,7 @@ export function ZipCreatePanel({
                 filename={zipOutputName}
                 label={t('zipTool.create.download').replace('{name}', zipOutputName)}
                 showSize
+                editableName
               />
             )}
           </div>

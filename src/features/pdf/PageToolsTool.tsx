@@ -1,11 +1,10 @@
-import { DownloadButton } from '../../components/DownloadButton';
+import { BatchDownloadControls } from '../../components/BatchDownloadControls';
 import { FileDropzone } from '../../components/FileDropzone';
-import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
 import { ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
-import { PageToolsFileCard } from './pageTools/PageToolsFileCard';
+import { PageToolsQueueList } from './pageTools/PageToolsQueueList';
 import { PageToolsSettingsPanel } from './pageTools/PageToolsSettingsPanel';
 import { usePageToolsState } from './pageTools/usePageToolsState';
 
@@ -16,6 +15,13 @@ export interface PageToolsToolProps {
 export function PageToolsTool({ onBack }: PageToolsToolProps) {
   const { t } = useI18n();
   const state = usePageToolsState();
+  const hasItems = state.items.length > 0;
+  const readyForSettings = state.isBatchMode
+    ? state.items.some((item) => item.pageCount !== null && !item.metaError)
+    : Boolean(state.singleItem?.pageCount && !state.singleItem.metaError && !state.singleItem.needsPassword);
+  const totalBytes = state.results.reduce((sum, item) => sum + item.blob.size, 0);
+  const totalPages = state.results.reduce((sum, item) => sum + item.pageCount, 0);
+  const singleResult = state.results.length === 1 ? state.results[0] : null;
 
   return (
     <ToolLayout
@@ -23,44 +29,36 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
       description={t('pageTools.description')}
       onBack={onBack}
       backLabel={t('nav.pdf')}
-      onReset={state.file || state.downloadBlob ? state.handleReset : undefined}
+      onReset={hasItems || state.results.length > 0 ? state.handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
           <FileDropzone
             files={state.files}
             onFilesChange={state.handleFilesChange}
             accept="application/pdf,.pdf"
-            multiple={false}
+            multiple
             disabled={state.isProcessing}
             showFileList={false}
-            label={state.file ? t('pageTools.dropzone.replace') : t('pageTools.dropzone.choose')}
+            label={hasItems ? t('pageTools.dropzone.addMore') : t('pageTools.dropzone.choose')}
             hint={t('pageTools.dropzone.hint')}
           />
 
-          {state.file && (
-            <PageToolsFileCard
-              file={state.file}
-              pageCount={state.pageCount}
-              thumbnailUrl={state.thumbnailUrl}
-              metaLoading={state.metaLoading}
-              metaError={state.metaError}
-            />
-          )}
-
-          {state.file && state.needsPassword && (
-            <PdfPasswordPrompt
-              error={state.passwordError}
-              busy={state.metaLoading}
-              note={t('pageTools.passwordNote')}
-              onSubmit={(pwd) => state.loadPdfMeta(state.file!, pwd)}
+          {hasItems && (
+            <PageToolsQueueList
+              items={state.items}
+              disabled={state.isProcessing}
+              showRemove={hasItems}
+              onRemove={state.handleRemoveItem}
+              onUnlock={state.loadItemMeta}
             />
           )}
         </div>
       }
       settings={
-        state.file && state.pageCount && !state.metaError ? (
+        readyForSettings ? (
           <PageToolsSettingsPanel
-            pageCount={state.pageCount}
+            pageCount={state.singleItem?.pageCount ?? 1}
+            batchMode={state.isBatchMode}
             isProcessing={state.isProcessing}
             insertEnabled={state.insertEnabled}
             onToggleInsert={() => {
@@ -108,54 +106,87 @@ export function PageToolsTool({ onBack }: PageToolsToolProps) {
         ) : undefined
       }
       actions={
-        state.file && state.pageCount && !state.metaError ? (
-          <button
-            type="button"
-            onClick={() => void state.handleApply()}
-            disabled={!state.canApply}
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-            style={{
-              backgroundColor: 'var(--color-accent)',
-              color: '#ffffff',
-              fontSize: 'var(--text-sm)',
-              outlineColor: 'var(--color-accent)',
-            }}
-          >
-            {state.isProcessing ? t('pageTools.actionBuilding') : t('pageTools.actionApply')}
-          </button>
+        readyForSettings ? (
+          <div className="flex flex-col gap-[var(--space-2)] sm:flex-row sm:items-center">
+            <button
+              type="button"
+              onClick={() => void state.handleApply()}
+              disabled={!state.canApply}
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
+              style={{
+                backgroundColor: 'var(--color-accent)',
+                color: '#ffffff',
+                fontSize: 'var(--text-sm)',
+                outlineColor: 'var(--color-accent)',
+              }}
+            >
+              {state.isProcessing
+                ? t('pageTools.actionBuilding')
+                : state.isBatchMode
+                  ? t('pageTools.actionResizeMany').replace('{count}', String(state.items.length))
+                  : t('pageTools.actionApply')}
+            </button>
+            {state.isProcessing && (
+              <button
+                type="button"
+                onClick={state.handleCancel}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-5)] py-[var(--space-2)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                  fontSize: 'var(--text-sm)',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              >
+                {t('pageTools.cancel')}
+              </button>
+            )}
+          </div>
         ) : undefined
       }
       result={
-        state.status !== 'idle' || state.downloadBlob ? (
+        state.status !== 'idle' || state.results.length > 0 ? (
           <div className="space-y-[var(--space-4)]">
             <ProcessingStatus
               state={state.status}
               progress={state.progress}
               message={state.statusMessage}
             />
-            {state.downloadBlob && state.status === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-center sm:justify-between">
+            {state.results.length > 0 && state.status === 'success' && (
+              <div className="space-y-[var(--space-4)]">
                 <p
                   className="tabular-nums"
                   style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
                 >
-                  {state.downloadName} · {formatFileSize(state.downloadBlob.size)}
-                  {state.resultPageCount !== null && (
+                  {singleResult ? (
                     <>
-                      {' · '}
-                      {state.resultPageCount}{' '}
+                      {singleResult.name} · {formatFileSize(singleResult.blob.size)} ·{' '}
+                      {singleResult.pageCount}{' '}
                       {t(
-                        state.resultPageCount === 1
+                        singleResult.pageCount === 1
                           ? 'pageTools.pageSingular'
                           : 'pageTools.pagePlural'
                       )}
                     </>
+                  ) : (
+                    <>
+                      {state.results.length} {t('pageTools.batchFilesLabel')} · {totalPages}{' '}
+                      {t(totalPages === 1 ? 'pageTools.pageSingular' : 'pageTools.pagePlural')} ·{' '}
+                      {formatFileSize(totalBytes)}
+                      {state.zipBlob ? ` · ZIP ${formatFileSize(state.zipBlob.size)}` : ''}
+                    </>
                   )}
                 </p>
-                <DownloadButton
-                  blob={state.downloadBlob}
-                  filename={state.downloadName}
-                  label={t('pageTools.downloadPdf')}
+                <BatchDownloadControls
+                  items={state.results.map((item) => ({ name: item.name, blob: item.blob }))}
+                  zipBlob={state.results.length > 1 ? state.zipBlob : null}
+                  zipFilename="resized-pdfs.zip"
+                  downloadMode={state.downloadMode}
+                  onDownloadModeChange={state.setDownloadMode}
+                  onDownloadAllSeparately={state.handleDownloadAllSeparately}
+                  editableName
+                  singleDownloadLabel={t('pageTools.downloadPdf')}
                 />
               </div>
             )}

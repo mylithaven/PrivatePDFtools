@@ -1,6 +1,9 @@
-import { AlertTriangle, Check, Copy, Download, ShieldAlert } from 'lucide-react';
+import { useMemo } from 'react';
+import { AlertTriangle, Check, Copy, ShieldAlert } from 'lucide-react';
+import { DownloadButton } from '../../../components/DownloadButton';
 import { FileDropzone } from '../../../components/FileDropzone';
 import { useI18n } from '../../../i18n';
+import { CHECKSUM_FILE_NAME } from './sha256BatchHelpers';
 import { Sha256MultiFileTable } from './Sha256MultiFileTable';
 import { useSha256BatchState } from './useSha256BatchState';
 
@@ -23,6 +26,14 @@ export function Sha256MultiFilePanel({
     resetSignal,
     onHasFilesChange,
   });
+
+  const checksumBlob = useMemo(
+    () =>
+      batch.checksumListText
+        ? new Blob([`${batch.checksumListText}\n`], { type: 'text/plain;charset=utf-8' })
+        : null,
+    [batch.checksumListText]
+  );
 
   const hasVerifyList = batch.parsedChecksums.entries.length > 0;
   const percent =
@@ -141,9 +152,9 @@ export function Sha256MultiFilePanel({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-end gap-2">
               <label
-                className="mr-1 flex cursor-pointer items-center gap-2 text-[var(--text-xs)]"
+                className="mr-1 flex min-h-[44px] cursor-pointer items-center gap-2 text-[var(--text-xs)]"
                 style={{ color: 'var(--color-text-muted)' }}
               >
                 <input
@@ -159,7 +170,7 @@ export function Sha256MultiFilePanel({
                 type="button"
                 disabled={!batch.checksumListText}
                 onClick={() => void batch.handleCopyList()}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border px-3.5 text-[var(--text-sm)] font-medium transition-opacity disabled:opacity-45"
+                className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border px-3.5 text-[var(--text-sm)] font-medium transition-opacity disabled:opacity-45"
                 style={{
                   backgroundColor: 'var(--color-bg)',
                   borderColor: 'var(--color-border)',
@@ -176,16 +187,13 @@ export function Sha256MultiFilePanel({
                 </span>
               </button>
 
-              <button
-                type="button"
+              <DownloadButton
+                blob={checksumBlob}
+                filename={CHECKSUM_FILE_NAME}
+                label={t('sha256.multi.downloadList')}
                 disabled={!batch.checksumListText}
-                onClick={batch.handleDownloadList}
-                className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] px-4 text-[var(--text-sm)] font-semibold text-white transition-opacity disabled:opacity-45"
-                style={{ backgroundColor: 'var(--color-accent)' }}
-              >
-                <Download size={15} aria-hidden="true" />
-                <span>{t('sha256.multi.downloadList')}</span>
-              </button>
+                editableName
+              />
             </div>
           </div>
 

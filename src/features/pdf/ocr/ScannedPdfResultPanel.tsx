@@ -165,7 +165,7 @@ export function ScannedPdfResultPanel({
             onDownloadModeChange={onDownloadModeChange}
             onDownloadAllSeparately={onDownloadAllSeparately}
             singleDownloadLabel={t('pdfOcr.downloadTxt')}
-            editableName={isSingleDownload}
+            editableName
           />
 
           {previewText && (

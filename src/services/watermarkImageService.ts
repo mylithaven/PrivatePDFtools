@@ -1,5 +1,5 @@
+import { buildSuffixedFilename, dedupeOutputFilenames } from '../lib/batchNames';
 import { ToolkitError } from '../lib/errors';
-import { getBaseName } from '../lib/fileNames';
 import { encodeCanvasToTargetSize } from './image/encodeTargetSize';
 import { decodeImageFile } from './imageService';
 import { createZipBlob, type ZipEntry } from './zipService';
@@ -80,17 +80,6 @@ function getExtension(mime: 'image/png' | 'image/jpeg' | 'image/webp'): string {
   if (mime === 'image/jpeg') return 'jpg';
   if (mime === 'image/webp') return 'webp';
   return 'png';
-}
-
-function uniqueFilename(base: string, ext: string, used: Set<string>): string {
-  let candidate = `${base}-watermarked.${ext}`;
-  let counter = 2;
-  while (used.has(candidate.toLowerCase())) {
-    candidate = `${base}-watermarked-${counter}.${ext}`;
-    counter += 1;
-  }
-  used.add(candidate.toLowerCase());
-  return candidate;
 }
 
 function getAnchorCenter(
@@ -265,7 +254,16 @@ export async function applyWatermarkBatch(
   }
 
   const { signal } = options ?? {};
-  const usedNames = new Set<string>();
+  const outputNames = dedupeOutputFilenames(
+    files.map((file) => file.name),
+    (rawName, idx) =>
+      buildSuffixedFilename(
+        rawName,
+        '-watermarked',
+        getExtension(resolveMimeType(files[idx], settings.format)),
+        'image'
+      )
+  );
   const items: WatermarkedItemResult[] = [];
   const total = files.length;
 
@@ -331,11 +329,7 @@ export async function applyWatermarkBatch(
       }
 
       throwIfAborted(signal);
-      const outName = uniqueFilename(
-        getBaseName(file.name, { sanitize: true, fallback: 'image' }),
-        getExtension(mime),
-        usedNames
-      );
+      const outName = outputNames[i];
       items.push({
         name: outName,
         originalName: file.name,

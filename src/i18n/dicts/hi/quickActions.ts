@@ -42,8 +42,6 @@ export const hiQuickActions = {
   "quickActions.pdfCompressTarget": "तय KB",
   "quickActions.pdfMergeNote": "सूची के क्रम में {count} PDF फ़ाइलों को एक फ़ाइल में जोड़ा जा रहा है।",
   "quickActions.pdfSplitNote": "चुनी हुई PDF फ़ाइलों का हर पेज अलग फ़ाइल के रूप में सेव होगा।",
-  "quickActions.suffixLabel": "फ़ाइल नाम सफ़िक्स",
-  "quickActions.suffixHint": "एक्सटेंशन से पहले जुड़ता है (बिना सफ़िक्स के लिए खाली छोड़ें)।",
   "quickActions.runButton": "अभी चलाएँ",
   "quickActions.runningButton": "काम चल रहा है…",
   "quickActions.cancelButton": "रद्द करें",

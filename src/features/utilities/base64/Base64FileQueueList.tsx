@@ -203,6 +203,7 @@ export function Base64FileQueueList({
           zipFilename={BASE64_ZIP_NAME}
           downloadMode={downloadMode}
           onDownloadModeChange={onDownloadModeChange}
+          editableName
           singleDownloadLabel={t('base64.file.downloadTxt')}
         />
       )}

@@ -179,6 +179,7 @@ export function BulkBarcodePanel(props: BulkBarcodePanelProps) {
           zipFilename={`barcodes-${props.format.toLowerCase()}.zip`}
           downloadMode={s.downloadMode}
           onDownloadModeChange={s.setDownloadMode}
+          editableName
           zipDownloadLabel={t('qrBulk.downloadZip')}
           singleDownloadLabel={t('barcode.downloadPng')}
         />

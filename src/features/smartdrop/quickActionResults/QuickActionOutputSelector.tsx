@@ -70,7 +70,8 @@ export function QuickActionOutputSelector({
         </div>
       </div>
 
-      <fieldset className="space-y-[var(--space-2)]">
+      {itemCount > 1 && (
+        <fieldset className="space-y-[var(--space-2)]">
         <legend
           className="font-medium"
           style={{ color: 'var(--color-text)', fontSize: 'var(--text-xs)' }}
@@ -113,17 +114,18 @@ export function QuickActionOutputSelector({
             <Files size={16} strokeWidth={1.75} aria-hidden="true" />
             <span>{t('quickActions.outputSeparate')}</span>
           </button>
-        </div>
-      </fieldset>
+          </div>
+        </fieldset>
+      )}
 
-      {outputChoice === 'zip' && itemCount > 0 && zipStatus !== 'error' && (
+      {itemCount > 1 && outputChoice === 'zip' && zipStatus !== 'error' && (
         <QuickActionZipReadyBanner
           fileCount={itemCount}
           status={zipStatus === 'ready' ? 'ready' : 'creating'}
         />
       )}
 
-      {outputChoice === 'separate' && (
+      {itemCount > 1 && outputChoice === 'separate' && (
         <div
           role="status"
           className="flex items-start gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-xs)] leading-relaxed"

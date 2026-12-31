@@ -13,9 +13,15 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
   const {
     rawInput,
     files,
+    fileItems,
+    selectedId,
+    activeLabel,
     fileError,
     analysis,
+    reportEntries,
     handleFilesChange,
+    handleSelectItem,
+    handleRemoveItem,
     handleLoadSample,
     handleTextChange,
     handleReset,
@@ -33,14 +39,26 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
         <EmailHeaderInputPanel
           rawInput={rawInput}
           files={files}
+          fileItems={fileItems}
+          selectedId={selectedId}
           fileError={fileError}
           onFilesChange={(f) => void handleFilesChange(f)}
+          onSelectItem={handleSelectItem}
+          onRemoveItem={handleRemoveItem}
           onLoadSample={handleLoadSample}
           onTextChange={handleTextChange}
           onReset={handleReset}
         />
       }
-      settings={analysis ? <EmailHeaderResults analysis={analysis} /> : null}
+      settings={
+        analysis ? (
+          <EmailHeaderResults
+            analysis={analysis}
+            activeLabel={activeLabel}
+            reportEntries={reportEntries}
+          />
+        ) : null
+      }
     />
   );
 }

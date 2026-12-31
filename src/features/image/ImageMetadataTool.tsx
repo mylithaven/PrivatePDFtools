@@ -157,6 +157,7 @@ export function ImageMetadataTool({ onBack }: ImageMetadataToolProps) {
                   downloadMode={downloadMode}
                   onDownloadModeChange={setDownloadMode}
                   onDownloadAllSeparately={handleDownloadAllSeparately}
+                  editableName
                   singleDownloadLabel={t('imageMetadata.downloadClean')}
                   zipDownloadLabel={t('imageMetadata.downloadZip')}
                 />

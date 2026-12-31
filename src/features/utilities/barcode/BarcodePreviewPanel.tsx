@@ -65,13 +65,14 @@ export function BarcodePreviewPanel({
       </div>
 
       {/* Download actions */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
         <DownloadButton
           blob={pngBlob}
           filename={`${baseFilename}.png`}
           label={t('barcode.downloadPng')}
           disabled={!valid || loadingLib}
           showSize
+          editableName
         />
         <DownloadButton
           blob={svgBlob}
@@ -80,6 +81,7 @@ export function BarcodePreviewPanel({
           variant="secondary"
           disabled={!valid || loadingLib}
           showSize
+          editableName
         />
       </div>
     </>

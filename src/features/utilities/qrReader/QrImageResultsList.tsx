@@ -147,7 +147,7 @@ export function QrImageResultsList({
       )}
 
       {!isScanning && hasFinishedRows && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-end gap-2">
           <button
             type="button"
             onClick={() => void handleCopyAll()}
@@ -171,6 +171,7 @@ export function QrImageResultsList({
             label={t('qrReader.batch.downloadTxt')}
             variant="secondary"
             showSize
+            editableName
           />
           <DownloadButton
             blob={csvBlob}
@@ -178,6 +179,7 @@ export function QrImageResultsList({
             label={t('qrReader.batch.downloadCsv')}
             variant="secondary"
             showSize
+            editableName
           />
         </div>
       )}

@@ -2,6 +2,8 @@ import { useRef, useState, type DragEvent } from 'react';
 import type { ProcessingState } from '../../../components/ProcessingStatus';
 import { useI18n } from '../../../i18n';
 import { getFriendlyErrorMessage, isPasswordRequiredError } from '../../../lib';
+import { buildSuffixedFilename } from '../../../lib/batchNames';
+import { splitFilenameParts } from '../../../lib/fileNames';
 import { mergePdfFiles, renderPdfFirstPageThumbnail } from '../../../services/pdfService';
 import {
   computeMergeSummary,
@@ -9,6 +11,12 @@ import {
   sanitizePdfFilename,
   type PdfItem,
 } from './mergePdfHelpers';
+
+function defaultMergeBaseName(firstFileName?: string): string {
+  if (!firstFileName) return 'merged';
+  const filename = buildSuffixedFilename(firstFileName, '-merged', '.pdf', 'merged');
+  return splitFilenameParts(filename).base;
+}
 
 export function useMergePdfState() {
   const { t } = useI18n();
@@ -22,6 +30,12 @@ export function useMergePdfState() {
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dragOverIndex, setDragOverIndex] = useState<number | null>(null);
   const idCounter = useRef(0);
+  const hasEditedOutputNameRef = useRef(false);
+
+  const handleOutputNameChange = (value: string) => {
+    hasEditedOutputNameRef.current = true;
+    setOutputName(value);
+  };
 
   const clearResult = () => {
     setResultBlob(null);
@@ -101,7 +115,11 @@ export function useMergePdfState() {
       };
     });
 
-    setItems((prev) => [...prev, ...newItems]);
+    const nextItems = [...items, ...newItems];
+    setItems(nextItems);
+    if (!hasEditedOutputNameRef.current) {
+      setOutputName(defaultMergeBaseName(nextItems[0]?.file.name));
+    }
 
     for (const item of newItems) {
       loadThumbnailForItem(item.id, item.file);
@@ -110,13 +128,21 @@ export function useMergePdfState() {
 
   const handleRemove = (id: string) => {
     clearResult();
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    const nextItems = items.filter((item) => item.id !== id);
+    setItems(nextItems);
+    if (!hasEditedOutputNameRef.current) {
+      setOutputName(defaultMergeBaseName(nextItems[0]?.file.name));
+    }
   };
 
   const moveItem = (fromIndex: number, toIndex: number) => {
     if (toIndex < 0 || toIndex >= items.length || fromIndex === toIndex) return;
     clearResult();
-    setItems((prev) => movePdfItem(prev, fromIndex, toIndex));
+    const nextItems = movePdfItem(items, fromIndex, toIndex);
+    setItems(nextItems);
+    if (!hasEditedOutputNameRef.current) {
+      setOutputName(defaultMergeBaseName(nextItems[0]?.file.name));
+    }
   };
 
   const handleDragStart = (index: number) => {
@@ -173,6 +199,7 @@ export function useMergePdfState() {
 
   const handleReset = () => {
     setItems([]);
+    hasEditedOutputNameRef.current = false;
     setOutputName('merged');
     clearResult();
   };
@@ -184,7 +211,7 @@ export function useMergePdfState() {
   return {
     items,
     outputName,
-    setOutputName,
+    setOutputName: handleOutputNameChange,
     status,
     progress,
     statusMessage,

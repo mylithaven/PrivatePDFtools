@@ -60,5 +60,5 @@ test('selectSmallestImagePdfCandidate picks smallest blob for honest fallback', 
 test('sanitizePdfFilename normalizes names and defaults empty strings', () => {
   assert.equal(sanitizePdfFilename('  '), 'images.pdf');
   assert.equal(sanitizePdfFilename('notes:2026*'), 'notes2026.pdf');
-  assert.equal(sanitizePdfFilename('scan.PDF'), 'scan.PDF');
+  assert.equal(sanitizePdfFilename('scan.PDF'), 'scan.pdf');
 });

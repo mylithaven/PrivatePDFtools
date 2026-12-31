@@ -1,4 +1,5 @@
 import { ToolkitError } from '../../lib/errors';
+import { buildEditableDownloadFilename } from '../../lib/fileNames';
 
 export type ImageToPdfPageSize = 'fit' | 'a4' | 'letter';
 
@@ -18,9 +19,7 @@ export const IMAGE_PDF_SCALE_TIERS: readonly ImagePdfScaleTier[] = [
 ];
 
 export function sanitizePdfFilename(raw?: string): string {
-  const cleaned = raw?.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '') ?? '';
-  if (!cleaned) return 'images.pdf';
-  return cleaned.toLowerCase().endsWith('.pdf') ? cleaned : `${cleaned}.pdf`;
+  return buildEditableDownloadFilename(raw ?? '', 'images.pdf');
 }
 
 export function buildImagePdfTierPlan(

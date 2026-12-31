@@ -205,7 +205,7 @@ export function CsvJsonOutputPanel({
         />
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-end gap-2">
         <button
           type="button"
           disabled={!result.output}
@@ -229,6 +229,7 @@ export function CsvJsonOutputPanel({
           filename={downloadFilename}
           label={direction === 'csv-to-json' ? t('csvJson.downloadJson') : t('csvJson.downloadCsv')}
           showSize
+          editableName
         />
       </div>
     </div>

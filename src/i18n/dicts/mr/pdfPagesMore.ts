@@ -157,4 +157,17 @@ export const mrPdfPagesMore: Partial<Record<TranslationKey, string>> = {
   'pageTools.actionBuilding': 'PDF तयार होत आहे…',
   'pageTools.actionApply': 'लागू करा आणि PDF बनवा',
   'pageTools.downloadPdf': 'PDF डाउनलोड करा',
+  'pageTools.dropzone.addMore': 'आणखी PDF फाइल्स जोडा',
+  'pageTools.queueAria': 'निवडलेल्या PDF फाइल्स',
+  'pageTools.removeAria': '{name} काढा',
+  'pageTools.downloadOne': 'डाउनलोड',
+  'pageTools.batchResizeNote':
+    'एकापेक्षा जास्त PDF निवडल्या आहेत: सर्व फाइल्सची पानं A4 किंवा Letter मध्ये बदलली जातील. रिकामी पानं जोडणे फक्त एका PDF साठी लागू आहे.',
+  'pageTools.statusBatchFile': '{total} पैकी {done} चा साइज बदलत आहे: {name}…',
+  'pageTools.statusBatchReady': '{count} PDF चा साइज बदलला — ZIP किंवा स्वतंत्र डाउनलोडसाठी तयार',
+  'pageTools.statusPartialReady': '{total} पैकी {succeeded} PDF चा साइज बदलला',
+  'pageTools.errorAllFailed': 'निवडलेल्या कोणत्याही PDF चा साइज बदलता आला नाही.',
+  'pageTools.actionResizeMany': '{count} PDF चा साइज बदला',
+  'pageTools.cancel': 'रद्द करा',
+  'pageTools.batchFilesLabel': 'PDF',
 };

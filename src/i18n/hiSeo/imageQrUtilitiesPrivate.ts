@@ -9,7 +9,7 @@ export const hiSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/image/remove-background': {
     title: 'फ़ोटो का बैकग्राउंड हटाएँ – PNG | Private Toolkit',
     description:
-      'लोगों और पोर्ट्रेट फ़ोटो का बैकग्राउंड हटाकर transparent PNG बनाएँ। पूरा काम आपके browser में होता है, बिना upload के।',
+      'बिना upload के सीधे ब्राउज़र में 20 तक पोर्ट्रेट फ़ोटो का बैकग्राउंड हटाएँ। पारदर्शी PNG अलग-अलग या ZIP में डाउनलोड करें। पोर्ट्रेट के लिए सबसे अच्छा।',
   },
   '/image/metadata': {
     title: 'फ़ोटो की location और EXIF हटाएँ | Private Toolkit',
@@ -44,7 +44,7 @@ export const hiSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/developer/json-formatter': {
     title: 'JSON फ़ॉर्मेट और जाँच टूल | Private Toolkit',
     description:
-      'JSON को साफ़ फ़ॉर्मेट करें, छोटा (minify) करें और सही लाइन-कॉलम के साथ गलती जाँचें। केवल JSON.parse से सीधे browser में चले।',
+      'टेक्स्ट या कई .json फ़ाइलें एक साथ फ़ॉर्मेट, minify और लाइन-कॉलम के साथ जाँचें (ZIP/अलग)। केवल JSON.parse से सीधे browser में।',
   },
   '/utilities/age-calculator': {
     title: 'उम्र कैलकुलेटर (साल, महीने, दिन) | Private Toolkit',
@@ -104,7 +104,7 @@ export const hiSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/qr/qr-reader': {
     title: 'QR कोड रीडर व स्कैनर – फ़्री | Private Toolkit',
     description:
-      'अपलोड की गई फ़ोटो या डिवाइस कैमरे से QR कोड सीधे browser में स्कैन करें (BarcodeDetector API से)। आपकी तस्वीर या वीडियो कहीं upload नहीं होता।',
+      'एक या ज़्यादा फ़ोटो (एक-एक कर) या कैमरे से QR कोड स्कैन करें। रिज़ल्ट कॉपी या .txt/.csv डाउनलोड करें। बिना upload के सीधे browser में।',
   },
   '/qr/wifi-qr': {
     title: 'Wi-Fi QR कोड बनाएँ – फ़्री | Private Toolkit',
@@ -144,7 +144,7 @@ export const hiSeoImageQrUtilitiesPrivate: Partial<Record<string, LocaleSeoEntry
   '/private/email-header': {
     title: 'ईमेल हेडर जाँच टूल (.eml) | Private Toolkit',
     description:
-      'पेस्ट किए ईमेल हेडर या .eml file में Received हॉप्स (क्रम से), From/Reply-To/Return-Path और दर्ज SPF/DKIM/DMARC नतीजे देखें — बिना upload के।',
+      'टेक्स्ट या कई .eml/.txt फ़ाइलों में Received हॉप्स, From/Reply-To और दर्ज SPF/DKIM/DMARC देखें व .txt/.json रिपोर्ट पाएँ। बिना upload।',
   },
   '/image/hindi-ocr': {
     title: 'हिंदी फ़ोटो से text निकालें (OCR) | Private Toolkit',

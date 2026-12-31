@@ -1,5 +1,10 @@
 import { dedupeOutputFilenames } from '../../../lib/batchNames';
 import {
+  clampFilenameBase,
+  INVALID_FILENAME_CHARS_RE,
+  MAX_OUTPUT_FILENAME_BASE_LENGTH,
+} from '../../../lib/fileNames';
+import {
   computeEan13CheckDigit,
   validateBarcodeInput,
   type BarcodeFormat,
@@ -69,11 +74,11 @@ export function sanitizeBulkFilenameSlug(rawValue: string, fallback = 'item'): s
   const asciiSafe = withoutProtocol
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[<>:"/\\|?*\x00-\x1f]/g, '-')
+    .replace(INVALID_FILENAME_CHARS_RE, '-')
     .replace(/[^a-zA-Z0-9_-]+/g, '-')
     .replace(/-+/g, '-')
     .replace(/^[-_]+|[-_]+$/g, '');
-  const clamped = asciiSafe.slice(0, 40).replace(/[-_]+$/g, '');
+  const clamped = clampFilenameBase(asciiSafe, MAX_OUTPUT_FILENAME_BASE_LENGTH).replace(/[-_]+$/g, '');
   return clamped || fallback;
 }
 

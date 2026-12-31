@@ -1,4 +1,4 @@
-import { dedupeOutputFilenames } from '../../../lib/batchNames.ts';
+import { buildSuffixedFilename, dedupeOutputFilenames } from '../../../lib/batchNames.ts';
 
 export type CsvJsonDirection = 'csv-to-json' | 'json-to-csv';
 
@@ -9,11 +9,9 @@ export function toCsvJsonOutputFilename(
   sourceName: string | null,
   direction: CsvJsonDirection
 ): string {
-  const ext = direction === 'csv-to-json' ? 'json' : 'csv';
-  if (!sourceName) return `converted.${ext}`;
-  const cleaned = sourceName.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '');
-  const stem = cleaned.replace(/\.[^.]+$/, '').trim() || 'converted';
-  return `${stem}.${ext}`;
+  const ext = direction === 'csv-to-json' ? '.json' : '.csv';
+  if (!sourceName) return `converted${ext}`;
+  return buildSuffixedFilename(sourceName, '', ext, 'converted');
 }
 
 export function buildBatchCsvJsonFileNames(

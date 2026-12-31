@@ -13,7 +13,6 @@ export type { QuickActionOutputChoice };
 export interface QuickActionResultsPanelProps {
   actionId: QuickActionId;
   result: QuickActionRunResult;
-  suffix: string;
   onRunAgain: () => void;
   onUseInAnotherTool?: () => void;
   onExtractZip?: (zipFile: File) => void;
@@ -22,29 +21,32 @@ export interface QuickActionResultsPanelProps {
 export function QuickActionResultsPanel({
   actionId,
   result,
-  suffix,
   onRunAgain,
   onUseInAnotherTool,
   onExtractZip,
 }: QuickActionResultsPanelProps) {
   const {
+    isSingleOutput,
     outputChoice,
     setOutputChoice,
+    setSingleEditedName,
     downloadingAll,
     preparingExtract,
     downloadError,
     zipStatus,
+    zipBlob,
+    zipFilename,
+    downloadItems,
     outputNames,
     savedPercent,
     unmetTarget,
     busy,
-    handleDownloadAll,
+    handleDownloadAllSeparately,
     handleExtractHere,
     handleUseInAnotherTool,
   } = useQuickActionResultsState({
     actionId,
     result,
-    suffix,
     onUseInAnotherTool,
     onExtractZip,
   });
@@ -64,6 +66,10 @@ export function QuickActionResultsPanel({
       />
 
       <QuickActionActionsBar
+        isSingleOutput={isSingleOutput}
+        downloadItems={downloadItems}
+        zipBlob={zipBlob}
+        zipFilename={zipFilename}
         outputChoice={outputChoice}
         zipStatus={zipStatus}
         busy={busy}
@@ -71,17 +77,20 @@ export function QuickActionResultsPanel({
         preparingExtract={preparingExtract}
         hasExtractZip={Boolean(onExtractZip)}
         hasUseInAnotherTool={Boolean(onUseInAnotherTool)}
-        onDownloadAll={handleDownloadAll}
+        onDownloadAllSeparately={handleDownloadAllSeparately}
+        onSingleEditedNameChange={setSingleEditedName}
         onExtractHere={handleExtractHere}
         onRunAgain={onRunAgain}
         onUseInAnotherTool={handleUseInAnotherTool}
       />
 
-      <QuickActionItemsList
-        items={result.items}
-        outputNames={outputNames}
-        outputChoice={outputChoice}
-      />
+      {!isSingleOutput && (
+        <QuickActionItemsList
+          items={result.items}
+          outputNames={outputNames}
+          outputChoice={outputChoice}
+        />
+      )}
     </div>
   );
 }

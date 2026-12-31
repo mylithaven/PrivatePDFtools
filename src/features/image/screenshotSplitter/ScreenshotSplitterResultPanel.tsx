@@ -68,7 +68,7 @@ export function ScreenshotSplitterResultPanel({
                 downloadMode={downloadMode}
                 onDownloadModeChange={onDownloadModeChange}
                 onDownloadAllSeparately={onDownloadAllSeparately}
-                editableName={tiles.length <= 1}
+                editableName
                 singleDownloadLabel={t('screenshotSplitter.downloadTile')}
                 zipDownloadLabel={t('screenshotSplitter.downloadZip')}
               />

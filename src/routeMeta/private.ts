@@ -44,12 +44,12 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     hi: {
       heading: 'SHA-256 हैश जनरेटर और फ़ाइल तुलना',
       staticDescription:
-        'Web Crypto की मदद से किसी भी फ़ाइल या UTF-8 टेक्स्ट का SHA-256 चेकसम निकालें, दो फ़ाइलों की बगल में तुलना करें (एक जैसी या अलग), और अपेक्षित हैश से मिलान जाँचें। हैश का मेल केवल तभी भरोसेमंद है जब अपेक्षित हैश किसी विश्वसनीय स्रोत से मिला हो।',
+        'अपने ब्राउज़र में एक या कई फ़ाइलों (तालिका, checksums.sha256 कॉपी/डाउनलोड व सूची जाँच) या टेक्स्ट का SHA-256 निकालें और दो फ़ाइलों की तुलना करें। हर फ़ाइल पूरी तरह डिवाइस मेमोरी में लोड होती है (स्ट्रीम नहीं होती), इसलिए 250 MB से बड़ी फ़ाइल पर चेतावनी दिखती है।',
     },
     mr: {
       heading: 'SHA-256 हॅश जनरेटर आणि फाइल तुलना',
       staticDescription:
-        'Web Crypto वापरून कोणत्याही फाइल किंवा UTF-8 मजकुराचा SHA-256 चेकसम काढा, दोन फाइल्स शेजारी-शेजारी तपासा (सारख्या की वेगळ्या), आणि अपेक्षित हॅशशी जुळवून पहा. अपेक्षित हॅश विश्वसनीय स्रोताकडून आला असेल तरच जुळणी विश्वासार्ह ठरते.',
+        'तुमच्या ब्राउझरमध्ये एक किंवा अनेक फाइल्सचा (तक्ता, checksums.sha256 कॉपी/डाउनलोड व यादी तपासणी) किंवा मजकुराचा SHA-256 काढा आणि दोन फाइल्सची तुलना करा. प्रत्येक फाइल पूर्णपणे डिव्हाइस मेमरीमध्ये लोड होते (स्ट्रीम होत नाही), म्हणून 250 MB पेक्षा मोठ्या फाइलवर इशारा दिसतो.',
     },
   },
   {
@@ -112,12 +112,12 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     hi: {
       heading: 'फ़ाइल व टेक्स्ट लॉक और अनलॉक करें',
       staticDescription:
-        'ब्राउज़र मेमोरी में Web Crypto AES-256-GCM और 600,000 PBKDF2-SHA256 राउंड (रैंडम सॉल्ट और IV) से किसी भी फ़ाइल (Word .docx, Excel .xlsx, PDF, फ़ोटो, ZIP) को .locked बनाएँ या कॉपी करने लायक एन्क्रिप्टेड टेक्स्ट पाएँ। अगर आप पासफ़्रेज़ भूल जाते हैं, तो कुछ भी इसे वापस नहीं ला सकता।',
+        'अपने ब्राउज़र में मज़बूत पासवर्ड-आधारित एन्क्रिप्शन से कई फ़ाइलें या पेस्ट किया टेक्स्ट लॉक व अनलॉक करें। आपका पासवर्ड कभी सेव या भेजा नहीं जाता; पासवर्ड भूल जाने पर कुछ भी वापस नहीं मिल सकता।',
     },
     mr: {
       heading: 'फाइल आणि मजकूर लॉक व अनलॉक करा',
       staticDescription:
-        'ब्राउझर मेमरीमध्ये Web Crypto AES-256-GCM आणि 600,000 PBKDF2-SHA256 फेऱ्या (रँडम सॉल्ट व IV) वापरून कोणतीही फाइल (Word .docx, Excel .xlsx, PDF, फोटो, ZIP) लॉक/अनलॉक करा किंवा कॉपी करण्याजोगा एनक्रिप्टेड मजकूर बनवा. तुम्ही पासफ्रेज विसरलात, तर काहीही तो परत मिळवू शकत नाही.',
+        'तुमच्या ब्राउझरमध्ये मजबूत पासवर्ड-आधारित एन्क्रिप्शनने अनेक फाइल्स किंवा पेस्ट केलेला मजकूर लॉक आणि अनलॉक करा. तुमचा पासवर्ड कधीही सेव्ह किंवा पाठवला जात नाही; पासवर्ड विसरल्यास काहीही परत मिळू शकत नाही.',
     },
   },
   {
@@ -125,11 +125,12 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     category: 'private',
     group: 'Privacy Tools',
     title: 'Email Header Analyser',
-    description: 'Paste headers or open a .eml file locally to view Received hops, sender fields, and recorded SPF/DKIM/DMARC results.',
+    description: 'Paste headers or open one or more .eml files locally to view Received hops, sender fields, recorded SPF/DKIM/DMARC results, and export .txt/.json reports.',
     keywords: [
       'email header analyzer',
       'parse email headers',
       'eml viewer',
+      'multiple eml',
       'received hops',
       'spf dkim dmarc',
       'authentication results',
@@ -137,22 +138,22 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
       'reply-to mismatch',
     ],
     accepts: ['text'],
-    inputMode: 'single',
+    inputMode: 'multiple',
     smartDropRank: 4,
     seoTitle: 'Email Header Analyser | Private Toolkit',
     seoDescription:
-      'Inspect pasted email headers or local .eml files for Received hops in order, From/Reply-To/Return-Path, and recorded SPF/DKIM/DMARC results. Zero uploads.',
+      'Inspect pasted email headers or multiple local .eml files for Received hops, From/Reply-To/Return-Path, and SPF/DKIM/DMARC results. Zero uploads.',
     staticDescription:
-      'Paste raw email headers or open a .eml file locally to trace Received hops in chronological order, inspect From, Reply-To, and Return-Path, and read SPF, DKIM, and DMARC entries recorded in Authentication-Results. This tool cannot verify signatures itself.',
+      'Paste raw email headers or open one or more .eml files locally to switch between messages, trace Received hops in chronological order, inspect From, Reply-To, and Return-Path, read SPF, DKIM, and DMARC entries recorded in Authentication-Results, and export .txt or .json reports. This tool cannot verify signatures itself.',
     hi: {
       heading: 'ईमेल हेडर जाँच टूल (.eml व हेडर)',
       staticDescription:
-        'कच्चे ईमेल हेडर पेस्ट करें या डिवाइस से .eml फ़ाइल खोलकर समय के क्रम में Received हॉप्स, From, Reply-To, Return-Path और Authentication-Results में दर्ज SPF, DKIM व DMARC रिकॉर्ड देखें। यह टूल खुद सिग्नेचर की जाँच नहीं कर सकता।',
+        'कच्चे ईमेल हेडर पेस्ट करें या एक अथवा ज़्यादा .eml फ़ाइलें खोलकर समय के क्रम में Received हॉप्स, From, Reply-To, Return-Path और दर्ज SPF, DKIM व DMARC रिकॉर्ड देखें तथा .txt/.json रिपोर्ट डाउनलोड करें। यह टूल खुद सिग्नेचर की जाँच नहीं कर सकता।',
     },
     mr: {
       heading: 'ईमेल हेडर तपासणी टूल (.eml व हेडर)',
       staticDescription:
-        'कच्चे ईमेल हेडर पेस्ट करा किंवा डिवाइसवरून .eml फाइल उघडून कालक्रमानुसार Received हॉप्स, From, Reply-To, Return-Path आणि Authentication-Results मध्ये नोंदवलेले SPF, DKIM व DMARC निकाल पहा. हा टूल स्वतः स्वाक्षरींची पडताळणी करू शकत नाही.',
+        'कच्चे ईमेल हेडर पेस्ट करा किंवा एक अथवा अनेक .eml फाइल्स उघडून कालक्रमानुसार Received हॉप्स, From, Reply-To, Return-Path आणि नोंदवलेले SPF, DKIM व DMARC निकाल पहा व .txt/.json अहवाल डाउनलोड करा. हा टूल स्वतः स्वाक्षरींची पडताळणी करू शकत नाही.',
     },
   },
 ];

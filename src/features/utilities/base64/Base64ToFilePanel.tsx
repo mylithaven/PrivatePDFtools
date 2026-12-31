@@ -130,7 +130,7 @@ export function Base64ToFilePanel({
               style={{ borderColor: 'var(--color-border)' }}
             />
           )}
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
               <span className="font-medium" style={{ color: 'var(--color-text)' }}>
                 {decodedFile.filename}
@@ -142,6 +142,7 @@ export function Base64ToFilePanel({
               filename={decodedFile.filename}
               label={t('base64.file.downloadFile')}
               showSize
+              editableName
             />
           </div>
         </div>

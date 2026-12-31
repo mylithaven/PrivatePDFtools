@@ -12,7 +12,7 @@ test('sanitizeZipFilename strips invalid characters, ensures .zip extension, and
   assert.equal(sanitizeZipFilename(''), 'archive.zip');
   assert.equal(sanitizeZipFilename('   '), 'archive.zip');
   assert.equal(sanitizeZipFilename('photos'), 'photos.zip');
-  assert.equal(sanitizeZipFilename('backup.ZIP'), 'backup.ZIP');
+  assert.equal(sanitizeZipFilename('backup.ZIP'), 'backup.zip');
   assert.equal(sanitizeZipFilename('my<bad>:name?.zip'), 'mybadname.zip');
 });
 

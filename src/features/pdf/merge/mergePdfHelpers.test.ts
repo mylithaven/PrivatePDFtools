@@ -11,7 +11,7 @@ test('sanitizePdfFilename cleans invalid characters, appends .pdf, and falls bac
   assert.equal(sanitizePdfFilename(''), 'merged.pdf');
   assert.equal(sanitizePdfFilename('   '), 'merged.pdf');
   assert.equal(sanitizePdfFilename('combined'), 'combined.pdf');
-  assert.equal(sanitizePdfFilename('report.PDF'), 'report.PDF');
+  assert.equal(sanitizePdfFilename('report.PDF'), 'report.pdf');
   assert.equal(sanitizePdfFilename('a<b>c:d?.pdf'), 'abcd.pdf');
 });
 

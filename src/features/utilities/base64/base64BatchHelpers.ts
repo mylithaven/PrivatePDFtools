@@ -1,4 +1,10 @@
 import { dedupeOutputFilenames } from '../../../lib/batchNames.ts';
+import {
+  clampFilenameBase,
+  MAX_OUTPUT_FILENAME_BASE_LENGTH,
+} from '../../../lib/fileNames.ts';
+
+const BASE64_SUFFIX = '.b64';
 
 export const BASE64_ZIP_NAME = 'base64-encoded.zip';
 
@@ -15,9 +21,10 @@ export interface Base64QueueItem {
 }
 
 export function buildBatchBase64FileNames(names: readonly string[]): string[] {
+  const maxBaseLength = Math.max(0, MAX_OUTPUT_FILENAME_BASE_LENGTH - BASE64_SUFFIX.length);
   return dedupeOutputFilenames(names, (name) => {
-    const cleaned = name.trim().replace(/[<>:"/\\|?*\x00-\x1f]/g, '');
-    return `${cleaned || 'encoded'}.b64.txt`;
+    const base = clampFilenameBase(name, maxBaseLength) || 'encoded';
+    return `${base}${BASE64_SUFFIX}.txt`;
   });
 }
 

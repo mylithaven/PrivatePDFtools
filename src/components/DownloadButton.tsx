@@ -2,7 +2,11 @@ import { useId, useState } from 'react';
 import { Download } from 'lucide-react';
 import { useI18n } from '../i18n';
 import { downloadBlob } from '../lib/download';
-import { buildEditableDownloadFilename, splitFilenameParts } from '../lib/fileNames';
+import {
+  buildEditableDownloadFilename,
+  MAX_OUTPUT_FILENAME_BASE_LENGTH,
+  splitFilenameParts,
+} from '../lib/fileNames';
 import { formatFileSize } from '../lib/format';
 
 export interface DownloadButtonProps {
@@ -18,6 +22,8 @@ export interface DownloadButtonProps {
    * Keeps the file extension fixed and falls back to `filename` when empty.
    */
   editableName?: boolean;
+  /** Optional callback fired with the resolved filename whenever the user edits the name. */
+  onEditedNameChange?: (resolvedFilename: string) => void;
   onDownloaded?: () => void;
 }
 
@@ -30,6 +36,7 @@ export function DownloadButton({
   variant = 'primary',
   className = '',
   editableName = false,
+  onEditedNameChange,
   onDownloaded,
 }: DownloadButtonProps) {
   const { t } = useI18n();
@@ -42,6 +49,8 @@ export function DownloadButton({
 
   const { base: autoBase, extension } = splitFilenameParts(filename);
   const inputValue = edited && edited.sourceFilename === filename ? edited.value : autoBase;
+  const charCount = Array.from(inputValue).length;
+  const showCharCounter = charCount >= MAX_OUTPUT_FILENAME_BASE_LENGTH - 10;
   const resolvedFilename = editableName
     ? buildEditableDownloadFilename(inputValue, filename)
     : filename;
@@ -85,13 +94,29 @@ export function DownloadButton({
   return (
     <div className={`flex w-full flex-col gap-[var(--space-2)] sm:w-auto sm:flex-row sm:items-end ${className}`}>
       <div className="min-w-0 flex-1 space-y-1 sm:w-64 sm:flex-none">
-        <label
-          htmlFor={inputId}
-          className="block font-medium"
-          style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-        >
-          {t('downloadButton.fileNameLabel')}
-        </label>
+        <div className="flex items-center justify-between gap-2">
+          <label
+            htmlFor={inputId}
+            className="block font-medium"
+            style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+          >
+            {t('downloadButton.fileNameLabel')}
+          </label>
+          {showCharCounter && (
+            <span
+              className="shrink-0 tabular-nums"
+              style={{
+                color:
+                  charCount >= MAX_OUTPUT_FILENAME_BASE_LENGTH
+                    ? 'var(--color-warning)'
+                    : 'var(--color-text-muted)',
+                fontSize: '11px',
+              }}
+            >
+              {charCount}/{MAX_OUTPUT_FILENAME_BASE_LENGTH}
+            </span>
+          )}
+        </div>
         <div
           className="flex min-h-[44px] items-stretch overflow-hidden rounded-[var(--radius-md)] border focus-within:outline-2 focus-within:outline-offset-2"
           style={{
@@ -106,10 +131,15 @@ export function DownloadButton({
             type="text"
             value={inputValue}
             disabled={isDisabled}
+            maxLength={MAX_OUTPUT_FILENAME_BASE_LENGTH}
             placeholder={autoBase}
             autoComplete="off"
             spellCheck={false}
-            onChange={(e) => setEdited({ sourceFilename: filename, value: e.target.value })}
+            onChange={(e) => {
+              const nextValue = e.target.value;
+              setEdited({ sourceFilename: filename, value: nextValue });
+              onEditedNameChange?.(buildEditableDownloadFilename(nextValue, filename));
+            }}
             className="min-h-[44px] min-w-0 flex-1 bg-transparent px-[var(--space-3)] outline-none disabled:cursor-not-allowed"
             style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
           />

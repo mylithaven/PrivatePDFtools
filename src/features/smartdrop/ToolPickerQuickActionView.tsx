@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Play, XCircle } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import { normalizeError } from '../../lib/errors';
@@ -10,7 +10,7 @@ import {
   type QuickActionDefinition,
   type QuickActionSettings,
 } from './quickActionConfig';
-import { getDefaultSuffixForAction, type QuickActionId } from './quickActionNaming';
+import { type QuickActionId } from './quickActionNaming';
 import {
   isQuickActionCancelledError,
   runQuickAction,
@@ -46,12 +46,10 @@ export function ToolPickerQuickActionView({
   onExtractZip,
 }: ToolPickerQuickActionViewProps) {
   const { t } = useI18n();
-  const suffixInputId = useId();
 
   const [settings, setSettings] = useState<QuickActionSettings>(DEFAULT_QUICK_ACTION_SETTINGS);
   const [targetMode, setTargetMode] = useState<'50' | '100' | '200' | 'custom'>('100');
   const [resizePreset, setResizePreset] = useState<'800' | '1280' | '1920' | 'custom'>('1280');
-  const [suffix, setSuffix] = useState<string>(() => getDefaultSuffixForAction(action.id));
 
   const [running, setRunning] = useState(false);
   const [cancelling, setCancelling] = useState(false);
@@ -68,7 +66,6 @@ export function ToolPickerQuickActionView({
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    setSuffix(getDefaultSuffixForAction(action.id));
     setResult(null);
     setErrorMessage(null);
     setStatusMessage(null);
@@ -190,33 +187,6 @@ export function ToolPickerQuickActionView({
             settings={settings}
             onChangeSettings={setSettings}
           />
-
-          <div>
-            <label
-              htmlFor={suffixInputId}
-              className="mb-1 block text-[var(--text-xs)] font-medium"
-              style={{ color: 'var(--color-text)' }}
-            >
-              {t('quickActions.suffixLabel')}
-            </label>
-            <input
-              id={suffixInputId}
-              type="text"
-              value={suffix}
-              disabled={running}
-              onChange={(e) => setSuffix(e.target.value)}
-              placeholder="-compressed"
-              className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] sm:max-w-xs"
-              style={{
-                backgroundColor: 'var(--color-bg)',
-                borderColor: 'var(--color-border)',
-                color: 'var(--color-text)',
-              }}
-            />
-            <p className="mt-1 text-[11px]" style={{ color: 'var(--color-text-muted)' }}>
-              {t('quickActions.suffixHint')}
-            </p>
-          </div>
         </div>
       )}
 
@@ -330,7 +300,6 @@ export function ToolPickerQuickActionView({
         <QuickActionResultsPanel
           actionId={action.id}
           result={result}
-          suffix={suffix}
           onRunAgain={() => {
             setResult(null);
             setErrorMessage(null);

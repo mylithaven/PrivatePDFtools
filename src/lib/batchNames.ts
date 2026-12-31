@@ -1,10 +1,17 @@
-import { getBaseName, splitFilenameParts } from './fileNames';
+import {
+  clampFilenameBase,
+  getBaseName,
+  MAX_OUTPUT_FILENAME_BASE_LENGTH,
+  splitFilenameParts,
+} from './fileNames';
 
 export type OutputFilenameBuilder = (inputName: string, index: number) => string;
 
 /**
  * Builds an output filename by keeping the safe base name, appending `suffix`,
  * and applying either an explicit extension or the input's existing extension.
+ * Preserves `suffix` intact while clamping the base so `{base}{suffix}` stays
+ * within `MAX_OUTPUT_FILENAME_BASE_LENGTH` characters.
  */
 export function buildSuffixedFilename(
   inputName: string,
@@ -13,11 +20,20 @@ export function buildSuffixedFilename(
   fallback = 'file'
 ): string {
   const safeExt = extension ? (extension.startsWith('.') ? extension : `.${extension}`) : '';
-  const base = getBaseName(inputName, {
+  const resolvedExt = safeExt || splitFilenameParts(inputName.trim()).extension;
+  const suffixLength = Array.from(suffix).length;
+  const maxBaseLength = Math.max(0, MAX_OUTPUT_FILENAME_BASE_LENGTH - suffixLength);
+
+  if (maxBaseLength === 0) {
+    return `${clampFilenameBase(suffix, MAX_OUTPUT_FILENAME_BASE_LENGTH)}${resolvedExt}`;
+  }
+
+  const rawBase = getBaseName(inputName, {
     fallback,
     sanitize: true,
   });
-  const resolvedExt = safeExt || splitFilenameParts(inputName.trim()).extension;
+  const base =
+    clampFilenameBase(rawBase, maxBaseLength) || clampFilenameBase(fallback, maxBaseLength);
   return `${base}${suffix}${resolvedExt}`;
 }
 

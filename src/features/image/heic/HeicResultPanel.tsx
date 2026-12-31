@@ -82,7 +82,7 @@ export function HeicResultPanel({
             downloadMode={downloadMode}
             onDownloadModeChange={onDownloadModeChange}
             onDownloadAllSeparately={onDownloadAllSeparately}
-            editableName={results.length === 1}
+            editableName
             singleDownloadLabel={t('heicConverter.downloadImage')}
             zipDownloadLabel={t('heicConverter.downloadZip')}
           />

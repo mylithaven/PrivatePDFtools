@@ -45,12 +45,12 @@ export const IMAGE_CONVERT_META: ToolRouteMeta[] = [
     hi: {
       heading: 'HEIC, AVIF और SVG से JPG/PNG',
       staticDescription:
-        'iPhone HEIC/HEIF फ़ोटो, AVIF इमेज और SVG ग्राफ़िक्स को सीधे अपने browser में JPG या PNG में बदलें। पहले browser का बिल्ट-इन डिकोडर उपयोग होता है और ज़रूरत पड़ने पर इसी साइट से लोकल libheif WebAssembly डिकोडर लोड होता है — बिना upload या CDN के।',
+        'iPhone HEIC/HEIF फ़ोटो, AVIF इमेज और SVG ग्राफ़िक्स को सीधे अपने browser में JPG, PNG या WebP में बदलें। पहले browser का बिल्ट-इन डिकोडर उपयोग होता है और ज़रूरत पड़ने पर इसी साइट से छोटा लोकल हेल्पर लोड होता है — बिना upload के।',
     },
     mr: {
       heading: 'HEIC, AVIF आणि SVG ते JPG/PNG',
       staticDescription:
-        'iPhone HEIC/HEIF फोटो, AVIF इमेज आणि SVG ग्राफिक्स थेट तुमच्या browser मध्ये JPG किंवा PNG मध्ये बदला. आधी browser चा बिल्ट-इन डिकोडर वापरला जातो आणि गरज असल्यास याच साइटवरून लोकल libheif WebAssembly डिकोडर लोड होतो — अपलोड किंवा CDN शिवाय.',
+        'iPhone HEIC/HEIF फोटो, AVIF इमेज आणि SVG ग्राफिक्स थेट तुमच्या browser मध्ये JPG, PNG किंवा WebP मध्ये बदला. आधी browser चा बिल्ट-इन डिकोडर वापरला जातो आणि गरज असल्यास याच साइटवरून छोटा लोकल हेल्पर लोड होतो — अपलोडशिवाय.',
     },
   },
   {
