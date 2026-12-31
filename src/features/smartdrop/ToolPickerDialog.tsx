@@ -4,10 +4,11 @@ import {
   useMemo,
   useRef,
   useState,
+  type ChangeEvent,
   type KeyboardEvent,
   type MouseEvent,
 } from 'react';
-import { Search, X } from 'lucide-react';
+import { AlertTriangle, Plus, Search, X } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import type { FileKind, GroupedFileKinds } from '../../lib/fileKinds';
 import { getLocalizedToolSummary } from '../../lib/hubSeo';
@@ -32,6 +33,7 @@ import '../../styles/motion-zip.css';
 export interface ToolPickerDialogProps {
   open: boolean;
   grouped: GroupedFileKinds<File>;
+  skippedCount?: number;
   onClose: () => void;
   onNavigate: (path: string) => void;
   onAddFiles?: (files: File[]) => void;
@@ -43,6 +45,7 @@ const FOCUSABLE_SELECTOR =
 export function ToolPickerDialog({
   open,
   grouped,
+  skippedCount = 0,
   onClose,
   onNavigate,
   onAddFiles,
@@ -52,6 +55,7 @@ export function ToolPickerDialog({
   const searchInputId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const addMoreInputRef = useRef<HTMLInputElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const availableGroups = grouped.groups;
@@ -152,7 +156,7 @@ export function ToolPickerDialog({
       if (e.key === 'Tab' && dialogRef.current) {
         const focusables = Array.from(
           dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)
-        ).filter((el) => el.offsetParent !== null);
+        ).filter((el) => el.offsetParent !== null && el.tabIndex >= 0);
 
         if (focusables.length === 0) return;
 
@@ -239,6 +243,14 @@ export function ToolPickerDialog({
     onAddFiles?.(files);
   };
 
+  const handleAddMoreFilesChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const selected = e.target.files ? Array.from(e.target.files) : [];
+    if (selected.length > 0) {
+      onAddFiles?.(selected);
+    }
+    e.target.value = '';
+  };
+
   const handleEditZip = (zip: File) => {
     setIncoming([zip]);
     onClose();
@@ -259,6 +271,12 @@ export function ToolPickerDialog({
     tabs?.[nextIndex]?.focus();
   };
 
+  const capWarning =
+    skippedCount === 1
+      ? t('smartDrop.warning.maxFilesOne')
+      : skippedCount > 1
+        ? t('smartDrop.warning.maxFilesMany').replace('{count}', String(skippedCount))
+        : null;
   const inSubView = Boolean(pendingSingleTool || activeQuickAction || currentZipFile);
   const dialogTitle = currentZipFile
     ? t('zipExtract.title')
@@ -320,47 +338,81 @@ export function ToolPickerDialog({
           </button>
         </div>
 
-        {!inSubView && !chainedResult && availableGroups.length > 1 && (
+        {!inSubView && !chainedResult && (availableGroups.length > 1 || onAddFiles) && (
           <div
-            role="tablist"
-            aria-label={t('toolPicker.tabsAriaLabel')}
-            className="flex items-center gap-[var(--space-2)] overflow-x-auto border-b px-[var(--space-4)] py-[var(--space-2)]"
+            className="flex flex-wrap items-center justify-between gap-[var(--space-2)] border-b px-[var(--space-4)] py-[var(--space-2)]"
             style={{
               backgroundColor: 'var(--color-bg)',
               borderColor: 'var(--color-border)',
             }}
           >
-            {availableGroups.map((group, index) => {
-              const isSelected = group.kind === activeKind;
-              return (
+            {availableGroups.length > 1 && (
+              <div
+                role="tablist"
+                aria-label={t('toolPicker.tabsAriaLabel')}
+                className="flex min-w-0 flex-1 items-center gap-[var(--space-2)] overflow-x-auto"
+              >
+                {availableGroups.map((group, index) => {
+                  const isSelected = group.kind === activeKind;
+                  return (
+                    <button
+                      key={group.kind}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      tabIndex={isSelected ? 0 : -1}
+                      onClick={() => {
+                        setSelectedKind(group.kind);
+                        setPendingSingleTool(null);
+                        setActiveQuickAction(null);
+                        setActiveZipFile(null);
+                      }}
+                      onKeyDown={(e) => handleTabKeyDown(e, index)}
+                      className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-xs)] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+                      style={{
+                        backgroundColor: isSelected
+                          ? 'var(--color-accent-soft)'
+                          : 'var(--color-surface)',
+                        borderColor: isSelected ? 'var(--color-accent)' : 'var(--color-border)',
+                        color: isSelected ? 'var(--color-accent)' : 'var(--color-text)',
+                        outlineColor: 'var(--color-accent)',
+                      }}
+                    >
+                      <span>{getKindTabLabel(group.kind, group.count, t)}</span>
+                      <span className="tabular-nums opacity-80">{group.count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {onAddFiles && (
+              <>
+                <input
+                  ref={addMoreInputRef}
+                  type="file"
+                  multiple
+                  onChange={handleAddMoreFilesChange}
+                  className="sr-only"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                />
                 <button
-                  key={group.kind}
                   type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => {
-                    setSelectedKind(group.kind);
-                    setPendingSingleTool(null);
-                    setActiveQuickAction(null);
-                    setActiveZipFile(null);
-                  }}
-                  onKeyDown={(e) => handleTabKeyDown(e, index)}
-                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-xs)] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+                  onClick={() => addMoreInputRef.current?.click()}
+                  className="ml-auto inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-dashed px-[var(--space-3)] text-[var(--text-xs)] font-semibold transition-colors duration-150 hover:border-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
                   style={{
-                    backgroundColor: isSelected
-                      ? 'var(--color-accent-soft)'
-                      : 'var(--color-surface)',
-                    borderColor: isSelected ? 'var(--color-accent)' : 'var(--color-border)',
-                    color: isSelected ? 'var(--color-accent)' : 'var(--color-text)',
+                    backgroundColor: 'var(--color-surface)',
+                    borderColor: 'var(--color-border)',
+                    color: 'var(--color-accent)',
                     outlineColor: 'var(--color-accent)',
                   }}
                 >
-                  <span>{getKindTabLabel(group.kind, group.count, t)}</span>
-                  <span className="tabular-nums opacity-80">{group.count}</span>
+                  <Plus size={15} strokeWidth={2} aria-hidden="true" />
+                  <span>{t('toolPicker.addMoreFiles')}</span>
                 </button>
-              );
-            })}
+              </>
+            )}
           </div>
         )}
 
@@ -407,6 +459,20 @@ export function ToolPickerDialog({
         )}
 
         <div className="flex-1 overflow-y-auto p-[var(--space-4)]">
+          {!inSubView && !chainedResult && capWarning && (
+            <div
+              role="alert"
+              className="mb-[var(--space-3)] flex items-start gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-xs)]"
+              style={{
+                backgroundColor: 'var(--color-warning-soft)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-warning)',
+              }}
+            >
+              <AlertTriangle size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <p className="leading-snug">{capWarning}</p>
+            </div>
+          )}
           {currentZipFile ? (
             <ZipExtractView
               zipFile={currentZipFile}

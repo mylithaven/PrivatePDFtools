@@ -2,10 +2,10 @@ import type { TranslationKey } from '../../en';
 
 export const mrSmartDrop = {
   "smartDrop.ariaLabel": "तुमच्या ब्राउझरमध्ये तपासण्यासाठी फाइल्स किंवा फोल्डर येथे सोडा",
-  "smartDrop.title": "फाइल्स किंवा फोल्डर येथे सोडा",
+  "smartDrop.title": "SmartDrop ने सुरुवात करा",
   "smartDrop.subtitle": "फाइल्स किंवा फोल्डर ड्रॅग करून सोडा, Ctrl+V ने पेस्ट करा किंवा डिवाइसवरून निवडा.",
   "smartDrop.chooseFiles": "फाइल्स निवडा",
-  "smartDrop.pasteHint": "फोल्डर ड्रॉप आणि Ctrl+V पेस्ट दोन्ही चालतात",
+  "smartDrop.pasteHint": "फाइल्स किंवा फोल्डर ड्रॅग करून सोडा, Ctrl+V ने पेस्ट करा किंवा डिवाइसवरून निवडा.",
   "smartDrop.stayInTab": "तुमच्या फाइल्स याच टॅबमध्ये राहतात",
   "smartDrop.clear": "साफ करा",
   "smartDrop.detecting": "फाइल्सचे प्रकार तपासत आहे…",
@@ -65,6 +65,7 @@ export const mrSmartDrop = {
   "smartDrop.hints.duplicateFiles": "सारख्याच फाइल्स ({count}) · जादा काढा",
   "toolPicker.dialogAriaLabel": "तुमच्या फाइल्ससाठी टूल निवडा",
   "toolPicker.title": "टूल निवडा",
+  "toolPicker.addMoreFiles": "आणखी फाइल्स जोडा",
   "toolPicker.close": "टूल निवडण्याचा संवाद बंद करा",
   "toolPicker.backToTools": "टूल्सकडे परत जा",
   "toolPicker.searchLabel": "जुळणारी टूल्स शोधा",

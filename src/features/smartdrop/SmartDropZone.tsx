@@ -99,11 +99,14 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
           />
 
           <div
+            onClick={openPicker}
             onDragOver={handleZoneDragOver}
             onDragLeave={handleZoneDragLeave}
             onDrop={handleZoneDrop}
-            className={`flex w-full flex-col items-center justify-center rounded-[var(--radius-md)] border text-center ${
-              isDraggingOverZone ? 'sd-drag' : 'border-dashed transition-colors duration-150'
+            className={`flex w-full cursor-pointer flex-col items-center justify-center rounded-[var(--radius-md)] border text-center ${
+              isDraggingOverZone
+                ? 'sd-drag'
+                : 'border-dashed transition-colors duration-150 hover:border-[var(--color-accent)]'
             } ${
               hasFiles
                 ? 'px-[var(--space-4)] py-[var(--space-4)]'
@@ -161,19 +164,14 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
                     {dragLabel}
                   </span>
                 </h2>
-                {!hasFiles && (
-                  <p
-                    className="mx-auto mt-1 max-w-sm leading-relaxed"
-                    style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                  >
-                    {t('smartDrop.subtitle')}
-                  </p>
-                )}
               </div>
 
               <button
                 type="button"
-                onClick={openPicker}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openPicker();
+                }}
                 className={`inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] px-[var(--space-4)] text-[var(--text-sm)] font-medium transition-opacity duration-150 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 ${
                   hasFiles ? '' : 'mt-[var(--space-4)]'
                 }`}
@@ -252,6 +250,7 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
             <ToolPickerDialogLazy
               open={pickerOpen}
               grouped={grouped}
+              skippedCount={skippedCount}
               onClose={closeToolPicker}
               onNavigate={onNavigate}
               onAddFiles={addFiles}
