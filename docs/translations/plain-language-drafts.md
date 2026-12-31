@@ -2,7 +2,7 @@
 
 Draft Hindi (`hi`) and Marathi (`mr`) translations matching the English plain-language rewrites that removed technical jargon (`worker`, `Tesseract.js`, `WASM`/`WebAssembly`, `qpdf`, `AES-256-GCM`, `PBKDF2`, `Web Crypto`, `ONNX`, `Blob`).
 
-> **Pending review (`TR-2`):** Do not overwrite live `src/i18n/dicts/{hi,mr}/` strings until reviewed. Matching Wave 4–5 drafts were also updated in `wave4-image-ocr.md`, `wave4-pdf-ocr.md`, `wave4-remove-bg.md`, and `wave5-sha256.md`.
+> **Pending review (`TR-2`):** Do not overwrite live `src/i18n/dicts/{hi,mr}/` strings until reviewed. Matching draft wording was also updated in `wave4-image-ocr.md` (applied Wave 4–5 draft files have since been removed).
 
 ## UI Dictionary Keys
 
