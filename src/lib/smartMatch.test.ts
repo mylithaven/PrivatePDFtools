@@ -64,7 +64,7 @@ test('matches single PDF across Popular, Edit, Convert, Secure, and Other in sma
 
   const editPaths = result.byGroup.Edit.map((m) => m.tool.path);
   assert.equal(editPaths.includes('/pdf/merge'), false);
-  assert.ok(editPaths.includes('/pdf/compare'));
+  assert.equal(editPaths.includes('/pdf/compare'), false);
 
   const multiPdf = matchTools(['pdf'], 2);
   assert.equal(multiPdf.byGroup.Popular[0]?.tool.path, '/pdf/merge');
@@ -130,22 +130,39 @@ test('flags single-file tools while keeping multiple and two-file tools unflagge
   assert.equal(byPath.get('/utilities/zip')?.singleFileOnly, false);
 });
 
-test('prefers two-file tools among unranked matches when count === 2', () => {
+test('enforces minFiles: 2 on two-file tools and boosts them when count === 2', () => {
+  const pdfOne = matchTools(['pdf'], 1);
+  assert.equal(pdfOne.byGroup.Edit.some((m) => m.tool.path === '/pdf/compare'), false);
+
   const pdfTwo = matchTools(['pdf'], 2);
-  const unrankedPdfEdit = pdfTwo.byGroup.Edit
-    .filter((m) => m.tool.smartDropRank === undefined)
-    .map((m) => m.tool.path);
-  assert.equal(unrankedPdfEdit[0], '/pdf/compare');
+  assert.equal(pdfTwo.byGroup.Popular[0]?.tool.path, '/pdf/merge');
+  assert.equal(pdfTwo.byGroup.Popular[1]?.tool.path, '/pdf/compare');
+  assert.equal(
+    pdfTwo.byGroup.Edit.find((m) => m.tool.path === '/pdf/compare')?.singleFileOnly,
+    false
+  );
+
+  const pdfThree = matchTools(['pdf'], 3);
+  assert.equal(pdfThree.byGroup.Popular.some((m) => m.tool.path === '/pdf/compare'), false);
+  assert.ok(pdfThree.byGroup.Edit.some((m) => m.tool.path === '/pdf/compare'));
+
+  const imageOne = matchTools(['image'], 1);
+  assert.equal(imageOne.byGroup.Edit.some((m) => m.tool.path === '/image/id-card-merger'), false);
 
   const imageTwo = matchTools(['image'], 2);
-  const unrankedImageEdit = imageTwo.byGroup.Edit
-    .filter((m) => m.tool.smartDropRank === undefined)
-    .map((m) => m.tool.path);
-  assert.equal(unrankedImageEdit[0], '/image/id-card-merger');
+  assert.equal(imageTwo.byGroup.Popular[0]?.tool.path, '/pdf/images-to-pdf');
+  assert.equal(imageTwo.byGroup.Popular[1]?.tool.path, '/image/id-card-merger');
   assert.equal(
     imageTwo.byGroup.Edit.find((m) => m.tool.path === '/image/id-card-merger')?.singleFileOnly,
     false
   );
+
+  const imageThree = matchTools(['image'], 3);
+  assert.equal(
+    imageThree.byGroup.Popular.some((m) => m.tool.path === '/image/id-card-merger'),
+    false
+  );
+  assert.ok(imageThree.byGroup.Edit.some((m) => m.tool.path === '/image/id-card-merger'));
 });
 
 test('matches image, qr-reader, docx, text, and zip tools across groups with single-file flags', () => {
@@ -286,4 +303,61 @@ test('handles mixed kinds, popularLimit option, and invalid counts safely', () =
   const mergeTool = mixed.byGroup.Edit.find((m) => m.tool.path === '/pdf/merge');
   assert.equal(mergeTool?.acceptsAllKinds, false);
   assert.deepEqual(mergeTool?.matchedKinds, ['pdf']);
+});
+
+test('ranks tools by file subtype for ptlock, text subtypes, HEIC/HEIF/AVIF, and SVG', () => {
+  const ptlock = matchTools(['unknown'], 1, { subtypes: ['ptlock'] });
+  assert.equal(ptlock.byGroup.Popular[0]?.tool.path, '/private/lock-file');
+
+  const eml = matchTools(['text'], 1, { subtypes: ['eml'] });
+  assert.deepEqual(
+    eml.byGroup.Popular.map((m) => m.tool.path),
+    ['/private/email-header']
+  );
+
+  const json = matchTools(['text'], 1, { subtypes: ['json'] });
+  assert.deepEqual(
+    json.byGroup.Popular.map((m) => m.tool.path),
+    ['/developer/json-formatter', '/developer/csv-json']
+  );
+
+  const csv = matchTools(['text'], 1, { subtypes: ['csv'] });
+  assert.deepEqual(
+    csv.byGroup.Popular.map((m) => m.tool.path),
+    ['/developer/csv-json']
+  );
+
+  const md = matchTools(['text'], 1, { subtypes: ['md'] });
+  assert.deepEqual(
+    md.byGroup.Popular.map((m) => m.tool.path),
+    ['/convert/markdown-to-pdf', '/pdf/text-to-pdf']
+  );
+
+  const txt = matchTools(['text'], 1, { subtypes: ['txt'] });
+  assert.deepEqual(
+    txt.byGroup.Popular.map((m) => m.tool.path),
+    ['/pdf/text-to-pdf', '/convert/markdown-to-pdf']
+  );
+
+  const mixedText = matchTools(['text'], 2, { subtypes: ['txt', 'json'] });
+  const mixedTextPopular = mixedText.byGroup.Popular.map((m) => m.tool.path);
+  assert.ok(mixedTextPopular.includes('/developer/json-formatter'));
+  assert.ok(mixedTextPopular.includes('/pdf/text-to-pdf'));
+  assert.equal(mixedTextPopular.includes('/private/email-header'), false);
+
+  for (const sub of ['heic', 'heif', 'avif'] as const) {
+    const res = matchTools(['image'], 1, { subtypes: [sub] });
+    assert.equal(res.byGroup.Popular[0]?.tool.path, '/image/heic-converter');
+  }
+
+  const mixedHeicJpg = matchTools(['image'], 2, { subtypes: ['heic', 'jpg'] });
+  assert.equal(mixedHeicJpg.byGroup.Popular[0]?.tool.path, '/image/heic-converter');
+  assert.ok(mixedHeicJpg.byGroup.Popular.some((m) => m.tool.path === '/image/compress'));
+
+  const svg = matchTools(['image'], 1, { subtypes: ['svg'] });
+  assert.deepEqual(
+    svg.byGroup.Popular.slice(0, 3).map((m) => m.tool.path),
+    ['/image/convert', '/image/editor', '/image/heic-converter']
+  );
+  assert.equal(svg.byGroup.Popular[3]?.tool.path, '/pdf/images-to-pdf');
 });

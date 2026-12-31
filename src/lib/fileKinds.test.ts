@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadJSZip } from '../services/zipService';
-import { detectFileKind, groupFilesByKind, type FileKind } from './fileKinds';
+import {
+  MAX_ZIP_SNIFF_BYTES,
+  detectFileKind,
+  groupFilesByKind,
+  type FileKind,
+} from './fileKinds';
 
 function makeFile(
   bytes: Uint8Array | string,
@@ -183,6 +188,31 @@ test('detectFileKind detects wrong extension (e.g. a PNG named .pdf) by magic by
   assert.equal(pngAsPdf.extensionMatchesKind, false);
 });
 
+test('detectFileKind detects Private Toolkit PTLOCK01 encrypted files by magic bytes', async () => {
+  const ptlockBytes = new Uint8Array([
+    0x50, 0x54, 0x4c, 0x4f, 0x43, 0x4b, 0x30, 0x31, 0x00, 0x09, 0x27, 0xc0, 1, 2, 3, 4,
+  ]);
+  const locked = await detectFile(ptlockBytes, 'secret.pdf.locked');
+  assert.equal(locked.kind, 'unknown');
+  assert.equal(locked.subtype, 'ptlock');
+  assert.equal(locked.detectedBy, 'magic');
+  assert.equal(locked.extensionMatchesKind, true);
+
+  const lockedNoExt = await detectFile(ptlockBytes, 'secret');
+  assert.equal(lockedNoExt.kind, 'unknown');
+  assert.equal(lockedNoExt.subtype, 'ptlock');
+  assert.equal(lockedNoExt.extensionMatchesKind, true);
+
+  const renamed = await detectFile(ptlockBytes, 'secret.pdf');
+  assert.equal(renamed.kind, 'unknown');
+  assert.equal(renamed.subtype, 'ptlock');
+  assert.equal(renamed.extensionMatchesKind, false);
+
+  const fakeLocked = await detectFile(new Uint8Array([0x00, 0xde, 0xad, 0xbe]), 'random.locked');
+  assert.equal(fakeLocked.kind, 'unknown');
+  assert.equal(fakeLocked.subtype, undefined);
+});
+
 test('groupFilesByKind aggregates counts and total sizes accurately across kinds', async () => {
   const files = [
     makeFile(asciiBytes('%PDF-1.5\n123456'), 'a.pdf', 'application/pdf'), // 15 bytes
@@ -207,4 +237,103 @@ test('groupFilesByKind aggregates counts and total sizes accurately across kinds
 
   const nonEmptyKinds: FileKind[] = grouped.groups.map((g) => g.kind);
   assert.deepEqual(nonEmptyKinds, ['pdf', 'image', 'text', 'unknown']);
+});
+
+function makeVirtualOversizedZipBlob(
+  archiveBytes: Uint8Array,
+  virtualSize: number,
+  name: string,
+  type = 'application/octet-stream'
+): Blob {
+  // Shift EOCD central directory offset so the tail slice maps cleanly to virtualSize
+  const tailCopy = archiveBytes.slice();
+  const tailOffset = virtualSize - tailCopy.byteLength;
+  const view = new DataView(tailCopy.buffer, tailCopy.byteOffset, tailCopy.byteLength);
+  for (let i = tailCopy.byteLength - 22; i >= 0; i -= 1) {
+    if (view.getUint32(i, true) === 0x06054b50) {
+      const origCdOffset = view.getUint32(i + 16, true);
+      view.setUint32(i + 16, tailOffset + origCdOffset, true);
+      break;
+    }
+  }
+
+  const fakeBlob = {
+    name,
+    type,
+    size: virtualSize,
+    arrayBuffer: async () => {
+      throw new Error('Full file.arrayBuffer() must not be called for >50 MB ZIP detection');
+    },
+    slice: (start = 0, end = virtualSize) => {
+      const clampedStart = Math.max(0, start);
+      const clampedEnd = Math.min(virtualSize, end);
+      const len = Math.max(0, clampedEnd - clampedStart);
+      const out = new Uint8Array(len);
+      // Serve header magic bytes from offset 0..16
+      if (clampedStart < 16) {
+        const copyLen = Math.min(16, clampedEnd) - clampedStart;
+        out.set(archiveBytes.subarray(clampedStart, clampedStart + copyLen), 0);
+      }
+      // Serve shifted tail bytes from virtualSize - tailCopy.byteLength..virtualSize
+      const overlapStart = Math.max(clampedStart, tailOffset);
+      const overlapEnd = Math.min(clampedEnd, virtualSize);
+      if (overlapEnd > overlapStart) {
+        out.set(
+          tailCopy.subarray(overlapStart - tailOffset, overlapEnd - tailOffset),
+          overlapStart - clampedStart
+        );
+      }
+      return new Blob([out]);
+    },
+  };
+
+  return fakeBlob as unknown as Blob;
+}
+
+test('detectFileKind sniffs >50 MB unknown-extension ZIP via tail slice without calling arrayBuffer()', async () => {
+  const virtualSize = MAX_ZIP_SNIFF_BYTES + 1024;
+  const docxBytes = await buildArchiveBytes({
+    '[Content_Types].xml': '<Types/>',
+    'word/document.xml': '<w:document/>',
+  });
+  const bigDocx = makeVirtualOversizedZipBlob(docxBytes, virtualSize, 'renamed-large.bin');
+  const docxResult = await detectFileKind(bigDocx);
+  assert.equal(docxResult.kind, 'docx');
+  assert.equal(docxResult.detectedBy, 'zip-entries');
+  assert.equal(docxResult.extensionMatchesKind, false);
+
+  const xlsxBytes = await buildArchiveBytes({
+    '[Content_Types].xml': '<Types/>',
+    'xl/workbook.xml': '<workbook/>',
+  });
+  const bigXlsx = makeVirtualOversizedZipBlob(xlsxBytes, virtualSize, 'export.dat');
+  const xlsxResult = await detectFileKind(bigXlsx);
+  assert.equal(xlsxResult.kind, 'xlsx');
+  assert.equal(xlsxResult.detectedBy, 'zip-entries');
+
+  const plainZipBytes = await buildArchiveBytes({ 'readme.txt': 'hello' });
+  const bigZip = makeVirtualOversizedZipBlob(plainZipBytes, virtualSize, 'bundle');
+  const zipResult = await detectFileKind(bigZip);
+  assert.equal(zipResult.kind, 'zip');
+  assert.equal(zipResult.detectedBy, 'zip-entries');
+});
+
+test('detectFileKind falls back to MIME or zip on >50 MB ZIP without valid EOCD and never calls arrayBuffer()', async () => {
+  const virtualSize = MAX_ZIP_SNIFF_BYTES + 4096;
+  const noEocd = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+
+  const fallbackZip = makeVirtualOversizedZipBlob(noEocd, virtualSize, 'broken.bin');
+  const zipResult = await detectFileKind(fallbackZip);
+  assert.equal(zipResult.kind, 'zip');
+  assert.equal(zipResult.detectedBy, 'magic');
+
+  const fallbackMime = makeVirtualOversizedZipBlob(
+    noEocd,
+    virtualSize,
+    'deck.bin',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+  );
+  const pptxResult = await detectFileKind(fallbackMime);
+  assert.equal(pptxResult.kind, 'pptx');
+  assert.equal(pptxResult.detectedBy, 'mime');
 });

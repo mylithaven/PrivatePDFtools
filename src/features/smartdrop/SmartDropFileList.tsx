@@ -129,6 +129,7 @@ export function SmartDropFileList({
       <SmartDropHintsRow
         hints={hints}
         detectingHints={detectingHints}
+        totalFilesCount={files.length}
         onHintClick={onHintClick}
       />
 

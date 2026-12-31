@@ -1,4 +1,4 @@
-import type { FileKind } from '../lib/fileKinds';
+import type { FileKind, FileSubtype } from '../lib/fileKinds';
 
 export const SITE_URL = 'https://privatepdfs.ai.studio';
 
@@ -48,6 +48,8 @@ export interface ToolRouteMeta {
   description: string;
   keywords: string[];
   accepts: FileKind[];
+  acceptsSubtypes?: FileSubtype[];
+  boostSubtypes?: FileSubtype[];
   inputMode: ToolInputMode;
   minFiles?: number;
   smartDropRank?: number;

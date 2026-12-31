@@ -32,6 +32,7 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
     detecting,
     hints,
     detectingHints,
+    pdfPageCounts,
     skippedCount,
     error,
     isDraggingOverZone,
@@ -244,6 +245,8 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
               <SmartDropWorkspace
                 grouped={grouped}
                 activeKind={activeKind}
+                hints={hints}
+                pdfPageCounts={pdfPageCounts}
                 onSelectKind={setSelectedKind}
                 onAddFiles={addFiles}
                 onNavigate={onNavigate}

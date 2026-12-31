@@ -2,7 +2,7 @@ import type { CSSProperties, MouseEvent } from 'react';
 import { ArrowLeft, ChevronRight, Info, Zap } from 'lucide-react';
 import { getToolCardIcon } from '../../components/toolIcons';
 import { localizePath, useI18n } from '../../i18n';
-import type { FileKind } from '../../lib/fileKinds';
+import type { FileKind, FileSubtype } from '../../lib/fileKinds';
 import { getLocalizedToolSummary } from '../../lib/hubSeo';
 import type { SmartMatchGroup, SmartMatchedTool } from '../../lib/smartMatch';
 import {
@@ -17,6 +17,7 @@ import {
 export interface ToolPickerResultsProps {
   activeKind: FileKind;
   activeFilesCount: number;
+  activeSubtypes?: readonly FileSubtype[];
   visibleGroups: readonly SmartMatchGroup[];
   query: string;
   isChainedResult?: boolean;
@@ -29,6 +30,7 @@ export interface ToolPickerResultsProps {
 export function ToolPickerResults({
   activeKind,
   activeFilesCount,
+  activeSubtypes,
   visibleGroups,
   query,
   isChainedResult = false,
@@ -38,7 +40,11 @@ export function ToolPickerResults({
   onSelectQuickAction,
 }: ToolPickerResultsProps) {
   const { locale, t } = useI18n();
-  const unsupportedKey = getUnsupportedKindMessageKey(activeKind);
+  const isOnlyPtlock =
+    activeKind === 'unknown' &&
+    activeSubtypes?.length === 1 &&
+    activeSubtypes[0] === 'ptlock';
+  const unsupportedKey = isOnlyPtlock ? null : getUnsupportedKindMessageKey(activeKind);
   const quickActions = getQuickActionsForKind(activeKind, query, t);
   const hasAnyResults = quickActions.length > 0 || visibleGroups.length > 0;
 

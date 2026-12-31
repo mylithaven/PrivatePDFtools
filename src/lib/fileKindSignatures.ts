@@ -23,7 +23,9 @@ export type ImageSubtype =
 
 export type TextSubtype = 'txt' | 'md' | 'html' | 'json' | 'csv' | 'eml' | 'xml';
 
-export type FileSubtype = ImageSubtype | TextSubtype | string;
+export type EncryptedSubtype = 'ptlock';
+
+export type FileSubtype = ImageSubtype | TextSubtype | EncryptedSubtype | string;
 
 export interface KindExpectation {
   kind: FileKind;
@@ -209,6 +211,10 @@ function detectIsobmffKind(bytes: Uint8Array, ext: string, mime: string): KindEx
 }
 
 export function detectMagicKind(bytes: Uint8Array, ext: string, mime: string): KindExpectation | null {
+  // "PTLOCK01" (Private Toolkit encrypted file; matches lockFileHelpers.MAGIC_BYTES)
+  if (hasBytesAt(bytes, 0, [0x50, 0x54, 0x4c, 0x4f, 0x43, 0x4b, 0x30, 0x31])) {
+    return { kind: 'unknown', subtype: 'ptlock' };
+  }
   if (
     hasBytesAt(bytes, 0, [0x25, 0x50, 0x44, 0x46, 0x2d]) ||
     (hasBytesAt(bytes, 0, [0xef, 0xbb, 0xbf]) && hasBytesAt(bytes, 3, [0x25, 0x50, 0x44, 0x46, 0x2d]))
@@ -306,6 +312,9 @@ export function doesExtensionMatch(
   subtype: FileSubtype | undefined
 ): boolean {
   if (!ext) return true;
+  if (subtype === 'ptlock') {
+    return ext === 'locked';
+  }
   const expected = EXTENSION_MAP[ext];
   if (!expected || expected.kind !== kind) return false;
   if (expected.subtype && subtype && expected.subtype !== subtype) return false;

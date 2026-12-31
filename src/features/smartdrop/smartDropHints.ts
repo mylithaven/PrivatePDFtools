@@ -1,26 +1,15 @@
-import type { DetectedFileEntry, FileLikeInput } from '../../lib/fileKinds';
+import type { DetectedFileEntry, FileKind, FileLikeInput } from '../../lib/fileKinds';
 import { FILE_SIZE_WARNING_BYTES } from '../../lib/limits';
+import {
+  buildSmartDropHintsList,
+  type SmartDropHint,
+  type SmartDropHintKind,
+} from './smartDropHintBuilders';
+
+export type { SmartDropHint, SmartDropHintKind };
 
 export const MAX_HINT_INSPECTION_FILES = 20;
 const SCANNED_PDF_TEXT_PAGE_LIMIT = 3;
-
-export type SmartDropHintKind =
-  | 'locked-pdf'
-  | 'scanned-pdf'
-  | 'gps-photo'
-  | 'heic-image'
-  | 'large-pdf'
-  | 'large-image'
-  | 'large-other'
-  | 'duplicate-files';
-
-export interface SmartDropHint<T extends FileLikeInput = File> {
-  id: SmartDropHintKind;
-  count: number;
-  targetPath: string | null;
-  matchedFiles: T[];
-  duplicateIndices?: number[];
-}
 
 export interface SmartDropHintInspectors<T extends FileLikeInput = File> {
   checkPdfEncrypted?: (file: T) => Promise<{ encrypted: boolean; pageCount?: number }>;
@@ -131,95 +120,6 @@ export async function findDuplicateFileIndices<T extends FileLikeInput>(
   return duplicateIndices.sort((a, b) => a - b);
 }
 
-function buildHintsList<T extends FileLikeInput>(state: {
-  lockedPdfs: T[];
-  scannedPdfs: T[];
-  gpsImages: T[];
-  heicImages: T[];
-  largePdfs: T[];
-  largeImages: T[];
-  largeOthers: T[];
-  duplicateIndices: number[];
-  inspectedEntries: ReadonlyArray<DetectedFileEntry<T>>;
-}): SmartDropHint<T>[] {
-  const hints: SmartDropHint<T>[] = [];
-
-  if (state.lockedPdfs.length > 0) {
-    hints.push({
-      id: 'locked-pdf',
-      count: state.lockedPdfs.length,
-      targetPath: '/pdf/unlock',
-      matchedFiles: state.lockedPdfs,
-    });
-  }
-
-  if (state.scannedPdfs.length > 0) {
-    hints.push({
-      id: 'scanned-pdf',
-      count: state.scannedPdfs.length,
-      targetPath: '/pdf/ocr',
-      matchedFiles: state.scannedPdfs,
-    });
-  }
-
-  if (state.gpsImages.length > 0) {
-    hints.push({
-      id: 'gps-photo',
-      count: state.gpsImages.length,
-      targetPath: '/image/metadata',
-      matchedFiles: state.gpsImages,
-    });
-  }
-
-  if (state.heicImages.length > 0) {
-    hints.push({
-      id: 'heic-image',
-      count: state.heicImages.length,
-      targetPath: '/image/heic-converter',
-      matchedFiles: state.heicImages,
-    });
-  }
-
-  if (state.largePdfs.length > 0) {
-    hints.push({
-      id: 'large-pdf',
-      count: state.largePdfs.length,
-      targetPath: '/pdf/compress',
-      matchedFiles: state.largePdfs,
-    });
-  }
-
-  if (state.largeImages.length > 0) {
-    hints.push({
-      id: 'large-image',
-      count: state.largeImages.length,
-      targetPath: '/image/compress',
-      matchedFiles: state.largeImages,
-    });
-  }
-
-  if (state.largeOthers.length > 0 && state.largePdfs.length === 0 && state.largeImages.length === 0) {
-    hints.push({
-      id: 'large-other',
-      count: state.largeOthers.length,
-      targetPath: null,
-      matchedFiles: state.largeOthers,
-    });
-  }
-
-  if (state.duplicateIndices.length > 0) {
-    hints.push({
-      id: 'duplicate-files',
-      count: state.duplicateIndices.length,
-      targetPath: null,
-      matchedFiles: state.duplicateIndices.map((idx) => state.inspectedEntries[idx].file),
-      duplicateIndices: state.duplicateIndices,
-    });
-  }
-
-  return hints;
-}
-
 /**
  * Inspects up to the first 20 files lazily using existing services,
  * one file at a time (PERF-2), entirely in browser memory (PRIV-2).
@@ -230,6 +130,7 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
     signal?: AbortSignal;
     inspectors?: SmartDropHintInspectors<T>;
     onPartialHints?: (hints: SmartDropHint<T>[]) => void;
+    onPdfPageCounts?: (pageCounts: Map<T, number>) => void;
   } = {}
 ): Promise<SmartDropHint<T>[]> {
   const inspectedEntries = entries.slice(0, MAX_HINT_INSPECTION_FILES);
@@ -237,17 +138,33 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
     return [];
   }
 
+  const lockedFiles: T[] = [];
   const lockedPdfs: T[] = [];
   const scannedPdfs: T[] = [];
   const gpsImages: T[] = [];
   const heicImages: T[] = [];
+  const mismatchedFiles: T[] = [];
+  const mismatchedKinds: FileKind[] = [];
+  const mismatchedKindSet = new Set<FileKind>();
+  const pdfPageCounts = new Map<T, number>();
+  const multiPagePdfs: T[] = [];
+  let multiPageTotalPages = 0;
   const largePdfs: T[] = [];
   const largeImages: T[] = [];
   const largeOthers: T[] = [];
   let duplicateIndices: number[] = [];
 
   for (const entry of inspectedEntries) {
-    const { kind, subtype } = entry.result;
+    const { kind, subtype, extensionMatchesKind } = entry.result;
+    if (subtype === 'ptlock') {
+      lockedFiles.push(entry.file);
+    } else if (!extensionMatchesKind) {
+      mismatchedFiles.push(entry.file);
+      if (!mismatchedKindSet.has(kind)) {
+        mismatchedKindSet.add(kind);
+        mismatchedKinds.push(kind);
+      }
+    }
     if (kind === 'image' && (subtype === 'heic' || subtype === 'heif')) {
       heicImages.push(entry.file);
     }
@@ -261,11 +178,16 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
   const emitProgress = () => {
     if (options.signal?.aborted) return;
     options.onPartialHints?.(
-      buildHintsList({
+      buildSmartDropHintsList({
+        lockedFiles,
         lockedPdfs,
         scannedPdfs,
         gpsImages,
         heicImages,
+        mismatchedFiles,
+        mismatchedKinds,
+        multiPagePdfs,
+        multiPageTotalPages,
         largePdfs,
         largeImages,
         largeOthers,
@@ -273,6 +195,23 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
         inspectedEntries,
       })
     );
+  };
+
+  const recordPdfPageCount = (file: T, rawCount: number | undefined) => {
+    if (typeof rawCount !== 'number' || !Number.isFinite(rawCount) || rawCount <= 0) {
+      return;
+    }
+    const pageCount = Math.floor(rawCount);
+    if (pdfPageCounts.get(file) === pageCount) return;
+    const prev = pdfPageCounts.get(file);
+    pdfPageCounts.set(file, pageCount);
+    if (pageCount >= 2 && (prev === undefined || prev < 2)) {
+      multiPagePdfs.push(file);
+      multiPageTotalPages += pageCount;
+    } else if (prev !== undefined && prev >= 2 && pageCount >= 2) {
+      multiPageTotalPages += pageCount - prev;
+    }
+    options.onPdfPageCounts?.(new Map(pdfPageCounts));
   };
 
   emitProgress();
@@ -306,6 +245,10 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
         const encInfo = await checkPdfEncrypted(entry.file);
         if (options.signal?.aborted) return [];
 
+        if (encInfo.pageCount !== undefined) {
+          recordPdfPageCount(entry.file, encInfo.pageCount);
+        }
+
         if (encInfo.encrypted) {
           lockedPdfs.push(entry.file);
           emitProgress();
@@ -326,8 +269,12 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
         const textInfo = await checkPdfHasText(entry.file, options.signal);
         if (options.signal?.aborted) return [];
 
+        recordPdfPageCount(entry.file, textInfo.pageCount);
+
         if (!textInfo.hasText && textInfo.pageCount > 0) {
           scannedPdfs.push(entry.file);
+          emitProgress();
+        } else if (textInfo.pageCount >= 2) {
           emitProgress();
         }
       } catch {
@@ -363,11 +310,16 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
     }
   }
 
-  return buildHintsList({
+  return buildSmartDropHintsList({
+    lockedFiles,
     lockedPdfs,
     scannedPdfs,
     gpsImages,
     heicImages,
+    mismatchedFiles,
+    mismatchedKinds,
+    multiPagePdfs,
+    multiPageTotalPages,
     largePdfs,
     largeImages,
     largeOthers,

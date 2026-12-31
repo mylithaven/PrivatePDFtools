@@ -13,6 +13,7 @@ import {
   removeSmartDropIndices,
 } from '../../services/smartDropSession';
 import type { SmartDropHint } from './smartDropHints';
+import { useSmartDropHints } from './useSmartDropHints';
 import {
   MAX_SMART_DROP_FILES,
   applyFileCountCap,
@@ -34,6 +35,7 @@ export interface SmartDropZoneState {
   detecting: boolean;
   hints: SmartDropHint[];
   detectingHints: boolean;
+  pdfPageCounts: Map<File, number>;
   skippedCount: number;
   error: string | null;
   isDraggingOverZone: boolean;
@@ -61,8 +63,6 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
   const [detecting, setDetecting] = useState(() =>
     persistSession ? getSmartDropSession().files.length > 0 : false
   );
-  const [hints, setHints] = useState<SmartDropHint[]>([]);
-  const [detectingHints, setDetectingHints] = useState(false);
   const [skippedCount, setSkippedCount] = useState(() =>
     persistSession ? getSmartDropSession().skippedCount : 0
   );
@@ -117,46 +117,10 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
     return ordered;
   }, [files, grouped]);
 
-  useEffect(() => {
-    if (detecting || entries.length === 0) {
-      setHints([]);
-      setDetectingHints(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    setHints([]);
-    setDetectingHints(true);
-
-    void import('./smartDropHints')
-      .then(({ detectSmartDropHints }) =>
-        detectSmartDropHints(entries, {
-          signal: controller.signal,
-          onPartialHints: (partial) => {
-            if (!controller.signal.aborted) {
-              setHints(partial);
-            }
-          },
-        })
-      )
-      .then((finalHints) => {
-        if (!controller.signal.aborted) {
-          setHints(finalHints);
-        }
-      })
-      .catch(() => {
-        // Ignore aborted or unexpected local inspection failures cleanly
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setDetectingHints(false);
-        }
-      });
-
-    return () => {
-      controller.abort();
-    };
-  }, [detecting, entries]);
+  const { hints, detectingHints, pdfPageCounts, resetHints } = useSmartDropHints(
+    entries,
+    detecting
+  );
 
   const addFiles = useCallback(
     (incoming: readonly File[], options?: { showEmptyError?: boolean }) => {
@@ -242,12 +206,11 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
     setFiles([]);
     setGrouped(null);
     setDetecting(false);
-    setHints([]);
-    setDetectingHints(false);
+    resetHints();
     setSkippedCount(0);
     setError(null);
     setPickerOpen(false);
-  }, [persistSession]);
+  }, [persistSession, resetHints]);
 
   const openToolPicker = useCallback(() => {
     if (filesRef.current.length > 0) setPickerOpen(true);
@@ -377,6 +340,7 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
     detecting,
     hints,
     detectingHints,
+    pdfPageCounts,
     skippedCount,
     error,
     isDraggingOverZone,

@@ -61,6 +61,8 @@ export const CONVERT_TOOL_META: ToolRouteMeta[] = [
     description: 'Paste Markdown or upload one or more .md files, preview live, and export PDFs. Basic layout.',
     keywords: ['markdown to pdf', 'md to pdf', 'convert markdown', 'readme to pdf', 'notes to pdf', 'pdf-lib'],
     accepts: ['text'],
+    acceptsSubtypes: ['md', 'txt'],
+    boostSubtypes: ['md'],
     inputMode: 'multiple',
     smartDropRank: 2,
     seoTitle: 'Markdown to PDF (.md) - No Upload | Private Toolkit',

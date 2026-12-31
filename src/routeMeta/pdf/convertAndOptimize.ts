@@ -205,6 +205,8 @@ export const PDF_CONVERT_AND_OPTIMIZE_META: ToolRouteMeta[] = [
     description: 'Turn typed text or one or more .txt notes into clean PDF documents.',
     keywords: ['txt to pdf', 'notes to pdf', 'paste text', 'write pdf', 'plain text'],
     accepts: ['text'],
+    acceptsSubtypes: ['txt', 'md'],
+    boostSubtypes: ['txt'],
     inputMode: 'multiple',
     smartDropRank: 3,
     seoTitle: 'Text to PDF Online - Free, No Upload | Private Toolkit',

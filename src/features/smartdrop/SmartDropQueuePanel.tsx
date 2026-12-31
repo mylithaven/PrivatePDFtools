@@ -15,7 +15,7 @@ import { useI18n } from '../../i18n';
 import type { DetectedFileEntry, FileKind, GroupedFileKinds } from '../../lib/fileKinds';
 import { formatFileSize } from '../../lib/format';
 import { SmartDropHintsRow } from './SmartDropHintsRow';
-import type { SmartDropHint } from './smartDropHints';
+import { MAX_HINT_INSPECTION_FILES, type SmartDropHint } from './smartDropHints';
 import { formatSmartDropSizeWarning } from './smartDropUtils';
 import { getKindTabLabel } from './toolPickerUtils';
 
@@ -335,11 +335,12 @@ export function SmartDropQueuePanel({
       </ul>
 
       {/* Local smart hints */}
-      {(hints.length > 0 || detectingHints) && (
+      {(hints.length > 0 || detectingHints || files.length > MAX_HINT_INSPECTION_FILES) && (
         <div className="mt-[var(--space-3)] border-t pt-[var(--space-3)]" style={{ borderColor: 'var(--color-border)' }}>
           <SmartDropHintsRow
             hints={hints}
             detectingHints={detectingHints}
+            totalFilesCount={files.length}
             onHintClick={onHintClick}
           />
         </div>

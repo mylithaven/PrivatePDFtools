@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { localizePath, useI18n } from '../../i18n';
-import type { FileKind, GroupedFileKinds } from '../../lib/fileKinds';
+import type { FileKind, FileSubtype, GroupedFileKinds } from '../../lib/fileKinds';
 import { getLocalizedToolSummary } from '../../lib/hubSeo';
 import { matchTools, type SmartMatchedTool } from '../../lib/smartMatch';
 import { isModifiedLinkClick } from '../../routes';
@@ -18,6 +18,8 @@ import { ToolPickerZipBanner } from './ToolPickerZipBanner';
 import { ZipExtractView } from './ZipExtractView';
 import type { QuickActionDefinition } from './quickActionConfig';
 import type { QuickActionId } from './quickActionNaming';
+import { applyPdfPageCountRanking, promoteHintMatchedTools } from './smartDropHintRanking';
+import type { SmartDropHint } from './smartDropHints';
 import { buildHandoffFilesForTool, filterMatchGroupsByQuery } from './toolPickerUtils';
 import '../../styles/motion-picker.css';
 import '../../styles/motion-zip.css';
@@ -30,6 +32,8 @@ export interface SmartDropSubViewInfo {
 export interface SmartDropWorkspaceProps {
   grouped: GroupedFileKinds<File>;
   activeKind: FileKind;
+  hints?: readonly SmartDropHint[];
+  pdfPageCounts?: ReadonlyMap<File, number>;
   onSelectKind: (kind: FileKind) => void;
   onAddFiles: (files: readonly File[]) => void;
   onNavigate: (path: string) => void;
@@ -55,6 +59,8 @@ const QUICK_ACTION_FULL_TOOL_PATHS: Record<QuickActionId, string> = {
 export function SmartDropWorkspace({
   grouped,
   activeKind,
+  hints = [],
+  pdfPageCounts,
   onSelectKind,
   onAddFiles,
   onNavigate,
@@ -105,13 +111,26 @@ export function SmartDropWorkspace({
     [activeKind, grouped]
   );
 
+  const activeSubtypes = useMemo<FileSubtype[]>(() => {
+    const entries = grouped.byKind[activeKind]?.files ?? [];
+    const seen = new Set<FileSubtype>();
+    for (const entry of entries) {
+      if (entry.result.subtype) seen.add(entry.result.subtype);
+    }
+    return Array.from(seen);
+  }, [activeKind, grouped]);
+
   const displayedKind: FileKind = chainedResult ? chainedResult.kind : activeKind;
   const displayedFiles = chainedResult ? chainedResult.files : activeFiles;
+  const displayedSubtypes = chainedResult ? undefined : activeSubtypes;
 
   const matchResult = useMemo(() => {
     if (displayedFiles.length === 0) return matchTools([], 0);
-    return matchTools([displayedKind], displayedFiles.length);
-  }, [displayedFiles.length, displayedKind]);
+    const baseMatch = matchTools([displayedKind], displayedFiles.length, { subtypes: displayedSubtypes });
+    if (chainedResult) return baseMatch;
+    const paged = pdfPageCounts ? applyPdfPageCountRanking(baseMatch, displayedFiles, pdfPageCounts) : baseMatch;
+    return promoteHintMatchedTools(paged, hints, displayedFiles);
+  }, [chainedResult, displayedFiles, displayedKind, displayedSubtypes, hints, pdfPageCounts]);
 
   const visibleGroups = useMemo(
     () => filterMatchGroupsByQuery(matchResult.groups, query, locale),
@@ -356,6 +375,7 @@ export function SmartDropWorkspace({
           <ToolPickerResults
             activeKind={displayedKind}
             activeFilesCount={displayedFiles.length}
+            activeSubtypes={displayedSubtypes}
             visibleGroups={visibleGroups}
             query={query}
             isChainedResult={Boolean(chainedResult)}

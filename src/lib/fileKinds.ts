@@ -1,4 +1,5 @@
 import { loadJSZip } from '../services/zipService';
+import { FILE_SIZE_WARNING_BYTES } from './limits';
 import {
   EXTENSION_MAP,
   FILE_KINDS_ORDER,
@@ -8,13 +9,19 @@ import {
   doesExtensionMatch,
   isZipMagic,
   resolveMimeFallback,
+  type EncryptedSubtype,
   type FileKind,
   type FileSubtype,
   type ImageSubtype,
   type TextSubtype,
 } from './fileKindSignatures';
+import {
+  classifyZipEntryNames,
+  readZipEntryNamesFromTail,
+  type ZipContainerKind,
+} from './zipTailSniff';
 
-export type { FileKind, FileSubtype, ImageSubtype, TextSubtype };
+export type { EncryptedSubtype, FileKind, FileSubtype, ImageSubtype, TextSubtype };
 export { FILE_KINDS_ORDER };
 
 export type FileKindDetectionSource =
@@ -64,6 +71,7 @@ export interface GroupedFileKinds<T extends FileLikeInput = FileLikeInput> {
 }
 
 export const HEADER_MAGIC_BYTES = 16;
+export const MAX_ZIP_SNIFF_BYTES = FILE_SIZE_WARNING_BYTES;
 
 function isByteDescriptor(file: FileLikeInput): file is ByteFileDescriptor {
   return 'bytes' in file && file.bytes instanceof Uint8Array;
@@ -107,51 +115,53 @@ async function readAllBytesForZip(file: FileLikeInput): Promise<Uint8Array> {
   return new Uint8Array(await file.arrayBuffer());
 }
 
+function fallbackZipContainerKind(
+  mime: string
+): { kind: ZipContainerKind; detectedBy: FileKindDetectionSource } {
+  const fromMime = MIME_MAP[mime];
+  if (
+    fromMime &&
+    (fromMime.kind === 'docx' || fromMime.kind === 'xlsx' || fromMime.kind === 'pptx')
+  ) {
+    return { kind: fromMime.kind, detectedBy: 'mime' };
+  }
+  return { kind: 'zip', detectedBy: 'magic' };
+}
+
 async function detectZipContainerKind(
   file: FileLikeInput,
   ext: string,
   mime: string
-): Promise<{ kind: 'zip' | 'docx' | 'xlsx' | 'pptx'; detectedBy: FileKindDetectionSource }> {
+): Promise<{ kind: ZipContainerKind; detectedBy: FileKindDetectionSource }> {
   if (ext === 'docx' || ext === 'xlsx' || ext === 'pptx' || ext === 'zip') {
     return { kind: ext, detectedBy: 'magic' };
+  }
+
+  // Try bounded Central Directory tail slice first (zero full-file read, no JSZip)
+  if (!isByteDescriptor(file)) {
+    try {
+      const tailEntries = await readZipEntryNamesFromTail(file);
+      if (tailEntries) {
+        return { kind: classifyZipEntryNames(tailEntries), detectedBy: 'zip-entries' };
+      }
+    } catch {
+      // Fall through to size-guarded JSZip or MIME/magic fallback
+    }
+  }
+
+  // Never load an entire >50 MB archive into memory just to sniff its container kind (PERF-2)
+  if (getInputSize(file) > MAX_ZIP_SNIFF_BYTES) {
+    return fallbackZipContainerKind(mime);
   }
 
   try {
     const bytes = await readAllBytesForZip(file);
     const JSZip = await loadJSZip();
     const archive = await new JSZip().loadAsync(bytes);
-    const entryNames = Object.keys(archive.files);
-
-    const hasContentTypes = entryNames.includes('[Content_Types].xml');
-    if (
-      entryNames.includes('word/document.xml') ||
-      (hasContentTypes && entryNames.some((n) => n.startsWith('word/')))
-    ) {
-      return { kind: 'docx', detectedBy: 'zip-entries' };
-    }
-    if (
-      entryNames.includes('xl/workbook.xml') ||
-      (hasContentTypes && entryNames.some((n) => n.startsWith('xl/')))
-    ) {
-      return { kind: 'xlsx', detectedBy: 'zip-entries' };
-    }
-    if (
-      entryNames.includes('ppt/presentation.xml') ||
-      (hasContentTypes && entryNames.some((n) => n.startsWith('ppt/')))
-    ) {
-      return { kind: 'pptx', detectedBy: 'zip-entries' };
-    }
-    return { kind: 'zip', detectedBy: 'zip-entries' };
+    return { kind: classifyZipEntryNames(Object.keys(archive.files)), detectedBy: 'zip-entries' };
   } catch {
     // Truncated 16-byte headers or encrypted containers fall back to MIME or generic 'zip'.
-    const fromMime = MIME_MAP[mime];
-    if (
-      fromMime &&
-      (fromMime.kind === 'docx' || fromMime.kind === 'xlsx' || fromMime.kind === 'pptx')
-    ) {
-      return { kind: fromMime.kind, detectedBy: 'mime' };
-    }
-    return { kind: 'zip', detectedBy: 'magic' };
+    return fallbackZipContainerKind(mime);
   }
 }
 

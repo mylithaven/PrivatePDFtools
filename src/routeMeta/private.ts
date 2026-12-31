@@ -103,6 +103,7 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
       'file locker',
     ],
     accepts: [...FILE_KINDS_ORDER],
+    boostSubtypes: ['ptlock'],
     inputMode: 'multiple',
     seoTitle: 'Lock Files & Encrypt Text (AES-256) | Private Toolkit',
     seoDescription:
@@ -138,6 +139,8 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
       'reply-to mismatch',
     ],
     accepts: ['text'],
+    acceptsSubtypes: ['eml'],
+    boostSubtypes: ['eml'],
     inputMode: 'multiple',
     smartDropRank: 4,
     seoTitle: 'Email Header Analyser | Private Toolkit',

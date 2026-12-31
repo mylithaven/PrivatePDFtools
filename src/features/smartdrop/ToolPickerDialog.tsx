@@ -10,7 +10,7 @@ import {
 } from 'react';
 import { AlertTriangle, Plus, Search, X } from 'lucide-react';
 import { useI18n } from '../../i18n';
-import type { FileKind, GroupedFileKinds } from '../../lib/fileKinds';
+import type { FileKind, FileSubtype, GroupedFileKinds } from '../../lib/fileKinds';
 import { getLocalizedToolSummary } from '../../lib/hubSeo';
 import { matchTools, type SmartMatchedTool } from '../../lib/smartMatch';
 import { isModifiedLinkClick } from '../../routes';
@@ -97,15 +97,27 @@ export function ToolPickerDialog({
     return grouped.byKind[activeKind].files.map((entry) => entry.file);
   }, [activeKind, grouped]);
 
+  const activeSubtypes = useMemo<FileSubtype[]>(() => {
+    if (!activeKind) return [];
+    const seen = new Set<FileSubtype>();
+    for (const entry of grouped.byKind[activeKind].files) {
+      if (entry.result.subtype) seen.add(entry.result.subtype);
+    }
+    return Array.from(seen);
+  }, [activeKind, grouped]);
+
   const displayedKind: FileKind | null = chainedResult ? chainedResult.kind : activeKind;
   const displayedFiles = chainedResult ? chainedResult.files : activeFiles;
+  const displayedSubtypes = chainedResult ? undefined : activeSubtypes;
 
   const matchResult = useMemo(() => {
     if (!displayedKind || displayedFiles.length === 0) {
       return matchTools([], 0);
     }
-    return matchTools([displayedKind], displayedFiles.length);
-  }, [displayedFiles.length, displayedKind]);
+    return matchTools([displayedKind], displayedFiles.length, {
+      subtypes: displayedSubtypes,
+    });
+  }, [displayedFiles.length, displayedKind, displayedSubtypes]);
 
   const visibleGroups = useMemo(
     () => filterMatchGroupsByQuery(matchResult.groups, query, locale),
@@ -516,6 +528,7 @@ export function ToolPickerDialog({
               <ToolPickerResults
                 activeKind={displayedKind}
                 activeFilesCount={displayedFiles.length}
+                activeSubtypes={displayedSubtypes}
                 visibleGroups={visibleGroups}
                 query={query}
                 isChainedResult={Boolean(chainedResult)}

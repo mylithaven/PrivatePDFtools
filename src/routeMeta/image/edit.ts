@@ -9,6 +9,7 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     description: 'Crop, rotate, flip, adjust, and export images with optional target size for JPG and WebP.',
     keywords: ['crop photo', 'cut image', 'rotate image', 'flip photo', 'black and white', 'grayscale', 'brightness', 'contrast', 'target size'],
     accepts: ['image'],
+    boostSubtypes: ['svg'],
     inputMode: 'single',
     smartDropRank: 5,
     seoTitle: 'Crop & Edit Image Online - Free, No Upload | Private Toolkit',
@@ -96,6 +97,7 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     ],
     accepts: ['image'],
     inputMode: 'two',
+    minFiles: 2,
     seoTitle: 'ID Card Front & Back Merger | Private Toolkit',
     seoDescription:
       'Place front and back photos of Aadhaar, licence, or voter ID on one A4 page (stacked or side by side) at actual card size with optional purpose text.',

@@ -191,6 +191,7 @@ export const PDF_ORGANIZE_META: ToolRouteMeta[] = [
     keywords: ['compare pdf', 'diff pdf', 'pdf difference', 'side by side', 'compare versions', 'added removed lines', 'contract diff'],
     accepts: ['pdf'],
     inputMode: 'two',
+    minFiles: 2,
     seoTitle: 'Compare Two PDFs Offline | Private Toolkit',
     seoDescription:
       'Compare two PDF files page by page in your browser with added and removed text highlights and side-by-side page previews. No uploads.',

@@ -35,6 +35,8 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     description: 'Format, minify, and validate pasted JSON or multiple .json files with error line and column, optional key sorting, and ZIP or separate downloads. Uses JSON.parse only.',
     keywords: ['json formatter', 'json validator', 'batch json', 'minify json', 'prettify json', 'sort json keys', 'json error line column', 'json lint'],
     accepts: ['text'],
+    acceptsSubtypes: ['json'],
+    boostSubtypes: ['json'],
     inputMode: 'multiple',
     seoTitle: 'JSON Formatter, Minifier & Validator | Private Toolkit',
     seoDescription:
@@ -60,6 +62,8 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     description: 'Convert CSV to JSON and JSON to CSV locally as text or in multi-file batches with auto delimiter detection, flattening, preview, and ZIP or separate downloads.',
     keywords: ['csv to json', 'json to csv', 'csv json converter', 'batch csv to json', 'tsv to json', 'csv parser', 'flatten json to csv', 'spreadsheet to json'],
     accepts: ['text'],
+    acceptsSubtypes: ['csv', 'json'],
+    boostSubtypes: ['csv', 'json'],
     inputMode: 'multiple',
     smartDropRank: 1,
     seoTitle: 'CSV & JSON Converter | Private Toolkit',
