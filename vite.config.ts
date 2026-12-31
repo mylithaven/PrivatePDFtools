@@ -53,6 +53,7 @@ import {
   renderLocalizedHomeBodyHtml,
   renderLocalizedHomeHeroHtml,
   renderLocalizedPrivacyBodyHtml,
+  renderLocalizedSmartDropBodyHtml,
 } from './src/lib/staticPagePrerender';
 
 function escapeHtml(value: string): string {
@@ -588,7 +589,13 @@ export default defineConfig(() => {
                             staticDescription: dict['privacy.intro'] ?? base.staticDescription,
                             bodyHtml: renderLocalizedPrivacyBodyHtml(dict),
                           }
-                        : undefined
+                        : base.path === '/smartdrop'
+                          ? {
+                              heading: dict['smartDrop.page.heading'] ?? base.heading,
+                              staticDescription: dict['smartDrop.page.staticDesc'] ?? base.staticDescription,
+                              bodyHtml: renderLocalizedSmartDropBodyHtml(locale, dict),
+                            }
+                          : undefined
                   : undefined;
               const hubLocalized = isHubPath(base.path)
                 ? (() => {
@@ -684,7 +691,13 @@ export default defineConfig(() => {
                           staticDescription: en['privacy.intro'],
                           bodyHtml: renderLocalizedPrivacyBodyHtml(en),
                         }
-                      : {}),
+                      : base.path === '/smartdrop' && locale === 'en'
+                        ? {
+                            heading: en['smartDrop.page.heading'],
+                            staticDescription: en['smartDrop.page.staticDesc'],
+                            bodyHtml: renderLocalizedSmartDropBodyHtml('en', en),
+                          }
+                        : {}),
                 ...(hubLocalized
                   ? {
                       bodyHtml: hubLocalized.bodyHtml,

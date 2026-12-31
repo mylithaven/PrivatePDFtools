@@ -5,7 +5,7 @@ export const SITE_URL = 'https://privatepdfs.ai.studio';
 export type ToolInputMode = 'single' | 'multiple' | 'two' | 'text';
 
 export interface StaticPageSeoMeta {
-  path: '/' | '/pdf' | '/convert' | '/image' | '/qr' | '/utilities' | '/developer' | '/private' | '/guides' | '/privacy' | '/about';
+  path: '/' | '/smartdrop' | '/pdf' | '/convert' | '/image' | '/qr' | '/utilities' | '/developer' | '/private' | '/guides' | '/privacy' | '/about';
   heading: string;
   seoTitle: string;
   seoDescription: string;

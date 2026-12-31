@@ -126,6 +126,7 @@ const SHARED_TRANSLATED_SEO_PATHS = [
   '/qr/qr-reader',
   '/qr/upi-qr',
   '/qr/wifi-qr',
+  '/smartdrop',
   '/utilities',
   '/utilities/age-calculator',
   '/utilities/diff-checker',

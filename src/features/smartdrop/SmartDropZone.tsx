@@ -1,18 +1,9 @@
-import { Suspense, useId, useRef, type ChangeEvent } from 'react';
+import { useCallback, useId, useRef, type ChangeEvent } from 'react';
 import { AlertCircle, Lock, Upload } from 'lucide-react';
-import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { useI18n } from '../../i18n';
-import { lazyWithReload } from '../../lib/chunkReload';
-import { setIncoming } from '../../services/handoffStore';
-import { SmartDropFileList } from './SmartDropFileList';
-import type { SmartDropHint } from './smartDropHints';
-import type { ToolPickerDialogProps } from './ToolPickerDialog';
+import { setSmartDropSession } from '../../services/smartDropSession';
 import { useSmartDropZone } from './useSmartDropZone';
 import '../../styles/motion-hero.css';
-
-const ToolPickerDialogLazy = lazyWithReload<ToolPickerDialogProps>(() =>
-  import('./ToolPickerDialog').then((m) => ({ default: m.ToolPickerDialog }))
-);
 
 export interface SmartDropZoneProps {
   onNavigate: (path: string) => void;
@@ -22,29 +13,25 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
   const { t } = useI18n();
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleFilesAccepted = useCallback(
+    (incoming: readonly File[]) => {
+      setSmartDropSession(incoming);
+      onNavigate('/smartdrop');
+    },
+    [onNavigate]
+  );
+
   const {
-    files,
-    entries,
-    grouped,
-    detecting,
-    hints,
-    detectingHints,
-    skippedCount,
     error,
     isDraggingOverZone,
     draggedItemCount,
     isPageDragging,
-    pickerOpen,
-    openToolPicker,
-    closeToolPicker,
     addFiles,
-    removeFile,
-    removeIndices,
-    clearFiles,
     handleZoneDragOver,
     handleZoneDragLeave,
     handleZoneDrop,
-  } = useSmartDropZone();
+  } = useSmartDropZone({ onFilesAccepted: handleFilesAccepted });
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const selected = e.target.files ? Array.from(e.target.files) : [];
@@ -58,18 +45,6 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
     inputRef.current?.click();
   };
 
-  const handleHintClick = (hint: SmartDropHint) => {
-    if (hint.id === 'duplicate-files' && hint.duplicateIndices?.length) {
-      removeIndices(hint.duplicateIndices);
-      return;
-    }
-    if (!hint.targetPath) return;
-    setIncoming(hint.matchedFiles);
-    closeToolPicker();
-    onNavigate(hint.targetPath);
-  };
-
-  const hasFiles = files.length > 0;
   const dragLabel =
     draggedItemCount === 1
       ? t('smartDrop.dragAddOne')
@@ -103,14 +78,10 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
             onDragOver={handleZoneDragOver}
             onDragLeave={handleZoneDragLeave}
             onDrop={handleZoneDrop}
-            className={`flex w-full cursor-pointer flex-col items-center justify-center rounded-[var(--radius-md)] border text-center ${
+            className={`flex min-h-[216px] w-full cursor-pointer flex-col items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-5)] py-[var(--space-6)] text-center ${
               isDraggingOverZone
                 ? 'sd-drag'
                 : 'border-dashed transition-colors duration-150 hover:border-[var(--color-accent)]'
-            } ${
-              hasFiles
-                ? 'px-[var(--space-4)] py-[var(--space-4)]'
-                : 'min-h-[216px] px-[var(--space-5)] py-[var(--space-6)]'
             }`}
             style={
               isDraggingOverZone
@@ -121,18 +92,10 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
                   }
             }
           >
-            <div
-              className={
-                hasFiles
-                  ? 'flex flex-wrap items-center justify-center gap-[var(--space-3)]'
-                  : 'flex flex-col items-center'
-              }
-            >
+            <div className="flex flex-col items-center">
               <span
-                className={`sd-drag-icon flex shrink-0 items-center justify-center rounded-full ${
-                  hasFiles
-                    ? 'h-9 w-9'
-                    : `mb-[var(--space-3)] h-11 w-11 ${isDraggingOverZone ? '' : 'sd-float'}`
+                className={`sd-drag-icon mb-[var(--space-3)] flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${
+                  isDraggingOverZone ? '' : 'sd-float'
                 }`}
                 style={{
                   backgroundColor: 'var(--color-accent-soft)',
@@ -140,15 +103,15 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
                 }}
                 aria-hidden="true"
               >
-                <Upload size={hasFiles ? 18 : 20} strokeWidth={1.75} />
+                <Upload size={20} strokeWidth={1.75} />
               </span>
 
-              <div className={hasFiles ? 'min-w-0 text-left' : 'text-center'}>
+              <div className="text-center">
                 <h2
                   className="grid font-semibold tracking-tight"
                   style={{
                     color: isDraggingOverZone ? 'var(--color-accent)' : 'var(--color-text)',
-                    fontSize: hasFiles ? 'var(--text-sm)' : 'var(--text-base)',
+                    fontSize: 'var(--text-base)',
                   }}
                 >
                   <span
@@ -172,9 +135,7 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
                   e.stopPropagation();
                   openPicker();
                 }}
-                className={`inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] px-[var(--space-4)] text-[var(--text-sm)] font-medium transition-opacity duration-150 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 ${
-                  hasFiles ? '' : 'mt-[var(--space-4)]'
-                }`}
+                className="mt-[var(--space-4)] inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-[var(--radius-md)] px-[var(--space-4)] text-[var(--text-sm)] font-medium transition-opacity duration-150 hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90"
                 style={{
                   backgroundColor: 'var(--color-accent)',
                   color: '#ffffff',
@@ -185,14 +146,12 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
               </button>
             </div>
 
-            {!hasFiles && (
-              <p
-                className="mt-[var(--space-3)]"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-              >
-                {t('smartDrop.pasteHint')}
-              </p>
-            )}
+            <p
+              className="mt-[var(--space-3)]"
+              style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+            >
+              {t('smartDrop.pasteHint')}
+            </p>
           </div>
 
           {error && (
@@ -207,22 +166,6 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
               <AlertCircle size={16} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
               <span>{error}</span>
             </div>
-          )}
-
-          {hasFiles && (
-            <SmartDropFileList
-              files={files}
-              entries={entries}
-              grouped={grouped}
-              detecting={detecting}
-              hints={hints}
-              detectingHints={detectingHints}
-              skippedCount={skippedCount}
-              onRemoveFile={removeFile}
-              onClear={clearFiles}
-              onOpenToolPicker={openToolPicker}
-              onHintClick={handleHintClick}
-            />
           )}
         </div>
 
@@ -243,21 +186,6 @@ export function SmartDropZone({ onNavigate }: SmartDropZoneProps) {
           <span>{t('home.quickStart.footer')}</span>
         </div>
       </aside>
-
-      {pickerOpen && grouped && hasFiles && (
-        <ErrorBoundary resetKey="tool-picker">
-          <Suspense fallback={null}>
-            <ToolPickerDialogLazy
-              open={pickerOpen}
-              grouped={grouped}
-              skippedCount={skippedCount}
-              onClose={closeToolPicker}
-              onNavigate={onNavigate}
-              onAddFiles={addFiles}
-            />
-          </Suspense>
-        </ErrorBoundary>
-      )}
 
       {isPageDragging && (
         <div

@@ -320,6 +320,7 @@ export const GUIDE_KEYWORDS: Record<string, string[]> = {
 
 export const STATIC_PAGE_KEYWORDS: Record<StaticPageSeoMeta['path'], string[]> = {
   '/': ['home', 'start', 'private toolkit', 'all tools', 'overview', 'no upload', 'free'],
+  '/smartdrop': ['smartdrop', 'drop files', 'drag and drop', 'choose tool', 'detect file type', 'batch', 'pdf', 'image', 'zip', 'word', 'no upload'],
   '/pdf': ['pdf', 'pdf tools', 'all pdf tools', 'organize', 'edit', 'secure', 'lock pdf', 'encrypt pdf', 'password protect', 'optimize', 'hindi ocr', 'marathi ocr'],
   '/convert': ['convert', 'convert files', 'word to pdf', 'pdf to word', 'markdown to pdf', 'images to pdf', 'pdf to images', 'pdf to text', 'ocr', 'hindi ocr', 'marathi ocr', 'docx'],
   '/image': ['image', 'image tools', 'photo', 'photos', 'picture', 'pictures', 'compress', 'resize', 'crop', 'exif', 'gps', 'blur', 'favicon', 'watermark', 'id card', 'aadhaar', 'passport photo', 'hindi ocr', 'marathi ocr'],

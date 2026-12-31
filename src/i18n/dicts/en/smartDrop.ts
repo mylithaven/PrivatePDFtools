@@ -141,4 +141,22 @@ export const enSmartDrop = {
   'zipExtract.savedZipNoticeOne': 'Saved a new ZIP with 1 file.',
   'zipExtract.savedZipNotice': 'Saved a new ZIP with {count} files.',
   'zipExtract.noFilesSelected': 'Select at least one file first.',
+  'smartDrop.page.heading': 'SmartDrop',
+  'smartDrop.page.breadcrumbHome': 'Home',
+  'smartDrop.page.staticDesc':
+    'Drop PDFs, images, Word documents, or ZIP files to see matching tools right away. Everything runs in browser memory on your device with no uploads or accounts.',
+  'smartDrop.page.refreshNote':
+    'Files stay only in browser memory while this tab is open — refreshing clears them.',
+  'smartDrop.page.supportedFormats':
+    'Supports PDF, JPG, PNG, WebP, HEIC, Word (.docx), and ZIP archives.',
+  'smartDrop.page.backToAllTools': 'Back to all tools',
+  'smartDrop.page.openFullTool': 'Open full tool',
+  'smartDrop.page.browseHubsHeading': 'Browse tools directly',
+  'smartDrop.page.goHome': 'Back to home',
+  'smartDrop.page.queueHeading': 'Your files',
+  'smartDrop.page.addShort': 'Add',
+  'smartDrop.page.dropMoreHint': 'Drop more files or a folder here',
+  'smartDrop.page.fileCountOne': '1 file',
+  'smartDrop.page.fileCountMany': '{count} files',
+  'smartDrop.page.privacyShort': 'Processed locally in this tab',
 } as const;

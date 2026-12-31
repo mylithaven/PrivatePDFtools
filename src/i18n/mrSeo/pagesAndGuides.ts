@@ -6,6 +6,11 @@ export const mrSeoPagesAndGuides: Partial<Record<string, LocaleSeoEntry>> = {
     description:
       'थेट तुमच्या ब्राउझरमध्ये PDF आणि फोटो जोडा, वेगळे करा, फिरवा, छोटे करा आणि एडिट करा. मोफत, सोपे, अपलोड नाही आणि अकाउंट नाही.',
   },
+  '/smartdrop': {
+    title: 'SmartDrop – फाइल सोडा, टूल निवडा | Private Toolkit',
+    description:
+      'PDF, फोटो, Word किंवा ZIP फाइल येथे सोडा आणि तुमच्या browser मध्येच योग्य लोकल टूल निवडा. अपलोड आणि अकाउंटशिवाय थेट डिवाइसवर प्रोसेस.',
+  },
   '/about': {
     title: 'आमच्याबद्दल | Private Toolkit',
     description:

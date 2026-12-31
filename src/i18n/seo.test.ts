@@ -136,7 +136,7 @@ test('all Hindi and Marathi SEO titles are <= 60 chars and descriptions are <= 1
 });
 
 test('all indexable localized tool routes have complete heading, intro, steps, privacyLines, and FAQs', () => {
-  const nonToolPaths = new Set<string>(['/', '/about', '/privacy', ...HUB_AND_GUIDES_PATHS]);
+  const nonToolPaths = new Set<string>(['/', '/smartdrop', '/about', '/privacy', ...HUB_AND_GUIDES_PATHS]);
   const guideMap = { ...PDF_TOOL_CONTENT, ...IMAGE_TOOL_CONTENT };
   const routeMetaMap = new Map(TOOL_ROUTE_META.map((item) => [item.path, item]));
 

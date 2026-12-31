@@ -194,3 +194,21 @@ export function renderHubBodyHtml(hubPath: HubPath, locale: Locale): string {
 
   return `<nav aria-label="${escapeHtml(content.allToolsHeading)}" class="prerender-copy-stack">${sectionsHtml}${crossLinkHtml}${secondaryCrossLinkHtml}</nav>`;
 }
+
+export function renderLocalizedSmartDropBodyHtml(locale: Locale, dict: Dict): string {
+  const hubs = [
+    { path: '/pdf', labelKey: 'nav.pdf' },
+    { path: '/image', labelKey: 'nav.image' },
+    { path: '/convert', labelKey: 'nav.convert' },
+    { path: '/qr', labelKey: 'nav.qr' },
+  ] as const;
+
+  const linksHtml = hubs
+    .map(
+      (hub) =>
+        `<li><a href="${escapeHtml(localizePath(hub.path, locale))}" class="prerender-related-card"><span class="prerender-related-title">${tx(dict, hub.labelKey)}</span></a></li>`
+    )
+    .join('');
+
+  return `<div class="prerender-article-body"><section class="prerender-card prerender-card-padded"><p class="prerender-article-p">${tx(dict, 'smartDrop.page.supportedFormats')}</p><p class="prerender-article-p">${tx(dict, 'smartDrop.page.refreshNote')}</p><h2 class="prerender-section-heading">${tx(dict, 'smartDrop.page.browseHubsHeading')}</h2><ul class="prerender-related-grid">${linksHtml}</ul></section></div>`;
+}

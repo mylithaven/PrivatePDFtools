@@ -103,7 +103,7 @@ function findDuplicateKeys(slices: ReadonlyArray<Record<string, unknown>>): stri
 
 test('hi.ts and mr.ts have the exact same translation keys as en.ts', () => {
   const enKeys = Object.keys(en);
-  assert.equal(enKeys.length, 3232);
+  assert.equal(enKeys.length, 3247);
 
   for (const [locale, dict] of [
     ['hi', hi],

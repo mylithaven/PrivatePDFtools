@@ -6,6 +6,11 @@ export const hiSeoPagesAndGuides: Partial<Record<string, LocaleSeoEntry>> = {
     description:
       'PDF और फ़ोटो को सीधे अपने ब्राउज़र में मर्ज, स्प्लिट, रोटेट, छोटा और एडिट करें। बिल्कुल फ़्री, आसान, बिना अपलोड और बिना अकाउंट के।',
   },
+  '/smartdrop': {
+    title: 'SmartDrop – फ़ाइल छोड़ें, टूल चुनें | Private Toolkit',
+    description:
+      'PDF, फ़ोटो, Word या ZIP फ़ाइल यहाँ छोड़ें और अपने browser में ही सही लोकल टूल चुनें। बिना अपलोड और बिना अकाउंट के सीधे डिवाइस पर प्रोसेस।',
+  },
   '/about': {
     title: 'हमारे बारे में | Private Toolkit',
     description:

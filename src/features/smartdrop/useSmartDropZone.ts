@@ -5,6 +5,13 @@ import {
   type DetectedFileEntry,
   type GroupedFileKinds,
 } from '../../lib/fileKinds';
+import {
+  addSmartDropFiles,
+  clearSmartDropSession,
+  getSmartDropSession,
+  removeSmartDropFile,
+  removeSmartDropIndices,
+} from '../../services/smartDropSession';
 import type { SmartDropHint } from './smartDropHints';
 import {
   MAX_SMART_DROP_FILES,
@@ -14,6 +21,11 @@ import {
   readClipboardFiles,
   readDroppedDataTransferFiles,
 } from './smartDropUtils';
+
+export interface UseSmartDropZoneOptions {
+  persistSession?: boolean;
+  onFilesAccepted?: (files: readonly File[]) => void;
+}
 
 export interface SmartDropZoneState {
   files: File[];
@@ -39,14 +51,21 @@ export interface SmartDropZoneState {
   handleZoneDrop: (e: DragEvent<HTMLDivElement>) => void;
 }
 
-export function useSmartDropZone(): SmartDropZoneState {
+export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZoneState {
+  const persistSession = Boolean(options?.persistSession);
   const { t } = useI18n();
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<File[]>(() =>
+    persistSession ? getSmartDropSession().files : []
+  );
   const [grouped, setGrouped] = useState<GroupedFileKinds<File> | null>(null);
-  const [detecting, setDetecting] = useState(false);
+  const [detecting, setDetecting] = useState(() =>
+    persistSession ? getSmartDropSession().files.length > 0 : false
+  );
   const [hints, setHints] = useState<SmartDropHint[]>([]);
   const [detectingHints, setDetectingHints] = useState(false);
-  const [skippedCount, setSkippedCount] = useState(0);
+  const [skippedCount, setSkippedCount] = useState(() =>
+    persistSession ? getSmartDropSession().skippedCount : 0
+  );
   const [error, setError] = useState<string | null>(null);
   const [isDraggingOverZone, setIsDraggingOverZone] = useState(false);
   const [draggedItemCount, setDraggedItemCount] = useState<number | null>(null);
@@ -62,6 +81,8 @@ export function useSmartDropZone(): SmartDropZoneState {
   const handledRevisionRef = useRef(0);
   const tRef = useRef(t);
   tRef.current = t;
+  const onFilesAcceptedRef = useRef(options?.onFilesAccepted);
+  onFilesAcceptedRef.current = options?.onFilesAccepted;
 
   useEffect(() => {
     const runId = ++detectionRunIdRef.current;
@@ -147,26 +168,28 @@ export function useSmartDropZone(): SmartDropZoneState {
       }
 
       setError(null);
-      const { nextFiles, skippedCount: newlySkipped } = applyFileCountCap(
-        filesRef.current,
-        incoming,
-        MAX_SMART_DROP_FILES
-      );
-      setFiles(nextFiles);
-      setSkippedCount(newlySkipped);
-      if (nextFiles.length > 0) {
-        setAddRevision((prev) => prev + 1);
+      if (onFilesAcceptedRef.current) {
+        onFilesAcceptedRef.current(incoming);
+        return;
       }
+      const next = persistSession
+        ? addSmartDropFiles(incoming, MAX_SMART_DROP_FILES)
+        : (() => {
+            const capped = applyFileCountCap(filesRef.current, incoming, MAX_SMART_DROP_FILES);
+            return { files: capped.nextFiles, skippedCount: capped.skippedCount };
+          })();
+      setFiles(next.files);
+      setSkippedCount(next.skippedCount);
+      if (next.files.length > 0 && !persistSession) setAddRevision((prev) => prev + 1);
     },
-    []
+    [persistSession]
   );
 
   const handleDataTransferDrop = useCallback(
     async (dataTransfer: DataTransfer | null) => {
       if (!dataTransfer) return;
       try {
-        const droppedFiles = await readDroppedDataTransferFiles(dataTransfer);
-        addFiles(droppedFiles, { showEmptyError: true });
+        addFiles(await readDroppedDataTransferFiles(dataTransfer), { showEmptyError: true });
       } catch {
         setError(tRef.current('smartDrop.error.readFailed'));
       }
@@ -174,35 +197,48 @@ export function useSmartDropZone(): SmartDropZoneState {
     [addFiles]
   );
 
-  const removeFile = useCallback((index: number) => {
-    setFiles((prev) => {
-      const next = prev.filter((_, i) => i !== index);
-      if (next.length < MAX_SMART_DROP_FILES) {
-        setSkippedCount(0);
+  const removeFile = useCallback(
+    (index: number) => {
+      if (persistSession) {
+        const next = removeSmartDropFile(index);
+        setFiles(next.files);
+        setSkippedCount(next.skippedCount);
+        if (next.files.length === 0) setError(null);
+        return;
       }
-      if (next.length === 0) {
-        setError(null);
-      }
-      return next;
-    });
-  }, []);
+      setFiles((prev) => {
+        const next = prev.filter((_, i) => i !== index);
+        if (next.length < MAX_SMART_DROP_FILES) setSkippedCount(0);
+        if (next.length === 0) setError(null);
+        return next;
+      });
+    },
+    [persistSession]
+  );
 
-  const removeIndices = useCallback((indices: readonly number[]) => {
-    if (indices.length === 0) return;
-    const removeSet = new Set(indices);
-    setFiles((prev) => {
-      const next = prev.filter((_, i) => !removeSet.has(i));
-      if (next.length < MAX_SMART_DROP_FILES) {
-        setSkippedCount(0);
+  const removeIndices = useCallback(
+    (indices: readonly number[]) => {
+      if (indices.length === 0) return;
+      if (persistSession) {
+        const next = removeSmartDropIndices(indices);
+        setFiles(next.files);
+        setSkippedCount(next.skippedCount);
+        if (next.files.length === 0) setError(null);
+        return;
       }
-      if (next.length === 0) {
-        setError(null);
-      }
-      return next;
-    });
-  }, []);
+      const removeSet = new Set(indices);
+      setFiles((prev) => {
+        const next = prev.filter((_, i) => !removeSet.has(i));
+        if (next.length < MAX_SMART_DROP_FILES) setSkippedCount(0);
+        if (next.length === 0) setError(null);
+        return next;
+      });
+    },
+    [persistSession]
+  );
 
   const clearFiles = useCallback(() => {
+    if (persistSession) clearSmartDropSession();
     setFiles([]);
     setGrouped(null);
     setDetecting(false);
@@ -211,29 +247,20 @@ export function useSmartDropZone(): SmartDropZoneState {
     setSkippedCount(0);
     setError(null);
     setPickerOpen(false);
-  }, []);
+  }, [persistSession]);
 
   const openToolPicker = useCallback(() => {
-    if (filesRef.current.length > 0) {
-      setPickerOpen(true);
-    }
+    if (filesRef.current.length > 0) setPickerOpen(true);
   }, []);
 
-  const closeToolPicker = useCallback(() => {
-    setPickerOpen(false);
-  }, []);
+  const closeToolPicker = useCallback(() => setPickerOpen(false), []);
 
   useEffect(() => {
-    if (
-      !detecting &&
-      grouped &&
-      files.length > 0 &&
-      addRevision > handledRevisionRef.current
-    ) {
+    if (!persistSession && !detecting && grouped && files.length > 0 && addRevision > handledRevisionRef.current) {
       handledRevisionRef.current = addRevision;
       setPickerOpen(true);
     }
-  }, [addRevision, detecting, files.length, grouped]);
+  }, [addRevision, detecting, files.length, grouped, persistSession]);
 
   const resetDragState = useCallback(() => {
     dragDepthRef.current = 0;

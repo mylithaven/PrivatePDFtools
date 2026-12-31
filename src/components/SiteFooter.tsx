@@ -102,6 +102,14 @@ export function SiteFooter({ onNavigate, onSelectLocale }: SiteFooterProps) {
             {t('nav.private')}
           </a>
           <a
+            href={localHref('/smartdrop')}
+            onClick={(e) => handleLinkClick(e, '/smartdrop')}
+            className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"
+            style={{ outlineColor: 'var(--color-accent)' }}
+          >
+            {t('smartDrop.page.heading')}
+          </a>
+          <a
             href={localHref('/guides')}
             onClick={(e) => handleLinkClick(e, '/guides')}
             className="inline-flex min-h-[44px] items-center whitespace-nowrap transition-colors duration-150 hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 sm:min-h-0"

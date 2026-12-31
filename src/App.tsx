@@ -36,6 +36,7 @@ import {
   MoreToolsPageLazy,
   PdfToolsPageLazy,
   PrivacyToolsPageLazy,
+  SmartDropPageLazy,
   UtilitiesPageLazy,
   findToolRoute,
   getNavItemForPath,
@@ -268,6 +269,10 @@ export default function App() {
 
     if (routePath === '/') {
       return <HomePage onNavigate={navigateInLocale} />;
+    }
+
+    if (routePath === '/smartdrop') {
+      return <SmartDropPageLazy onNavigate={navigateInLocale} />;
     }
 
     if (routePath === '/pdf') {

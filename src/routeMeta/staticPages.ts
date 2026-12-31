@@ -11,6 +11,15 @@ export const STATIC_PAGE_SEO: StaticPageSeoMeta[] = [
       'Simple PDF and image tools that work right in your browser. Combine, split, rotate, delete pages, shrink file size, and convert files on your device with no uploads or accounts.',
   },
   {
+    path: '/smartdrop',
+    heading: 'SmartDrop',
+    seoTitle: 'SmartDrop – Drop Files for Local Tools | Private Toolkit',
+    seoDescription:
+      'Drop PDFs, images, Word docs, or ZIP files to pick matching local tools right in your browser. Zero uploads, zero accounts, and instant private processing.',
+    staticDescription:
+      'Drop PDFs, images, Word documents, or ZIP files to see matching tools right away. Everything runs in browser memory on your device with no uploads or accounts.',
+  },
+  {
     path: '/pdf',
     heading: 'PDF Tools',
     seoTitle: 'PDF Tools Online - Free, No Upload | Private Toolkit',

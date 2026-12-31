@@ -121,6 +121,7 @@ export const UtilitiesPageLazy = lazyWithReload(() => import('./components/Utili
 export const MoreToolsPageLazy = lazyWithReload(() => import('./components/MoreToolsPage'));
 export const DeveloperToolsPageLazy = lazyWithReload(() => import('./components/DeveloperToolsPage'));
 export const PrivacyToolsPageLazy = lazyWithReload(() => import('./components/PrivacyToolsPage'));
+export const SmartDropPageLazy = lazyWithReload(() => import('./features/smartdrop/SmartDropPage'));
 
 const LEGACY_ROUTE_ALIASES: Record<string, string> = {
   '/utilities/qr-generator': '/qr/qr-generator',
