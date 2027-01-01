@@ -50,6 +50,7 @@ export const EVERYDAY_SYNONYMS: Record<string, string[]> = {
   cut: ['delete', 'crop', 'split', 'cutout'],
   drop: ['delete'],
   join: ['merge', 'combine'],
+  append: ['merge', 'join', 'combine'],
   combine: ['merge', 'join'],
   together: ['merge'],
   rearrange: ['reorder', 'move', 'sort'],

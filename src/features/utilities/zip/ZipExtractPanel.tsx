@@ -1,17 +1,9 @@
-import { Suspense, useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
-import { ErrorBoundary } from '../../../components/ErrorBoundary';
 import { FileDropzone } from '../../../components/FileDropzone';
 import { useI18n } from '../../../i18n';
-import { lazyWithReload } from '../../../lib/chunkReload';
-import { groupFilesByKind, type GroupedFileKinds } from '../../../lib/fileKinds';
 import { setIncoming } from '../../../services/handoffStore';
-import type { ToolPickerDialogProps } from '../../smartdrop/ToolPickerDialog';
 import { ZipExtractView } from '../../smartdrop/ZipExtractView';
-
-const ToolPickerDialogLazy = lazyWithReload<ToolPickerDialogProps>(() =>
-  import('../../smartdrop/ToolPickerDialog').then((m) => ({ default: m.ToolPickerDialog }))
-);
+import { sendExtractedFilesToSmartDrop } from './zipExtractHandoff';
 
 export interface ZipExtractPanelProps {
   zipFiles: File[];
@@ -25,28 +17,16 @@ export function ZipExtractPanel({
   onNavigate,
 }: ZipExtractPanelProps) {
   const { t } = useI18n();
-  const [pickerGrouped, setPickerGrouped] = useState<GroupedFileKinds<File> | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
 
   const activeZipFile = zipFiles[0] ?? null;
 
-  const openToolPickerForFiles = async (files: File[]) => {
-    if (files.length === 0) return;
-    const grouped = await groupFilesByKind(files);
-    if (grouped.totalCount === 0) return;
-    setPickerGrouped(grouped);
-    setPickerOpen(true);
+  const handleSendToSmartDrop = (files: File[]) => {
+    sendExtractedFilesToSmartDrop(files, onNavigate);
   };
 
   const handleEditZip = (zip: File) => {
     setIncoming([zip]);
     onNavigate?.('/utilities/zip-editor');
-  };
-
-  const handleNavigate = (path: string) => {
-    setPickerOpen(false);
-    setPickerGrouped(null);
-    onNavigate?.(path);
   };
 
   return (
@@ -90,24 +70,11 @@ export function ZipExtractPanel({
             zipFile={activeZipFile}
             allowSeparateDownload
             extractActionLabel={t('zipTool.extract.sendToTool')}
-            onExtractedFiles={(files) => void openToolPickerForFiles(files)}
-            onChainFiles={(files) => void openToolPickerForFiles(files)}
+            onExtractedFiles={handleSendToSmartDrop}
+            onChainFiles={handleSendToSmartDrop}
             onEditZip={handleEditZip}
           />
         </div>
-      )}
-
-      {pickerOpen && pickerGrouped && (
-        <ErrorBoundary resetKey="zip-extract-tool-picker">
-          <Suspense fallback={null}>
-            <ToolPickerDialogLazy
-              open={pickerOpen}
-              grouped={pickerGrouped}
-              onClose={() => setPickerOpen(false)}
-              onNavigate={handleNavigate}
-            />
-          </Suspense>
-        </ErrorBoundary>
       )}
     </div>
   );

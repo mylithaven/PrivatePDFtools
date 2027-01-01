@@ -21,6 +21,7 @@ import {
 export interface ToolPickerQuickActionViewProps {
   action: QuickActionDefinition;
   files: File[];
+  initialPresetKb?: number;
   onBack: () => void;
   onUseResultInAnotherTool?: (resultKind: 'image' | 'pdf' | 'zip') => void;
   onExtractZip?: (zipFile: File) => void;
@@ -41,17 +42,44 @@ function getQuickActionResultKind(actionId: QuickActionId): 'image' | 'pdf' | 'z
   return 'image';
 }
 
+function resolveInitialTargetMode(presetKb?: number): '50' | '100' | '200' | 'custom' {
+  if (presetKb === 50 || presetKb === 100 || presetKb === 200) {
+    return String(presetKb) as '50' | '100' | '200';
+  }
+  if (typeof presetKb === 'number' && presetKb > 0) {
+    return 'custom';
+  }
+  return '100';
+}
+
+function buildInitialSettings(presetKb?: number): QuickActionSettings {
+  if (typeof presetKb !== 'number' || presetKb <= 0) {
+    return DEFAULT_QUICK_ACTION_SETTINGS;
+  }
+  return {
+    ...DEFAULT_QUICK_ACTION_SETTINGS,
+    targetKb: presetKb,
+    pdfCompressMode: 'target',
+    pdfTargetKb: presetKb,
+  };
+}
+
 export function ToolPickerQuickActionView({
   action,
   files,
+  initialPresetKb,
   onBack,
   onUseResultInAnotherTool,
   onExtractZip,
 }: ToolPickerQuickActionViewProps) {
   const { t } = useI18n();
 
-  const [settings, setSettings] = useState<QuickActionSettings>(DEFAULT_QUICK_ACTION_SETTINGS);
-  const [targetMode, setTargetMode] = useState<'50' | '100' | '200' | 'custom'>('100');
+  const [settings, setSettings] = useState<QuickActionSettings>(() =>
+    buildInitialSettings(initialPresetKb)
+  );
+  const [targetMode, setTargetMode] = useState<'50' | '100' | '200' | 'custom'>(() =>
+    resolveInitialTargetMode(initialPresetKb)
+  );
   const [resizePreset, setResizePreset] = useState<'800' | '1280' | '1920' | 'custom'>('1280');
 
   const [running, setRunning] = useState(false);
@@ -72,7 +100,9 @@ export function ToolPickerQuickActionView({
     setResult(null);
     setErrorMessage(null);
     setStatusMessage(null);
-  }, [action.id]);
+    setSettings(buildInitialSettings(initialPresetKb));
+    setTargetMode(resolveInitialTargetMode(initialPresetKb));
+  }, [action.id, initialPresetKb]);
 
   useEffect(() => {
     return () => {

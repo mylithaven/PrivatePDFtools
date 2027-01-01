@@ -7,6 +7,7 @@ import { getLocalizedToolSummary } from '../../lib/hubSeo';
 import type { SmartMatchGroup, SmartMatchedTool } from '../../lib/smartMatch';
 import {
   getQuickActionsForKind,
+  getQuickActionsForKinds,
   type QuickActionDefinition,
 } from './quickActionConfig';
 import {
@@ -18,6 +19,12 @@ export interface ToolPickerResultsProps {
   activeKind: FileKind;
   activeFilesCount: number;
   activeSubtypes?: readonly FileSubtype[];
+  searchKinds?: readonly FileKind[];
+  countByKind?: ReadonlyMap<FileKind, number>;
+  totalFilesCount?: number;
+  canSearchAllKinds?: boolean;
+  searchAllKinds?: boolean;
+  onEnableSearchAllKinds?: () => void;
   visibleGroups: readonly SmartMatchGroup[];
   query: string;
   isChainedResult?: boolean;
@@ -31,6 +38,12 @@ export function ToolPickerResults({
   activeKind,
   activeFilesCount,
   activeSubtypes,
+  searchKinds,
+  countByKind,
+  totalFilesCount,
+  canSearchAllKinds = false,
+  searchAllKinds = false,
+  onEnableSearchAllKinds,
   visibleGroups,
   query,
   isChainedResult = false,
@@ -44,8 +57,12 @@ export function ToolPickerResults({
     activeKind === 'unknown' &&
     activeSubtypes?.length === 1 &&
     activeSubtypes[0] === 'ptlock';
-  const unsupportedKey = isOnlyPtlock ? null : getUnsupportedKindMessageKey(activeKind);
-  const quickActions = getQuickActionsForKind(activeKind, query, t);
+  const unsupportedKey =
+    searchAllKinds || isOnlyPtlock ? null : getUnsupportedKindMessageKey(activeKind);
+  const quickActions =
+    searchAllKinds && searchKinds && searchKinds.length > 1
+      ? getQuickActionsForKinds(searchKinds, query, t)
+      : getQuickActionsForKind(activeKind, query, t);
   const hasAnyResults = quickActions.length > 0 || visibleGroups.length > 0;
 
   return (
@@ -111,7 +128,11 @@ export function ToolPickerResults({
           </div>
           <div className="grid grid-cols-1 gap-[var(--space-2)] sm:grid-cols-2">
             {quickActions.map((action) => {
-              const disabled = Boolean(action.minFiles && activeFilesCount < action.minFiles);
+              const relevantCount =
+                action.kind === 'all'
+                  ? (totalFilesCount ?? activeFilesCount)
+                  : (countByKind?.get(action.kind) ?? activeFilesCount);
+              const disabled = Boolean(action.minFiles && relevantCount < action.minFiles);
               return (
                 <button
                   key={action.id}
@@ -176,19 +197,36 @@ export function ToolPickerResults({
             {t('toolPicker.noSearchResults').replace('{query}', query.trim())}
           </p>
           {query.trim() && (
-            <button
-              type="button"
-              onClick={onClearSearch}
-              className="mt-[var(--space-3)] inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
-              style={{
-                backgroundColor: 'var(--color-bg)',
-                borderColor: 'var(--color-border)',
-                color: 'var(--color-text)',
-                outlineColor: 'var(--color-accent)',
-              }}
-            >
-              {t('toolPicker.clearSearch')}
-            </button>
+            <div className="mt-[var(--space-3)] flex flex-wrap items-center justify-center gap-[var(--space-2)]">
+              {canSearchAllKinds && !searchAllKinds && onEnableSearchAllKinds && (
+                <button
+                  type="button"
+                  onClick={onEnableSearchAllKinds}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{
+                    backgroundColor: 'var(--color-accent-soft)',
+                    borderColor: 'var(--color-accent)',
+                    color: 'var(--color-accent)',
+                    outlineColor: 'var(--color-accent)',
+                  }}
+                >
+                  {t('toolPicker.searchAllKinds')}
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onClearSearch}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] text-[var(--text-sm)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{
+                  backgroundColor: 'var(--color-bg)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text)',
+                  outlineColor: 'var(--color-accent)',
+                }}
+              >
+                {t('toolPicker.clearSearch')}
+              </button>
+            </div>
           )}
         </div>
       ) : (
@@ -213,7 +251,10 @@ export function ToolPickerResults({
               {group.tools.map((item, toolIndex) => {
                 const summary = getLocalizedToolSummary(item.tool, locale);
                 const Icon = getToolCardIcon(item.tool.path, item.tool.group);
-                const showUsesNote = item.singleFileOnly && activeFilesCount > 1;
+                const matchingCount = searchAllKinds && countByKind
+                  ? item.matchedKinds.reduce((sum, kind) => sum + (countByKind.get(kind) ?? 0), 0)
+                  : activeFilesCount;
+                const showUsesNote = item.singleFileOnly && matchingCount > 1;
                 const isBestMatch = groupIndex === 0 && toolIndex === 0;
                 return (
                   <a
@@ -264,7 +305,7 @@ export function ToolPickerResults({
                           >
                             {t('toolPicker.usesOneOf').replace(
                               '{total}',
-                              String(activeFilesCount)
+                              String(matchingCount)
                             )}
                           </p>
                         )}

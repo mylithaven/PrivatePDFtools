@@ -13,6 +13,7 @@ import {
   QrCode,
   ScanText,
   Scissors,
+  Shield,
 } from 'lucide-react';
 import { useI18n, type TranslationKey } from '../../i18n';
 import { MAX_HINT_INSPECTION_FILES, type SmartDropHint, type SmartDropHintKind } from './smartDropHints';
@@ -21,6 +22,7 @@ import { getFileKindLabel } from './smartDropUtils';
 
 export interface SmartDropHintsRowProps {
   hints: SmartDropHint[];
+  filenameCues?: SmartDropHint[];
   detectingHints?: boolean;
   totalFilesCount?: number;
   onHintClick?: (hint: SmartDropHint, targetPathOverride?: string) => void;
@@ -133,6 +135,13 @@ function getHintDisplayMeta(
     'large-image': { key: 'smartDrop.hints.largeFile', Icon: Minimize2 },
     'large-other': { key: 'smartDrop.hints.largeOther', Icon: AlertTriangle },
     'duplicate-files': { key: 'smartDrop.hints.duplicateFiles', Icon: Copy },
+    'cue-id-redact': { key: 'smartDrop.cues.idRedact', Icon: Shield },
+    'cue-id-card-merge': { key: 'smartDrop.cues.idCardMerge', Icon: ImageIcon },
+    'cue-id-blur': { key: 'smartDrop.cues.idBlur', Icon: Shield },
+    'cue-passport-sheet': { key: 'smartDrop.cues.passportSheet', Icon: ImageIcon },
+    'cue-form-image-50kb': { key: 'smartDrop.cues.formImage50Kb', Icon: Minimize2 },
+    'cue-doc-pdf-200kb': { key: 'smartDrop.cues.docPdf200Kb', Icon: Minimize2 },
+    'cue-doc-image-200kb': { key: 'smartDrop.cues.docImage200Kb', Icon: Minimize2 },
   };
   const { key, Icon } = meta[hint.id];
   return {
@@ -147,6 +156,7 @@ function getHintDisplayMeta(
  */
 export function SmartDropHintsRow({
   hints,
+  filenameCues = [],
   detectingHints = false,
   totalFilesCount,
   onHintClick,
@@ -154,8 +164,9 @@ export function SmartDropHintsRow({
   const { locale, t } = useI18n();
   const showCapNote =
     typeof totalFilesCount === 'number' && totalFilesCount > MAX_HINT_INSPECTION_FILES;
+  const allHints = filenameCues.length > 0 ? [...hints, ...filenameCues] : hints;
 
-  if (hints.length === 0 && !detectingHints && !showCapNote) {
+  if (allHints.length === 0 && !detectingHints && !showCapNote) {
     return null;
   }
 
@@ -167,9 +178,9 @@ export function SmartDropHintsRow({
       aria-label={t('smartDrop.hints.ariaLabel')}
       className="space-y-[var(--space-2)]"
     >
-      {(hints.length > 0 || detectingHints) && (
+      {(allHints.length > 0 || detectingHints) && (
         <div className="flex flex-wrap items-center gap-[var(--space-2)]">
-          {hints.map((hint) => {
+          {allHints.map((hint) => {
             const { label, Icon } = getHintDisplayMeta(hint, t);
 
             if (hint.ocrLanguagePaths) {
@@ -218,6 +229,7 @@ export function SmartDropHintsRow({
             }
 
             const isActionable = Boolean(hint.targetPath || hint.id === 'duplicate-files');
+            const isFilenameCue = hint.id.startsWith('cue-');
             const isWarningHint =
               hint.id === 'locked-file' ||
               hint.id === 'locked-pdf' ||
@@ -251,17 +263,32 @@ export function SmartDropHintsRow({
                 key={hint.id}
                 type="button"
                 onClick={() => onHintClick?.(hint)}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border px-[var(--space-3)] text-left text-[var(--text-xs)] font-medium transition-opacity duration-150 hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
-                style={{
-                  backgroundColor: isWarningHint
-                    ? 'var(--color-warning-soft)'
-                    : 'var(--color-accent-soft)',
-                  borderColor: isWarningHint ? 'var(--color-border)' : 'var(--color-accent)',
-                  color: isWarningHint ? 'var(--color-warning)' : 'var(--color-accent)',
-                  outlineColor: 'var(--color-accent)',
-                }}
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border px-[var(--space-3)] text-left text-[var(--text-xs)] font-medium transition-colors duration-150 hover:border-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
+                style={
+                  isFilenameCue
+                    ? {
+                        backgroundColor: 'var(--color-bg)',
+                        borderColor: 'var(--color-border)',
+                        color: 'var(--color-text)',
+                        outlineColor: 'var(--color-accent)',
+                      }
+                    : {
+                        backgroundColor: isWarningHint
+                          ? 'var(--color-warning-soft)'
+                          : 'var(--color-accent-soft)',
+                        borderColor: isWarningHint ? 'var(--color-border)' : 'var(--color-accent)',
+                        color: isWarningHint ? 'var(--color-warning)' : 'var(--color-accent)',
+                        outlineColor: 'var(--color-accent)',
+                      }
+                }
               >
-                <Icon size={14} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                <Icon
+                  size={14}
+                  strokeWidth={1.75}
+                  className="shrink-0"
+                  style={isFilenameCue ? { color: 'var(--color-accent)' } : undefined}
+                  aria-hidden="true"
+                />
                 <span>{label}</span>
               </button>
             );

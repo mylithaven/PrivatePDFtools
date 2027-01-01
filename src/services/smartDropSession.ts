@@ -16,6 +16,7 @@ let sessionFiles: File[] = [];
 let sessionSkippedCount = 0;
 let undoSnapshot: SmartDropSessionSnapshot | null = null;
 let undoReason: SmartDropUndoReason | null = null;
+let filenameCuesEnabled = false;
 
 function snapshot(): SmartDropSessionSnapshot {
   return {
@@ -37,6 +38,15 @@ export function getSmartDropUndoState(): { canUndo: boolean; reason: SmartDropUn
     canUndo: undoSnapshot !== null,
     reason: undoSnapshot ? undoReason : null,
   };
+}
+
+export function getSmartDropFilenameCuesEnabled(): boolean {
+  return filenameCuesEnabled;
+}
+
+export function setSmartDropFilenameCuesEnabled(enabled: boolean): boolean {
+  filenameCuesEnabled = Boolean(enabled);
+  return filenameCuesEnabled;
 }
 
 export function setSmartDropSession(
@@ -116,4 +126,5 @@ export function resetSmartDropSessionForTests(): void {
   sessionSkippedCount = 0;
   undoSnapshot = null;
   undoReason = null;
+  filenameCuesEnabled = false;
 }

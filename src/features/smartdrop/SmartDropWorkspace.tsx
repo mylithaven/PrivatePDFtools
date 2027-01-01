@@ -1,27 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { localizePath, useI18n } from '../../i18n';
+import { useI18n } from '../../i18n';
 import type { FileKind, FileSubtype, GroupedFileKinds } from '../../lib/fileKinds';
 import type { ImageDimensions } from '../../lib/imageDimensions';
 import { getLocalizedToolSummary } from '../../lib/hubSeo';
 import { matchTools, type SmartMatchedTool } from '../../lib/smartMatch';
 import { isModifiedLinkClick } from '../../routes';
-import {
-  clear as clearHandoffStore,
-  setIncoming,
-  takeIncoming,
-} from '../../services/handoffStore';
+import { clear as clearHandoffStore, setIncoming, takeIncoming } from '../../services/handoffStore';
 import { detectEntryKindByPath } from '../../services/zipExtractService';
 import { SmartDropMixedBatchBanner } from './SmartDropMixedBatchBanner';
 import { SmartDropSearchHeader } from './SmartDropSearchHeader';
-import { ToolPickerQuickActionView } from './ToolPickerQuickActionView';
+import { SmartDropWorkspaceQuickAction } from './SmartDropWorkspaceQuickAction';
+import { SmartDropSingleFileSubView, SmartDropZipSubView } from './SmartDropWorkspaceSubViews';
 import { ToolPickerResults } from './ToolPickerResults';
-import { ToolPickerSingleFileStep } from './ToolPickerSingleFileStep';
 import { ToolPickerZipBanner } from './ToolPickerZipBanner';
-import { ZipExtractView } from './ZipExtractView';
 import {
   CREATE_ZIP_QUICK_ACTION,
-  QUICK_ACTION_FULL_TOOL_PATHS,
   findQuickActionById,
   type QuickActionDefinition,
 } from './quickActionConfig';
@@ -32,7 +25,12 @@ import {
   promoteHintMatchedTools,
 } from './smartDropHintRanking';
 import type { SmartDropHint } from './smartDropHints';
-import { buildHandoffFilesForTool, filterMatchGroupsByQuery } from './toolPickerUtils';
+import {
+  buildCrossKindMatchResult,
+  buildHandoffFilesForTool,
+  filterMatchGroupsByQuery,
+  getMatchingFilesForTool,
+} from './toolPickerUtils';
 import '../../styles/motion-picker.css';
 import '../../styles/motion-zip.css';
 
@@ -41,11 +39,17 @@ export interface SmartDropSubViewInfo {
   title?: string;
 }
 
+export interface SmartDropChainedResult {
+  files: File[];
+  kind: 'image' | 'pdf' | 'zip';
+}
+
 export interface SmartDropQuickActionRequest {
   requestId: number;
   actionId: QuickActionId;
   kind: FileKind;
   files: File[];
+  presetTargetKb?: number;
 }
 
 export interface SmartDropWorkspaceProps {
@@ -55,17 +59,14 @@ export interface SmartDropWorkspaceProps {
   pdfPageCounts?: ReadonlyMap<File, number>;
   imageDimensions?: ReadonlyMap<File, ImageDimensions>;
   quickActionRequest?: SmartDropQuickActionRequest | null;
+  chainedResult?: SmartDropChainedResult | null;
+  onChainedResultChange?: (next: SmartDropChainedResult | null) => void;
   onSelectKind: (kind: FileKind) => void;
   onAddFiles: (files: readonly File[]) => void;
   onNavigate: (path: string) => void;
   onSubViewChange?: (info: SmartDropSubViewInfo) => void;
 }
 
-/**
- * Right-pane (desktop) / full-screen detail (mobile) workspace for /smartdrop.
- * Reuses ToolPickerResults, ToolPickerSingleFileStep, ToolPickerQuickActionView,
- * ToolPickerZipBanner, and ZipExtractView directly.
- */
 export function SmartDropWorkspace({
   grouped,
   activeKind,
@@ -73,6 +74,8 @@ export function SmartDropWorkspace({
   pdfPageCounts,
   imageDimensions,
   quickActionRequest,
+  chainedResult: controlledChainedResult,
+  onChainedResultChange,
   onSelectKind,
   onAddFiles,
   onNavigate,
@@ -83,22 +86,34 @@ export function SmartDropWorkspace({
   const lastQuickActionReqIdRef = useRef<number>(0);
 
   const [query, setQuery] = useState('');
+  const [searchAllKinds, setSearchAllKinds] = useState(false);
   const [pendingSingleTool, setPendingSingleTool] = useState<SmartMatchedTool | null>(null);
   const [activeQuickAction, setActiveQuickAction] = useState<QuickActionDefinition | null>(null);
   const [activeQuickActionFiles, setActiveQuickActionFiles] = useState<File[] | null>(null);
+  const [activeQuickActionPresetKb, setActiveQuickActionPresetKb] = useState<number | undefined>();
   const [activeZipFile, setActiveZipFile] = useState<File | null>(null);
   const [dismissedAutoZip, setDismissedAutoZip] = useState(false);
-  const [chainedResult, setChainedResult] = useState<{ files: File[]; kind: 'image' | 'pdf' | 'zip' } | null>(null);
+  const [localChainedResult, setLocalChainedResult] = useState<SmartDropChainedResult | null>(null);
+
+  const isChainedControlled = controlledChainedResult !== undefined;
+  const chainedResult = isChainedControlled ? controlledChainedResult : localChainedResult;
+  const updateChainedResult = (next: SmartDropChainedResult | null) => {
+    if (!isChainedControlled) setLocalChainedResult(next);
+    onChainedResultChange?.(next);
+  };
+  const clearQuickAction = () => {
+    setActiveQuickAction(null);
+    setActiveQuickActionFiles(null);
+    setActiveQuickActionPresetKb(undefined);
+  };
 
   useEffect(() => {
     if (prevKindRef.current === activeKind) return;
     prevKindRef.current = activeKind;
     setPendingSingleTool(null);
-    setActiveQuickAction(null);
-    setActiveQuickActionFiles(null);
+    clearQuickAction();
     setActiveZipFile(null);
-    setChainedResult(null);
-    setQuery('');
+    updateChainedResult(null);
   }, [activeKind]);
 
   useEffect(() => {
@@ -114,15 +129,22 @@ export function SmartDropWorkspace({
     lastQuickActionReqIdRef.current = quickActionRequest.requestId;
     setActiveQuickAction(action);
     setActiveQuickActionFiles(quickActionRequest.files);
+    setActiveQuickActionPresetKb(quickActionRequest.presetTargetKb);
     setPendingSingleTool(null);
     setActiveZipFile(null);
     setDismissedAutoZip(true);
-    setChainedResult(null);
+    updateChainedResult(null);
   }, [activeKind, quickActionRequest]);
 
   const availableGroups = grouped.groups;
+  const canSearchAllKinds = availableGroups.length > 1 && !chainedResult;
+  const effectiveSearchAllKinds = canSearchAllKinds && searchAllKinds;
   const allFiles = useMemo(() => availableGroups.flatMap((g) => g.files.map((e) => e.file)), [availableGroups]);
   const zipFiles = useMemo(() => grouped.byKind.zip?.files.map((e) => e.file) ?? [], [grouped]);
+  const countByKind = useMemo(
+    () => new Map<FileKind, number>(availableGroups.map((g) => [g.kind, g.count])),
+    [availableGroups]
+  );
 
   const shouldAutoOpenZip =
     !dismissedAutoZip &&
@@ -153,6 +175,10 @@ export function SmartDropWorkspace({
   const displayedSubtypes = chainedResult ? undefined : activeSubtypes;
 
   const matchResult = useMemo(() => {
+    if (effectiveSearchAllKinds) {
+      const crossMatch = buildCrossKindMatchResult(grouped);
+      return promoteHintMatchedTools(crossMatch, hints, allFiles);
+    }
     if (displayedFiles.length === 0) return matchTools([], 0);
     const baseMatch = matchTools([displayedKind], displayedFiles.length, { subtypes: displayedSubtypes });
     if (chainedResult) return baseMatch;
@@ -161,7 +187,18 @@ export function SmartDropWorkspace({
       ? applyImageGeometryRanking(paged, displayedFiles, imageDimensions)
       : paged;
     return promoteHintMatchedTools(withGeometry, hints, displayedFiles);
-  }, [chainedResult, displayedFiles, displayedKind, displayedSubtypes, hints, imageDimensions, pdfPageCounts]);
+  }, [
+    allFiles,
+    chainedResult,
+    displayedFiles,
+    displayedKind,
+    displayedSubtypes,
+    effectiveSearchAllKinds,
+    grouped,
+    hints,
+    imageDimensions,
+    pdfPageCounts,
+  ]);
 
   const visibleGroups = useMemo(
     () => filterMatchGroupsByQuery(matchResult.groups, query, locale),
@@ -181,16 +218,23 @@ export function SmartDropWorkspace({
     onSubViewChange?.({ active: inSubView, title: subViewTitle });
   }, [inSubView, onSubViewChange, subViewTitle]);
 
+  const getHandoffPoolForTool = (item: SmartMatchedTool): File[] =>
+    effectiveSearchAllKinds
+      ? getMatchingFilesForTool(item, grouped, displayedFiles)
+      : displayedFiles;
+
   const launchTool = (item: SmartMatchedTool, chosenFile?: File) => {
-    setIncoming(buildHandoffFilesForTool(displayedFiles, item.singleFileOnly, chosenFile));
+    const pool = getHandoffPoolForTool(item);
+    setIncoming(buildHandoffFilesForTool(pool, item.singleFileOnly, chosenFile));
     onNavigate(item.tool.path);
   };
 
   const handleToolClick = (e: MouseEvent<HTMLAnchorElement>, item: SmartMatchedTool) => {
-    const needsFileChoice = item.singleFileOnly && displayedFiles.length > 1;
+    const pool = getHandoffPoolForTool(item);
+    const needsFileChoice = item.singleFileOnly && pool.length > 1;
     if (isModifiedLinkClick(e)) {
       if (!needsFileChoice) {
-        setIncoming(buildHandoffFilesForTool(displayedFiles, item.singleFileOnly));
+        setIncoming(buildHandoffFilesForTool(pool, item.singleFileOnly));
       }
       return;
     }
@@ -215,17 +259,11 @@ export function SmartDropWorkspace({
   };
 
   const handleChainQuickActionResult = (resultKind: 'image' | 'pdf' | 'zip') => {
-    const accept =
-      resultKind === 'pdf'
-        ? 'application/pdf,.pdf'
-        : resultKind === 'zip'
-          ? '.zip,application/zip'
-          : 'image/*';
+    const accept = resultKind === 'pdf' ? 'application/pdf,.pdf' : resultKind === 'zip' ? '.zip,application/zip' : 'image/*';
     const files = takeIncoming(accept, true);
     if (files.length === 0) return;
-    setChainedResult({ files, kind: resultKind });
-    setActiveQuickAction(null);
-    setActiveQuickActionFiles(null);
+    updateChainedResult({ files, kind: resultKind });
+    clearQuickAction();
     setPendingSingleTool(null);
     setQuery('');
   };
@@ -233,8 +271,8 @@ export function SmartDropWorkspace({
   const handleChainZipFiles = (files: File[], kind: 'image' | 'pdf') => {
     setActiveZipFile(null);
     setDismissedAutoZip(true);
-    setChainedResult({ files, kind });
-    setActiveQuickAction(null);
+    updateChainedResult({ files, kind });
+    clearQuickAction();
     setPendingSingleTool(null);
     setQuery('');
   };
@@ -242,14 +280,12 @@ export function SmartDropWorkspace({
   const handleExtractedZipFiles = (files: File[]) => {
     setActiveZipFile(null);
     setDismissedAutoZip(true);
-    setChainedResult(null);
-    setActiveQuickAction(null);
+    updateChainedResult(null);
+    clearQuickAction();
     setPendingSingleTool(null);
     setQuery('');
     if (files.length > 0) {
-      const nextKind = files
-        .map((file) => detectEntryKindByPath(file.name))
-        .find((k) => k !== 'zip');
+      const nextKind = files.map((file) => detectEntryKindByPath(file.name)).find((k) => k !== 'zip');
       if (nextKind) onSelectKind(nextKind);
     }
     onAddFiles(files);
@@ -260,98 +296,55 @@ export function SmartDropWorkspace({
     onNavigate('/utilities/zip-editor');
   };
 
-  const fullToolPath = activeQuickAction
-    ? QUICK_ACTION_FULL_TOOL_PATHS[activeQuickAction.id]
-    : null;
+  const pendingFiles = pendingSingleTool ? getHandoffPoolForTool(pendingSingleTool) : displayedFiles;
 
   return (
     <section
       aria-label={subViewTitle ?? t('toolPicker.title')}
       className="min-w-0 rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)]"
-      style={{
-        backgroundColor: 'var(--color-surface)',
-        borderColor: 'var(--color-border)',
-      }}
+      style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
     >
-      {!inSubView && <SmartDropSearchHeader query={query} onQueryChange={setQuery} />}
+      {!inSubView && (
+        <SmartDropSearchHeader
+          query={query}
+          onQueryChange={setQuery}
+          canSearchAllKinds={canSearchAllKinds}
+          searchAllKinds={effectiveSearchAllKinds}
+          onToggleSearchAllKinds={setSearchAllKinds}
+        />
+      )}
 
       {currentZipFile ? (
-        <div className="space-y-[var(--space-3)]">
-          <h2
-            className="font-semibold tracking-tight"
-            style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
-          >
-            {t('zipExtract.title')}
-          </h2>
-          <ZipExtractView
-            zipFile={currentZipFile}
-            onBack={() => {
-              setActiveZipFile(null);
-              setDismissedAutoZip(true);
-            }}
-            onExtractedFiles={handleExtractedZipFiles}
-            onChainFiles={handleChainZipFiles}
-            onEditZip={handleEditZip}
-          />
-        </div>
+        <SmartDropZipSubView
+          zipFile={currentZipFile}
+          onBack={() => {
+            setActiveZipFile(null);
+            setDismissedAutoZip(true);
+          }}
+          onExtractedFiles={handleExtractedZipFiles}
+          onChainFiles={handleChainZipFiles}
+          onEditZip={handleEditZip}
+        />
       ) : activeQuickAction ? (
-        <div className="space-y-[var(--space-4)]">
-          <h2
-            className="font-semibold tracking-tight"
-            style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
-          >
-            {t(activeQuickAction.titleKey)}
-          </h2>
-          <ToolPickerQuickActionView
-            action={activeQuickAction}
-            files={quickActionFiles}
-            onBack={() => {
-              setActiveQuickAction(null);
-              setActiveQuickActionFiles(null);
-            }}
-            onUseResultInAnotherTool={handleChainQuickActionResult}
-            onExtractZip={(zipFile) => {
-              setActiveZipFile(zipFile);
-              setDismissedAutoZip(false);
-            }}
-          />
-          {fullToolPath && (
-            <div className="border-t pt-[var(--space-3)]" style={{ borderColor: 'var(--color-border)' }}>
-              <a
-                href={localizePath(fullToolPath, locale)}
-                onClick={(e) => handleOpenFullTool(e, fullToolPath)}
-                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border px-[var(--space-4)] text-[var(--text-sm)] font-medium transition-colors duration-150 hover:border-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
-                style={{
-                  backgroundColor: 'var(--color-bg)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text)',
-                  outlineColor: 'var(--color-accent)',
-                }}
-              >
-                <span>{t('smartDrop.page.openFullTool')}</span>
-                <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
-              </a>
-            </div>
-          )}
-        </div>
+        <SmartDropWorkspaceQuickAction
+          action={activeQuickAction}
+          files={quickActionFiles}
+          initialPresetKb={activeQuickActionPresetKb}
+          onBack={clearQuickAction}
+          onUseResultInAnotherTool={handleChainQuickActionResult}
+          onExtractZip={(zipFile) => {
+            setActiveZipFile(zipFile);
+            setDismissedAutoZip(false);
+          }}
+          onOpenFullTool={handleOpenFullTool}
+        />
       ) : pendingSingleTool ? (
-        <div className="space-y-[var(--space-3)]">
-          <h2
-            className="font-semibold tracking-tight"
-            style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
-          >
-            {t('toolPicker.pickFileTitle').replace(
-              '{tool}',
-              getLocalizedToolSummary(pendingSingleTool.tool, locale).title
-            )}
-          </h2>
-          <ToolPickerSingleFileStep
-            selectedTool={pendingSingleTool}
-            files={displayedFiles}
-            onBack={() => setPendingSingleTool(null)}
-            onSelectFile={(chosen) => launchTool(pendingSingleTool, chosen)}
-          />
-        </div>
+        <SmartDropSingleFileSubView
+          selectedTool={pendingSingleTool}
+          files={pendingFiles}
+          onBack={() => setPendingSingleTool(null)}
+          onSelectFile={(chosen) => launchTool(pendingSingleTool, chosen)}
+        />
       ) : (
         <>
           {availableGroups.length > 1 && !chainedResult && !query.trim() && (
@@ -360,12 +353,13 @@ export function SmartDropWorkspace({
               onCreateZipAll={() => {
                 setActiveQuickAction(CREATE_ZIP_QUICK_ACTION);
                 setActiveQuickActionFiles(allFiles);
+                setActiveQuickActionPresetKb(undefined);
               }}
               onPrepareAllFiles={() => setIncoming(allFiles)}
               onNavigate={onNavigate}
             />
           )}
-          {displayedKind === 'zip' && !chainedResult && zipFiles.length > 0 && (
+          {displayedKind === 'zip' && !chainedResult && !effectiveSearchAllKinds && zipFiles.length > 0 && (
             <ToolPickerZipBanner
               zipFiles={zipFiles}
               onInspectZip={(file) => {
@@ -378,18 +372,30 @@ export function SmartDropWorkspace({
             activeKind={displayedKind}
             activeFilesCount={displayedFiles.length}
             activeSubtypes={displayedSubtypes}
+            searchKinds={effectiveSearchAllKinds ? availableGroups.map((g) => g.kind) : undefined}
+            countByKind={countByKind}
+            totalFilesCount={allFiles.length}
+            canSearchAllKinds={canSearchAllKinds}
+            searchAllKinds={effectiveSearchAllKinds}
+            onEnableSearchAllKinds={() => setSearchAllKinds(true)}
             visibleGroups={visibleGroups}
             query={query}
             isChainedResult={Boolean(chainedResult)}
             onBackToOriginal={() => {
               clearHandoffStore();
-              setChainedResult(null);
+              updateChainedResult(null);
             }}
             onClearSearch={() => setQuery('')}
             onToolClick={handleToolClick}
             onSelectQuickAction={(action) => {
               setActiveQuickAction(action);
-              setActiveQuickActionFiles(null);
+              setActiveQuickActionPresetKb(undefined);
+              const targetFiles = !effectiveSearchAllKinds
+                ? null
+                : action.kind === 'all'
+                  ? allFiles
+                  : (grouped.byKind[action.kind]?.files.map((e) => e.file) ?? displayedFiles);
+              setActiveQuickActionFiles(targetFiles);
             }}
           />
         </>

@@ -5,11 +5,13 @@ import { clear as clearHandoff, getIncomingCount, setIncoming } from './handoffS
 import {
   addSmartDropFiles,
   clearSmartDropSession,
+  getSmartDropFilenameCuesEnabled,
   getSmartDropSession,
   getSmartDropUndoState,
   removeSmartDropFile,
   removeSmartDropIndices,
   resetSmartDropSessionForTests,
+  setSmartDropFilenameCuesEnabled,
   setSmartDropSession,
   undoSmartDropSession,
 } from './smartDropSession';
@@ -147,4 +149,13 @@ test('handoffStore getIncomingCount counts matching files non-destructively', ()
   assert.equal(getIncomingCount(), 2);
   assert.equal(getIncomingCount('.pdf'), 1);
   clearHandoff();
+});
+
+test('smartDropSession keeps opt-in filenameCuesEnabled in memory defaulting to false', () => {
+  resetSmartDropSessionForTests();
+  assert.equal(getSmartDropFilenameCuesEnabled(), false);
+  assert.equal(setSmartDropFilenameCuesEnabled(true), true);
+  assert.equal(getSmartDropFilenameCuesEnabled(), true);
+  resetSmartDropSessionForTests();
+  assert.equal(getSmartDropFilenameCuesEnabled(), false);
 });

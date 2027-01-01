@@ -1,22 +1,17 @@
-import { useMemo, type DragEvent, type KeyboardEvent } from 'react';
-import {
-  AlertCircle,
-  AlertTriangle,
-  FileArchive,
-  File as FileIcon,
-  FileSpreadsheet,
-  FileText,
-  Image as ImageIcon,
-  Plus,
-  Upload,
-  X,
-} from 'lucide-react';
+import { useEffect, useMemo, useState, type DragEvent, type KeyboardEvent } from 'react';
+import { AlertCircle, AlertTriangle, Plus, Upload } from 'lucide-react';
 import { useI18n } from '../../i18n';
 import type { DetectedFileEntry, FileKind, GroupedFileKinds } from '../../lib/fileKinds';
 import { formatFileSize } from '../../lib/format';
 import type { SmartDropUndoReason } from '../../services/smartDropSession';
+import {
+  SmartDropChainedQueueBanner,
+  type QueuePanelPreviewMode,
+} from './SmartDropChainedQueueBanner';
 import { SmartDropHintsRow } from './SmartDropHintsRow';
+import { SmartDropQueueFileList } from './SmartDropQueueFileList';
 import { SmartDropUndoNotice } from './SmartDropUndoNotice';
+import type { SmartDropChainedResult } from './SmartDropWorkspace';
 import { MAX_HINT_INSPECTION_FILES, type SmartDropHint } from './smartDropHints';
 import { formatSmartDropSizeWarning } from './smartDropUtils';
 import { getKindTabLabel } from './toolPickerUtils';
@@ -29,10 +24,15 @@ export interface SmartDropQueuePanelProps {
   onSelectKind: (kind: FileKind) => void;
   detecting: boolean;
   hints: SmartDropHint[];
+  filenameCues?: SmartDropHint[];
+  filenameCuesEnabled?: boolean;
+  onToggleFilenameCues?: (enabled: boolean) => void;
   detectingHints: boolean;
   skippedCount: number;
   canUndo?: boolean;
   undoReason?: SmartDropUndoReason | null;
+  chainedResult?: SmartDropChainedResult | null;
+  onBackToOriginal?: () => void;
   error: string | null;
   isDraggingOverZone: boolean;
   draggedItemCount: number | null;
@@ -46,30 +46,6 @@ export interface SmartDropQueuePanelProps {
   onZoneDrop: (e: DragEvent<HTMLDivElement>) => void;
 }
 
-function getKindIcon(kind: FileKind | undefined) {
-  switch (kind) {
-    case 'image':
-      return ImageIcon;
-    case 'zip':
-      return FileArchive;
-    case 'xlsx':
-      return FileSpreadsheet;
-    case 'pdf':
-    case 'docx':
-    case 'pptx':
-    case 'text':
-      return FileText;
-    default:
-      return FileIcon;
-  }
-}
-
-/**
- * Responsive file-queue panel for /smartdrop:
- * - Desktop (lg+): sticky left column with vertical file list and mini drop strip
- * - Tablet (md): stacked top card with wrapping file chips
- * - Phone (<md): compact summary + horizontally scrollable chips + pill kind tabs
- */
 export function SmartDropQueuePanel({
   files,
   entries,
@@ -78,10 +54,15 @@ export function SmartDropQueuePanel({
   onSelectKind,
   detecting,
   hints,
+  filenameCues = [],
+  filenameCuesEnabled = false,
+  onToggleFilenameCues,
   detectingHints,
   skippedCount,
   canUndo = false,
   undoReason = null,
+  chainedResult = null,
+  onBackToOriginal,
   error,
   isDraggingOverZone,
   draggedItemCount,
@@ -96,24 +77,48 @@ export function SmartDropQueuePanel({
 }: SmartDropQueuePanelProps) {
   const { t } = useI18n();
   const availableGroups = grouped?.groups ?? [];
+  const [queuePreview, setQueuePreview] = useState<QueuePanelPreviewMode>('chained');
 
-  const totalBytes = useMemo(() => files.reduce((sum, f) => sum + f.size, 0), [files]);
+  useEffect(() => {
+    setQueuePreview('chained');
+  }, [chainedResult]);
+
+  const showingChainedPreview = Boolean(
+    chainedResult && chainedResult.files.length > 0 && queuePreview === 'chained'
+  );
+  const activePreviewFiles = showingChainedPreview && chainedResult ? chainedResult.files : files;
+  const totalBytes = useMemo(
+    () => activePreviewFiles.reduce((sum, f) => sum + f.size, 0),
+    [activePreviewFiles]
+  );
   const kindByFile = useMemo(() => new Map(entries.map((e) => [e.file, e.result.kind])), [entries]);
 
   const visibleItems = useMemo(() => {
-    const indexed = files.map((file, index) => ({ file, index, kind: kindByFile.get(file) }));
+    if (showingChainedPreview && chainedResult) {
+      return chainedResult.files.map((file, index) => ({
+        file,
+        index,
+        kind: chainedResult.kind as FileKind,
+        removable: false,
+      }));
+    }
+    const indexed = files.map((file, index) => ({
+      file,
+      index,
+      kind: kindByFile.get(file),
+      removable: true,
+    }));
     return !activeKind || availableGroups.length <= 1
       ? indexed
       : indexed.filter((item) => item.kind === activeKind);
-  }, [activeKind, availableGroups.length, files, kindByFile]);
+  }, [activeKind, availableGroups.length, chainedResult, files, kindByFile, showingChainedPreview]);
 
   const countLabel =
-    files.length === 1
+    activePreviewFiles.length === 1
       ? t('smartDrop.page.fileCountOne')
-      : t('smartDrop.page.fileCountMany').replace('{count}', String(files.length));
-  const summaryLine = detecting
-    ? t('smartDrop.detecting')
-    : `${countLabel} · ${formatFileSize(totalBytes)}`;
+      : t('smartDrop.page.fileCountMany').replace('{count}', String(activePreviewFiles.length));
+  const summaryLine =
+    detecting && !showingChainedPreview ? t('smartDrop.detecting') : `${countLabel} · ${formatFileSize(totalBytes)}`;
 
   const sizeWarning = formatSmartDropSizeWarning(files, t);
   const capWarning =
@@ -140,6 +145,14 @@ export function SmartDropQueuePanel({
     tabs?.[nextIndex]?.focus();
   };
 
+  const showHintsBlock =
+    !showingChainedPreview &&
+    (hints.length > 0 ||
+      filenameCues.length > 0 ||
+      detectingHints ||
+      files.length > MAX_HINT_INSPECTION_FILES ||
+      Boolean(onToggleFilenameCues));
+
   return (
     <aside
       aria-label={t('smartDrop.page.queueHeading')}
@@ -149,14 +162,13 @@ export function SmartDropQueuePanel({
         borderColor: 'var(--color-border)',
       }}
     >
-      {/* Header row */}
       <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
         <div className="min-w-0">
           <h2
             className="hidden font-semibold tracking-tight md:block"
             style={{ color: 'var(--color-text)', fontSize: 'var(--text-base)' }}
           >
-            {t('smartDrop.page.queueHeading')}
+            {showingChainedPreview ? t('smartDrop.chained.queueHeading') : t('smartDrop.page.queueHeading')}
           </h2>
           <p
             className="tabular-nums text-[var(--text-xs)] font-medium md:mt-0.5"
@@ -197,27 +209,27 @@ export function SmartDropQueuePanel({
         </div>
       </div>
 
-      {/* 1-step in-memory Undo notice */}
       {canUndo && onUndo && (
-        <SmartDropUndoNotice
-          canUndo={canUndo}
-          undoReason={undoReason}
-          onUndo={onUndo}
-          className="mt-[var(--space-3)]"
+        <SmartDropUndoNotice canUndo={canUndo} undoReason={undoReason} onUndo={onUndo} className="mt-[var(--space-3)]" />
+      )}
+
+      {chainedResult && chainedResult.files.length > 0 && onBackToOriginal && (
+        <SmartDropChainedQueueBanner
+          chainedCount={chainedResult.files.length}
+          originalCount={files.length}
+          previewMode={queuePreview}
+          onChangePreviewMode={setQueuePreview}
+          onBackToOriginal={onBackToOriginal}
         />
       )}
 
-      {/* Warnings & errors */}
-      {(error || capWarning || sizeWarning) && (
+      {(error || capWarning || sizeWarning) && !showingChainedPreview && (
         <div className="mt-[var(--space-3)] space-y-[var(--space-2)]">
           {error && (
             <div
               role="alert"
               className="flex items-start gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] text-[var(--text-xs)]"
-              style={{
-                backgroundColor: 'var(--color-error-soft)',
-                color: 'var(--color-error)',
-              }}
+              style={{ backgroundColor: 'var(--color-error-soft)', color: 'var(--color-error)' }}
             >
               <AlertCircle size={15} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
               <p className="leading-snug">{error}</p>
@@ -251,8 +263,7 @@ export function SmartDropQueuePanel({
         </div>
       )}
 
-      {/* Kind tabs */}
-      {availableGroups.length > 1 && (
+      {!showingChainedPreview && availableGroups.length > 1 && (
         <div
           role="tablist"
           aria-label={t('toolPicker.tabsAriaLabel')}
@@ -271,9 +282,7 @@ export function SmartDropQueuePanel({
                 onKeyDown={(e) => handleTabKeyDown(e, index)}
                 className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-xs)] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none lg:min-h-[40px]"
                 style={{
-                  backgroundColor: isSelected
-                    ? 'var(--color-accent-soft)'
-                    : 'var(--color-bg)',
+                  backgroundColor: isSelected ? 'var(--color-accent-soft)' : 'var(--color-bg)',
                   borderColor: isSelected ? 'var(--color-accent)' : 'var(--color-border)',
                   color: isSelected ? 'var(--color-accent)' : 'var(--color-text)',
                   outlineColor: 'var(--color-accent)',
@@ -287,72 +296,41 @@ export function SmartDropQueuePanel({
         </div>
       )}
 
-      {/* File chips (phone horizontal scroll / tablet wrap) & vertical list (desktop) */}
-      <ul
-        className="mt-[var(--space-3)] flex flex-nowrap gap-[var(--space-2)] overflow-x-auto pb-1 md:max-h-[160px] md:flex-wrap md:overflow-y-auto md:pb-0 lg:max-h-[340px] lg:flex-col lg:flex-nowrap lg:gap-0 lg:divide-y lg:overflow-x-hidden lg:pr-0.5"
-        style={{ borderColor: 'var(--color-border)' }}
-      >
-        {visibleItems.map(({ file, index, kind }) => {
-          const Icon = getKindIcon(kind);
-          return (
-            <li
-              key={`${file.name}-${file.size}-${file.lastModified}-${index}`}
-              className="flex min-w-0 shrink-0 items-center gap-[var(--space-2)] rounded-[var(--radius-md)] border pl-[var(--space-2)] pr-0.5 md:max-w-full lg:w-full lg:rounded-none lg:border-0 lg:bg-transparent lg:py-1.5 lg:pl-0 lg:pr-0"
-              style={{
-                backgroundColor: 'var(--color-bg)',
-                borderColor: 'var(--color-border)',
-              }}
-            >
-              <Icon
-                size={15}
-                strokeWidth={1.75}
-                className="shrink-0"
-                style={{ color: 'var(--color-accent)' }}
-                aria-hidden="true"
-              />
-              <span
-                className="max-w-[140px] truncate text-[var(--text-xs)] font-medium sm:max-w-[180px] lg:max-w-none lg:flex-1"
-                style={{ color: 'var(--color-text)' }}
-                title={file.name}
-              >
-                {file.name}
-              </span>
-              <span
-                className="shrink-0 tabular-nums text-[11px]"
-                style={{ color: 'var(--color-text-muted)' }}
-              >
-                {formatFileSize(file.size)}
-              </span>
-              <button
-                type="button"
-                onClick={() => onRemoveFile(index)}
-                aria-label={`${t('smartDrop.removeFilePrefix')}${file.name}`}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-2 lg:h-9 lg:w-9"
-                style={{
-                  color: 'var(--color-text-muted)',
-                  outlineColor: 'var(--color-accent)',
-                }}
-              >
-                <X size={15} strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <SmartDropQueueFileList items={visibleItems} onRemoveFile={onRemoveFile} />
 
-      {/* Local smart hints */}
-      {(hints.length > 0 || detectingHints || files.length > MAX_HINT_INSPECTION_FILES) && (
-        <div className="mt-[var(--space-3)] border-t pt-[var(--space-3)]" style={{ borderColor: 'var(--color-border)' }}>
+      {showHintsBlock && (
+        <div className="mt-[var(--space-3)] space-y-[var(--space-2)] border-t pt-[var(--space-3)]" style={{ borderColor: 'var(--color-border)' }}>
           <SmartDropHintsRow
             hints={hints}
+            filenameCues={filenameCues}
             detectingHints={detectingHints}
             totalFilesCount={files.length}
             onHintClick={onHintClick}
           />
+          {onToggleFilenameCues && (
+            <div className="pt-0.5">
+              <label
+                className="inline-flex min-h-[44px] cursor-pointer select-none items-start gap-2 text-[var(--text-xs)]"
+                style={{ color: 'var(--color-text-muted)' }}
+              >
+                <input
+                  type="checkbox"
+                  checked={filenameCuesEnabled}
+                  onChange={(e) => onToggleFilenameCues(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-accent)]"
+                />
+                <span className="leading-snug">
+                  <span className="font-medium" style={{ color: 'var(--color-text)' }}>
+                    {t('smartDrop.cues.toggleLabel')}
+                  </span>{' '}
+                  <span className="opacity-85">· {t('smartDrop.cues.toggleHint')}</span>
+                </span>
+              </label>
+            </div>
+          )}
         </div>
       )}
 
-      {/* Slim dashed mini drop strip (tablet & desktop) */}
       <div
         role="button"
         tabIndex={0}
@@ -367,9 +345,7 @@ export function SmartDropQueuePanel({
         onDragLeave={onZoneDragLeave}
         onDrop={onZoneDrop}
         className={`mt-[var(--space-4)] hidden min-h-[54px] w-full cursor-pointer items-center justify-center gap-2 rounded-[var(--radius-md)] border px-[var(--space-3)] py-[var(--space-2)] text-center text-[var(--text-xs)] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 md:flex ${
-          isDraggingOverZone
-            ? 'sd-drag'
-            : 'border-dashed transition-colors duration-150 hover:border-[var(--color-accent)]'
+          isDraggingOverZone ? 'sd-drag' : 'border-dashed transition-colors duration-150 hover:border-[var(--color-accent)]'
         }`}
         style={
           isDraggingOverZone

@@ -1,6 +1,7 @@
 import type { TranslationKey } from '../../i18n';
 import type { FileKind } from '../../lib/fileKinds';
 import type { QuickActionId } from './quickActionNaming';
+import { doesQueryMatchTerms } from './toolPickerUtils';
 
 export const QUICK_ACTION_FULL_TOOL_PATHS: Record<QuickActionId, string> = {
   'compress-target': '/image/compress',
@@ -102,6 +103,23 @@ export const CREATE_ZIP_QUICK_ACTION: QuickActionDefinition = {
   keywords: ['zip', 'archive', 'bundle', 'pack', 'compress files', 'download all'],
 };
 
+function filterQuickActionsByQuery(
+  list: readonly QuickActionDefinition[],
+  query: string,
+  t: (key: TranslationKey) => string
+): QuickActionDefinition[] {
+  if (list.length === 0) return [];
+  if (!query.trim()) return [...list];
+
+  return list.filter((item) =>
+    doesQueryMatchTerms(query, [
+      t(item.titleKey),
+      t(item.descriptionKey),
+      ...item.keywords,
+    ])
+  );
+}
+
 export function getQuickActionsForKind(
   kind: FileKind,
   query: string,
@@ -116,28 +134,20 @@ export function getQuickActionsForKind(
           ? []
           : [CREATE_ZIP_QUICK_ACTION];
 
-  if (list.length === 0) return [];
+  return filterQuickActionsByQuery(list, query, t);
+}
 
-  const tokens = query
-    .trim()
-    .toLowerCase()
-    .split(/\s+/)
-    .filter(Boolean);
-
-  if (tokens.length === 0) {
-    return [...list];
-  }
-
-  return list.filter((item) => {
-    const haystack = [
-      t(item.titleKey),
-      t(item.descriptionKey),
-      ...item.keywords,
-    ]
-      .join(' ')
-      .toLowerCase();
-    return tokens.every((token) => haystack.includes(token));
-  });
+export function getQuickActionsForKinds(
+  kinds: readonly FileKind[],
+  query: string,
+  t: (key: TranslationKey) => string
+): QuickActionDefinition[] {
+  const kindSet = new Set(kinds);
+  const list: QuickActionDefinition[] = [];
+  if (kindSet.has('image')) list.push(...IMAGE_QUICK_ACTIONS);
+  if (kindSet.has('pdf')) list.push(...PDF_QUICK_ACTIONS);
+  if (kinds.some((k) => k !== 'zip')) list.push(CREATE_ZIP_QUICK_ACTION);
+  return filterQuickActionsByQuery(list, query, t);
 }
 
 const ALL_QUICK_ACTIONS: readonly QuickActionDefinition[] = [

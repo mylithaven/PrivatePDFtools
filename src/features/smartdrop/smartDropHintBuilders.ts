@@ -27,22 +27,34 @@ export type SmartDropHintKind =
   | 'large-pdf'
   | 'large-image'
   | 'large-other'
-  | 'duplicate-files';
+  | 'duplicate-files'
+  | 'cue-id-redact'
+  | 'cue-id-card-merge'
+  | 'cue-id-blur'
+  | 'cue-passport-sheet'
+  | 'cue-form-image-50kb'
+  | 'cue-doc-pdf-200kb'
+  | 'cue-doc-image-200kb';
 
 export interface HintQuickActionTarget {
   kind: 'image' | 'pdf';
   actionId: 'compress-target' | 'strip-location' | 'pdf-compress';
+  presetTargetKb?: number;
 }
 
 const HINT_INLINE_QUICK_ACTIONS: Readonly<Partial<Record<SmartDropHintKind, HintQuickActionTarget>>> = {
   'large-pdf': { kind: 'pdf', actionId: 'pdf-compress' },
   'large-image': { kind: 'image', actionId: 'compress-target' },
   'gps-photo': { kind: 'image', actionId: 'strip-location' },
+  'cue-form-image-50kb': { kind: 'image', actionId: 'compress-target', presetTargetKb: 50 },
+  'cue-doc-pdf-200kb': { kind: 'pdf', actionId: 'pdf-compress', presetTargetKb: 200 },
+  'cue-doc-image-200kb': { kind: 'image', actionId: 'compress-target', presetTargetKb: 200 },
 };
 
 /**
  * Maps SmartDrop hints that have a matching inline quick action (`large-pdf`,
- * `large-image`, `gps-photo`) so `/smartdrop` opens them in-place instead of leaving the page.
+ * `large-image`, `gps-photo`, or `50 KB / 200 KB` workflow cues) so `/smartdrop`
+ * opens them in-place instead of leaving the page.
  */
 export function getQuickActionTargetForHint(
   hintId: SmartDropHintKind

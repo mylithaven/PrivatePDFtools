@@ -3,13 +3,14 @@ import { ArrowLeft, Lock, Plus, ShieldCheck, Upload } from 'lucide-react';
 import { localizePath, useI18n } from '../../i18n';
 import type { FileKind } from '../../lib/fileKinds';
 import { isModifiedLinkClick } from '../../routes';
-import { setIncoming } from '../../services/handoffStore';
+import { clear as clearHandoffStore, setIncoming } from '../../services/handoffStore';
 import type { QuickActionId } from './quickActionNaming';
 import { getQuickActionTargetForHint, type SmartDropHint } from './smartDropHints';
 import { SmartDropEmptyState } from './SmartDropEmptyState';
 import { SmartDropQueuePanel } from './SmartDropQueuePanel';
 import {
   SmartDropWorkspace,
+  type SmartDropChainedResult,
   type SmartDropQuickActionRequest,
   type SmartDropSubViewInfo,
 } from './SmartDropWorkspace';
@@ -29,6 +30,7 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedKind, setSelectedKind] = useState<FileKind | null>(null);
   const [subView, setSubView] = useState<SmartDropSubViewInfo>({ active: false });
+  const [chainedResult, setChainedResult] = useState<SmartDropChainedResult | null>(null);
   const [quickActionRequest, setQuickActionRequest] =
     useState<SmartDropQuickActionRequest | null>(null);
   const quickActionSeqRef = useRef(0);
@@ -39,6 +41,9 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
     grouped,
     detecting,
     hints,
+    filenameCues,
+    filenameCuesEnabled,
+    toggleFilenameCues,
     detectingHints,
     pdfPageCounts,
     imageDimensions,
@@ -99,6 +104,7 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
             actionId: inlineTarget.actionId as QuickActionId,
             kind: inlineTarget.kind,
             files: hint.matchedFiles,
+            presetTargetKb: inlineTarget.presetTargetKb,
           });
           return;
         }
@@ -114,9 +120,15 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
   const handleClear = useCallback(() => {
     setSelectedKind(null);
     setSubView({ active: false });
+    setChainedResult(null);
     setQuickActionRequest(null);
     clearFiles();
   }, [clearFiles]);
+
+  const handleBackToOriginal = useCallback(() => {
+    clearHandoffStore();
+    setChainedResult(null);
+  }, []);
 
   const dragLabel =
     draggedItemCount === 1
@@ -155,7 +167,6 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
         />
       ) : (
         <>
-          {/* Compact mobile header (<768px) */}
           <div className="mb-[var(--space-3)] flex items-center justify-between gap-[var(--space-2)] md:hidden">
             <a
               href={localizePath('/', locale)}
@@ -195,10 +206,8 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
             </button>
           </div>
 
-          {/* Screen-reader heading consistent on all breakpoints when files are loaded */}
           <h1 className="sr-only">{t('smartDrop.page.heading')}</h1>
 
-          {/* Desktop & tablet header bar (>=768px) */}
           <div className="mb-[var(--space-4)] hidden items-center justify-between gap-[var(--space-3)] md:flex">
             <nav
               aria-label={t('smartDrop.page.breadcrumbHome')}
@@ -257,10 +266,15 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
                 onSelectKind={setSelectedKind}
                 detecting={detecting}
                 hints={hints}
+                filenameCues={filenameCues}
+                filenameCuesEnabled={filenameCuesEnabled}
+                onToggleFilenameCues={toggleFilenameCues}
                 detectingHints={detectingHints}
                 skippedCount={skippedCount}
                 canUndo={canUndo}
                 undoReason={undoReason}
+                chainedResult={chainedResult}
+                onBackToOriginal={handleBackToOriginal}
                 error={error}
                 isDraggingOverZone={isDraggingOverZone}
                 draggedItemCount={draggedItemCount}
@@ -283,6 +297,8 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
                 pdfPageCounts={pdfPageCounts}
                 imageDimensions={imageDimensions}
                 quickActionRequest={quickActionRequest}
+                chainedResult={chainedResult}
+                onChainedResultChange={setChainedResult}
                 onSelectKind={setSelectedKind}
                 onAddFiles={addFiles}
                 onNavigate={onNavigate}

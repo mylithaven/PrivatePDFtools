@@ -1,10 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { DetectedFileEntry } from '../../lib/fileKinds';
 import type { ImageDimensions } from '../../lib/imageDimensions';
+import {
+  getSmartDropFilenameCuesEnabled,
+  setSmartDropFilenameCuesEnabled,
+} from '../../services/smartDropSession';
+import { detectFilenameWorkflowCues } from './smartDropFilenameCues';
 import type { SmartDropHint } from './smartDropHints';
 
 export interface SmartDropHintsState {
   hints: SmartDropHint[];
+  filenameCues: SmartDropHint[];
+  filenameCuesEnabled: boolean;
+  toggleFilenameCues: (enabled: boolean) => void;
   detectingHints: boolean;
   pdfPageCounts: Map<File, number>;
   imageDimensions: Map<File, ImageDimensions>;
@@ -17,13 +25,33 @@ export interface SmartDropHintsState {
  */
 export function useSmartDropHints(
   entries: Array<DetectedFileEntry<File>>,
-  detecting: boolean
+  detecting: boolean,
+  persistSession = false
 ): SmartDropHintsState {
   const [hints, setHints] = useState<SmartDropHint[]>([]);
   const [detectingHints, setDetectingHints] = useState(false);
   const [pdfPageCounts, setPdfPageCounts] = useState<Map<File, number>>(() => new Map());
   const [imageDimensions, setImageDimensions] = useState<Map<File, ImageDimensions>>(
     () => new Map()
+  );
+  const [filenameCuesEnabled, setFilenameCuesEnabled] = useState(() =>
+    persistSession ? getSmartDropFilenameCuesEnabled() : false
+  );
+
+  const toggleFilenameCues = useCallback(
+    (enabled: boolean) => {
+      if (persistSession) {
+        setFilenameCuesEnabled(setSmartDropFilenameCuesEnabled(enabled));
+      } else {
+        setFilenameCuesEnabled(Boolean(enabled));
+      }
+    },
+    [persistSession]
+  );
+
+  const filenameCues = useMemo(
+    () => (filenameCuesEnabled && !detecting ? detectFilenameWorkflowCues(entries) : []),
+    [detecting, entries, filenameCuesEnabled]
   );
 
   useEffect(() => {
@@ -88,5 +116,14 @@ export function useSmartDropHints(
     setDetectingHints(false);
   };
 
-  return { hints, detectingHints, pdfPageCounts, imageDimensions, resetHints };
+  return {
+    hints,
+    filenameCues,
+    filenameCuesEnabled,
+    toggleFilenameCues,
+    detectingHints,
+    pdfPageCounts,
+    imageDimensions,
+    resetHints,
+  };
 }

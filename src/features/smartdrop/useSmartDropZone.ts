@@ -38,6 +38,9 @@ export interface SmartDropZoneState {
   grouped: GroupedFileKinds<File> | null;
   detecting: boolean;
   hints: SmartDropHint[];
+  filenameCues: SmartDropHint[];
+  filenameCuesEnabled: boolean;
+  toggleFilenameCues: (enabled: boolean) => void;
   detectingHints: boolean;
   pdfPageCounts: Map<File, number>;
   imageDimensions: Map<File, ImageDimensions>;
@@ -135,10 +138,16 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
     return ordered;
   }, [files, grouped]);
 
-  const { hints, detectingHints, pdfPageCounts, imageDimensions, resetHints } = useSmartDropHints(
-    entries,
-    detecting
-  );
+  const {
+    hints,
+    filenameCues,
+    filenameCuesEnabled,
+    toggleFilenameCues,
+    detectingHints,
+    pdfPageCounts,
+    imageDimensions,
+    resetHints,
+  } = useSmartDropHints(entries, detecting, persistSession);
 
   const addFiles = useCallback(
     (incoming: readonly File[], options?: { showEmptyError?: boolean }) => {
@@ -314,16 +323,10 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
       addFiles(pasted);
     };
 
-    const onWindowBlur = () => {
-      resetDragState();
-    };
-
+    const onWindowBlur = () => resetDragState();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        resetDragState();
-      }
+      if (e.key === 'Escape') resetDragState();
     };
-
     window.addEventListener('dragenter', onWindowDragEnter);
     window.addEventListener('dragover', onWindowDragOver);
     window.addEventListener('dragleave', onWindowDragLeave);
@@ -331,7 +334,6 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
     window.addEventListener('paste', onWindowPaste);
     window.addEventListener('blur', onWindowBlur);
     window.addEventListener('keydown', onKeyDown);
-
     return () => {
       window.removeEventListener('dragenter', onWindowDragEnter);
       window.removeEventListener('dragover', onWindowDragOver);
@@ -372,31 +374,11 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
   );
 
   return {
-    files,
-    entries,
-    grouped,
-    detecting,
-    hints,
-    detectingHints,
-    pdfPageCounts,
-    imageDimensions,
-    skippedCount,
-    canUndo: undoState.canUndo,
-    undoReason: undoState.reason,
-    error,
-    isDraggingOverZone,
-    draggedItemCount,
-    isPageDragging,
-    pickerOpen,
-    openToolPicker,
-    closeToolPicker,
-    addFiles,
-    removeFile,
-    removeIndices,
-    clearFiles,
-    undoLastChange,
-    handleZoneDragOver,
-    handleZoneDragLeave,
-    handleZoneDrop,
+    files, entries, grouped, detecting, hints, filenameCues, filenameCuesEnabled, toggleFilenameCues,
+    detectingHints, pdfPageCounts, imageDimensions, skippedCount,
+    canUndo: undoState.canUndo, undoReason: undoState.reason, error,
+    isDraggingOverZone, draggedItemCount, isPageDragging, pickerOpen,
+    openToolPicker, closeToolPicker, addFiles, removeFile, removeIndices, clearFiles, undoLastChange,
+    handleZoneDragOver, handleZoneDragLeave, handleZoneDrop,
   };
 }

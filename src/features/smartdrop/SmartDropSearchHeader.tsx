@@ -5,17 +5,27 @@ import { useI18n } from '../../i18n';
 export interface SmartDropSearchHeaderProps {
   query: string;
   onQueryChange: (value: string) => void;
+  canSearchAllKinds?: boolean;
+  searchAllKinds?: boolean;
+  onToggleSearchAllKinds?: (next: boolean) => void;
 }
 
 /**
  * Search header shown above the tool picker results on /smartdrop.
  */
-export function SmartDropSearchHeader({ query, onQueryChange }: SmartDropSearchHeaderProps) {
+export function SmartDropSearchHeader({
+  query,
+  onQueryChange,
+  canSearchAllKinds = false,
+  searchAllKinds = false,
+  onToggleSearchAllKinds,
+}: SmartDropSearchHeaderProps) {
   const { t } = useI18n();
   const searchInputId = useId();
+  const scopeToggleId = useId();
 
   return (
-    <div className="mb-[var(--space-4)] space-y-[var(--space-3)]">
+    <div className="mb-[var(--space-4)] space-y-[var(--space-2)]">
       <h2
         className="font-semibold tracking-tight"
         style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
@@ -64,6 +74,23 @@ export function SmartDropSearchHeader({ query, onQueryChange }: SmartDropSearchH
           </button>
         )}
       </div>
+
+      {canSearchAllKinds && onToggleSearchAllKinds && (
+        <label
+          htmlFor={scopeToggleId}
+          className="inline-flex min-h-[44px] cursor-pointer select-none items-center gap-2 text-[var(--text-xs)] font-medium"
+          style={{ color: 'var(--color-text-muted)' }}
+        >
+          <input
+            id={scopeToggleId}
+            type="checkbox"
+            checked={searchAllKinds}
+            onChange={(e) => onToggleSearchAllKinds(e.target.checked)}
+            className="h-4 w-4 shrink-0 accent-[var(--color-accent)]"
+          />
+          <span>{t('toolPicker.searchAllKinds')}</span>
+        </label>
+      )}
     </div>
   );
 }

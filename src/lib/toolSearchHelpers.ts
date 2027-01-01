@@ -72,7 +72,7 @@ export function getMaxEditDistance(token: string): number {
  * Bounded Damerau-Levenshtein distance with early exit.
  * Treats adjacent character swaps (e.g. "sgin" / "backgorund") as distance 1.
  */
-function editDistanceWithin(a: string, b: string, maxDist: number): number {
+export function editDistanceWithin(a: string, b: string, maxDist: number): number {
   const la = a.length;
   const lb = b.length;
   if (Math.abs(la - lb) > maxDist) return maxDist + 1;
