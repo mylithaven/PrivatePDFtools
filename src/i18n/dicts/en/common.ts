@@ -150,9 +150,9 @@ export const enCommon = {
   'ocrOffline.cachingFile': 'Caching {filename} ({index}/{total})…',
   'ocrOffline.cachedFile': 'Cached {filename} ({index}/{total})',
   'ocrOffline.readyDesc':
-    'The local {lang} text-reading files ({size}) are saved on this device for offline use. Your files are not uploaded.',
+    'The local {lang} text-reading files and PDF WASM decoders ({size}) are saved on this device for offline use. Your files are not uploaded.',
   'ocrOffline.notReadyDesc':
-    'Connect to the internet the first time you use this tool. Your files are not uploaded. Cache the local {lang} OCR files ({size}) in browser storage for use without a connection.',
+    'Connect to the internet the first time you use this tool. Your files are not uploaded. Cache the local {lang} OCR files and PDF WASM decoders ({size}) in browser storage for use without a connection.',
 
   // Search
   'search.barPlaceholder':

@@ -18,7 +18,7 @@ export const OCR_LANGUAGES: Record<OcrLanguage, OcrLanguageConfig> = {
     scriptLabel: 'Latin',
     traineddataUrl: '/tesseract/lang/eng.traineddata.gz',
     traineddataSizeLabel: '~2.9 MB',
-    totalOfflineSizeLabel: '~14 MB',
+    totalOfflineSizeLabel: '~15 MB',
   },
   hin: {
     code: 'hin',
@@ -27,7 +27,7 @@ export const OCR_LANGUAGES: Record<OcrLanguage, OcrLanguageConfig> = {
     scriptLabel: 'Devanagari',
     traineddataUrl: '/tesseract/lang/hin.traineddata.gz',
     traineddataSizeLabel: '~1.4 MB',
-    totalOfflineSizeLabel: '~13 MB',
+    totalOfflineSizeLabel: '~14 MB',
   },
   mar: {
     code: 'mar',
@@ -36,7 +36,7 @@ export const OCR_LANGUAGES: Record<OcrLanguage, OcrLanguageConfig> = {
     scriptLabel: 'Devanagari',
     traineddataUrl: '/tesseract/lang/mar.traineddata.gz',
     traineddataSizeLabel: '~1.9 MB',
-    totalOfflineSizeLabel: '~13 MB',
+    totalOfflineSizeLabel: '~15 MB',
   },
 };
 
@@ -85,11 +85,22 @@ export interface OcrCacheProgressMeta {
 
 export const OCR_CACHE_NAME = 'toolkit-ocr-v1';
 
+const PDFJS_WASM_OFFLINE_ASSETS = [
+  '/pdfjs-wasm/openjpeg.wasm',
+  '/pdfjs-wasm/openjpeg_nowasm_fallback.js',
+  '/pdfjs-wasm/jbig2.wasm',
+  '/pdfjs-wasm/jbig2_nowasm_fallback.js',
+  '/pdfjs-wasm/qcms_bg.wasm',
+  '/pdfjs-wasm/quickjs-eval.wasm',
+  '/pdfjs-wasm/quickjs-eval.js',
+] as const;
+
 const OCR_BASE_ASSETS = [
   '/tesseract/worker.min.js',
   '/tesseract/core/tesseract-core-lstm.wasm.js',
   '/tesseract/core/tesseract-core-simd-lstm.wasm.js',
   '/tesseract/core/tesseract-core-relaxedsimd-lstm.wasm.js',
+  ...PDFJS_WASM_OFFLINE_ASSETS,
 ] as const;
 
 export const OCR_OFFLINE_ASSETS = [

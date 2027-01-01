@@ -6,6 +6,7 @@ import {
   formatStatusLabel,
   getOcrOfflineAssets,
   normalizeOcrConfidence,
+  OCR_LANGUAGES,
 } from './ocrConfig';
 
 test('formatStatusLabel maps known Tesseract statuses and language labels', () => {
@@ -30,8 +31,26 @@ test('cleanRecognizedText, computeOcrTextStats, and normalizeOcrConfidence work 
   assert.equal(normalizeOcrConfidence(Number.NaN), 0);
 });
 
-test('getOcrOfflineAssets returns base assets plus requested language traineddata', () => {
+test('getOcrOfflineAssets returns Tesseract base assets, 7 PDF.js WASM runtime files, and language traineddata', () => {
+  const expectedPdfjsWasm = [
+    '/pdfjs-wasm/openjpeg.wasm',
+    '/pdfjs-wasm/openjpeg_nowasm_fallback.js',
+    '/pdfjs-wasm/jbig2.wasm',
+    '/pdfjs-wasm/jbig2_nowasm_fallback.js',
+    '/pdfjs-wasm/qcms_bg.wasm',
+    '/pdfjs-wasm/quickjs-eval.wasm',
+    '/pdfjs-wasm/quickjs-eval.js',
+  ];
+
   const marAssets = getOcrOfflineAssets('mar');
-  assert.equal(marAssets.length, 5);
-  assert.equal(marAssets[4], '/tesseract/lang/mar.traineddata.gz');
+  assert.equal(marAssets.length, 12);
+  for (const url of expectedPdfjsWasm) {
+    assert.ok(marAssets.includes(url), `missing ${url}`);
+  }
+  assert.ok(marAssets.every((url) => !url.includes('LICENSE_')));
+  assert.equal(marAssets[marAssets.length - 1], '/tesseract/lang/mar.traineddata.gz');
+
+  assert.equal(OCR_LANGUAGES.eng.totalOfflineSizeLabel, '~15 MB');
+  assert.equal(OCR_LANGUAGES.hin.totalOfflineSizeLabel, '~14 MB');
+  assert.equal(OCR_LANGUAGES.mar.totalOfflineSizeLabel, '~15 MB');
 });

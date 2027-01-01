@@ -74,6 +74,23 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // PDF.js WASM decoders are saved into "toolkit-ocr-v1" by "Make OCR available offline"
+  // so they survive app-shell cache upgrades. Check toolkit-ocr-v1 first, then CACHE_NAME, then network.
+  if (url.pathname.startsWith('/pdfjs-wasm/')) {
+    event.respondWith(
+      caches.open('toolkit-ocr-v1').then((ocrCache) =>
+        ocrCache.match(request).then((ocrCached) => {
+          if (ocrCached) return ocrCached;
+          return caches
+            .open(CACHE_NAME)
+            .then((appCache) => appCache.match(request))
+            .then((appCached) => appCached || fetch(request));
+        })
+      )
+    );
+    return;
+  }
+
   // Large local ML model & ONNX Runtime assets live in "toolkit-models-v1" and are
   // saved only by the "Download model" button. Read if cached; never store here.
   if (url.pathname.startsWith('/models/') || url.pathname.startsWith('/ort/')) {
@@ -115,7 +132,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Static assets, lazy tool chunks, workers, and WASM: cache-first in CACHE_NAME,
-  // caching on first use. (/tesseract/, /models/, and /ort/ are handled above.)
+  // caching on first use. (/tesseract/, /pdfjs-wasm/, /models/, and /ort/ are handled above.)
   event.respondWith(
     caches.open(CACHE_NAME).then((cache) =>
       cache.match(request).then((cached) => {

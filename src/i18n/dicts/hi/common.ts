@@ -152,9 +152,9 @@ export const hiCommon: Partial<Record<TranslationKey, string>> = {
   'ocrOffline.cachingFile': '{filename} सेव हो रहा है ({index}/{total})…',
   'ocrOffline.cachedFile': '{filename} सेव हुआ ({index}/{total})',
   'ocrOffline.readyDesc':
-    'ऑफ़लाइन उपयोग के लिए लोकल {lang} टेक्स्ट पढ़ने वाली फ़ाइलें ({size}) इस डिवाइस पर सेव हैं। आपकी फ़ाइलें अपलोड नहीं होतीं।',
+    'The local {lang} text-reading files and PDF WASM decoders ({size}) are saved on this device for offline use. Your files are not uploaded.',
   'ocrOffline.notReadyDesc':
-    'पहली बार इस टूल के इस्तेमाल के लिए इंटरनेट से जुड़ें। आपकी फ़ाइलें अपलोड नहीं होतीं। बिना इंटरनेट इस्तेमाल के लिए लोकल {lang} OCR फ़ाइलें ({size}) ब्राउज़र में सेव करें।',
+    'Connect to the internet the first time you use this tool. Your files are not uploaded. Cache the local {lang} OCR files and PDF WASM decoders ({size}) in browser storage for use without a connection.',
 
   // Search
   'search.barPlaceholder':
