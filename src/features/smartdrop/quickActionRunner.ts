@@ -14,6 +14,10 @@ import {
   type QuickActionProgress,
   type QuickActionRunResult,
 } from './quickActionPdfRunner';
+import {
+  runCreateZipAction,
+  runPdfToImagesOneByOne,
+} from './quickActionExtraRunner';
 
 export {
   QuickActionCancelledError,
@@ -176,5 +180,9 @@ export async function runQuickAction(
       return runInPdfQuickWorker({ type: 'split', files }, onProgress, signal);
     case 'pdf-compress':
       return runPdfCompressOneByOne(files, settings, onProgress, signal);
+    case 'pdf-to-images':
+      return runPdfToImagesOneByOne(files, settings, onProgress, signal);
+    case 'create-zip':
+      return runCreateZipAction(files, onProgress, signal);
   }
 }

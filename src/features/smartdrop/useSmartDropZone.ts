@@ -9,9 +9,13 @@ import {
   addSmartDropFiles,
   clearSmartDropSession,
   getSmartDropSession,
-  removeSmartDropFile,
+  getSmartDropUndoState,
   removeSmartDropIndices,
+  undoSmartDropSession,
+  type SmartDropSessionSnapshot,
+  type SmartDropUndoReason,
 } from '../../services/smartDropSession';
+import type { ImageDimensions } from '../../lib/imageDimensions';
 import type { SmartDropHint } from './smartDropHints';
 import { useSmartDropHints } from './useSmartDropHints';
 import {
@@ -36,7 +40,10 @@ export interface SmartDropZoneState {
   hints: SmartDropHint[];
   detectingHints: boolean;
   pdfPageCounts: Map<File, number>;
+  imageDimensions: Map<File, ImageDimensions>;
   skippedCount: number;
+  canUndo: boolean;
+  undoReason: SmartDropUndoReason | null;
   error: string | null;
   isDraggingOverZone: boolean;
   draggedItemCount: number | null;
@@ -48,6 +55,7 @@ export interface SmartDropZoneState {
   removeFile: (index: number) => void;
   removeIndices: (indices: readonly number[]) => void;
   clearFiles: () => void;
+  undoLastChange: () => void;
   handleZoneDragOver: (e: DragEvent<HTMLDivElement>) => void;
   handleZoneDragLeave: (e: DragEvent<HTMLDivElement>) => void;
   handleZoneDrop: (e: DragEvent<HTMLDivElement>) => void;
@@ -66,6 +74,10 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
   const [skippedCount, setSkippedCount] = useState(() =>
     persistSession ? getSmartDropSession().skippedCount : 0
   );
+  const [undoState, setUndoState] = useState<{
+    canUndo: boolean;
+    reason: SmartDropUndoReason | null;
+  }>(() => (persistSession ? getSmartDropUndoState() : { canUndo: false, reason: null }));
   const [error, setError] = useState<string | null>(null);
   const [isDraggingOverZone, setIsDraggingOverZone] = useState(false);
   const [draggedItemCount, setDraggedItemCount] = useState<number | null>(null);
@@ -75,6 +87,12 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
 
   const filesRef = useRef<File[]>(files);
   filesRef.current = files;
+  const skippedCountRef = useRef(skippedCount);
+  skippedCountRef.current = skippedCount;
+  const localUndoRef = useRef<{
+    snapshot: SmartDropSessionSnapshot;
+    reason: SmartDropUndoReason;
+  } | null>(null);
 
   const dragDepthRef = useRef(0);
   const detectionRunIdRef = useRef(0);
@@ -117,7 +135,7 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
     return ordered;
   }, [files, grouped]);
 
-  const { hints, detectingHints, pdfPageCounts, resetHints } = useSmartDropHints(
+  const { hints, detectingHints, pdfPageCounts, imageDimensions, resetHints } = useSmartDropHints(
     entries,
     detecting
   );
@@ -144,6 +162,10 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
           })();
       setFiles(next.files);
       setSkippedCount(next.skippedCount);
+      localUndoRef.current = null;
+      setUndoState(
+        persistSession ? getSmartDropUndoState() : { canUndo: false, reason: null }
+      );
       if (next.files.length > 0 && !persistSession) setAddRevision((prev) => prev + 1);
     },
     [persistSession]
@@ -161,24 +183,13 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
     [addFiles]
   );
 
-  const removeFile = useCallback(
-    (index: number) => {
-      if (persistSession) {
-        const next = removeSmartDropFile(index);
-        setFiles(next.files);
-        setSkippedCount(next.skippedCount);
-        if (next.files.length === 0) setError(null);
-        return;
-      }
-      setFiles((prev) => {
-        const next = prev.filter((_, i) => i !== index);
-        if (next.length < MAX_SMART_DROP_FILES) setSkippedCount(0);
-        if (next.length === 0) setError(null);
-        return next;
-      });
-    },
-    [persistSession]
-  );
+  const saveLocalUndo = useCallback((reason: SmartDropUndoReason) => {
+    localUndoRef.current = {
+      snapshot: { files: [...filesRef.current], skippedCount: skippedCountRef.current },
+      reason,
+    };
+    setUndoState({ canUndo: true, reason });
+  }, []);
 
   const removeIndices = useCallback(
     (indices: readonly number[]) => {
@@ -187,22 +198,30 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
         const next = removeSmartDropIndices(indices);
         setFiles(next.files);
         setSkippedCount(next.skippedCount);
+        setUndoState(getSmartDropUndoState());
         if (next.files.length === 0) setError(null);
         return;
       }
       const removeSet = new Set(indices);
-      setFiles((prev) => {
-        const next = prev.filter((_, i) => !removeSet.has(i));
-        if (next.length < MAX_SMART_DROP_FILES) setSkippedCount(0);
-        if (next.length === 0) setError(null);
-        return next;
-      });
+      if (!filesRef.current.some((_, i) => removeSet.has(i))) return;
+      saveLocalUndo('remove');
+      const next = filesRef.current.filter((_, i) => !removeSet.has(i));
+      setFiles(next);
+      if (next.length < MAX_SMART_DROP_FILES) setSkippedCount(0);
+      if (next.length === 0) setError(null);
     },
-    [persistSession]
+    [persistSession, saveLocalUndo]
   );
 
+  const removeFile = useCallback((index: number) => removeIndices([index]), [removeIndices]);
+
   const clearFiles = useCallback(() => {
-    if (persistSession) clearSmartDropSession();
+    if (persistSession) {
+      clearSmartDropSession();
+      setUndoState(getSmartDropUndoState());
+    } else if (filesRef.current.length > 0) {
+      saveLocalUndo('clear');
+    }
     setFiles([]);
     setGrouped(null);
     setDetecting(false);
@@ -210,7 +229,26 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
     setSkippedCount(0);
     setError(null);
     setPickerOpen(false);
-  }, [persistSession, resetHints]);
+  }, [persistSession, resetHints, saveLocalUndo]);
+
+  const undoLastChange = useCallback(() => {
+    if (persistSession) {
+      if (!getSmartDropUndoState().canUndo) return;
+      const restored = undoSmartDropSession();
+      setFiles(restored.files);
+      setSkippedCount(restored.skippedCount);
+      setError(null);
+      setUndoState(getSmartDropUndoState());
+      return;
+    }
+    if (!localUndoRef.current) return;
+    const { snapshot } = localUndoRef.current;
+    localUndoRef.current = null;
+    setFiles([...snapshot.files]);
+    setSkippedCount(snapshot.skippedCount);
+    setError(null);
+    setUndoState({ canUndo: false, reason: null });
+  }, [persistSession]);
 
   const openToolPicker = useCallback(() => {
     if (filesRef.current.length > 0) setPickerOpen(true);
@@ -341,7 +379,10 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
     hints,
     detectingHints,
     pdfPageCounts,
+    imageDimensions,
     skippedCount,
+    canUndo: undoState.canUndo,
+    undoReason: undoState.reason,
     error,
     isDraggingOverZone,
     draggedItemCount,
@@ -353,6 +394,7 @@ export function useSmartDropZone(options?: UseSmartDropZoneOptions): SmartDropZo
     removeFile,
     removeIndices,
     clearFiles,
+    undoLastChange,
     handleZoneDragOver,
     handleZoneDragLeave,
     handleZoneDrop,

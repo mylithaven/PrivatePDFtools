@@ -2,9 +2,22 @@ import type { TranslationKey } from '../../i18n';
 import type { FileKind } from '../../lib/fileKinds';
 import type { QuickActionId } from './quickActionNaming';
 
+export const QUICK_ACTION_FULL_TOOL_PATHS: Record<QuickActionId, string> = {
+  'compress-target': '/image/compress',
+  convert: '/image/convert',
+  resize: '/image/resize',
+  'strip-location': '/image/metadata',
+  'combine-pdf': '/pdf/images-to-pdf',
+  'pdf-merge': '/pdf/merge',
+  'pdf-compress': '/pdf/compress',
+  'pdf-split': '/pdf/split',
+  'pdf-to-images': '/pdf/to-images',
+  'create-zip': '/utilities/zip',
+};
+
 export interface QuickActionDefinition {
   id: QuickActionId;
-  kind: 'image' | 'pdf';
+  kind: 'image' | 'pdf' | 'all';
   titleKey: TranslationKey;
   descriptionKey: TranslationKey;
   minFiles?: number;
@@ -72,15 +85,36 @@ export const PDF_QUICK_ACTIONS: readonly QuickActionDefinition[] = [
     descriptionKey: 'quickActions.action.pdfSplit.desc',
     keywords: ['split', 'pages', 'extract', 'separate'],
   },
+  {
+    id: 'pdf-to-images',
+    kind: 'pdf',
+    titleKey: 'quickActions.action.pdfToImages.title',
+    descriptionKey: 'quickActions.action.pdfToImages.desc',
+    keywords: ['pdf to images', 'pdf to jpg', 'pdf to png', 'pdf to webp', 'pages', 'render', 'picture'],
+  },
 ];
+
+export const CREATE_ZIP_QUICK_ACTION: QuickActionDefinition = {
+  id: 'create-zip',
+  kind: 'all',
+  titleKey: 'quickActions.action.createZip.title',
+  descriptionKey: 'quickActions.action.createZip.desc',
+  keywords: ['zip', 'archive', 'bundle', 'pack', 'compress files', 'download all'],
+};
 
 export function getQuickActionsForKind(
   kind: FileKind,
   query: string,
   t: (key: TranslationKey) => string
 ): QuickActionDefinition[] {
-  const list =
-    kind === 'image' ? IMAGE_QUICK_ACTIONS : kind === 'pdf' ? PDF_QUICK_ACTIONS : [];
+  const list: QuickActionDefinition[] =
+    kind === 'image'
+      ? [...IMAGE_QUICK_ACTIONS, CREATE_ZIP_QUICK_ACTION]
+      : kind === 'pdf'
+        ? [...PDF_QUICK_ACTIONS, CREATE_ZIP_QUICK_ACTION]
+        : kind === 'zip'
+          ? []
+          : [CREATE_ZIP_QUICK_ACTION];
 
   if (list.length === 0) return [];
 
@@ -106,6 +140,16 @@ export function getQuickActionsForKind(
   });
 }
 
+const ALL_QUICK_ACTIONS: readonly QuickActionDefinition[] = [
+  ...IMAGE_QUICK_ACTIONS,
+  ...PDF_QUICK_ACTIONS,
+  CREATE_ZIP_QUICK_ACTION,
+];
+
+export function findQuickActionById(actionId: QuickActionId): QuickActionDefinition | null {
+  return ALL_QUICK_ACTIONS.find((item) => item.id === actionId) ?? null;
+}
+
 export type QuickActionImageFormat = 'image/jpeg' | 'image/png' | 'image/webp';
 export type QuickActionStripFormat = 'keep' | QuickActionImageFormat;
 
@@ -121,6 +165,8 @@ export interface QuickActionSettings {
   pdfPageSize: 'fit' | 'a4' | 'letter';
   pdfCompressMode: 'balanced' | 'compact' | 'target';
   pdfTargetKb: number;
+  pdfToImagesFormat: QuickActionImageFormat;
+  pdfToImagesDpi: 72 | 150 | 200;
 }
 
 export const DEFAULT_QUICK_ACTION_SETTINGS: QuickActionSettings = {
@@ -135,4 +181,6 @@ export const DEFAULT_QUICK_ACTION_SETTINGS: QuickActionSettings = {
   pdfPageSize: 'fit',
   pdfCompressMode: 'balanced',
   pdfTargetKb: 500,
+  pdfToImagesFormat: 'image/jpeg',
+  pdfToImagesDpi: 150,
 };

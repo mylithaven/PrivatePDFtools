@@ -22,7 +22,7 @@ export interface SmartDropFileListProps {
   onRemoveFile: (index: number) => void;
   onClear: () => void;
   onOpenToolPicker?: () => void;
-  onHintClick?: (hint: SmartDropHint) => void;
+  onHintClick?: (hint: SmartDropHint, targetPathOverride?: string) => void;
 }
 
 export function SmartDropFileList({

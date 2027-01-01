@@ -15,6 +15,10 @@ export function hasIncoming(accept?: string): boolean {
   return incomingFiles.some((file) => isFileAccepted(file, accept));
 }
 
+export function getIncomingCount(accept?: string): number {
+  return incomingFiles.filter((file) => isFileAccepted(file, accept)).length;
+}
+
 export function takeIncoming(accept?: string, multiple = true): File[] {
   if (incomingFiles.length === 0) {
     return [];

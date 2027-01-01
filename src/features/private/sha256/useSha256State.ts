@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useI18n } from '../../../i18n';
+import { getIncomingCount } from '../../../services/handoffStore';
 import {
   LARGE_FILE_THRESHOLD_BYTES,
   bufferToHex,
@@ -13,7 +14,9 @@ import {
 
 export function useSha256State() {
   const { locale, t } = useI18n();
-  const [mode, setMode] = useState<HashInputMode>('file');
+  const [mode, setMode] = useState<HashInputMode>(() =>
+    getIncomingCount() > 1 ? 'multi' : 'file'
+  );
   const [files, setFiles] = useState<File[]>([]);
   const [text, setText] = useState('');
   const [expectedHash, setExpectedHash] = useState('');

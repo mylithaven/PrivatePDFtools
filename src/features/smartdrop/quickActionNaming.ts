@@ -12,9 +12,18 @@ export type ImageQuickActionId =
   | 'strip-location'
   | 'combine-pdf';
 
-export type PdfQuickActionId = 'pdf-merge' | 'pdf-compress' | 'pdf-split';
+export type PdfQuickActionId =
+  | 'pdf-merge'
+  | 'pdf-compress'
+  | 'pdf-split'
+  | 'pdf-to-images';
 
-export type QuickActionId = ImageQuickActionId | PdfQuickActionId;
+export type GeneralQuickActionId = 'create-zip';
+
+export type QuickActionId =
+  | ImageQuickActionId
+  | PdfQuickActionId
+  | GeneralQuickActionId;
 
 export interface QuickActionOutputItemMeta {
   stem: string;
@@ -33,6 +42,8 @@ const DEFAULT_ACTION_SUFFIXES: Record<QuickActionId, string> = {
   'pdf-merge': '-merged',
   'pdf-compress': '-compressed',
   'pdf-split': '-page',
+  'pdf-to-images': '-page',
+  'create-zip': '',
 };
 
 export function getDefaultSuffixForAction(actionId: QuickActionId): string {
@@ -115,7 +126,14 @@ export function resolveQuickActionOutputNames(
 
 export function buildQuickActionZipName(actionId: QuickActionId, rawSuffix: string): string {
   const suffix = normalizeSuffix(rawSuffix);
-  const groupPrefix = actionId.startsWith('pdf-') ? 'quick-pdfs' : 'quick-images';
+  const groupPrefix =
+    actionId === 'pdf-to-images'
+      ? 'quick-pdf-images'
+      : actionId === 'create-zip'
+        ? 'quick-bundle'
+        : actionId.startsWith('pdf-')
+          ? 'quick-pdfs'
+          : 'quick-images';
   const effectiveSuffix = suffix || (actionId === 'convert' ? '-converted' : '');
   return buildSuffixedFilename(groupPrefix, effectiveSuffix, '.zip', groupPrefix);
 }
@@ -124,6 +142,8 @@ export function mimeForOutputExtension(ext: string): string {
   switch (ext.toLowerCase().replace(/^\./, '')) {
     case 'pdf':
       return 'application/pdf';
+    case 'zip':
+      return 'application/zip';
     case 'png':
       return 'image/png';
     case 'webp':

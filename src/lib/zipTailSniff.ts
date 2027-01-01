@@ -106,3 +106,86 @@ export async function readZipEntryNamesFromTail(file: Blob): Promise<string[] | 
 
   return parseCentralDirectoryNames(cdBytes);
 }
+
+const LOCAL_FILE_HEADER_SIGNATURE = 0x04034b50; // PK\x03\x04
+const ZIP_FLAG_ENCRYPTED = 0x0001;
+const ZIP_METHOD_WINZIP_AES = 99;
+
+/**
+ * Checks whether a ZIP Blob uses ZipCrypto (bit 0) or WinZip AES (method 99)
+ * using bounded slices (first 30 bytes or tail EOCD + <= 2 MB Central Directory),
+ * avoiding full-file memory reads on large archives (PERF-2).
+ */
+export async function isZipEncryptedFromFile(file: Blob): Promise<boolean> {
+  const totalSize = file.size;
+  if (!Number.isFinite(totalSize) || totalSize < 30) {
+    return false;
+  }
+
+  // Fast path: check first local file header (first 30 bytes)
+  try {
+    const headBytes = new Uint8Array(await file.slice(0, 30).arrayBuffer());
+    if (headBytes.length >= 30) {
+      const headView = new DataView(headBytes.buffer, headBytes.byteOffset, headBytes.byteLength);
+      if (headView.getUint32(0, true) === LOCAL_FILE_HEADER_SIGNATURE) {
+        const flags = headView.getUint16(6, true);
+        const method = headView.getUint16(8, true);
+        if ((flags & ZIP_FLAG_ENCRYPTED) !== 0 || method === ZIP_METHOD_WINZIP_AES) {
+          return true;
+        }
+      }
+    }
+  } catch {
+    return false;
+  }
+
+  // Authoritative path: check Central Directory flags via tail EOCD + CD slice
+  try {
+    const tailStart = Math.max(0, totalSize - EOCD_SEARCH_BYTES);
+    const tail = new Uint8Array(await file.slice(tailStart, totalSize).arrayBuffer());
+    const eocdPos = findEocdOffset(tail);
+    if (eocdPos === -1) {
+      return false;
+    }
+
+    const eocdView = new DataView(tail.buffer, tail.byteOffset + eocdPos, EOCD_MIN_BYTES);
+    const cdSize = eocdView.getUint32(12, true);
+    const cdOffset = eocdView.getUint32(16, true);
+    if (
+      cdSize === 0xffffffff ||
+      cdOffset === 0xffffffff ||
+      cdSize === 0 ||
+      cdSize > MAX_CENTRAL_DIRECTORY_BYTES ||
+      cdOffset + cdSize > totalSize
+    ) {
+      return false;
+    }
+
+    const cdBytes =
+      cdOffset >= tailStart
+        ? tail.subarray(cdOffset - tailStart, cdOffset - tailStart + cdSize)
+        : new Uint8Array(await file.slice(cdOffset, cdOffset + cdSize).arrayBuffer());
+
+    let offset = 0;
+    while (offset + 46 <= cdBytes.length) {
+      const view = new DataView(cdBytes.buffer, cdBytes.byteOffset + offset, 46);
+      if (view.getUint32(0, true) !== CD_ENTRY_SIGNATURE) {
+        break;
+      }
+      const flags = view.getUint16(8, true);
+      const method = view.getUint16(10, true);
+      if ((flags & ZIP_FLAG_ENCRYPTED) !== 0 || method === ZIP_METHOD_WINZIP_AES) {
+        return true;
+      }
+      const nameLen = view.getUint16(28, true);
+      const extraLen = view.getUint16(30, true);
+      const commentLen = view.getUint16(32, true);
+      offset += 46 + nameLen + extraLen + commentLen;
+    }
+  } catch {
+    return false;
+  }
+
+  return false;
+}
+

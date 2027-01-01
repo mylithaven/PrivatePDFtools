@@ -1,4 +1,5 @@
 import type { FileLikeInput } from '../../lib/fileKinds';
+import type { ImageDimensions } from '../../lib/imageDimensions';
 import {
   DEFAULT_POPULAR_LIMIT,
   type SmartMatchResult,
@@ -14,6 +15,14 @@ const HINT_PROMOTION_PRIORITY: readonly SmartDropHintKind[] = [
   'scanned-pdf',
   'gps-photo',
   'heic-image',
+  'invalid-json',
+  'eml-auth',
+  'csv-table',
+  'qr-image',
+  'tall-screenshot',
+  'small-square-icon',
+  'large-dimensions',
+  'image-ocr',
   'large-pdf',
   'large-image',
 ];
@@ -248,5 +257,91 @@ export function applyPdfPageCountRanking<T extends FileLikeInput = File>(
       if (group.name === 'Edit') return { name: 'Edit', tools: nextEdit };
       return group;
     }),
+  };
+}
+
+const MATCHING_RATIO_TOLERANCE = 0.15;
+
+function haveMatchingAspectRatio(a: ImageDimensions, b: ImageDimensions): boolean {
+  if (a.width <= 0 || a.height <= 0 || b.width <= 0 || b.height <= 0) return false;
+  const r1 = a.width / a.height;
+  const r2 = b.width / b.height;
+  const diff = Math.abs(r1 - r2) / Math.max(r1, r2);
+  return diff <= MATCHING_RATIO_TOLERANCE;
+}
+
+/**
+ * Boosts `/image/id-card-merger` to `Popular` #1 when exactly 2 images are shown
+ * and their aspect ratios match within 15% (e.g., front and back photos of an ID card),
+ * skipping square icon pairs (`<= 512 px`). Urgent hints promoted afterward still take #1-#2.
+ */
+export function applyImageGeometryRanking<T extends FileLikeInput = File>(
+  matchResult: SmartMatchResult,
+  displayedFiles: readonly T[],
+  imageDimensions: ReadonlyMap<T, ImageDimensions>,
+  options: { popularLimit?: number } = {}
+): SmartMatchResult {
+  if (
+    displayedFiles.length !== 2 ||
+    imageDimensions.size < 2 ||
+    !matchResult.kinds.includes('image') ||
+    matchResult.totalMatches === 0
+  ) {
+    return matchResult;
+  }
+
+  const d1 = imageDimensions.get(displayedFiles[0]);
+  const d2 = imageDimensions.get(displayedFiles[1]);
+  if (!d1 || !d2 || !haveMatchingAspectRatio(d1, d2)) {
+    return matchResult;
+  }
+
+  // Two tiny square icons (<= 512px) belong with Favicon Generator rather than ID Card Merger
+  const bothSmallSquares =
+    Math.max(d1.width, d1.height) <= 512 &&
+    Math.max(d2.width, d2.height) <= 512 &&
+    Math.min(d1.width, d1.height) / Math.max(d1.width, d1.height) >= 0.85 &&
+    Math.min(d2.width, d2.height) / Math.max(d2.width, d2.height) >= 0.85;
+  if (bothSmallSquares) {
+    return matchResult;
+  }
+
+  const popularLimit = Math.max(
+    0,
+    Math.floor(options.popularLimit ?? DEFAULT_POPULAR_LIMIT)
+  );
+  if (popularLimit === 0) return matchResult;
+
+  const currentPopular = matchResult.byGroup.Popular;
+  if (currentPopular[0]?.tool.path === '/image/id-card-merger') {
+    return matchResult;
+  }
+
+  let mergerEntry = currentPopular.find((item) => item.tool.path === '/image/id-card-merger');
+  if (!mergerEntry) {
+    for (const group of matchResult.groups) {
+      if (group.name === 'Popular') continue;
+      mergerEntry = group.tools.find((item) => item.tool.path === '/image/id-card-merger');
+      if (mergerEntry) break;
+    }
+  }
+  if (!mergerEntry) return matchResult;
+
+  const nextPopular = [
+    mergerEntry,
+    ...currentPopular.filter((item) => item.tool.path !== '/image/id-card-merger'),
+  ].slice(0, popularLimit);
+
+  const nextByGroup = {
+    ...matchResult.byGroup,
+    Popular: nextPopular,
+  };
+
+  return {
+    ...matchResult,
+    byGroup: nextByGroup,
+    groups: matchResult.groups.map((group) =>
+      group.name === 'Popular' ? { name: 'Popular', tools: nextPopular } : group
+    ),
   };
 }

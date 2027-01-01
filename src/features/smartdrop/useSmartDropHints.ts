@@ -1,17 +1,19 @@
 import { useEffect, useState } from 'react';
 import type { DetectedFileEntry } from '../../lib/fileKinds';
+import type { ImageDimensions } from '../../lib/imageDimensions';
 import type { SmartDropHint } from './smartDropHints';
 
 export interface SmartDropHintsState {
   hints: SmartDropHint[];
   detectingHints: boolean;
   pdfPageCounts: Map<File, number>;
+  imageDimensions: Map<File, ImageDimensions>;
   resetHints: () => void;
 }
 
 /**
- * Lazily runs local SmartDrop hint and PDF page-count inspection whenever
- * the detected entry list settles. Aborts immediately on unmount or change.
+ * Lazily runs local SmartDrop hint, PDF page-count, and image dimension inspection
+ * whenever the detected entry list settles. Aborts immediately on unmount or change.
  */
 export function useSmartDropHints(
   entries: Array<DetectedFileEntry<File>>,
@@ -20,11 +22,15 @@ export function useSmartDropHints(
   const [hints, setHints] = useState<SmartDropHint[]>([]);
   const [detectingHints, setDetectingHints] = useState(false);
   const [pdfPageCounts, setPdfPageCounts] = useState<Map<File, number>>(() => new Map());
+  const [imageDimensions, setImageDimensions] = useState<Map<File, ImageDimensions>>(
+    () => new Map()
+  );
 
   useEffect(() => {
     if (detecting || entries.length === 0) {
       setHints([]);
       setPdfPageCounts(new Map());
+      setImageDimensions(new Map());
       setDetectingHints(false);
       return;
     }
@@ -32,6 +38,7 @@ export function useSmartDropHints(
     const controller = new AbortController();
     setHints([]);
     setPdfPageCounts(new Map());
+    setImageDimensions(new Map());
     setDetectingHints(true);
 
     void import('./smartDropHints')
@@ -46,6 +53,11 @@ export function useSmartDropHints(
           onPdfPageCounts: (counts) => {
             if (!controller.signal.aborted) {
               setPdfPageCounts(counts);
+            }
+          },
+          onImageDimensions: (dimensions) => {
+            if (!controller.signal.aborted) {
+              setImageDimensions(dimensions);
             }
           },
         })
@@ -72,8 +84,9 @@ export function useSmartDropHints(
   const resetHints = () => {
     setHints([]);
     setPdfPageCounts(new Map());
+    setImageDimensions(new Map());
     setDetectingHints(false);
   };
 
-  return { hints, detectingHints, pdfPageCounts, resetHints };
+  return { hints, detectingHints, pdfPageCounts, imageDimensions, resetHints };
 }

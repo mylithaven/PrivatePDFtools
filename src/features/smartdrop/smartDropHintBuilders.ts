@@ -1,17 +1,54 @@
 import type { DetectedFileEntry, FileKind, FileLikeInput } from '../../lib/fileKinds';
+import {
+  IMAGE_OCR_LANGUAGE_PATHS,
+  PDF_OCR_LANGUAGE_PATHS,
+  detectOcrLanguageFromFilenames,
+  type OcrHintLanguage,
+  type OcrLanguagePaths,
+} from './smartDropStructuredHints';
 
 export type SmartDropHintKind =
   | 'locked-file'
   | 'locked-pdf'
+  | 'encrypted-zip'
   | 'scanned-pdf'
   | 'gps-photo'
   | 'heic-image'
+  | 'invalid-json'
+  | 'eml-auth'
+  | 'csv-table'
+  | 'tall-screenshot'
+  | 'small-square-icon'
+  | 'large-dimensions'
+  | 'qr-image'
+  | 'image-ocr'
   | 'extension-mismatch'
   | 'multipage-pdf'
   | 'large-pdf'
   | 'large-image'
   | 'large-other'
   | 'duplicate-files';
+
+export interface HintQuickActionTarget {
+  kind: 'image' | 'pdf';
+  actionId: 'compress-target' | 'strip-location' | 'pdf-compress';
+}
+
+const HINT_INLINE_QUICK_ACTIONS: Readonly<Partial<Record<SmartDropHintKind, HintQuickActionTarget>>> = {
+  'large-pdf': { kind: 'pdf', actionId: 'pdf-compress' },
+  'large-image': { kind: 'image', actionId: 'compress-target' },
+  'gps-photo': { kind: 'image', actionId: 'strip-location' },
+};
+
+/**
+ * Maps SmartDrop hints that have a matching inline quick action (`large-pdf`,
+ * `large-image`, `gps-photo`) so `/smartdrop` opens them in-place instead of leaving the page.
+ */
+export function getQuickActionTargetForHint(
+  hintId: SmartDropHintKind
+): HintQuickActionTarget | null {
+  return HINT_INLINE_QUICK_ACTIONS[hintId] ?? null;
+}
 
 export interface SmartDropHint<T extends FileLikeInput = File> {
   id: SmartDropHintKind;
@@ -23,14 +60,40 @@ export interface SmartDropHint<T extends FileLikeInput = File> {
   detectedKinds?: FileKind[];
   /** Total page count across matching PDFs when id === 'multipage-pdf'. */
   totalPages?: number;
+  /** Detected OCR language cue from local filenames when id === 'scanned-pdf' or 'image-ocr'. */
+  suggestedOcrLang?: OcrHintLanguage | null;
+  /** Route paths per OCR language (English / हिन्दी / मराठी). */
+  ocrLanguagePaths?: OcrLanguagePaths;
+  /** First JSON parse error location when id === 'invalid-json'. */
+  jsonErrorLine?: number | null;
+  jsonErrorColumn?: number | null;
+  /** Total CSV rows / column count when id === 'csv-table'. */
+  csvRows?: number;
+  csvCols?: number;
+  /** Formatted Authentication-Results summary (e.g. "SPF pass · DKIM pass · DMARC pass"). */
+  emlAuthSummary?: string;
 }
 
 export interface SmartDropHintState<T extends FileLikeInput = File> {
   lockedFiles: T[];
   lockedPdfs: T[];
+  encryptedZips: T[];
   scannedPdfs: T[];
   gpsImages: T[];
   heicImages: T[];
+  invalidJsonFiles: T[];
+  firstJsonErrorLine: number | null;
+  firstJsonErrorColumn: number | null;
+  emlAuthFiles: T[];
+  firstEmlAuthSummary: string | null;
+  csvFiles: T[];
+  csvTotalRows: number;
+  csvFirstCols: number;
+  tallScreenshots: T[];
+  smallSquareIcons: T[];
+  largeDimensionImages: T[];
+  qrImages: T[];
+  ocrImages: T[];
   mismatchedFiles: T[];
   mismatchedKinds: FileKind[];
   multiPagePdfs: T[];
@@ -65,12 +128,24 @@ export function buildSmartDropHintsList<T extends FileLikeInput>(
     });
   }
 
+  if (state.encryptedZips.length > 0) {
+    hints.push({
+      id: 'encrypted-zip',
+      count: state.encryptedZips.length,
+      targetPath: null,
+      matchedFiles: state.encryptedZips,
+    });
+  }
+
   if (state.scannedPdfs.length > 0) {
+    const suggestedOcrLang = detectOcrLanguageFromFilenames(state.scannedPdfs);
     hints.push({
       id: 'scanned-pdf',
       count: state.scannedPdfs.length,
-      targetPath: '/pdf/ocr',
+      targetPath: PDF_OCR_LANGUAGE_PATHS[suggestedOcrLang ?? 'en'],
       matchedFiles: state.scannedPdfs,
+      suggestedOcrLang,
+      ocrLanguagePaths: PDF_OCR_LANGUAGE_PATHS,
     });
   }
 
@@ -89,6 +164,86 @@ export function buildSmartDropHintsList<T extends FileLikeInput>(
       count: state.heicImages.length,
       targetPath: '/image/heic-converter',
       matchedFiles: state.heicImages,
+    });
+  }
+
+  if (state.invalidJsonFiles.length > 0) {
+    hints.push({
+      id: 'invalid-json',
+      count: state.invalidJsonFiles.length,
+      targetPath: '/developer/json-formatter',
+      matchedFiles: state.invalidJsonFiles,
+      jsonErrorLine: state.invalidJsonFiles.length === 1 ? state.firstJsonErrorLine : null,
+      jsonErrorColumn: state.invalidJsonFiles.length === 1 ? state.firstJsonErrorColumn : null,
+    });
+  }
+
+  if (state.emlAuthFiles.length > 0 && state.firstEmlAuthSummary) {
+    hints.push({
+      id: 'eml-auth',
+      count: state.emlAuthFiles.length,
+      targetPath: '/private/email-header',
+      matchedFiles: state.emlAuthFiles,
+      emlAuthSummary: state.firstEmlAuthSummary,
+    });
+  }
+
+  if (state.csvFiles.length > 0 && state.csvTotalRows > 0) {
+    hints.push({
+      id: 'csv-table',
+      count: state.csvFiles.length,
+      targetPath: '/developer/csv-json',
+      matchedFiles: state.csvFiles,
+      csvRows: state.csvTotalRows,
+      csvCols: state.csvFirstCols,
+    });
+  }
+
+  if (state.tallScreenshots.length > 0) {
+    hints.push({
+      id: 'tall-screenshot',
+      count: state.tallScreenshots.length,
+      targetPath: '/image/screenshot-splitter',
+      matchedFiles: state.tallScreenshots,
+    });
+  }
+
+  if (state.smallSquareIcons.length > 0) {
+    hints.push({
+      id: 'small-square-icon',
+      count: state.smallSquareIcons.length,
+      targetPath: '/image/favicon',
+      matchedFiles: state.smallSquareIcons,
+    });
+  }
+
+  if (state.largeDimensionImages.length > 0) {
+    hints.push({
+      id: 'large-dimensions',
+      count: state.largeDimensionImages.length,
+      targetPath: '/image/resize',
+      matchedFiles: state.largeDimensionImages,
+    });
+  }
+
+  if (state.qrImages.length > 0) {
+    hints.push({
+      id: 'qr-image',
+      count: state.qrImages.length,
+      targetPath: '/qr/qr-reader',
+      matchedFiles: state.qrImages,
+    });
+  }
+
+  if (state.ocrImages.length > 0) {
+    const suggestedOcrLang = detectOcrLanguageFromFilenames(state.ocrImages);
+    hints.push({
+      id: 'image-ocr',
+      count: state.ocrImages.length,
+      targetPath: IMAGE_OCR_LANGUAGE_PATHS[suggestedOcrLang ?? 'en'],
+      matchedFiles: state.ocrImages,
+      suggestedOcrLang,
+      ocrLanguagePaths: IMAGE_OCR_LANGUAGE_PATHS,
     });
   }
 

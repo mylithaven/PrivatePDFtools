@@ -270,3 +270,131 @@ test('detectSmartDropHints reports pdfPageCounts and emits multipage-pdf hint on
   assert.equal(latestCounts.get(lockedMulti.file), 4);
   assert.equal(latestCounts.get(normalMulti.file), 9);
 });
+
+test('detectSmartDropHints classifies image dimensions into tall-screenshot, small-square-icon, and large-dimensions', async () => {
+  const tallShot = makeEntry('scroll.png', { kind: 'image', subtype: 'png' });
+  const appIcon = makeEntry('logo.png', { kind: 'image', subtype: 'png' });
+  const tinyPixel = makeEntry('pixel.png', { kind: 'image', subtype: 'png' });
+  const highRes = makeEntry('dslr.jpg', { kind: 'image', subtype: 'jpg' });
+  const normalPhoto = makeEntry('snap.jpg', { kind: 'image', subtype: 'jpg' });
+
+  const dimMap = new Map<Blob, { width: number; height: number }>([
+    [tallShot.file, { width: 500, height: 1200 }], // ratio 2.4 -> tall-screenshot only (not small-square)
+    [appIcon.file, { width: 512, height: 512 }], // small square -> small-square-icon
+    [tinyPixel.file, { width: 10, height: 10 }], // < 16px tracking pixel -> ignored
+    [highRes.file, { width: 6000, height: 4000 }], // >= 4000px -> large-dimensions
+    [normalPhoto.file, { width: 1600, height: 1200 }], // normal 4:3 -> no geometry hint
+  ]);
+
+  let latestDims = new Map<Blob, { width: number; height: number }>();
+
+  const hints = await detectSmartDropHints<Blob>(
+    [tallShot, appIcon, tinyPixel, highRes, normalPhoto],
+    {
+      onImageDimensions: (dims) => {
+        latestDims = new Map(dims);
+      },
+      inspectors: {
+        checkImageDimensions: async (file) => dimMap.get(file) ?? null,
+        checkImageHasGps: async () => false,
+      },
+    }
+  );
+
+  const byId = new Map(hints.map((h) => [h.id, h]));
+  assert.equal(byId.get('tall-screenshot')?.targetPath, '/image/screenshot-splitter');
+  assert.deepEqual(byId.get('tall-screenshot')?.matchedFiles, [tallShot.file]);
+
+  assert.equal(byId.get('small-square-icon')?.targetPath, '/image/favicon');
+  assert.deepEqual(byId.get('small-square-icon')?.matchedFiles, [appIcon.file]);
+
+  assert.equal(byId.get('large-dimensions')?.targetPath, '/image/resize');
+  assert.deepEqual(byId.get('large-dimensions')?.matchedFiles, [highRes.file]);
+
+  assert.equal(latestDims.size, 5);
+  assert.deepEqual(latestDims.get(highRes.file), { width: 6000, height: 4000 });
+});
+
+test('detectSmartDropHints routes scanned PDFs and OCR-candidate images with language cues and all 3 OCR paths', async () => {
+  const marathiPdf = makeEntry('मराठी_स्कॅन.pdf', { kind: 'pdf' });
+  const hindiImg = makeEntry('hindi_receipt.png', { kind: 'image', subtype: 'png' });
+
+  const hints = await detectSmartDropHints<Blob>([marathiPdf, hindiImg], {
+    inspectors: {
+      checkPdfEncrypted: async () => ({ encrypted: false, pageCount: 2 }),
+      checkPdfHasText: async () => ({ hasText: false, pageCount: 2 }),
+      checkImageDimensions: async () => ({ width: 800, height: 1100 }),
+      checkImageHasGps: async () => false,
+    },
+  });
+
+  const pdfOcr = hints.find((h) => h.id === 'scanned-pdf');
+  assert.ok(pdfOcr);
+  assert.equal(pdfOcr.suggestedOcrLang, 'mr');
+  assert.equal(pdfOcr.targetPath, '/pdf/marathi-ocr');
+  assert.deepEqual(pdfOcr.ocrLanguagePaths, {
+    en: '/pdf/ocr',
+    hi: '/pdf/hindi-ocr',
+    mr: '/pdf/marathi-ocr',
+  });
+
+  const imgOcr = hints.find((h) => h.id === 'image-ocr');
+  assert.ok(imgOcr);
+  assert.equal(imgOcr.suggestedOcrLang, 'hi');
+  assert.equal(imgOcr.targetPath, '/image/hindi-ocr');
+  assert.deepEqual(imgOcr.ocrLanguagePaths, {
+    en: '/image/ocr',
+    hi: '/image/hindi-ocr',
+    mr: '/image/marathi-ocr',
+  });
+});
+
+test('detectSmartDropHints surfaces encrypted ZIP, invalid JSON, CSV rows, and EML auth badges under 2 MB cap', async () => {
+  const encryptedZip = makeEntry('locked.zip', { kind: 'zip', size: 128 });
+  const badJson = makeEntry('broken.json', { kind: 'text', subtype: 'json', size: 32 });
+  const csvFile = makeEntry('table.csv', { kind: 'text', subtype: 'csv', size: 40 });
+  const emlFile = makeEntry('mail.eml', { kind: 'text', subtype: 'eml', size: 512 });
+  const hugeJson = makeEntry('huge.json', {
+    kind: 'text',
+    subtype: 'json',
+    size: 3 * 1024 * 1024,
+  });
+
+  const checkedJsonFiles: Blob[] = [];
+  const hints = await detectSmartDropHints<Blob>(
+    [encryptedZip, badJson, csvFile, emlFile, hugeJson],
+    {
+      inspectors: {
+        checkZipEncrypted: async () => true,
+        checkJsonValid: async (f) => {
+          checkedJsonFiles.push(f);
+          return { valid: false, line: 3, column: 11 };
+        },
+        checkCsvSummary: async () => ({ rowCount: 42, columnCount: 5 }),
+        checkEmlAuth: async () => ({
+          spf: 'pass',
+          dkim: 'pass',
+          dmarc: 'pass',
+          summary: 'SPF pass · DKIM pass · DMARC pass',
+        }),
+      },
+    }
+  );
+
+  assert.deepEqual(checkedJsonFiles, [badJson.file]);
+
+  const byId = new Map(hints.map((h) => [h.id, h]));
+  assert.equal(byId.get('encrypted-zip')?.targetPath, null);
+  assert.equal(byId.get('encrypted-zip')?.count, 1);
+
+  assert.equal(byId.get('invalid-json')?.targetPath, '/developer/json-formatter');
+  assert.equal(byId.get('invalid-json')?.jsonErrorLine, 3);
+  assert.equal(byId.get('invalid-json')?.jsonErrorColumn, 11);
+
+  assert.equal(byId.get('csv-table')?.targetPath, '/developer/csv-json');
+  assert.equal(byId.get('csv-table')?.csvRows, 42);
+  assert.equal(byId.get('csv-table')?.csvCols, 5);
+
+  assert.equal(byId.get('eml-auth')?.targetPath, '/private/email-header');
+  assert.equal(byId.get('eml-auth')?.emlAuthSummary, 'SPF pass · DKIM pass · DMARC pass');
+});

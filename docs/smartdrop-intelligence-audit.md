@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-31  
 **Scope:** Local file detection, tool ranking/matching, proactive hints, inline quick actions, search, and UX flow on `/smartdrop` (zero-upload, browser-memory-only model).  
-**Status:** All P0 steps (1–6) and P1 steps 7–8 implemented; remaining P1–P2 roadmap open.
+**Status:** All P0 (1–6), P1 (7–13), and P2 steps 14–16 implemented; remaining P2 items (steps 17–19) open.
 
 ---
 
@@ -125,20 +125,20 @@ Low-cost, local-only signals currently absent:
 ### P1 — Smarter Perception & Workflows (Medium Effort, Still 100% Local)
 7. **Done — Fix large unknown-extension ZIP detection memory spike** in `src/lib/fileKinds.ts` and `src/lib/zipTailSniff.ts`: read only the ZIP End-of-Central-Directory and Central Directory tail slices (<=2 MB CD cap, skipping ZIP64), and skip full `arrayBuffer()` above `FILE_SIZE_WARNING_BYTES` (50 MB) with MIME/`'zip'` fallback.
 8. **Done — Detect PDF page count in `src/features/smartdrop/smartDropHints.ts`** (already returned by `checkPdfEncrypted` / `checkPdfHasText`), expose `pdfPageCounts` via `useSmartDropHints.ts`, demote `Split PDF` out of `Popular` (to end of `Edit`) when all displayed PDFs are 1 page, highlight *Watermark & Page Numbers* (`/pdf/watermark`) and *PDF Bookmarks (Outline)* (`/pdf/bookmarks`) while keeping *Merge PDF* / top 2 for multi-page batches, and emit a `multipage-pdf` hint (`smartDrop.hints.multiPagePdf` in `en`/`hi`/`mr`).
-9. **Add lightweight image geometry hints** via `createImageBitmap` (or header dimension parsing for PNG/JPEG/GIF/WebP without full decode):
+9. **Done — Add lightweight image geometry hints** via bounded header parsing (`src/lib/imageDimensions.ts`, <=256 KB header slice for PNG, JPEG SOF, WebP VP8/VP8L/VP8X, GIF, BMP, with `createImageBitmap` fallback only <=50 MB), emitting `tall-screenshot`, `small-square-icon`, and `large-dimensions` hints (`smartDrop.hints.*` in `en`/`hi`/`mr`), promoting them in `smartDropHintRanking.ts`, and boosting `/image/id-card-merger` to `Popular #1` via `applyImageGeometryRanking` when 2 displayed images have matching aspect ratios (within 15%, excluding pairs of <=512 px squares):
    - Tall ratio (`h / w >= 2.2`) → *Screenshot Splitter*
-   - Small square (`<= 512 px`, ~1:1) → *Favicon*
+   - Small square (`16 <= minEdge`, `<= 512 px`, `>= 0.85` ratio) → *Favicon*
    - Very large dimensions (`>= 4000 px`) → *Resize Image*
    - 2 matching-ratio photos → boost *ID Card Merger*
-10. **Add `PDF → Images` and `Create ZIP` inline quick actions** (unlocks true *PDF → Images → Compress* chaining and gives mixed batches like *PDF + JPG + DOCX* a one-click action).
-11. **Offer language choice on OCR hints** (*English / हिन्दी / मराठी*) plus image OCR hints (and filename cues like `hindi`, `marathi`, `हिन्दी`, `मराठी`).
-12. **Small-file structured-text hints** (<2 MB): invalid `.json` line/column preview, `.csv` row count, `.eml` SPF/DKIM/DMARC badge, encrypted `.zip` badge.
-13. **Open inline quick actions from hints** where supported (`large-pdf` → inline `pdf-compress`, `large-image` → inline `compress-target`, `gps-photo` → inline `strip-location`) instead of jumping off `/smartdrop`.
+10. **Done — Add `PDF → Images` and `Create ZIP` inline quick actions** (`pdf-to-images` with JPG/PNG/WebP and 72/150/200 DPI presets chaining images back into image tools; `create-zip` across non-`zip` tabs plus a one-click mixed-batch `SmartDropMixedBatchBanner` bundling all queued files across kinds into one ZIP with `en`/`hi`/`mr` keys).
+11. **Done — Offer language choice on OCR hints** (*English / हिन्दी / मराठी* in `SmartDropHintsRow.tsx` via `onHintClick(hint, pathOverride)`) plus image OCR hints (`image-ocr` for scans/screenshots/documents/language cues) and local filename language detection (`detectOcrLanguageFromFilenames` in `smartDropStructuredHints.ts`, routing to `/pdf/{ocr,hindi-ocr,marathi-ocr}` and `/image/{ocr,hindi-ocr,marathi-ocr}` and promoting the matched language route in `smartDropHintRanking.ts`).
+12. **Done — Small-file structured-text hints** (`<= 2 MB` via `smartDropStructuredHints.ts` & `zipTailSniff.ts`): invalid `.json` line/column preview (`invalid-json`), `.csv`/`.tsv` row/column count (`csv-table`), `.eml` SPF/DKIM/DMARC badge (`eml-auth` from bounded 256 KB header slice), and encrypted `.zip` badge (`encrypted-zip` via bounded local-header / tail Central Directory check) with `en`/`hi`/`mr` keys.
+13. **Done — Open inline quick actions from hints** where supported (`large-pdf` → inline `pdf-compress`, `large-image` → inline `compress-target`, `gps-photo` → inline `strip-location` via `getQuickActionTargetForHint` and `SmartDropWorkspace` quickActionRequest) instead of jumping off `/smartdrop`.
 
 ### P2 — Polish & Delight (Optional Next Level)
-14. **Optional QR detection hint** using `BarcodeDetector` on small images (only in browsers where `BarcodeDetector` exists, no heavy WASM auto-load).
-15. **1-step in-memory Undo** after `Clear` or removing duplicate/individual files.
-16. **Mixed-batch summary actions strip** when `groups.length > 1` (e.g., *"All N files: Create ZIP · Lock all · SHA-256 checksums"*).
+14. **Done — Optional QR detection hint** using `BarcodeDetector` on small images (`smartDropQrHint.ts`, gated by `QR_HINT_MAX_BYTES = 10 MB`, `32px..3999px` raster images, `ImageBitmap.close()`, zero WASM fallback), surfacing `qr-image` (`smartDrop.hints.qrImage` in `en`/`hi`/`mr`) and promoting `/qr/qr-reader` into `Popular`.
+15. **Done — 1-step in-memory Undo** after `Clear` or removing duplicate/individual files (`smartDropSession.ts`, `useSmartDropZone.ts`, and `SmartDropUndoNotice.tsx` in both `SmartDropQueuePanel` and `SmartDropEmptyState`, zero storage).
+16. **Done — Mixed-batch summary actions strip** when `groups.length > 1` (`SmartDropMixedBatchBanner.tsx`: *All N files: Create ZIP · Lock all · SHA-256 checksums*, plus `getIncomingCount()` in `handoffStore.ts` so multi-file drops open `/private/sha256` directly in batch mode).
 17. **Better queue clarity during chained results** (show a subtle tab or preview of the chained output files in `SmartDropQueuePanel` alongside *"Back to original"*).
 18. **Forgiving search** (synonym map + edit-distance-1 fallback + optional *"Search all dropped file types"* toggle).
 19. **Honest filename-only workflow cues** (opt-in, client-only, never sent anywhere): e.g., `aadhaar` / `pan` / `marksheet` / `resume` / `id` / `passport` / `signature` → quiet suggestions for *ID Card Merger*, *Passport Photo Sheet*, *Redact PDF*, or *Compress to 50 KB / 200 KB*.

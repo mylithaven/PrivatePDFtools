@@ -6,6 +6,7 @@ import {
   buildQuickActionZipName,
   buildSingleOutputFilename,
   getDefaultSuffixForAction,
+  mimeForOutputExtension,
   normalizeSuffix,
   resolveQuickActionOutputNames,
   type QuickActionOutputItemMeta,
@@ -137,3 +138,28 @@ test('buildFilesFromQuickActionResults builds deduplicated File objects for hand
   assert.equal(files[0].type, 'application/pdf');
   assert.equal(files[1].type, 'application/pdf');
 });
+
+test('pdf-to-images and create-zip produce clean output filenames, ZIP names, and ZIP MIME type', () => {
+  const pageNames = resolveQuickActionOutputNames(
+    [
+      { stem: 'slides', ext: 'jpg', sourceName: 'slides.pdf', pageNumber: 1, totalPages: 3 },
+      { stem: 'slides', ext: 'jpg', sourceName: 'slides.pdf', pageNumber: 2, totalPages: 3 },
+    ],
+    getDefaultSuffixForAction('pdf-to-images')
+  );
+  assert.deepEqual(pageNames, ['slides-page-01.jpg', 'slides-page-02.jpg']);
+
+  assert.equal(getDefaultSuffixForAction('create-zip'), '');
+  assert.deepEqual(
+    resolveQuickActionOutputNames(
+      [{ stem: 'files-archive', ext: 'zip', sourceName: 'doc.pdf' }],
+      getDefaultSuffixForAction('create-zip')
+    ),
+    ['files-archive.zip']
+  );
+
+  assert.equal(buildQuickActionZipName('pdf-to-images', '-page'), 'quick-pdf-images-page.zip');
+  assert.equal(buildQuickActionZipName('create-zip', ''), 'quick-bundle.zip');
+  assert.equal(mimeForOutputExtension('zip'), 'application/zip');
+});
+

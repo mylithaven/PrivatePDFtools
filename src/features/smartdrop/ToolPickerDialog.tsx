@@ -69,7 +69,7 @@ export function ToolPickerDialog({
   const [dismissedAutoZip, setDismissedAutoZip] = useState(false);
   const [chainedResult, setChainedResult] = useState<{
     files: File[];
-    kind: 'image' | 'pdf';
+    kind: 'image' | 'pdf' | 'zip';
   } | null>(null);
 
   const zipFiles = useMemo(
@@ -222,8 +222,13 @@ export function ToolPickerDialog({
     launchTool(item);
   };
 
-  const handleChainQuickActionResult = (resultKind: 'image' | 'pdf') => {
-    const accept = resultKind === 'pdf' ? 'application/pdf,.pdf' : 'image/*';
+  const handleChainQuickActionResult = (resultKind: 'image' | 'pdf' | 'zip') => {
+    const accept =
+      resultKind === 'pdf'
+        ? 'application/pdf,.pdf'
+        : resultKind === 'zip'
+          ? '.zip,application/zip'
+          : 'image/*';
     const files = takeIncoming(accept, true);
     if (files.length === 0) return;
     setChainedResult({ files, kind: resultKind });

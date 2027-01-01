@@ -1,124 +1,47 @@
 import type { DetectedFileEntry, FileKind, FileLikeInput } from '../../lib/fileKinds';
+import type { ImageDimensions } from '../../lib/imageDimensions';
 import { FILE_SIZE_WARNING_BYTES } from '../../lib/limits';
+import { MAX_HINT_INSPECTION_FILES, findDuplicateFileIndices } from './smartDropDuplicates';
 import {
   buildSmartDropHintsList,
+  getQuickActionTargetForHint,
+  type HintQuickActionTarget,
   type SmartDropHint,
   type SmartDropHintKind,
 } from './smartDropHintBuilders';
+import { isQrHintEligibleImage } from './smartDropQrHint';
+import {
+  SMALL_STRUCTURED_TEXT_MAX_BYTES,
+  isImageOcrCandidate,
+  type CsvSummaryInfo,
+  type EmlAuthInfo,
+  type JsonValidationInfo,
+} from './smartDropStructuredHints';
 
-export type { SmartDropHint, SmartDropHintKind };
+export { MAX_HINT_INSPECTION_FILES, findDuplicateFileIndices, getQuickActionTargetForHint };
+export type { HintQuickActionTarget, ImageDimensions, SmartDropHint, SmartDropHintKind };
 
-export const MAX_HINT_INSPECTION_FILES = 20;
 const SCANNED_PDF_TEXT_PAGE_LIMIT = 3;
+export const TALL_SCREENSHOT_MIN_RATIO = 2.2;
+export const SMALL_SQUARE_MAX_EDGE = 512;
+export const SMALL_SQUARE_MIN_EDGE = 16;
+export const SMALL_SQUARE_MIN_RATIO = 0.85;
+export const LARGE_DIMENSIONS_MIN_EDGE = 4000;
 
 export interface SmartDropHintInspectors<T extends FileLikeInput = File> {
   checkPdfEncrypted?: (file: T) => Promise<{ encrypted: boolean; pageCount?: number }>;
   checkPdfHasText?: (file: T, signal?: AbortSignal) => Promise<{ hasText: boolean; pageCount: number }>;
   checkImageHasGps?: (file: T) => Promise<boolean>;
+  checkImageHasQr?: (file: T) => Promise<boolean>;
+  checkImageDimensions?: (file: T) => Promise<ImageDimensions | null>;
+  checkZipEncrypted?: (file: T) => Promise<boolean>;
+  checkJsonValid?: (file: T) => Promise<JsonValidationInfo>;
+  checkCsvSummary?: (file: T) => Promise<CsvSummaryInfo | null>;
+  checkEmlAuth?: (file: T) => Promise<EmlAuthInfo | null>;
   hashFileBytes?: (file: T) => Promise<string | null>;
 }
 
 const GPS_CHECKABLE_IMAGE_SUBTYPES = new Set(['jpg', 'png', 'webp']);
-
-function getFileSize<T extends FileLikeInput>(entry: DetectedFileEntry<T>): number {
-  return entry.size;
-}
-
-function getFileName<T extends FileLikeInput>(file: T): string {
-  return 'name' in file && typeof file.name === 'string' ? file.name : '';
-}
-
-async function defaultHashFileBytes(file: FileLikeInput): Promise<string | null> {
-  if (typeof crypto === 'undefined' || !crypto.subtle || !('arrayBuffer' in file)) {
-    return null;
-  }
-  const buffer = await file.arrayBuffer();
-  const digest = await crypto.subtle.digest('SHA-256', buffer);
-  const bytes = new Uint8Array(digest);
-  let hex = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    hex += bytes[i].toString(16).padStart(2, '0');
-  }
-  return hex;
-}
-
-/**
- * Finds duplicate files within the inspected window (at most MAX_HINT_INSPECTION_FILES).
- * Only reads file bytes to compute SHA-256 when two files share the exact same byte length
- * and are under FILE_SIZE_WARNING_BYTES (50 MB) to stay memory-safe (PERF-2, PRIV-2).
- */
-export async function findDuplicateFileIndices<T extends FileLikeInput>(
-  entries: ReadonlyArray<DetectedFileEntry<T>>,
-  options: {
-    signal?: AbortSignal;
-    hashFileBytes?: (file: T) => Promise<string | null>;
-  } = {}
-): Promise<number[]> {
-  const slice = entries.slice(0, MAX_HINT_INSPECTION_FILES);
-  if (slice.length < 2) return [];
-
-  const sizeBuckets = new Map<number, number[]>();
-  for (let i = 0; i < slice.length; i += 1) {
-    const size = getFileSize(slice[i]);
-    const bucket = sizeBuckets.get(size);
-    if (bucket) {
-      bucket.push(i);
-    } else {
-      sizeBuckets.set(size, [i]);
-    }
-  }
-
-  const hashFn = options.hashFileBytes ?? (defaultHashFileBytes as (file: T) => Promise<string | null>);
-  const duplicateIndices: number[] = [];
-
-  for (const [size, indices] of sizeBuckets.entries()) {
-    if (indices.length < 2) continue;
-
-    if (size === 0 || size > FILE_SIZE_WARNING_BYTES) {
-      const seenNames = new Set<string>();
-      for (const idx of indices) {
-        const key = getFileName(slice[idx].file).toLowerCase();
-        if (seenNames.has(key)) {
-          duplicateIndices.push(idx);
-        } else {
-          seenNames.add(key);
-        }
-      }
-      continue;
-    }
-
-    const seenHashes = new Set<string>();
-    const seenNameFallback = new Set<string>();
-
-    for (const idx of indices) {
-      if (options.signal?.aborted) return [];
-      const entry = slice[idx];
-      let hash: string | null = null;
-      try {
-        hash = await hashFn(entry.file);
-      } catch {
-        hash = null;
-      }
-
-      if (hash) {
-        if (seenHashes.has(hash)) {
-          duplicateIndices.push(idx);
-        } else {
-          seenHashes.add(hash);
-        }
-      } else {
-        const nameKey = getFileName(entry.file).toLowerCase();
-        if (seenNameFallback.has(nameKey)) {
-          duplicateIndices.push(idx);
-        } else {
-          seenNameFallback.add(nameKey);
-        }
-      }
-    }
-  }
-
-  return duplicateIndices.sort((a, b) => a - b);
-}
 
 /**
  * Inspects up to the first 20 files lazily using existing services,
@@ -131,6 +54,7 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
     inspectors?: SmartDropHintInspectors<T>;
     onPartialHints?: (hints: SmartDropHint<T>[]) => void;
     onPdfPageCounts?: (pageCounts: Map<T, number>) => void;
+    onImageDimensions?: (dimensions: Map<T, ImageDimensions>) => void;
   } = {}
 ): Promise<SmartDropHint<T>[]> {
   const inspectedEntries = entries.slice(0, MAX_HINT_INSPECTION_FILES);
@@ -140,9 +64,24 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
 
   const lockedFiles: T[] = [];
   const lockedPdfs: T[] = [];
+  const encryptedZips: T[] = [];
   const scannedPdfs: T[] = [];
   const gpsImages: T[] = [];
   const heicImages: T[] = [];
+  const invalidJsonFiles: T[] = [];
+  let firstJsonErrorLine: number | null = null;
+  let firstJsonErrorColumn: number | null = null;
+  const emlAuthFiles: T[] = [];
+  let firstEmlAuthSummary: string | null = null;
+  const csvFiles: T[] = [];
+  let csvTotalRows = 0;
+  let csvFirstCols = 0;
+  const tallScreenshots: T[] = [];
+  const smallSquareIcons: T[] = [];
+  const largeDimensionImages: T[] = [];
+  const qrImages: T[] = [];
+  const ocrImages: T[] = [];
+  const imageDimensions = new Map<T, ImageDimensions>();
   const mismatchedFiles: T[] = [];
   const mismatchedKinds: FileKind[] = [];
   const mismatchedKindSet = new Set<FileKind>();
@@ -175,26 +114,41 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
     }
   }
 
+  const buildCurrentHints = () =>
+    buildSmartDropHintsList({
+      lockedFiles,
+      lockedPdfs,
+      encryptedZips,
+      scannedPdfs,
+      gpsImages,
+      heicImages,
+      invalidJsonFiles,
+      firstJsonErrorLine,
+      firstJsonErrorColumn,
+      emlAuthFiles,
+      firstEmlAuthSummary,
+      csvFiles,
+      csvTotalRows,
+      csvFirstCols,
+      tallScreenshots,
+      smallSquareIcons,
+      largeDimensionImages,
+      qrImages,
+      ocrImages,
+      mismatchedFiles,
+      mismatchedKinds,
+      multiPagePdfs,
+      multiPageTotalPages,
+      largePdfs,
+      largeImages,
+      largeOthers,
+      duplicateIndices,
+      inspectedEntries,
+    });
+
   const emitProgress = () => {
     if (options.signal?.aborted) return;
-    options.onPartialHints?.(
-      buildSmartDropHintsList({
-        lockedFiles,
-        lockedPdfs,
-        scannedPdfs,
-        gpsImages,
-        heicImages,
-        mismatchedFiles,
-        mismatchedKinds,
-        multiPagePdfs,
-        multiPageTotalPages,
-        largePdfs,
-        largeImages,
-        largeOthers,
-        duplicateIndices,
-        inspectedEntries,
-      })
-    );
+    options.onPartialHints?.(buildCurrentHints());
   };
 
   const recordPdfPageCount = (file: T, rawCount: number | undefined) => {
@@ -221,17 +175,20 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
     hashFileBytes: options.inspectors?.hashFileBytes,
   });
   if (options.signal?.aborted) return [];
-  if (duplicateIndices.length > 0) {
-    emitProgress();
-  }
+  if (duplicateIndices.length > 0) emitProgress();
 
   let checkPdfEncrypted = options.inspectors?.checkPdfEncrypted;
   let checkPdfHasText = options.inspectors?.checkPdfHasText;
   let checkImageHasGps = options.inspectors?.checkImageHasGps;
+  let checkImageHasQr = options.inspectors?.checkImageHasQr;
+  let checkImageDimensions = options.inspectors?.checkImageDimensions;
+  let checkZipEncrypted = options.inspectors?.checkZipEncrypted;
+  let checkJsonValid = options.inspectors?.checkJsonValid;
+  let checkCsvSummary = options.inspectors?.checkCsvSummary;
+  let checkEmlAuth = options.inspectors?.checkEmlAuth;
 
   for (const entry of inspectedEntries) {
     if (options.signal?.aborted) return [];
-
     const { kind, subtype } = entry.result;
 
     if (kind === 'pdf' && entry.size > 0) {
@@ -244,10 +201,7 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
         }
         const encInfo = await checkPdfEncrypted(entry.file);
         if (options.signal?.aborted) return [];
-
-        if (encInfo.pageCount !== undefined) {
-          recordPdfPageCount(entry.file, encInfo.pageCount);
-        }
+        if (encInfo.pageCount !== undefined) recordPdfPageCount(entry.file, encInfo.pageCount);
 
         if (encInfo.encrypted) {
           lockedPdfs.push(entry.file);
@@ -265,10 +219,8 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
             return { hasText: res.hasText, pageCount: res.pageCount };
           };
         }
-
         const textInfo = await checkPdfHasText(entry.file, options.signal);
         if (options.signal?.aborted) return [];
-
         recordPdfPageCount(entry.file, textInfo.pageCount);
 
         if (!textInfo.hasText && textInfo.pageCount > 0) {
@@ -278,52 +230,160 @@ export async function detectSmartDropHints<T extends FileLikeInput = File>(
           emitProgress();
         }
       } catch {
-        // Skip unreadable PDFs cleanly without failing the rest of the batch
+        // Skip unreadable PDFs cleanly
       }
       continue;
     }
 
-    if (
-      kind === 'image' &&
-      entry.size > 0 &&
-      typeof subtype === 'string' &&
-      GPS_CHECKABLE_IMAGE_SUBTYPES.has(subtype)
-    ) {
+    if (kind === 'zip' && entry.size > 0) {
       try {
-        if (!checkImageHasGps) {
-          const exifMod = await import('../../services/exifService');
-          checkImageHasGps = async (f: T) => {
-            const report = await exifMod.readImageMetadata(f as Blob);
-            return report.hasGps;
-          };
+        if (!checkZipEncrypted) {
+          const zipMod = await import('../../lib/zipTailSniff');
+          checkZipEncrypted = (f: T) => zipMod.isZipEncryptedFromFile(f as Blob);
         }
-        const hasGps = await checkImageHasGps(entry.file);
+        const encrypted = await checkZipEncrypted(entry.file);
         if (options.signal?.aborted) return [];
-
-        if (hasGps) {
-          gpsImages.push(entry.file);
+        if (encrypted) {
+          encryptedZips.push(entry.file);
           emitProgress();
         }
       } catch {
-        // Skip unreadable images gracefully
+        // Skip unreadable ZIPs cleanly
+      }
+      continue;
+    }
+
+    if (kind === 'image' && entry.size > 0) {
+      let dims: ImageDimensions | null = null;
+      let imageHinted = false;
+      try {
+        if (!checkImageDimensions) {
+          const dimsMod = await import('../../lib/imageDimensions');
+          checkImageDimensions = (f: T) => dimsMod.readImageDimensions(f as Blob);
+        }
+        dims = await checkImageDimensions(entry.file);
+        if (options.signal?.aborted) return [];
+
+        if (dims && dims.width > 0 && dims.height > 0) {
+          imageDimensions.set(entry.file, dims);
+          options.onImageDimensions?.(new Map(imageDimensions));
+
+          const maxEdge = Math.max(dims.width, dims.height);
+          const minEdge = Math.min(dims.width, dims.height);
+          if (dims.height / dims.width >= TALL_SCREENSHOT_MIN_RATIO) {
+            tallScreenshots.push(entry.file);
+            imageHinted = true;
+          } else if (
+            minEdge >= SMALL_SQUARE_MIN_EDGE &&
+            maxEdge <= SMALL_SQUARE_MAX_EDGE &&
+            minEdge / maxEdge >= SMALL_SQUARE_MIN_RATIO
+          ) {
+            smallSquareIcons.push(entry.file);
+            imageHinted = true;
+          }
+          if (maxEdge >= LARGE_DIMENSIONS_MIN_EDGE) {
+            largeDimensionImages.push(entry.file);
+            imageHinted = true;
+          }
+        }
+      } catch {
+        // Skip unreadable image dimensions gracefully
+      }
+
+      if (isImageOcrCandidate(entry.file, dims)) {
+        ocrImages.push(entry.file);
+        imageHinted = true;
+      }
+
+      if (typeof subtype === 'string' && GPS_CHECKABLE_IMAGE_SUBTYPES.has(subtype)) {
+        try {
+          if (!checkImageHasGps) {
+            const exifMod = await import('../../services/exifService');
+            checkImageHasGps = async (f: T) => {
+              const report = await exifMod.readImageMetadata(f as Blob);
+              return report.hasGps;
+            };
+          }
+          const hasGps = await checkImageHasGps(entry.file);
+          if (options.signal?.aborted) return [];
+          if (hasGps) {
+            gpsImages.push(entry.file);
+            imageHinted = true;
+          }
+        } catch {
+          // Skip unreadable images gracefully
+        }
+      }
+
+      if (isQrHintEligibleImage(entry.size, subtype, dims)) {
+        try {
+          if (!checkImageHasQr) {
+            const qrMod = await import('./smartDropQrHint');
+            checkImageHasQr = qrMod.createQrHintDetector<T>({ signal: options.signal });
+          }
+          const hasQr = await checkImageHasQr(entry.file);
+          if (options.signal?.aborted) return [];
+          if (hasQr) {
+            qrImages.push(entry.file);
+            imageHinted = true;
+          }
+        } catch {
+          // Skip QR pre-check if browser BarcodeDetector or decode is unavailable
+        }
+      }
+
+      if (imageHinted) emitProgress();
+      continue;
+    }
+
+    if (kind === 'text' && entry.size > 0 && entry.size <= SMALL_STRUCTURED_TEXT_MAX_BYTES) {
+      try {
+        if (subtype === 'json') {
+          if (!checkJsonValid) {
+            const mod = await import('./smartDropStructuredHints');
+            checkJsonValid = mod.inspectSmallJsonFile;
+          }
+          const jsonInfo = await checkJsonValid(entry.file);
+          if (options.signal?.aborted) return [];
+          if (!jsonInfo.valid) {
+            if (invalidJsonFiles.length === 0) {
+              firstJsonErrorLine = jsonInfo.line;
+              firstJsonErrorColumn = jsonInfo.column;
+            }
+            invalidJsonFiles.push(entry.file);
+            emitProgress();
+          }
+        } else if (subtype === 'csv' || subtype === 'tsv') {
+          if (!checkCsvSummary) {
+            const mod = await import('./smartDropStructuredHints');
+            checkCsvSummary = mod.inspectSmallCsvFile;
+          }
+          const csvInfo = await checkCsvSummary(entry.file);
+          if (options.signal?.aborted) return [];
+          if (csvInfo && csvInfo.rowCount > 0) {
+            if (csvFiles.length === 0) csvFirstCols = csvInfo.columnCount;
+            csvTotalRows += csvInfo.rowCount;
+            csvFiles.push(entry.file);
+            emitProgress();
+          }
+        } else if (subtype === 'eml') {
+          if (!checkEmlAuth) {
+            const mod = await import('./smartDropStructuredHints');
+            checkEmlAuth = mod.inspectSmallEmlAuth;
+          }
+          const emlInfo = await checkEmlAuth(entry.file);
+          if (options.signal?.aborted) return [];
+          if (emlInfo && emlInfo.summary) {
+            if (emlAuthFiles.length === 0) firstEmlAuthSummary = emlInfo.summary;
+            emlAuthFiles.push(entry.file);
+            emitProgress();
+          }
+        }
+      } catch {
+        // Skip unreadable text files cleanly
       }
     }
   }
 
-  return buildSmartDropHintsList({
-    lockedFiles,
-    lockedPdfs,
-    scannedPdfs,
-    gpsImages,
-    heicImages,
-    mismatchedFiles,
-    mismatchedKinds,
-    multiPagePdfs,
-    multiPageTotalPages,
-    largePdfs,
-    largeImages,
-    largeOthers,
-    duplicateIndices,
-    inspectedEntries,
-  });
+  return buildCurrentHints();
 }

@@ -14,7 +14,9 @@ import {
 import { useI18n } from '../../i18n';
 import type { DetectedFileEntry, FileKind, GroupedFileKinds } from '../../lib/fileKinds';
 import { formatFileSize } from '../../lib/format';
+import type { SmartDropUndoReason } from '../../services/smartDropSession';
 import { SmartDropHintsRow } from './SmartDropHintsRow';
+import { SmartDropUndoNotice } from './SmartDropUndoNotice';
 import { MAX_HINT_INSPECTION_FILES, type SmartDropHint } from './smartDropHints';
 import { formatSmartDropSizeWarning } from './smartDropUtils';
 import { getKindTabLabel } from './toolPickerUtils';
@@ -29,13 +31,16 @@ export interface SmartDropQueuePanelProps {
   hints: SmartDropHint[];
   detectingHints: boolean;
   skippedCount: number;
+  canUndo?: boolean;
+  undoReason?: SmartDropUndoReason | null;
   error: string | null;
   isDraggingOverZone: boolean;
   draggedItemCount: number | null;
   onOpenPicker: () => void;
   onClear: () => void;
+  onUndo?: () => void;
   onRemoveFile: (index: number) => void;
-  onHintClick: (hint: SmartDropHint) => void;
+  onHintClick: (hint: SmartDropHint, targetPathOverride?: string) => void;
   onZoneDragOver: (e: DragEvent<HTMLDivElement>) => void;
   onZoneDragLeave: (e: DragEvent<HTMLDivElement>) => void;
   onZoneDrop: (e: DragEvent<HTMLDivElement>) => void;
@@ -75,11 +80,14 @@ export function SmartDropQueuePanel({
   hints,
   detectingHints,
   skippedCount,
+  canUndo = false,
+  undoReason = null,
   error,
   isDraggingOverZone,
   draggedItemCount,
   onOpenPicker,
   onClear,
+  onUndo,
   onRemoveFile,
   onHintClick,
   onZoneDragOver,
@@ -89,26 +97,14 @@ export function SmartDropQueuePanel({
   const { t } = useI18n();
   const availableGroups = grouped?.groups ?? [];
 
-  const totalBytes = useMemo(
-    () => files.reduce((sum, file) => sum + file.size, 0),
-    [files]
-  );
-
-  const kindByFile = useMemo(
-    () => new Map(entries.map((entry) => [entry.file, entry.result.kind])),
-    [entries]
-  );
+  const totalBytes = useMemo(() => files.reduce((sum, f) => sum + f.size, 0), [files]);
+  const kindByFile = useMemo(() => new Map(entries.map((e) => [e.file, e.result.kind])), [entries]);
 
   const visibleItems = useMemo(() => {
-    const indexed = files.map((file, index) => ({
-      file,
-      index,
-      kind: kindByFile.get(file),
-    }));
-    if (!activeKind || availableGroups.length <= 1) {
-      return indexed;
-    }
-    return indexed.filter((item) => item.kind === activeKind);
+    const indexed = files.map((file, index) => ({ file, index, kind: kindByFile.get(file) }));
+    return !activeKind || availableGroups.length <= 1
+      ? indexed
+      : indexed.filter((item) => item.kind === activeKind);
   }, [activeKind, availableGroups.length, files, kindByFile]);
 
   const countLabel =
@@ -200,6 +196,16 @@ export function SmartDropQueuePanel({
           </button>
         </div>
       </div>
+
+      {/* 1-step in-memory Undo notice */}
+      {canUndo && onUndo && (
+        <SmartDropUndoNotice
+          canUndo={canUndo}
+          undoReason={undoReason}
+          onUndo={onUndo}
+          className="mt-[var(--space-3)]"
+        />
+      )}
 
       {/* Warnings & errors */}
       {(error || capWarning || sizeWarning) && (

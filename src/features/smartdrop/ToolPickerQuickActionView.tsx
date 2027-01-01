@@ -22,11 +22,14 @@ export interface ToolPickerQuickActionViewProps {
   action: QuickActionDefinition;
   files: File[];
   onBack: () => void;
-  onUseResultInAnotherTool?: (resultKind: 'image' | 'pdf') => void;
+  onUseResultInAnotherTool?: (resultKind: 'image' | 'pdf' | 'zip') => void;
   onExtractZip?: (zipFile: File) => void;
 }
 
-function getQuickActionResultKind(actionId: QuickActionId): 'image' | 'pdf' {
+function getQuickActionResultKind(actionId: QuickActionId): 'image' | 'pdf' | 'zip' {
+  if (actionId === 'create-zip') {
+    return 'zip';
+  }
   if (
     actionId === 'combine-pdf' ||
     actionId === 'pdf-merge' ||

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { matchTools } from '../../lib/smartMatch';
 import {
+  applyImageGeometryRanking,
   applyPdfPageCountRanking,
   promoteHintMatchedTools,
 } from './smartDropHintRanking';
@@ -138,4 +139,112 @@ test('promoteHintMatchedTools keeps urgent hints at #1-#2 after applyPdfPageCoun
   assert.equal(popularPaths[1], '/pdf/ocr');
   assert.equal(popularPaths.includes('/pdf/merge'), true);
   assert.equal(popularPaths.length, 6);
+});
+
+test('applyImageGeometryRanking promotes /image/id-card-merger to Popular #1 for 2 matching-ratio photos', () => {
+  const front = makeFile('front.jpg');
+  const back = makeFile('back.jpg');
+  const base = matchTools(['image'], 2);
+
+  const dims = new Map([
+    [front, { width: 1600, height: 1000 }],
+    [back, { width: 1580, height: 1020 }],
+  ]);
+
+  const ranked = applyImageGeometryRanking(base, [front, back], dims);
+  const popularPaths = ranked.byGroup.Popular.map((m) => m.tool.path);
+
+  assert.equal(popularPaths[0], '/image/id-card-merger');
+  assert.equal(popularPaths.length, 6);
+  assert.equal(new Set(popularPaths).size, 6);
+});
+
+test('applyImageGeometryRanking skips mismatched aspect ratios and small square icon pairs', () => {
+  const wide = makeFile('wide.jpg');
+  const tall = makeFile('tall.jpg');
+  const base = matchTools(['image'], 2);
+
+  const mismatchedDims = new Map([
+    [wide, { width: 1600, height: 900 }],
+    [tall, { width: 900, height: 1600 }],
+  ]);
+  assert.equal(applyImageGeometryRanking(base, [wide, tall], mismatchedDims), base);
+
+  const icon1 = makeFile('icon1.png');
+  const icon2 = makeFile('icon2.png');
+  const iconDims = new Map([
+    [icon1, { width: 512, height: 512 }],
+    [icon2, { width: 256, height: 256 }],
+  ]);
+  assert.equal(applyImageGeometryRanking(base, [icon1, icon2], iconDims), base);
+});
+
+test('promoteHintMatchedTools promotes geometry hints and preserves urgent gps-photo priority', () => {
+  const shot = makeFile('long-chat.png');
+  const gps = makeFile('gps.jpg');
+  const base = matchTools(['image'], 2);
+
+  const geometryHints: SmartDropHint<File>[] = [
+    { id: 'tall-screenshot', count: 1, targetPath: '/image/screenshot-splitter', matchedFiles: [shot] },
+    { id: 'gps-photo', count: 1, targetPath: '/image/metadata', matchedFiles: [gps] },
+  ];
+
+  const ranked = promoteHintMatchedTools(base, geometryHints, [shot, gps]);
+  const popularPaths = ranked.byGroup.Popular.map((m) => m.tool.path);
+
+  assert.equal(popularPaths[0], '/image/metadata');
+  assert.equal(popularPaths[1], '/image/screenshot-splitter');
+});
+
+test('promoteHintMatchedTools promotes language-specific Hindi PDF OCR and Marathi Image OCR hints into Popular', () => {
+  const hindiScan = makeFile('hindi-scan.pdf');
+  const pdfBase = matchTools(['pdf'], 1);
+  const pdfRanked = promoteHintMatchedTools(
+    pdfBase,
+    [
+      {
+        id: 'scanned-pdf',
+        count: 1,
+        targetPath: '/pdf/hindi-ocr',
+        matchedFiles: [hindiScan],
+        suggestedOcrLang: 'hi',
+      },
+    ],
+    [hindiScan]
+  );
+  assert.equal(pdfRanked.byGroup.Popular[0]?.tool.path, '/pdf/hindi-ocr');
+
+  const marathiReceipt = makeFile('मराठी-पावती.jpg');
+  const imgBase = matchTools(['image'], 1);
+  const imgRanked = promoteHintMatchedTools(
+    imgBase,
+    [
+      {
+        id: 'image-ocr',
+        count: 1,
+        targetPath: '/image/marathi-ocr',
+        matchedFiles: [marathiReceipt],
+        suggestedOcrLang: 'mr',
+      },
+    ],
+    [marathiReceipt]
+  );
+  assert.equal(imgRanked.byGroup.Popular[0]?.tool.path, '/image/marathi-ocr');
+});
+
+test('promoteHintMatchedTools promotes /qr/qr-reader ahead of OCR when qr-image triggers', () => {
+  const qrShot = makeFile('Screenshot_upi_qr.png');
+  const base = matchTools(['image'], 1);
+  const ranked = promoteHintMatchedTools(
+    base,
+    [
+      { id: 'image-ocr', count: 1, targetPath: '/image/ocr', matchedFiles: [qrShot] },
+      { id: 'qr-image', count: 1, targetPath: '/qr/qr-reader', matchedFiles: [qrShot] },
+    ],
+    [qrShot]
+  );
+
+  const popularPaths = ranked.byGroup.Popular.map((m) => m.tool.path);
+  assert.equal(popularPaths[0], '/qr/qr-reader');
+  assert.equal(popularPaths[1], '/image/ocr');
 });

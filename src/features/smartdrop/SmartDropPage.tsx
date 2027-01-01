@@ -4,10 +4,15 @@ import { localizePath, useI18n } from '../../i18n';
 import type { FileKind } from '../../lib/fileKinds';
 import { isModifiedLinkClick } from '../../routes';
 import { setIncoming } from '../../services/handoffStore';
+import type { QuickActionId } from './quickActionNaming';
+import { getQuickActionTargetForHint, type SmartDropHint } from './smartDropHints';
 import { SmartDropEmptyState } from './SmartDropEmptyState';
 import { SmartDropQueuePanel } from './SmartDropQueuePanel';
-import { SmartDropWorkspace, type SmartDropSubViewInfo } from './SmartDropWorkspace';
-import type { SmartDropHint } from './smartDropHints';
+import {
+  SmartDropWorkspace,
+  type SmartDropQuickActionRequest,
+  type SmartDropSubViewInfo,
+} from './SmartDropWorkspace';
 import { useSmartDropZone } from './useSmartDropZone';
 import '../../styles/motion-hero.css';
 
@@ -24,6 +29,9 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [selectedKind, setSelectedKind] = useState<FileKind | null>(null);
   const [subView, setSubView] = useState<SmartDropSubViewInfo>({ active: false });
+  const [quickActionRequest, setQuickActionRequest] =
+    useState<SmartDropQuickActionRequest | null>(null);
+  const quickActionSeqRef = useRef(0);
 
   const {
     files,
@@ -33,7 +41,10 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
     hints,
     detectingHints,
     pdfPageCounts,
+    imageDimensions,
     skippedCount,
+    canUndo,
+    undoReason,
     error,
     isDraggingOverZone,
     draggedItemCount,
@@ -42,6 +53,7 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
     removeFile,
     removeIndices,
     clearFiles,
+    undoLastChange,
     handleZoneDragOver,
     handleZoneDragLeave,
     handleZoneDrop,
@@ -72,21 +84,37 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
   };
 
   const handleHintClick = useCallback(
-    (hint: SmartDropHint) => {
+    (hint: SmartDropHint, targetPathOverride?: string) => {
       if (hint.id === 'duplicate-files' && hint.duplicateIndices?.length) {
         removeIndices(hint.duplicateIndices);
         return;
       }
-      if (!hint.targetPath) return;
+      if (!targetPathOverride) {
+        const inlineTarget = getQuickActionTargetForHint(hint.id);
+        if (inlineTarget && hint.matchedFiles.length > 0 && grouped) {
+          setSelectedKind(inlineTarget.kind);
+          quickActionSeqRef.current += 1;
+          setQuickActionRequest({
+            requestId: quickActionSeqRef.current,
+            actionId: inlineTarget.actionId as QuickActionId,
+            kind: inlineTarget.kind,
+            files: hint.matchedFiles,
+          });
+          return;
+        }
+      }
+      const dest = targetPathOverride ?? hint.targetPath;
+      if (!dest) return;
       setIncoming(hint.matchedFiles);
-      onNavigate(hint.targetPath);
+      onNavigate(dest);
     },
-    [onNavigate, removeIndices]
+    [grouped, onNavigate, removeIndices]
   );
 
   const handleClear = useCallback(() => {
     setSelectedKind(null);
     setSubView({ active: false });
+    setQuickActionRequest(null);
     clearFiles();
   }, [clearFiles]);
 
@@ -116,6 +144,9 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
           isDraggingOverZone={isDraggingOverZone}
           dragLabel={dragLabel}
           error={error}
+          canUndo={canUndo}
+          undoReason={undoReason}
+          onUndo={undoLastChange}
           onOpenPicker={openPicker}
           onNavigate={onNavigate}
           onZoneDragOver={handleZoneDragOver}
@@ -228,11 +259,14 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
                 hints={hints}
                 detectingHints={detectingHints}
                 skippedCount={skippedCount}
+                canUndo={canUndo}
+                undoReason={undoReason}
                 error={error}
                 isDraggingOverZone={isDraggingOverZone}
                 draggedItemCount={draggedItemCount}
                 onOpenPicker={openPicker}
                 onClear={handleClear}
+                onUndo={undoLastChange}
                 onRemoveFile={removeFile}
                 onHintClick={handleHintClick}
                 onZoneDragOver={handleZoneDragOver}
@@ -247,6 +281,8 @@ export default function SmartDropPage({ onNavigate }: SmartDropPageProps) {
                 activeKind={activeKind}
                 hints={hints}
                 pdfPageCounts={pdfPageCounts}
+                imageDimensions={imageDimensions}
+                quickActionRequest={quickActionRequest}
                 onSelectKind={setSelectedKind}
                 onAddFiles={addFiles}
                 onNavigate={onNavigate}

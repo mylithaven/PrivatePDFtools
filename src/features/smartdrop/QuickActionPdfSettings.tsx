@@ -172,5 +172,91 @@ export function QuickActionPdfSettings({
     );
   }
 
+  if (actionId === 'pdf-to-images') {
+    return (
+      <div className="space-y-[var(--space-3)]">
+        <div className="space-y-[var(--space-2)]">
+          <p className="text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-text)' }}>
+            {t('quickActions.outputFormatLabel')}
+          </p>
+          <div className="flex flex-wrap gap-[var(--space-2)]">
+            {(
+              [
+                { value: 'image/jpeg', label: 'JPG' },
+                { value: 'image/png', label: 'PNG' },
+                { value: 'image/webp', label: 'WebP' },
+              ] as const
+            ).map((opt) => {
+              const active = settings.pdfToImagesFormat === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  disabled={running}
+                  aria-pressed={active}
+                  onClick={() => onChangeSettings((s) => ({ ...s, pdfToImagesFormat: opt.value }))}
+                  className="min-h-[44px] rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-xs)] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{
+                    backgroundColor: active ? 'var(--color-accent-soft)' : 'var(--color-bg)',
+                    borderColor: active ? 'var(--color-accent)' : 'var(--color-border)',
+                    color: active ? 'var(--color-accent)' : 'var(--color-text)',
+                    outlineColor: 'var(--color-accent)',
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-[var(--space-2)]">
+          <p className="text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-text)' }}>
+            {t('quickActions.dpiLabel')}
+          </p>
+          <div className="flex flex-wrap gap-[var(--space-2)]">
+            {(
+              [
+                { value: 72, label: t('quickActions.dpiCompact') },
+                { value: 150, label: t('quickActions.dpiStandard') },
+                { value: 200, label: t('quickActions.dpiSharp') },
+              ] as const
+            ).map((opt) => {
+              const active = settings.pdfToImagesDpi === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  disabled={running}
+                  aria-pressed={active}
+                  onClick={() => onChangeSettings((s) => ({ ...s, pdfToImagesDpi: opt.value }))}
+                  className="min-h-[44px] rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-xs)] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{
+                    backgroundColor: active ? 'var(--color-accent-soft)' : 'var(--color-bg)',
+                    borderColor: active ? 'var(--color-accent)' : 'var(--color-border)',
+                    color: active ? 'var(--color-accent)' : 'var(--color-text)',
+                    outlineColor: 'var(--color-accent)',
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (actionId === 'create-zip') {
+    return (
+      <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+        {fileCount === 1
+          ? t('quickActions.createZipNoteOne')
+          : t('quickActions.createZipNoteMany').replace('{count}', String(fileCount))}
+      </p>
+    );
+  }
+
   return null;
 }

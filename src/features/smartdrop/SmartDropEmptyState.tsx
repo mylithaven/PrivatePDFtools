@@ -2,11 +2,16 @@ import type { DragEvent, MouseEvent } from 'react';
 import { AlertCircle, ArrowLeft, Upload } from 'lucide-react';
 import { localizePath, useI18n } from '../../i18n';
 import { isModifiedLinkClick } from '../../routes';
+import type { SmartDropUndoReason } from '../../services/smartDropSession';
+import { SmartDropUndoNotice } from './SmartDropUndoNotice';
 
 export interface SmartDropEmptyStateProps {
   isDraggingOverZone: boolean;
   dragLabel: string;
   error: string | null;
+  canUndo?: boolean;
+  undoReason?: SmartDropUndoReason | null;
+  onUndo?: () => void;
   onOpenPicker: () => void;
   onNavigate: (path: string) => void;
   onZoneDragOver: (e: DragEvent<HTMLDivElement>) => void;
@@ -29,6 +34,9 @@ export function SmartDropEmptyState({
   isDraggingOverZone,
   dragLabel,
   error,
+  canUndo = false,
+  undoReason = null,
+  onUndo,
   onOpenPicker,
   onNavigate,
   onZoneDragOver,
@@ -65,6 +73,15 @@ export function SmartDropEmptyState({
           {t('smartDrop.page.heading')}
         </span>
       </nav>
+
+      {canUndo && onUndo && (
+        <SmartDropUndoNotice
+          canUndo={canUndo}
+          undoReason={undoReason}
+          onUndo={onUndo}
+          className="mx-auto mb-[var(--space-4)] max-w-3xl"
+        />
+      )}
 
       <section
         aria-label={t('smartDrop.ariaLabel')}

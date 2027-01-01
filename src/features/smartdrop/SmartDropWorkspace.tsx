@@ -1,7 +1,8 @@
-import { useEffect, useId, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { ArrowRight, Search, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { localizePath, useI18n } from '../../i18n';
 import type { FileKind, FileSubtype, GroupedFileKinds } from '../../lib/fileKinds';
+import type { ImageDimensions } from '../../lib/imageDimensions';
 import { getLocalizedToolSummary } from '../../lib/hubSeo';
 import { matchTools, type SmartMatchedTool } from '../../lib/smartMatch';
 import { isModifiedLinkClick } from '../../routes';
@@ -11,14 +12,25 @@ import {
   takeIncoming,
 } from '../../services/handoffStore';
 import { detectEntryKindByPath } from '../../services/zipExtractService';
+import { SmartDropMixedBatchBanner } from './SmartDropMixedBatchBanner';
+import { SmartDropSearchHeader } from './SmartDropSearchHeader';
 import { ToolPickerQuickActionView } from './ToolPickerQuickActionView';
 import { ToolPickerResults } from './ToolPickerResults';
 import { ToolPickerSingleFileStep } from './ToolPickerSingleFileStep';
 import { ToolPickerZipBanner } from './ToolPickerZipBanner';
 import { ZipExtractView } from './ZipExtractView';
-import type { QuickActionDefinition } from './quickActionConfig';
+import {
+  CREATE_ZIP_QUICK_ACTION,
+  QUICK_ACTION_FULL_TOOL_PATHS,
+  findQuickActionById,
+  type QuickActionDefinition,
+} from './quickActionConfig';
 import type { QuickActionId } from './quickActionNaming';
-import { applyPdfPageCountRanking, promoteHintMatchedTools } from './smartDropHintRanking';
+import {
+  applyImageGeometryRanking,
+  applyPdfPageCountRanking,
+  promoteHintMatchedTools,
+} from './smartDropHintRanking';
 import type { SmartDropHint } from './smartDropHints';
 import { buildHandoffFilesForTool, filterMatchGroupsByQuery } from './toolPickerUtils';
 import '../../styles/motion-picker.css';
@@ -29,27 +41,25 @@ export interface SmartDropSubViewInfo {
   title?: string;
 }
 
+export interface SmartDropQuickActionRequest {
+  requestId: number;
+  actionId: QuickActionId;
+  kind: FileKind;
+  files: File[];
+}
+
 export interface SmartDropWorkspaceProps {
   grouped: GroupedFileKinds<File>;
   activeKind: FileKind;
   hints?: readonly SmartDropHint[];
   pdfPageCounts?: ReadonlyMap<File, number>;
+  imageDimensions?: ReadonlyMap<File, ImageDimensions>;
+  quickActionRequest?: SmartDropQuickActionRequest | null;
   onSelectKind: (kind: FileKind) => void;
   onAddFiles: (files: readonly File[]) => void;
   onNavigate: (path: string) => void;
   onSubViewChange?: (info: SmartDropSubViewInfo) => void;
 }
-
-const QUICK_ACTION_FULL_TOOL_PATHS: Record<QuickActionId, string> = {
-  'compress-target': '/image/compress',
-  convert: '/image/convert',
-  resize: '/image/resize',
-  'strip-location': '/image/metadata',
-  'combine-pdf': '/pdf/images-to-pdf',
-  'pdf-merge': '/pdf/merge',
-  'pdf-compress': '/pdf/compress',
-  'pdf-split': '/pdf/split',
-};
 
 /**
  * Right-pane (desktop) / full-screen detail (mobile) workspace for /smartdrop.
@@ -61,40 +71,58 @@ export function SmartDropWorkspace({
   activeKind,
   hints = [],
   pdfPageCounts,
+  imageDimensions,
+  quickActionRequest,
   onSelectKind,
   onAddFiles,
   onNavigate,
   onSubViewChange,
 }: SmartDropWorkspaceProps) {
   const { locale, t } = useI18n();
-  const searchInputId = useId();
   const prevKindRef = useRef<FileKind>(activeKind);
+  const lastQuickActionReqIdRef = useRef<number>(0);
 
   const [query, setQuery] = useState('');
   const [pendingSingleTool, setPendingSingleTool] = useState<SmartMatchedTool | null>(null);
   const [activeQuickAction, setActiveQuickAction] = useState<QuickActionDefinition | null>(null);
+  const [activeQuickActionFiles, setActiveQuickActionFiles] = useState<File[] | null>(null);
   const [activeZipFile, setActiveZipFile] = useState<File | null>(null);
   const [dismissedAutoZip, setDismissedAutoZip] = useState(false);
-  const [chainedResult, setChainedResult] = useState<{
-    files: File[];
-    kind: 'image' | 'pdf';
-  } | null>(null);
+  const [chainedResult, setChainedResult] = useState<{ files: File[]; kind: 'image' | 'pdf' | 'zip' } | null>(null);
 
   useEffect(() => {
     if (prevKindRef.current === activeKind) return;
     prevKindRef.current = activeKind;
     setPendingSingleTool(null);
     setActiveQuickAction(null);
+    setActiveQuickActionFiles(null);
     setActiveZipFile(null);
     setChainedResult(null);
     setQuery('');
   }, [activeKind]);
 
+  useEffect(() => {
+    if (
+      !quickActionRequest ||
+      quickActionRequest.requestId === lastQuickActionReqIdRef.current ||
+      quickActionRequest.kind !== activeKind
+    ) {
+      return;
+    }
+    const action = findQuickActionById(quickActionRequest.actionId);
+    if (!action) return;
+    lastQuickActionReqIdRef.current = quickActionRequest.requestId;
+    setActiveQuickAction(action);
+    setActiveQuickActionFiles(quickActionRequest.files);
+    setPendingSingleTool(null);
+    setActiveZipFile(null);
+    setDismissedAutoZip(true);
+    setChainedResult(null);
+  }, [activeKind, quickActionRequest]);
+
   const availableGroups = grouped.groups;
-  const zipFiles = useMemo(
-    () => grouped.byKind.zip?.files.map((entry) => entry.file) ?? [],
-    [grouped]
-  );
+  const allFiles = useMemo(() => availableGroups.flatMap((g) => g.files.map((e) => e.file)), [availableGroups]);
+  const zipFiles = useMemo(() => grouped.byKind.zip?.files.map((e) => e.file) ?? [], [grouped]);
 
   const shouldAutoOpenZip =
     !dismissedAutoZip &&
@@ -129,8 +157,11 @@ export function SmartDropWorkspace({
     const baseMatch = matchTools([displayedKind], displayedFiles.length, { subtypes: displayedSubtypes });
     if (chainedResult) return baseMatch;
     const paged = pdfPageCounts ? applyPdfPageCountRanking(baseMatch, displayedFiles, pdfPageCounts) : baseMatch;
-    return promoteHintMatchedTools(paged, hints, displayedFiles);
-  }, [chainedResult, displayedFiles, displayedKind, displayedSubtypes, hints, pdfPageCounts]);
+    const withGeometry = imageDimensions
+      ? applyImageGeometryRanking(paged, displayedFiles, imageDimensions)
+      : paged;
+    return promoteHintMatchedTools(withGeometry, hints, displayedFiles);
+  }, [chainedResult, displayedFiles, displayedKind, displayedSubtypes, hints, imageDimensions, pdfPageCounts]);
 
   const visibleGroups = useMemo(
     () => filterMatchGroupsByQuery(matchResult.groups, query, locale),
@@ -171,22 +202,30 @@ export function SmartDropWorkspace({
     launchTool(item);
   };
 
+  const quickActionFiles = activeQuickActionFiles ?? displayedFiles;
+
   const handleOpenFullTool = (e: MouseEvent<HTMLAnchorElement>, path: string) => {
     if (isModifiedLinkClick(e)) {
-      setIncoming([...displayedFiles]);
+      setIncoming([...quickActionFiles]);
       return;
     }
     e.preventDefault();
-    setIncoming([...displayedFiles]);
+    setIncoming([...quickActionFiles]);
     onNavigate(path);
   };
 
-  const handleChainQuickActionResult = (resultKind: 'image' | 'pdf') => {
-    const accept = resultKind === 'pdf' ? 'application/pdf,.pdf' : 'image/*';
+  const handleChainQuickActionResult = (resultKind: 'image' | 'pdf' | 'zip') => {
+    const accept =
+      resultKind === 'pdf'
+        ? 'application/pdf,.pdf'
+        : resultKind === 'zip'
+          ? '.zip,application/zip'
+          : 'image/*';
     const files = takeIncoming(accept, true);
     if (files.length === 0) return;
     setChainedResult({ files, kind: resultKind });
     setActiveQuickAction(null);
+    setActiveQuickActionFiles(null);
     setPendingSingleTool(null);
     setQuery('');
   };
@@ -234,58 +273,7 @@ export function SmartDropWorkspace({
         borderColor: 'var(--color-border)',
       }}
     >
-      {!inSubView && (
-        <div className="mb-[var(--space-4)] space-y-[var(--space-3)]">
-          <h2
-            className="font-semibold tracking-tight"
-            style={{ color: 'var(--color-text)', fontSize: 'var(--text-lg)' }}
-          >
-            {t('toolPicker.title')}
-          </h2>
-
-          <div
-            className="flex items-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] focus-within:border-[var(--color-accent)]"
-            style={{
-              backgroundColor: 'var(--color-bg)',
-              borderColor: 'var(--color-border)',
-            }}
-          >
-            <Search
-              size={17}
-              strokeWidth={1.75}
-              className="shrink-0"
-              style={{ color: 'var(--color-text-muted)' }}
-              aria-hidden="true"
-            />
-            <label htmlFor={searchInputId} className="sr-only">
-              {t('toolPicker.searchLabel')}
-            </label>
-            <input
-              id={searchInputId}
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t('toolPicker.searchPlaceholder')}
-              className="min-h-[44px] w-full bg-transparent text-[var(--text-sm)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
-              style={{ color: 'var(--color-text)' }}
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label={t('toolPicker.clearSearch')}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[var(--radius-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
-                style={{
-                  color: 'var(--color-text-muted)',
-                  outlineColor: 'var(--color-accent)',
-                }}
-              >
-                <X size={16} strokeWidth={1.75} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-        </div>
-      )}
+      {!inSubView && <SmartDropSearchHeader query={query} onQueryChange={setQuery} />}
 
       {currentZipFile ? (
         <div className="space-y-[var(--space-3)]">
@@ -316,8 +304,11 @@ export function SmartDropWorkspace({
           </h2>
           <ToolPickerQuickActionView
             action={activeQuickAction}
-            files={displayedFiles}
-            onBack={() => setActiveQuickAction(null)}
+            files={quickActionFiles}
+            onBack={() => {
+              setActiveQuickAction(null);
+              setActiveQuickActionFiles(null);
+            }}
             onUseResultInAnotherTool={handleChainQuickActionResult}
             onExtractZip={(zipFile) => {
               setActiveZipFile(zipFile);
@@ -363,6 +354,17 @@ export function SmartDropWorkspace({
         </div>
       ) : (
         <>
+          {availableGroups.length > 1 && !chainedResult && !query.trim() && (
+            <SmartDropMixedBatchBanner
+              totalFilesCount={allFiles.length}
+              onCreateZipAll={() => {
+                setActiveQuickAction(CREATE_ZIP_QUICK_ACTION);
+                setActiveQuickActionFiles(allFiles);
+              }}
+              onPrepareAllFiles={() => setIncoming(allFiles)}
+              onNavigate={onNavigate}
+            />
+          )}
           {displayedKind === 'zip' && !chainedResult && zipFiles.length > 0 && (
             <ToolPickerZipBanner
               zipFiles={zipFiles}
@@ -385,7 +387,10 @@ export function SmartDropWorkspace({
             }}
             onClearSearch={() => setQuery('')}
             onToolClick={handleToolClick}
-            onSelectQuickAction={(action) => setActiveQuickAction(action)}
+            onSelectQuickAction={(action) => {
+              setActiveQuickAction(action);
+              setActiveQuickActionFiles(null);
+            }}
           />
         </>
       )}
