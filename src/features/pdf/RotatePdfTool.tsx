@@ -1,16 +1,18 @@
 import { useState } from 'react';
-import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
-import { ToolLayout } from '../../components/ToolLayout';
+import { ToolEmptyPreview, ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
-import { formatFileSize } from '../../lib';
 import {
   RotateBatchDropzone,
   RotateBatchResult,
   RotateBatchSettings,
 } from './rotate/RotateBatchPanel';
+import {
+  RotateSingleControlsCard,
+  RotateSingleResultCard,
+} from './rotate/RotateSingleControls';
 import { RotateSingleGrid, type RotatablePage } from './rotate/RotateSingleGrid';
 import { useRotateBatchState } from './rotate/useRotateBatchState';
 import { usePdfPagesLoader } from './usePdfPagesLoader';
@@ -94,7 +96,7 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
     <div
       role="tablist"
       aria-label={t('rotatePdf.modeAriaLabel')}
-      className="grid max-w-md grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
+      className="grid grid-cols-2 gap-1 rounded-[var(--radius-md)] border p-1"
       style={{
         backgroundColor: 'var(--color-bg)',
         borderColor: 'var(--color-border)',
@@ -129,6 +131,90 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
     </div>
   );
 
+  const renderPrimaryActions = (mobile: boolean) => {
+    if (mode === 'batch') {
+      if (batch.items.length === 0) return null;
+      return (
+        <div
+          className={
+            mobile
+              ? 'flex w-full flex-col gap-[var(--space-2)] sm:flex-row sm:justify-end'
+              : 'hidden flex-col gap-[var(--space-2)] lg:flex'
+          }
+        >
+          <button
+            type="button"
+            onClick={() => void batch.handleRotateBatch()}
+            disabled={!batch.canRotate}
+            className={`inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 ${
+              mobile ? 'w-full sm:w-auto' : 'w-full'
+            }`}
+            style={{
+              backgroundColor: 'var(--color-accent)',
+              color: '#ffffff',
+              fontSize: 'var(--text-sm)',
+              outlineColor: 'var(--color-accent)',
+            }}
+          >
+            {batch.isProcessing
+              ? t('rotatePdf.batch.actionRotating')
+              : batch.items.length === 1
+                ? t('rotatePdf.batch.actionRotateOne')
+                : t('rotatePdf.batch.actionRotateMany').replace(
+                    '{count}',
+                    String(batch.items.length)
+                  )}
+          </button>
+          {batch.isProcessing && (
+            <button
+              type="button"
+              onClick={batch.handleCancel}
+              className={`inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                mobile ? 'w-full sm:w-auto' : 'w-full'
+              }`}
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-border)',
+                color: 'var(--color-text)',
+                fontSize: 'var(--text-sm)',
+                outlineColor: 'var(--color-accent)',
+              }}
+            >
+              {t('dropzone.cancel')}
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    if (!loader.hasLoadedPages) return null;
+    return (
+      <button
+        type="button"
+        onClick={() =>
+          void loader.savePages(
+            pages.map((p) => ({ sourcePageNumber: p.sourcePageNumber, rotation: p.rotation }))
+          )
+        }
+        disabled={pages.length === 0 || loader.isProcessing}
+        className={`min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 ${
+          mobile ? 'inline-flex w-full sm:w-auto' : 'hidden w-full lg:inline-flex'
+        }`}
+        style={{
+          backgroundColor: 'var(--color-accent)',
+          color: '#ffffff',
+          fontSize: 'var(--text-sm)',
+          outlineColor: 'var(--color-accent)',
+        }}
+      >
+        {loader.isProcessing ? t('rotatePdf.actionSaving') : t('rotatePdf.actionSave')}
+      </button>
+    );
+  };
+
+  const hasBatchResults =
+    batch.status !== 'idle' || batch.results.length > 0 || Boolean(batch.statusMessage);
+
   return (
     <ToolLayout
       title={t('rotatePdf.title')}
@@ -136,18 +222,38 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
       onBack={onBack}
       backLabel={t('nav.pdf')}
       onReset={hasReset ? handleReset : undefined}
-      dropzone={
+      railSticky
+      rail={
         <div className="space-y-[var(--space-4)]">
           {modeTabs}
 
           {mode === 'batch' ? (
-            <RotateBatchDropzone
-              items={batch.items}
-              isProcessing={batch.isProcessing}
-              onFilesChange={batch.handleFilesChange}
-              onUnlock={batch.loadItemMeta}
-              onRemove={batch.handleRemoveItem}
-            />
+            <>
+              <RotateBatchDropzone
+                items={batch.items}
+                isProcessing={batch.isProcessing}
+                onFilesChange={batch.handleFilesChange}
+                onUnlock={batch.loadItemMeta}
+                onRemove={batch.handleRemoveItem}
+              />
+
+              {batch.items.length > 0 && (
+                <div
+                  className="space-y-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
+                  style={{
+                    backgroundColor: 'var(--color-surface)',
+                    borderColor: 'var(--color-border)',
+                  }}
+                >
+                  <RotateBatchSettings
+                    angle={batch.angle}
+                    isProcessing={batch.isProcessing}
+                    onAngleChange={batch.handleAngleChange}
+                  />
+                  {renderPrimaryActions(false)}
+                </div>
+              )}
+            </>
           ) : (
             <>
               <FileDropzone
@@ -180,133 +286,37 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
               )}
 
               {loader.hasLoadedPages && (
-                <RotateSingleGrid
-                  pages={pages}
+                <RotateSingleControlsCard
+                  pageCount={pages.length}
                   rotatedCount={rotatedCount}
+                  outputName={loader.outputName}
                   disabled={loader.isProcessing}
+                  isProcessing={loader.isProcessing}
                   onRotateAll={rotateAll}
-                  onRotatePage={rotatePage}
                   onResetRotations={resetRotations}
+                  onOutputNameChange={(name) => {
+                    loader.setOutputName(name);
+                    loader.clearResult();
+                  }}
+                  desktopSaveAction={renderPrimaryActions(false)}
                 />
               )}
+
+              <RotateSingleResultCard
+                saveStatus={loader.saveStatus}
+                saveProgress={loader.saveProgress}
+                saveMessage={loader.saveMessage}
+                downloadBlob={loader.downloadBlob}
+                downloadName={loader.downloadName}
+                resultPages={loader.resultPages}
+              />
             </>
           )}
         </div>
       }
-      settings={
+      main={
         mode === 'batch' ? (
-          batch.items.length > 0 ? (
-            <RotateBatchSettings
-              angle={batch.angle}
-              isProcessing={batch.isProcessing}
-              onAngleChange={batch.handleAngleChange}
-            />
-          ) : undefined
-        ) : loader.hasLoadedPages ? (
-          <div className="space-y-[var(--space-2)]">
-            <label
-              htmlFor="rotate-filename"
-              className="block font-medium"
-              style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
-            >
-              {t('rotatePdf.outputFilenameLabel')}
-            </label>
-            <div className="flex items-center gap-[var(--space-2)]">
-              <input
-                id="rotate-filename"
-                type="text"
-                value={loader.outputName}
-                onChange={(e) => {
-                  loader.setOutputName(e.target.value);
-                  loader.clearResult();
-                }}
-                disabled={loader.isProcessing}
-                placeholder="rotated"
-                className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
-                style={{
-                  backgroundColor: 'var(--color-bg)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text)',
-                  outlineColor: 'var(--color-accent)',
-                }}
-              />
-              <span
-                className="shrink-0 font-medium"
-                style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-              >
-                .pdf
-              </span>
-            </div>
-          </div>
-        ) : undefined
-      }
-      actions={
-        mode === 'batch' ? (
-          batch.items.length > 0 ? (
-            <>
-              <button
-                type="button"
-                onClick={() => void batch.handleRotateBatch()}
-                disabled={!batch.canRotate}
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-                style={{
-                  backgroundColor: 'var(--color-accent)',
-                  color: '#ffffff',
-                  fontSize: 'var(--text-sm)',
-                  outlineColor: 'var(--color-accent)',
-                }}
-              >
-                {batch.isProcessing
-                  ? t('rotatePdf.batch.actionRotating')
-                  : batch.items.length === 1
-                    ? t('rotatePdf.batch.actionRotateOne')
-                    : t('rotatePdf.batch.actionRotateMany').replace(
-                        '{count}',
-                        String(batch.items.length)
-                      )}
-              </button>
-              {batch.isProcessing && (
-                <button
-                  type="button"
-                  onClick={batch.handleCancel}
-                  className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
-                  style={{
-                    backgroundColor: 'var(--color-surface)',
-                    borderColor: 'var(--color-border)',
-                    color: 'var(--color-text)',
-                    fontSize: 'var(--text-sm)',
-                    outlineColor: 'var(--color-accent)',
-                  }}
-                >
-                  {t('dropzone.cancel')}
-                </button>
-              )}
-            </>
-          ) : undefined
-        ) : loader.hasLoadedPages ? (
-          <button
-            type="button"
-            onClick={() =>
-              void loader.savePages(
-                pages.map((p) => ({ sourcePageNumber: p.sourcePageNumber, rotation: p.rotation }))
-              )
-            }
-            disabled={pages.length === 0 || loader.isProcessing}
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-            style={{
-              backgroundColor: 'var(--color-accent)',
-              color: '#ffffff',
-              fontSize: 'var(--text-sm)',
-              outlineColor: 'var(--color-accent)',
-            }}
-          >
-            {loader.isProcessing ? t('rotatePdf.actionSaving') : t('rotatePdf.actionSave')}
-          </button>
-        ) : undefined
-      }
-      result={
-        mode === 'batch' ? (
-          batch.status !== 'idle' || batch.results.length > 0 || batch.statusMessage ? (
+          hasBatchResults ? (
             <RotateBatchResult
               status={batch.status}
               progress={batch.progress}
@@ -317,35 +327,24 @@ export function RotatePdfTool({ onBack }: RotatePdfToolProps) {
               onDownloadModeChange={batch.setDownloadMode}
               onDownloadAllSeparately={batch.handleDownloadAllSeparately}
             />
-          ) : undefined
-        ) : loader.saveStatus !== 'idle' || loader.downloadBlob ? (
-          <div className="space-y-[var(--space-4)]">
-            <ProcessingStatus
-              state={loader.saveStatus}
-              progress={loader.saveProgress}
-              message={loader.saveMessage}
-            />
-            {loader.downloadBlob && loader.saveStatus === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-end sm:justify-between">
-                <p
-                  className="tabular-nums"
-                  style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-                >
-                  {loader.downloadName} · {loader.resultPages}{' '}
-                  {loader.resultPages === 1 ? t('rotatePdf.pageSingular') : t('rotatePdf.pagePlural')} ·{' '}
-                  {formatFileSize(loader.downloadBlob.size)}
-                </p>
-                <DownloadButton
-                  blob={loader.downloadBlob}
-                  filename={loader.downloadName}
-                  label={t('rotatePdf.downloadPdf')}
-                  editableName
-                />
-              </div>
-            )}
-          </div>
-        ) : undefined
+          ) : (
+            <ToolEmptyPreview />
+          )
+        ) : loader.hasLoadedPages ? (
+          <RotateSingleGrid
+            pages={pages}
+            rotatedCount={rotatedCount}
+            disabled={loader.isProcessing}
+            onRotateAll={rotateAll}
+            onRotatePage={rotatePage}
+            onResetRotations={resetRotations}
+            showToolbar={false}
+          />
+        ) : (
+          <ToolEmptyPreview />
+        )
       }
+      mobileActions={renderPrimaryActions(true)}
     />
   );
 }

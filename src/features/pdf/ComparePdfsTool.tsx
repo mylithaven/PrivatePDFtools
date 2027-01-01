@@ -89,12 +89,14 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
           )}
 
           {state.passwordTarget && (
-            <PdfPasswordPrompt
-              fileName={state.passwordTarget === 'left' ? state.leftFile?.name : state.rightFile?.name}
-              error={state.passwordError}
-              busy={state.isProcessing}
-              onSubmit={state.handlePasswordSubmit}
-            />
+            <div className="max-w-xl">
+              <PdfPasswordPrompt
+                fileName={state.passwordTarget === 'left' ? state.leftFile?.name : state.rightFile?.name}
+                error={state.passwordError}
+                busy={state.isProcessing}
+                onSubmit={state.handlePasswordSubmit}
+              />
+            </div>
           )}
         </div>
       }
@@ -131,7 +133,7 @@ export function ComparePdfsTool({ onBack }: ComparePdfsToolProps) {
             type="button"
             disabled={!state.leftFile || !state.rightFile || state.isProcessing}
             onClick={() => void state.runCompare()}
-            className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[var(--radius-md)] px-5 text-[var(--text-sm)] font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-[48px] w-full max-w-xl items-center justify-center rounded-[var(--radius-md)] px-5 text-[var(--text-sm)] font-semibold text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
             style={{ backgroundColor: 'var(--color-accent)' }}
           >
             {state.isProcessing ? t('comparePdfs.actionComparing') : t('comparePdfs.actionCompare')}

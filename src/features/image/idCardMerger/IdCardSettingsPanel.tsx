@@ -213,7 +213,7 @@ export function IdCardSettingsPanel({
           onChange={(e) => onPurposeTextChange(e.target.value)}
           placeholder={t('idCardMerger.purposePlaceholder')}
           maxLength={90}
-          className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="min-h-[44px] w-full max-w-xl rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             backgroundColor: 'var(--color-bg)',
             borderColor: 'var(--color-border)',

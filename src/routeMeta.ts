@@ -24,6 +24,7 @@ export {
   type StaticPageSeoMeta,
   type ToolGroup,
   type ToolInputMode,
+  type ToolLayoutMode,
   type ToolRouteMeta,
   type ToolSectionInfo,
 } from './routeMeta/types';

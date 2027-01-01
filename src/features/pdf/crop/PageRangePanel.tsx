@@ -78,7 +78,7 @@ export function PageRangePanel({
             onChange={(e) => onRangeInputChange(e.target.value)}
             placeholder={t('cropPdf.rangePlaceholder').replace('{total}', String(totalPages))}
             aria-label={t('cropPdf.rangeAria')}
-            className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+            className="min-h-[42px] w-full max-w-xl rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
             style={{
               backgroundColor: 'var(--color-bg)',
               borderColor: 'var(--color-border)',
@@ -104,7 +104,7 @@ export function PageRangePanel({
           disabled={isProcessing}
           onChange={(e) => onOutputFilenameChange(e.target.value)}
           placeholder={t('cropPdf.outputFilenamePlaceholder')}
-          className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+          className="min-h-[42px] w-full max-w-xl rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
           style={{
             backgroundColor: 'var(--color-bg)',
             borderColor: 'var(--color-border)',

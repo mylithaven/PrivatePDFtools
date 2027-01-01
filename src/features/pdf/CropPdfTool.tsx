@@ -152,12 +152,14 @@ export function CropPdfTool({ onBack }: CropPdfToolProps) {
           )}
 
           {file && needsPassword && (
-            <PdfPasswordPrompt
-              error={passwordError}
-              busy={pageLoading}
-              note={t('cropPdf.passwordNote')}
-              onSubmit={(pwd) => void loadPage(file, 1, pwd)}
-            />
+            <div className="max-w-xl">
+              <PdfPasswordPrompt
+                error={passwordError}
+                busy={pageLoading}
+                note={t('cropPdf.passwordNote')}
+                onSubmit={(pwd) => void loadPage(file, 1, pwd)}
+              />
+            </div>
           )}
         </div>
       }

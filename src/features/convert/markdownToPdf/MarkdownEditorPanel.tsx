@@ -30,7 +30,7 @@ export function MarkdownEditorPanel({
       }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 sm:hidden">
+        <div className="flex items-center gap-1.5 md:hidden">
           <button
             type="button"
             onClick={() => onMobileTabChange('write')}
@@ -59,7 +59,7 @@ export function MarkdownEditorPanel({
           </button>
         </div>
         <span
-          className="hidden text-[var(--text-sm)] font-medium sm:inline"
+          className="hidden text-[var(--text-sm)] font-medium md:inline"
           style={{ color: 'var(--color-text)' }}
         >
           {t('markdownToPdf.editorTitle')}
@@ -83,8 +83,8 @@ export function MarkdownEditorPanel({
         </div>
       </div>
 
-      <div className="grid min-w-0 gap-[var(--space-4)] sm:grid-cols-2">
-        <div className={`min-w-0 ${mobileTab === 'preview' ? 'hidden sm:block' : 'block'}`}>
+      <div className="grid min-w-0 gap-[var(--space-4)] md:grid-cols-2">
+        <div className={`min-w-0 ${mobileTab === 'preview' ? 'hidden md:block' : 'block'}`}>
           <label htmlFor="md-input" className="sr-only">
             {t('markdownToPdf.inputLabel')}
           </label>
@@ -105,7 +105,7 @@ export function MarkdownEditorPanel({
         </div>
 
         <div
-          className={`${mobileTab === 'write' ? 'hidden sm:block' : 'block'} min-w-0 min-h-[300px] max-h-[460px] overflow-y-auto rounded-[var(--radius-md)] border p-3`}
+          className={`${mobileTab === 'write' ? 'hidden md:block' : 'block'} min-w-0 min-h-[300px] max-h-[460px] overflow-y-auto rounded-[var(--radius-md)] border p-3`}
           style={{
             backgroundColor: 'var(--color-bg)',
             borderColor: 'var(--color-border)',

@@ -158,8 +158,8 @@ export function QrCodeCanvasPanel({
   const hasValidPayload = Boolean(payload?.trim()) && !activeError;
 
   return (
-    <div className="grid grid-cols-1 gap-[var(--space-6)] md:grid-cols-12">
-      <div className="space-y-[var(--space-4)] md:col-span-7">
+    <div className="grid min-w-0 grid-cols-1 gap-[var(--space-6)] md:grid-cols-12 lg:items-start">
+      <div className="min-w-0 space-y-[var(--space-4)] md:col-span-7">
         {children}
 
         <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
@@ -337,7 +337,7 @@ export function QrCodeCanvasPanel({
       </div>
 
       <div
-        className="flex flex-col items-center justify-center gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-5)] md:col-span-5"
+        className="flex min-w-0 flex-col items-center justify-center gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-5)] md:col-span-5 lg:sticky lg:top-[calc(var(--nav-height)+var(--space-4))]"
         style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)' }}
       >
         <div

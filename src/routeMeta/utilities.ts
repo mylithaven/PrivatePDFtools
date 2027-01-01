@@ -114,6 +114,7 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
   },
   {
     path: '/utilities/diff-checker',
+    layout: 'wide',
     category: 'utilities',
     group: 'Utilities',
     title: 'Text Diff Checker',

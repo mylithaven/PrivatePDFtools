@@ -3,6 +3,7 @@ import type { ToolRouteMeta } from './types';
 export const QR_TOOL_META: ToolRouteMeta[] = [
   {
     path: '/qr/qr-generator',
+    layout: 'wide',
     category: 'qr',
     group: 'QR Tools',
     title: 'QR Code Generator',
@@ -53,6 +54,7 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
   },
   {
     path: '/qr/upi-qr',
+    layout: 'wide',
     category: 'qr',
     group: 'QR Tools',
     title: 'UPI QR Code Generator',
@@ -78,6 +80,7 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
   },
   {
     path: '/qr/wifi-qr',
+    layout: 'wide',
     category: 'qr',
     group: 'QR Tools',
     title: 'Wi-Fi QR Code Generator',
@@ -103,6 +106,7 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
   },
   {
     path: '/qr/contact-qr',
+    layout: 'wide',
     category: 'qr',
     group: 'QR Tools',
     title: 'Contact QR Code Generator (vCard)',

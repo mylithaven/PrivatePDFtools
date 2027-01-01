@@ -81,6 +81,7 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
   },
   {
     path: '/image/id-card-merger',
+    layout: 'wide',
     category: 'image',
     group: 'Edit',
     title: 'ID Card Merger',

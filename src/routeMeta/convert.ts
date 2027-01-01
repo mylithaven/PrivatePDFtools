@@ -55,6 +55,7 @@ export const CONVERT_TOOL_META: ToolRouteMeta[] = [
   },
   {
     path: '/convert/markdown-to-pdf',
+    layout: 'wide',
     category: 'pdf',
     group: 'To PDF',
     title: 'Markdown to PDF',

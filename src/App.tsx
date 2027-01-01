@@ -9,6 +9,14 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { RelatedTools } from './components/RelatedTools';
 import { RouteFallback } from './components/RouteFallback';
 import { SiteFooter } from './components/SiteFooter';
+import {
+  MOBILE_ACTION_BAR_PAGE_PADDING_CLASS,
+  TOOL_FOOTER_CONTAINER_CLASS,
+  TOOL_FOOTER_GRID_CLASS,
+  isWideToolLayoutMode,
+  resolveToolLayoutMode,
+} from './components/toolLayout/layoutClasses';
+import { ToolLayoutModeProvider } from './components/toolLayout/useToolLayoutMode';
 import { ToolInfoSection } from './components/ToolInfoSection';
 import type { ToolSearchDialogProps } from './components/ToolSearchDialog';
 import { hasLazyImageToolContent, loadImageToolContent } from './features/image/imageToolContent/loader';
@@ -258,11 +266,38 @@ export default function App() {
       const guide =
         loadedToolGuide?.path === matchedTool.path ? loadedToolGuide.content : undefined;
       const relatedTools = getRelatedTools(matchedTool, 4);
+      const layoutMode = resolveToolLayoutMode(matchedTool.layout);
+      const hasToolGuide =
+        hasLazyPdfToolContent(matchedTool.path) || hasLazyImageToolContent(matchedTool.path);
       return (
         <>
-          <ToolComponent onBack={() => navigateInLocale(backPath)} onNavigate={navigateInLocale} />
-          {guide && <ToolInfoSection content={guide} />}
-          <RelatedTools tools={relatedTools} onNavigate={navigateInLocale} />
+          <ToolLayoutModeProvider mode={matchedTool.layout}>
+            <ToolComponent onBack={() => navigateInLocale(backPath)} onNavigate={navigateInLocale} />
+          </ToolLayoutModeProvider>
+          {isWideToolLayoutMode(layoutMode) ? (
+            (hasToolGuide || relatedTools.length > 0) && (
+              <div className={TOOL_FOOTER_CONTAINER_CLASS}>
+                <div className={hasToolGuide ? TOOL_FOOTER_GRID_CLASS : 'min-w-0'}>
+                  {hasToolGuide && (
+                    <div className="min-w-0 max-w-3xl">
+                      {guide && <ToolInfoSection content={guide} embedded />}
+                    </div>
+                  )}
+                  <RelatedTools
+                    tools={relatedTools}
+                    onNavigate={navigateInLocale}
+                    embedded
+                    compactRail={hasToolGuide}
+                  />
+                </div>
+              </div>
+            )
+          ) : (
+            <>
+              {guide && <ToolInfoSection content={guide} />}
+              <RelatedTools tools={relatedTools} onNavigate={navigateInLocale} />
+            </>
+          )}
         </>
       );
     }
@@ -330,7 +365,7 @@ export default function App() {
 
   return (
     <I18nProvider locale={locale}>
-      <div className="flex min-h-dvh flex-col">
+      <div className={`flex min-h-dvh flex-col ${MOBILE_ACTION_BAR_PAGE_PADDING_CLASS}`}>
         <Navbar
           activeItem={activeNav}
           onSelect={handleNavSelect}

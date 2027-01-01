@@ -3,6 +3,7 @@ import type { ToolRouteMeta } from '../types';
 export const PDF_EDIT_META: ToolRouteMeta[] = [
   {
     path: '/pdf/rotate',
+    layout: 'workspace',
     category: 'pdf',
     group: 'Edit',
     title: 'Rotate PDF',
@@ -29,6 +30,7 @@ export const PDF_EDIT_META: ToolRouteMeta[] = [
   },
   {
     path: '/pdf/editor',
+    layout: 'workspace',
     category: 'pdf',
     group: 'Edit',
     title: 'Edit PDF Pages (All-in-One)',
@@ -80,6 +82,7 @@ export const PDF_EDIT_META: ToolRouteMeta[] = [
   },
   {
     path: '/pdf/crop',
+    layout: 'wide',
     category: 'pdf',
     group: 'Edit',
     title: 'Crop PDF',

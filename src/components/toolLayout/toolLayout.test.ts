@@ -1,0 +1,304 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { TOOL_ROUTE_META } from '../../routeMeta';
+import { RelatedTools } from '../RelatedTools';
+import { ToolInfoSection } from '../ToolInfoSection';
+import { ToolLayout, ToolLayoutModeProvider } from '../ToolLayout';
+import {
+  getToolLayoutContainerClass,
+  getToolLayoutModeForPath,
+  getToolLayoutWorkspaceRailClass,
+  isWideToolLayoutMode,
+  MOBILE_ACTION_BAR_PAGE_PADDING_CLASS,
+  PAGE_THUMBNAIL_GRID_CLASS,
+  resolveToolLayoutMode,
+  TOOL_FOOTER_CONTAINER_CLASS,
+  TOOL_FOOTER_GRID_CLASS,
+  TOOL_LAYOUT_SPLIT_GRID_CLASS,
+  TOOL_LAYOUT_WORKSPACE_GRID_CLASS,
+} from './layoutClasses';
+import { MobileActionBar } from './MobileActionBar';
+import { ToolEmptyPreview } from './ToolEmptyPreview';
+
+test('single mode keeps original markup unchanged by default', () => {
+  const html = renderToStaticMarkup(
+    createElement(ToolLayout, {
+      title: 'Sample Tool',
+      description: 'Short explanation',
+      dropzone: createElement('div', { 'data-slot': 'dropzone' }, 'Drop here'),
+      settings: createElement('div', { 'data-slot': 'settings' }, 'Settings here'),
+      actions: createElement('button', { type: 'button' }, 'Run'),
+      result: createElement('div', { 'data-slot': 'result' }, 'Result here'),
+      onBack: () => {},
+      onReset: () => {},
+      backLabel: 'Back',
+      resetLabel: 'Reset',
+      privacyNote: 'Local only',
+    })
+  );
+
+  assert.match(
+    html,
+    /^<section class="mx-auto w-full max-w-2xl px-\[var\(--space-4\)\] py-\[var\(--space-6\)\] md:px-\[var\(--space-6\)\] md:py-\[var\(--space-10\)\]">/
+  );
+  assert.ok(!html.includes('max-w-[var(--container-max)]'));
+  assert.ok(!html.includes('lg:grid-cols-'));
+  assert.ok(html.indexOf('Drop here') < html.indexOf('Settings here'));
+  assert.ok(html.indexOf('Settings here') < html.indexOf('Run'));
+  assert.ok(html.indexOf('Run') < html.indexOf('Result here'));
+  assert.ok(html.includes('Local only'));
+});
+
+test('wide mode renders the same vertical stack inside container-max', () => {
+  const html = renderToStaticMarkup(
+    createElement(ToolLayoutModeProvider, {
+      mode: 'wide',
+      children: createElement(ToolLayout, {
+        title: 'Wide Tool',
+        description: 'Desc',
+        dropzone: createElement('div', null, 'Wide Dropzone'),
+        settings: createElement('div', null, 'Wide Settings'),
+        actions: createElement('button', { type: 'button' }, 'Wide Action'),
+        result: createElement('div', null, 'Wide Result'),
+      }),
+    })
+  );
+
+  assert.ok(html.includes('max-w-[var(--container-max)]'));
+  assert.ok(!html.includes('max-w-2xl'));
+  assert.ok(!html.includes('lg:grid-cols-'));
+  assert.ok(html.indexOf('Wide Dropzone') < html.indexOf('Wide Settings'));
+  assert.ok(html.indexOf('Wide Settings') < html.indexOf('Wide Action'));
+  assert.ok(html.indexOf('Wide Action') < html.indexOf('Wide Result'));
+});
+
+test('workspace mode renders full-width header and rail/main slots with optional sticky rail', () => {
+  const nonStickyHtml = renderToStaticMarkup(
+    createElement(ToolLayoutModeProvider, {
+      mode: 'workspace',
+      children: createElement(ToolLayout, {
+        title: 'Workspace Tool',
+        description: 'Desc',
+        rail: createElement('div', null, 'Rail Content'),
+        main: createElement('div', null, 'Main Content'),
+      }),
+    })
+  );
+
+  assert.ok(nonStickyHtml.includes('max-w-[var(--container-max)]'));
+  assert.ok(nonStickyHtml.includes(TOOL_LAYOUT_WORKSPACE_GRID_CLASS));
+  assert.ok(nonStickyHtml.includes('Rail Content'));
+  assert.ok(nonStickyHtml.includes('Main Content'));
+  assert.ok(!nonStickyHtml.includes('lg:sticky'));
+  assert.ok(nonStickyHtml.indexOf('</header>') < nonStickyHtml.indexOf('Rail Content'));
+  assert.ok(nonStickyHtml.indexOf('Rail Content') < nonStickyHtml.indexOf('Main Content'));
+
+  const stickyHtml = renderToStaticMarkup(
+    createElement(ToolLayoutModeProvider, {
+      mode: 'workspace',
+      children: createElement(ToolLayout, {
+        title: 'Sticky Workspace',
+        description: 'Desc',
+        railSticky: true,
+        rail: createElement('div', null, 'Sticky Rail'),
+        main: createElement('div', null, 'Main Pane'),
+      }),
+    })
+  );
+
+  assert.ok(stickyHtml.includes('lg:sticky'));
+  assert.ok(stickyHtml.includes('lg:max-h-[calc(100vh-var(--nav-height)-var(--space-8))]'));
+  assert.ok(stickyHtml.includes('lg:overflow-y-auto'));
+});
+
+test('split mode renders full-width header and balanced left/right slots', () => {
+  const html = renderToStaticMarkup(
+    createElement(ToolLayoutModeProvider, {
+      mode: 'split',
+      children: createElement(ToolLayout, {
+        title: 'Split Tool',
+        description: 'Desc',
+        left: createElement('div', null, 'Left Slot'),
+        right: createElement('div', null, 'Right Slot'),
+      }),
+    })
+  );
+
+  assert.ok(html.includes('max-w-[var(--container-max)]'));
+  assert.ok(html.includes(TOOL_LAYOUT_SPLIT_GRID_CLASS));
+  assert.ok(html.includes('Left Slot'));
+  assert.ok(html.includes('Right Slot'));
+  assert.ok(html.indexOf('</header>') < html.indexOf('Left Slot'));
+  assert.ok(html.indexOf('Left Slot') < html.indexOf('Right Slot'));
+});
+
+test('layout helpers default to single and resolve routeMeta paths cleanly', () => {
+  assert.equal(resolveToolLayoutMode(), 'single');
+  assert.equal(resolveToolLayoutMode('workspace'), 'workspace');
+  assert.ok(getToolLayoutContainerClass('single').includes('max-w-2xl'));
+  assert.ok(getToolLayoutContainerClass('wide').includes('max-w-[var(--container-max)]'));
+  assert.equal(getToolLayoutWorkspaceRailClass(false), 'min-w-0');
+  assert.ok(getToolLayoutWorkspaceRailClass(true).includes('lg:overflow-y-auto'));
+
+  const routes = [
+    { path: '/pdf/merge' },
+    { path: '/pdf/sign', layout: 'workspace' as const },
+    { path: '/developer/csv-json', layout: 'split' as const },
+    { path: '/pdf/compare', layout: 'wide' as const },
+  ];
+  assert.equal(getToolLayoutModeForPath('/pdf/merge', routes), 'single');
+  assert.equal(getToolLayoutModeForPath('/hi/pdf/sign', routes), 'workspace');
+  assert.equal(getToolLayoutModeForPath('/mr/developer/csv-json', routes), 'split');
+  assert.equal(getToolLayoutModeForPath('/pdf/compare', routes), 'wide');
+  assert.equal(getToolLayoutModeForPath('/missing', routes), 'single');
+
+  // Verify only the approved routes have opted into a non-default layout.
+  assert.deepEqual(
+    TOOL_ROUTE_META.filter((tool) => tool.layout !== undefined && tool.layout !== 'single')
+      .map((tool) => ({ path: tool.path, layout: tool.layout }))
+      .sort((a, b) => a.path.localeCompare(b.path)),
+    [
+      { path: '/convert/markdown-to-pdf', layout: 'wide' },
+      { path: '/image/id-card-merger', layout: 'wide' },
+      { path: '/pdf/compare', layout: 'wide' },
+      { path: '/pdf/crop', layout: 'wide' },
+      { path: '/pdf/delete-pages', layout: 'workspace' },
+      { path: '/pdf/duplicate-pages', layout: 'workspace' },
+      { path: '/pdf/editor', layout: 'workspace' },
+      { path: '/pdf/extract', layout: 'workspace' },
+      { path: '/pdf/reorder', layout: 'workspace' },
+      { path: '/pdf/rotate', layout: 'workspace' },
+      { path: '/qr/contact-qr', layout: 'wide' },
+      { path: '/qr/qr-generator', layout: 'wide' },
+      { path: '/qr/upi-qr', layout: 'wide' },
+      { path: '/qr/wifi-qr', layout: 'wide' },
+      { path: '/utilities/diff-checker', layout: 'wide' },
+    ]
+  );
+  assert.ok(PAGE_THUMBNAIL_GRID_CLASS.includes('grid-cols-2'));
+  assert.ok(PAGE_THUMBNAIL_GRID_CLASS.includes('min-[480px]:grid-cols-3'));
+  assert.ok(PAGE_THUMBNAIL_GRID_CLASS.includes('md:grid-cols-4'));
+  assert.ok(PAGE_THUMBNAIL_GRID_CLASS.includes('xl:grid-cols-5'));
+});
+
+test('tool footer classes and embedded ToolInfoSection/RelatedTools modes match layout contract', () => {
+  assert.equal(isWideToolLayoutMode('single'), false);
+  assert.equal(isWideToolLayoutMode('wide'), true);
+  assert.equal(isWideToolLayoutMode('workspace'), true);
+  assert.equal(isWideToolLayoutMode('split'), true);
+  assert.ok(TOOL_FOOTER_CONTAINER_CLASS.includes('max-w-[var(--container-max)]'));
+  assert.ok(TOOL_FOOTER_GRID_CLASS.includes('grid-cols-1'));
+  assert.ok(TOOL_FOOTER_GRID_CLASS.includes('lg:grid-cols-[minmax(0,1fr)_23rem]'));
+
+  const sampleGuide = {
+    steps: ['Pick a file', 'Choose options', 'Download result'] as [string, string, string],
+    privacyLines: ['Runs locally', 'No uploads'] as [string, string],
+    faqs: [
+      { question: 'Private?', answer: 'Yes.' },
+      { question: 'Offline?', answer: 'Yes.' },
+      { question: 'Free?', answer: 'Yes.' },
+    ] as [
+      { question: string; answer: string },
+      { question: string; answer: string },
+      { question: string; answer: string },
+    ],
+  };
+  const infoSingle = renderToStaticMarkup(createElement(ToolInfoSection, { content: sampleGuide }));
+  assert.ok(infoSingle.includes('max-w-2xl'));
+  assert.ok(!infoSingle.includes('max-w-3xl'));
+
+  const infoEmbedded = renderToStaticMarkup(
+    createElement(ToolInfoSection, { content: sampleGuide, embedded: true })
+  );
+  assert.ok(infoEmbedded.includes('max-w-3xl'));
+  assert.ok(!infoEmbedded.includes('max-w-2xl'));
+
+  const sampleTools = TOOL_ROUTE_META.slice(0, 2);
+  const relatedSingle = renderToStaticMarkup(
+    createElement(RelatedTools, { tools: sampleTools, onNavigate: () => {} })
+  );
+  assert.ok(relatedSingle.includes('max-w-2xl'));
+  assert.ok(!relatedSingle.includes('lg:grid-cols-1'));
+
+  const relatedRail = renderToStaticMarkup(
+    createElement(RelatedTools, {
+      tools: sampleTools,
+      onNavigate: () => {},
+      embedded: true,
+      compactRail: true,
+    })
+  );
+  assert.ok(!relatedRail.includes('max-w-2xl'));
+  assert.ok(relatedRail.includes('sm:grid-cols-2 lg:grid-cols-1'));
+});
+
+test('mobileActions slot renders MobileActionBar below lg with safe-area padding, z-30, and reduced motion', () => {
+  const withoutBar = renderToStaticMarkup(
+    createElement(ToolLayout, {
+      title: 'No Mobile Bar',
+      description: 'Desc',
+      dropzone: createElement('div', null, 'Drop'),
+    })
+  );
+  assert.ok(!withoutBar.includes('data-mobile-action-bar'));
+
+  const withFalseBar = renderToStaticMarkup(
+    createElement(ToolLayout, {
+      title: 'Falsy Mobile Bar',
+      description: 'Desc',
+      dropzone: createElement('div', null, 'Drop'),
+      mobileActions: false,
+    })
+  );
+  assert.ok(!withFalseBar.includes('data-mobile-action-bar'));
+
+  const withBar = renderToStaticMarkup(
+    createElement(ToolLayoutModeProvider, {
+      mode: 'workspace',
+      children: createElement(ToolLayout, {
+        title: 'Workspace Tool',
+        description: 'Desc',
+        rail: createElement('button', { type: 'button' }, 'Rail Save'),
+        main: createElement('div', null, 'Main Preview'),
+        mobileActions: createElement('button', { type: 'button' }, 'Save PDF'),
+      }),
+    })
+  );
+  assert.ok(withBar.includes('data-mobile-action-bar'));
+  assert.ok(withBar.includes('lg:hidden'));
+  assert.ok(withBar.includes('fixed inset-x-0 bottom-0 z-30'));
+  assert.ok(withBar.includes('env(safe-area-inset-bottom,0px)'));
+  assert.ok(withBar.includes('motion-reduce:transition-none'));
+  assert.ok(withBar.includes('Rail Save'));
+  assert.ok(withBar.includes('Save PDF'));
+
+  const standaloneBar = renderToStaticMarkup(
+    createElement(MobileActionBar, {
+      ariaLabel: 'Primary actions',
+      children: createElement('button', { type: 'button' }, 'Apply'),
+    })
+  );
+  assert.ok(standaloneBar.includes('role="region"'));
+  assert.ok(standaloneBar.includes('aria-label="Primary actions"'));
+  assert.ok(MOBILE_ACTION_BAR_PAGE_PADDING_CLASS.includes('has-[[data-mobile-action-bar]]:pb-'));
+  assert.ok(MOBILE_ACTION_BAR_PAGE_PADDING_CLASS.includes('env(safe-area-inset-bottom,0px)'));
+  assert.ok(MOBILE_ACTION_BAR_PAGE_PADDING_CLASS.includes('lg:has-[[data-mobile-action-bar]]:pb-0'));
+});
+
+test('ToolEmptyPreview renders icon and t() default message or custom overrides', () => {
+  const defaultHtml = renderToStaticMarkup(createElement(ToolEmptyPreview));
+  assert.ok(defaultHtml.includes('data-tool-empty-preview'));
+  assert.ok(defaultHtml.includes('<svg'));
+  assert.ok(defaultHtml.includes('Your preview will appear here'));
+
+  const customHtml = renderToStaticMarkup(
+    createElement(ToolEmptyPreview, {
+      message: 'Select a PDF to inspect',
+      icon: createElement('span', { 'data-custom-icon': 'true' }, '*'),
+    })
+  );
+  assert.ok(customHtml.includes('Select a PDF to inspect'));
+  assert.ok(customHtml.includes('data-custom-icon="true"'));
+});

@@ -133,7 +133,7 @@ export function MarkdownOptionsPanel({
             onChange={(e) => onOutputFilenameChange(e.target.value)}
             disabled={isProcessing}
             placeholder={t('markdownToPdf.outputFilenamePlaceholder')}
-            className="min-h-[38px] w-full rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)]"
+            className="min-h-[38px] w-full max-w-xl rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)]"
             style={{
               backgroundColor: 'var(--color-bg)',
               borderColor: 'var(--color-border)',

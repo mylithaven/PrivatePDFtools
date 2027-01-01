@@ -1,6 +1,58 @@
 import { Check } from 'lucide-react';
+import { PAGE_THUMBNAIL_GRID_CLASS } from '../../../components/toolLayout/layoutClasses';
 import { useI18n } from '../../../i18n';
 import type { PdfPageThumbnail } from '../../../services/pdfService';
+
+export interface ExtractPagesSummaryBarProps {
+  totalPages: number;
+  selectedCount: number;
+  isProcessing: boolean;
+  onSelectAll: () => void;
+  onClearSelection: () => void;
+}
+
+export function ExtractPagesSummaryBar({
+  totalPages,
+  selectedCount,
+  isProcessing,
+  onSelectAll,
+  onClearSelection,
+}: ExtractPagesSummaryBarProps) {
+  const { t } = useI18n();
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
+      <p
+        className="tabular-nums"
+        style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+      >
+        {t('extractPages.selectedCount')
+          .replace('{selected}', String(selectedCount))
+          .replace('{total}', String(totalPages))}
+      </p>
+      <div className="flex items-center gap-[var(--space-2)]">
+        <button
+          type="button"
+          onClick={onSelectAll}
+          disabled={isProcessing || selectedCount === totalPages}
+          className="min-h-[44px] rounded-[var(--radius-sm)] px-[var(--space-3)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+          style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
+        >
+          {t('extractPages.selectAll')}
+        </button>
+        <button
+          type="button"
+          onClick={onClearSelection}
+          disabled={isProcessing || selectedCount === 0}
+          className="min-h-[44px] rounded-[var(--radius-sm)] px-[var(--space-3)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+          style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
+        >
+          {t('extractPages.clear')}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 export interface ExtractPagesGridProps {
   thumbnails: PdfPageThumbnail[];
@@ -9,6 +61,7 @@ export interface ExtractPagesGridProps {
   onTogglePage: (pageNumber: number) => void;
   onSelectAll: () => void;
   onClearSelection: () => void;
+  showSummary?: boolean;
 }
 
 export function ExtractPagesGrid({
@@ -18,6 +71,7 @@ export function ExtractPagesGrid({
   onTogglePage,
   onSelectAll,
   onClearSelection,
+  showSummary = true,
 }: ExtractPagesGridProps) {
   const { t } = useI18n();
 
@@ -27,38 +81,17 @@ export function ExtractPagesGrid({
 
   return (
     <div className="space-y-[var(--space-3)]">
-      <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
-        <p
-          className="tabular-nums"
-          style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-        >
-          {t('extractPages.selectedCount')
-            .replace('{selected}', String(selectedPages.size))
-            .replace('{total}', String(thumbnails.length))}
-        </p>
-        <div className="flex items-center gap-[var(--space-2)]">
-          <button
-            type="button"
-            onClick={onSelectAll}
-            disabled={isProcessing || selectedPages.size === thumbnails.length}
-            className="min-h-[44px] rounded-[var(--radius-sm)] px-[var(--space-3)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
-            style={{ color: 'var(--color-accent)', outlineColor: 'var(--color-accent)' }}
-          >
-            {t('extractPages.selectAll')}
-          </button>
-          <button
-            type="button"
-            onClick={onClearSelection}
-            disabled={isProcessing || selectedPages.size === 0}
-            className="min-h-[44px] rounded-[var(--radius-sm)] px-[var(--space-3)] text-[var(--text-xs)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
-            style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
-          >
-            {t('extractPages.clear')}
-          </button>
-        </div>
-      </div>
+      {showSummary && (
+        <ExtractPagesSummaryBar
+          totalPages={thumbnails.length}
+          selectedCount={selectedPages.size}
+          isProcessing={isProcessing}
+          onSelectAll={onSelectAll}
+          onClearSelection={onClearSelection}
+        />
+      )}
 
-      <div className="grid grid-cols-2 gap-[var(--space-3)] sm:grid-cols-3 md:grid-cols-4">
+      <div className={PAGE_THUMBNAIL_GRID_CLASS}>
         {thumbnails.map((thumb) => {
           const isSelected = selectedPages.has(thumb.pageNumber);
           return (

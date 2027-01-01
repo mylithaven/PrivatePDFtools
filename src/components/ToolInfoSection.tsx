@@ -3,9 +3,10 @@ import { useI18n } from '../i18n';
 
 export interface ToolInfoSectionProps {
   content: ToolGuideContent;
+  embedded?: boolean;
 }
 
-export function ToolInfoSection({ content }: ToolInfoSectionProps) {
+export function ToolInfoSection({ content, embedded = false }: ToolInfoSectionProps) {
   const { locale } = useI18n();
   const isHindi = locale === 'hi' && Boolean(content.hi);
   const isMarathi = locale === 'mr' && Boolean(content.mr);
@@ -36,7 +37,11 @@ export function ToolInfoSection({ content }: ToolInfoSectionProps) {
   return (
     <aside
       aria-label={ariaLabel}
-      className="mx-auto w-full max-w-2xl px-[var(--space-4)] pb-[var(--space-12)] md:px-[var(--space-6)]"
+      className={
+        embedded
+          ? 'w-full min-w-0 max-w-3xl'
+          : 'mx-auto w-full max-w-2xl px-[var(--space-4)] pb-[var(--space-12)] md:px-[var(--space-6)]'
+      }
     >
       <div
         className="divide-y rounded-[var(--radius-lg)] border px-[var(--space-5)]"

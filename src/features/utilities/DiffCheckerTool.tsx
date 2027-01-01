@@ -60,8 +60,8 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
       dropzone={
         <div className="space-y-[var(--space-5)]">
           {/* Two stacked/side-by-side text boxes */}
-          <div className="grid grid-cols-1 gap-[var(--space-4)] md:grid-cols-2">
-            <div className="space-y-1.5">
+          <div className="grid min-w-0 grid-cols-1 gap-[var(--space-4)] md:grid-cols-2">
+            <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="diff-original"
                 className="block text-[var(--text-sm)] font-medium"
@@ -86,7 +86,7 @@ export function DiffCheckerTool({ onBack }: DiffCheckerToolProps) {
               />
             </div>
 
-            <div className="space-y-1.5">
+            <div className="min-w-0 space-y-1.5">
               <label
                 htmlFor="diff-modified"
                 className="block text-[var(--text-sm)] font-medium"

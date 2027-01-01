@@ -17,7 +17,7 @@ export function ComparePdfsPreviewGrid({
   const { t } = useI18n();
 
   return (
-    <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-[var(--space-3)] lg:grid-cols-2">
       {[
         {
           label: t('comparePdfs.paneALabel').replace('{page}', String(currentPageDiff.pageNumber)),

@@ -78,6 +78,7 @@ export const mrCommon: Partial<Record<TranslationKey, string>> = {
     'सगळं काम तुमच्या ब्राउझरमध्ये होतं. तुमची फाइल या डिवाइसच्या बाहेर जात नाही.',
   'toolLayout.reset': 'रीसेट करा',
   'toolLayout.back': 'मागे जा',
+  'toolLayout.emptyPreview': 'Your preview will appear here',
 
   // FileDropzone
   'dropzone.chooseFiles': 'फाइल निवडा',

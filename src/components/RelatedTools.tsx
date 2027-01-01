@@ -8,9 +8,16 @@ import { isModifiedLinkClick } from '../routes';
 export interface RelatedToolsProps {
   tools: ToolRouteMeta[];
   onNavigate: (path: string) => void;
+  embedded?: boolean;
+  compactRail?: boolean;
 }
 
-export function RelatedTools({ tools, onNavigate }: RelatedToolsProps) {
+export function RelatedTools({
+  tools,
+  onNavigate,
+  embedded = false,
+  compactRail = false,
+}: RelatedToolsProps) {
   const { locale, t } = useI18n();
 
   if (tools.length === 0) {
@@ -30,7 +37,11 @@ export function RelatedTools({ tools, onNavigate }: RelatedToolsProps) {
   return (
     <nav
       aria-label={heading}
-      className="mx-auto w-full max-w-2xl px-[var(--space-4)] pb-[var(--space-12)] md:px-[var(--space-6)]"
+      className={
+        embedded
+          ? 'w-full min-w-0'
+          : 'mx-auto w-full max-w-2xl px-[var(--space-4)] pb-[var(--space-12)] md:px-[var(--space-6)]'
+      }
     >
       <div
         className="rounded-[var(--radius-lg)] border p-[var(--space-5)]"
@@ -45,7 +56,13 @@ export function RelatedTools({ tools, onNavigate }: RelatedToolsProps) {
         >
           {heading}
         </h2>
-        <ul className="mt-[var(--space-3)] grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2">
+        <ul
+          className={
+            compactRail
+              ? 'mt-[var(--space-3)] grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 lg:grid-cols-1'
+              : 'mt-[var(--space-3)] grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2'
+          }
+        >
           {tools.map((tool) => {
             const summary = getLocalizedToolSummary(tool, locale);
             return (

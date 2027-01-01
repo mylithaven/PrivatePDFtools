@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, Copy, RotateCw, Trash2 } from 'lucide-react';
+import { PAGE_THUMBNAIL_GRID_CLASS } from '../../../components/toolLayout/layoutClasses';
 import { useI18n } from '../../../i18n';
 import type { EditablePage } from './pageEditorHelpers';
 
@@ -52,18 +53,18 @@ export function PageEditorGrid({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-[var(--space-3)] sm:grid-cols-2 md:grid-cols-3">
+    <div className={PAGE_THUMBNAIL_GRID_CLASS}>
       {pages.map((page, index) => (
         <div
           key={page.id}
-          className="flex flex-col overflow-hidden rounded-[var(--radius-lg)] border"
+          className="flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-lg)] border"
           style={{
             backgroundColor: 'var(--color-surface)',
             borderColor: 'var(--color-border)',
           }}
         >
           <div
-            className="flex aspect-[3/4] items-center justify-center overflow-hidden p-[var(--space-3)]"
+            className="flex aspect-[3/4] items-center justify-center overflow-hidden p-[var(--space-2)]"
             style={{ backgroundColor: 'var(--color-bg)' }}
           >
             <img
@@ -110,10 +111,10 @@ export function PageEditorGrid({
                   '{page}',
                   String(index + 1)
                 )}
-                className="flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
+                className="flex min-h-[44px] min-w-0 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                 style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
               >
-                <ArrowLeft size={16} strokeWidth={1.75} aria-hidden="true" />
+                <ArrowLeft size={15} strokeWidth={1.75} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -123,10 +124,10 @@ export function PageEditorGrid({
                   '{page}',
                   String(index + 1)
                 )}
-                className="flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
+                className="flex min-h-[44px] min-w-0 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                 style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
               >
-                <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" />
+                <ArrowRight size={15} strokeWidth={1.75} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -136,10 +137,10 @@ export function PageEditorGrid({
                   '{page}',
                   String(index + 1)
                 )}
-                className="flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
+                className="flex min-h-[44px] min-w-0 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                 style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
               >
-                <RotateCw size={16} strokeWidth={1.75} aria-hidden="true" />
+                <RotateCw size={15} strokeWidth={1.75} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -149,10 +150,10 @@ export function PageEditorGrid({
                   '{page}',
                   String(index + 1)
                 )}
-                className="flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
+                className="flex min-h-[44px] min-w-0 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                 style={{ color: 'var(--color-text-muted)', outlineColor: 'var(--color-accent)' }}
               >
-                <Copy size={16} strokeWidth={1.75} aria-hidden="true" />
+                <Copy size={15} strokeWidth={1.75} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -162,10 +163,10 @@ export function PageEditorGrid({
                   '{page}',
                   String(index + 1)
                 )}
-                className="flex min-h-[44px] items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
+                className="flex min-h-[44px] min-w-0 items-center justify-center rounded-[var(--radius-sm)] transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-[-2px] disabled:opacity-30"
                 style={{ color: 'var(--color-error)', outlineColor: 'var(--color-accent)' }}
               >
-                <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                <Trash2 size={15} strokeWidth={1.75} aria-hidden="true" />
               </button>
             </div>
           </div>

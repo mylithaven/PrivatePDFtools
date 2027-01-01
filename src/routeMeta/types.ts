@@ -3,6 +3,7 @@ import type { FileKind, FileSubtype } from '../lib/fileKinds';
 export const SITE_URL = 'https://privatepdfs.ai.studio';
 
 export type ToolInputMode = 'single' | 'multiple' | 'two' | 'text';
+export type ToolLayoutMode = 'single' | 'wide' | 'workspace' | 'split';
 
 export interface StaticPageSeoMeta {
   path: '/' | '/smartdrop' | '/pdf' | '/convert' | '/image' | '/qr' | '/utilities' | '/developer' | '/private' | '/guides' | '/privacy' | '/about';
@@ -51,6 +52,7 @@ export interface ToolRouteMeta {
   acceptsSubtypes?: FileSubtype[];
   boostSubtypes?: FileSubtype[];
   inputMode: ToolInputMode;
+  layout?: ToolLayoutMode;
   minFiles?: number;
   smartDropRank?: number;
   seoTitle: string;

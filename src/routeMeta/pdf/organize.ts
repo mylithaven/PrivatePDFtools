@@ -56,6 +56,7 @@ export const PDF_ORGANIZE_META: ToolRouteMeta[] = [
   },
   {
     path: '/pdf/extract',
+    layout: 'workspace',
     category: 'pdf',
     group: 'Organize',
     title: 'Extract PDF Pages',
@@ -82,6 +83,7 @@ export const PDF_ORGANIZE_META: ToolRouteMeta[] = [
   },
   {
     path: '/pdf/delete-pages',
+    layout: 'workspace',
     category: 'pdf',
     group: 'Organize',
     title: 'Delete PDF Pages',
@@ -108,6 +110,7 @@ export const PDF_ORGANIZE_META: ToolRouteMeta[] = [
   },
   {
     path: '/pdf/reorder',
+    layout: 'workspace',
     category: 'pdf',
     group: 'Organize',
     title: 'Reorder PDF Pages',
@@ -134,6 +137,7 @@ export const PDF_ORGANIZE_META: ToolRouteMeta[] = [
   },
   {
     path: '/pdf/duplicate-pages',
+    layout: 'workspace',
     category: 'pdf',
     group: 'Organize',
     title: 'Duplicate PDF Pages',
@@ -184,6 +188,7 @@ export const PDF_ORGANIZE_META: ToolRouteMeta[] = [
   },
   {
     path: '/pdf/compare',
+    layout: 'wide',
     category: 'pdf',
     group: 'Organize',
     title: 'Compare PDFs',

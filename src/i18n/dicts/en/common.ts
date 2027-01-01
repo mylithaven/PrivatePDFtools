@@ -76,6 +76,7 @@ export const enCommon = {
     'Processed locally in your browser. Your files never leave this device.',
   'toolLayout.reset': 'Reset',
   'toolLayout.back': 'Back',
+  'toolLayout.emptyPreview': 'Your preview will appear here',
 
   // FileDropzone
   'dropzone.chooseFiles': 'Choose files',

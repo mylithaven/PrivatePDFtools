@@ -64,8 +64,8 @@ export function IdCardMergerToolView({ onBack }: IdCardMergerToolViewProps) {
       onReset={hasAny ? handleReset : undefined}
       dropzone={
         <div className="space-y-[var(--space-4)]">
-          <div className="grid gap-[var(--space-4)] sm:grid-cols-2">
-            <div className="space-y-[var(--space-2)]">
+          <div className="grid min-w-0 grid-cols-1 gap-[var(--space-4)] lg:grid-cols-2">
+            <div className="min-w-0 space-y-[var(--space-2)]">
               <p className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
                 {t('idCardMerger.frontHeading')}
               </p>
@@ -81,7 +81,7 @@ export function IdCardMergerToolView({ onBack }: IdCardMergerToolViewProps) {
               />
             </div>
 
-            <div className="space-y-[var(--space-2)]">
+            <div className="min-w-0 space-y-[var(--space-2)]">
               <p className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
                 {t('idCardMerger.backHeading')}
               </p>
