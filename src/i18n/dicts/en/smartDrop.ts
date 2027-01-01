@@ -59,8 +59,6 @@ export const enSmartDrop = {
   'smartDrop.chooseTool': 'Choose a tool',
   'toolPicker.dialogAriaLabel': 'Choose a tool for your files',
   'toolPicker.title': 'Choose a tool',
-  'toolPicker.addMoreFiles': 'Add more files',
-  'toolPicker.close': 'Close tool picker',
   'toolPicker.backToTools': 'Back to tools',
   'toolPicker.searchLabel': 'Search matching tools',
   'toolPicker.searchPlaceholder': 'Search tools (e.g. merge, compress, OCR)…',

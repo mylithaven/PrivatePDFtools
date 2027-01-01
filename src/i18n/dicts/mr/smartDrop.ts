@@ -98,8 +98,6 @@ export const mrSmartDrop = {
   "smartDrop.chained.originalTab": "मूळ",
   "toolPicker.dialogAriaLabel": "तुमच्या फाइल्ससाठी टूल निवडा",
   "toolPicker.title": "टूल निवडा",
-  "toolPicker.addMoreFiles": "आणखी फाइल्स जोडा",
-  "toolPicker.close": "टूल निवडण्याचा संवाद बंद करा",
   "toolPicker.backToTools": "टूल्सकडे परत जा",
   "toolPicker.searchLabel": "जुळणारी टूल्स शोधा",
   "toolPicker.searchPlaceholder": "टूल शोधा (उदा. merge, compress, OCR)…",

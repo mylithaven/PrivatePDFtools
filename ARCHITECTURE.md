@@ -26,7 +26,7 @@ Private Toolkit is a client-side React + Vite + TypeScript app. All file process
     ├── routeMeta/              # Route & SEO metadata split by category (types, staticPages, pdf, convert, image, qr, utilities, private)
     ├── components/             # Shared layout, nav, dropzone, search dialog, guide pages, category index pages
     ├── features/
-    │   ├── smartdrop/          # Home Smart Drop zone, local hint detection, ToolPickerDialog, and Quick Actions
+    │   ├── smartdrop/          # Home Smart Drop zone, SmartDropPage workspace, local hint detection, and Quick Actions
     │   ├── pdf/                # PDF tool screens + sign/ refactor folder
     │   │   └── pdfToolContent/ # Lazy-loaded "How it works / Privacy / FAQ" copy grouped by tool category
     │   ├── convert/            # Word ↔ PDF and Markdown → PDF screens
