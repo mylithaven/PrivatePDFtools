@@ -47,7 +47,7 @@ export function EditorPreview({
         }}
       >
         <div
-          className="relative w-full max-w-md overflow-hidden rounded-[var(--radius-sm)]"
+          className="relative w-full max-w-xl overflow-hidden rounded-[var(--radius-sm)]"
           style={{
             aspectRatio: `${orientedW} / ${orientedH}`,
             backgroundColor: 'var(--color-bg)',

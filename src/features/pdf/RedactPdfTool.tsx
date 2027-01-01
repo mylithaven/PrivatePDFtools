@@ -3,7 +3,7 @@ import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { PdfPasswordPrompt } from '../../components/PdfPasswordPrompt';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
-import { ToolLayout } from '../../components/ToolLayout';
+import { ToolEmptyPreview, ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { DpiSelector } from './redact/DpiSelector';
@@ -53,6 +53,28 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
     handleReset,
   } = useRedactPdfState();
 
+  const hasCanvas = Boolean(pageLoading || pagePreview);
+  const hasResultSection = status !== 'idle' || Boolean(result);
+
+  const renderExportButton = (mobile: boolean) => (
+    <button
+      type="button"
+      onClick={() => void handleExport()}
+      disabled={!file || boxes.length === 0 || isProcessing}
+      className={`min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 ${
+        mobile ? 'inline-flex w-full sm:w-auto' : 'hidden w-full lg:inline-flex'
+      }`}
+      style={{
+        backgroundColor: 'var(--color-accent)',
+        color: '#ffffff',
+        fontSize: 'var(--text-sm)',
+        outlineColor: 'var(--color-accent)',
+      }}
+    >
+      {isProcessing ? t('redactPdf.exportBusy') : t('redactPdf.exportIdle')}
+    </button>
+  );
+
   return (
     <ToolLayout
       title={t('redactPdf.title')}
@@ -60,7 +82,8 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
       onBack={onBack}
       backLabel={t('nav.pdf')}
       onReset={file || boxes.length > 0 || result ? handleReset : undefined}
-      dropzone={
+      railSticky
+      rail={
         <div className="space-y-[var(--space-4)]">
           <div
             role="alert"
@@ -160,9 +183,117 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
           )}
         </div>
       }
-      settings={
-        pageLoading || pagePreview ? (
-          <div className="space-y-[var(--space-5)]">
+      railBelow={
+        hasCanvas || hasResultSection ? (
+          <div className="space-y-[var(--space-4)]">
+            {hasCanvas && (
+              <div
+                className="space-y-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                }}
+              >
+                <RedactionList
+                  pageSummaries={pageSummaries}
+                  currentPage={currentPage}
+                  onSelectPage={handlePageChange}
+                />
+
+                <div
+                  className={`space-y-[var(--space-4)] ${
+                    pageSummaries.length > 0 ? 'border-t pt-[var(--space-4)]' : ''
+                  }`}
+                  style={pageSummaries.length > 0 ? { borderColor: 'var(--color-border)' } : undefined}
+                >
+                  <DpiSelector dpi={dpi} disabled={isProcessing} onDpiChange={updateDpi} />
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="redact-pdf-filename"
+                      className="block text-[var(--text-sm)] font-medium"
+                      style={{ color: 'var(--color-text)' }}
+                    >
+                      {t('redactPdf.outputFilenameLabel')}
+                    </label>
+                    <input
+                      id="redact-pdf-filename"
+                      type="text"
+                      value={outputFilename}
+                      disabled={isProcessing}
+                      onChange={(e) => updateOutputFilename(e.target.value)}
+                      placeholder={t('redactPdf.outputFilenamePlaceholder')}
+                      className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+                      style={{
+                        backgroundColor: 'var(--color-bg)',
+                        borderColor: 'var(--color-border)',
+                        color: 'var(--color-text)',
+                        outlineColor: 'var(--color-accent)',
+                      }}
+                    />
+                  </div>
+
+                  {renderExportButton(false)}
+                </div>
+              </div>
+            )}
+
+            {hasResultSection && (
+              <div className="space-y-[var(--space-4)]">
+                <ProcessingStatus state={status} progress={progress} message={statusMessage} />
+                {result && status === 'success' && (
+                  <div
+                    className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
+                    style={{
+                      backgroundColor: 'var(--color-surface)',
+                      borderColor: 'var(--color-border)',
+                    }}
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <p
+                        className="tabular-nums"
+                        style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
+                      >
+                        {result.name} · {formatFileSize(result.blob.size)}
+                      </p>
+                      <p
+                        className="tabular-nums"
+                        style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
+                      >
+                        {(result.redactedPageCount === 1
+                          ? t('redactPdf.summaryPagesWithBoxes')
+                          : t('redactPdf.summaryPagesWithBoxesPlural')
+                        ).replace('{count}', String(result.redactedPageCount))}{' '}
+                        ·{' '}
+                        {(result.pageCount === 1
+                          ? t('redactPdf.summaryTotalFlattened')
+                          : t('redactPdf.summaryTotalFlattenedPlural')
+                        ).replace('{count}', String(result.pageCount))}
+                        {result.flattenedPageCount > 0 && ` ${t('redactPdf.summaryRemovedExtras')}`}
+                      </p>
+                    </div>
+                    <DownloadButton
+                      blob={result.blob}
+                      filename={result.name}
+                      label={t('redactPdf.download')}
+                      editableName
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        ) : null
+      }
+      main={
+        hasCanvas ? (
+          <div
+            className="min-w-0 space-y-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)]"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
             <RedactCanvas
               currentPage={currentPage}
               totalPages={totalPages}
@@ -179,104 +310,12 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
               onClearPage={clearCurrentPageBoxes}
               onPageChange={handlePageChange}
             />
-
-            <RedactionList
-              pageSummaries={pageSummaries}
-              currentPage={currentPage}
-              onSelectPage={handlePageChange}
-            />
-
-            {/* DPI & filename */}
-            <div
-              className="grid grid-cols-1 gap-[var(--space-4)] border-t pt-[var(--space-4)] sm:grid-cols-2"
-              style={{ borderColor: 'var(--color-border)' }}
-            >
-              <DpiSelector dpi={dpi} disabled={isProcessing} onDpiChange={updateDpi} />
-
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="redact-pdf-filename"
-                  className="block text-[var(--text-sm)] font-medium"
-                  style={{ color: 'var(--color-text)' }}
-                >
-                  {t('redactPdf.outputFilenameLabel')}
-                </label>
-                <input
-                  id="redact-pdf-filename"
-                  type="text"
-                  value={outputFilename}
-                  disabled={isProcessing}
-                  onChange={(e) => updateOutputFilename(e.target.value)}
-                  placeholder={t('redactPdf.outputFilenamePlaceholder')}
-                  className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
-                  style={{
-                    backgroundColor: 'var(--color-bg)',
-                    borderColor: 'var(--color-border)',
-                    color: 'var(--color-text)',
-                    outlineColor: 'var(--color-accent)',
-                  }}
-                />
-              </div>
-            </div>
           </div>
-        ) : undefined
+        ) : (
+          <ToolEmptyPreview />
+        )
       }
-      actions={
-        <button
-          type="button"
-          onClick={() => void handleExport()}
-          disabled={!file || boxes.length === 0 || isProcessing}
-          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-          style={{
-            backgroundColor: 'var(--color-accent)',
-            color: '#ffffff',
-            fontSize: 'var(--text-sm)',
-            outlineColor: 'var(--color-accent)',
-          }}
-        >
-          {isProcessing ? t('redactPdf.exportBusy') : t('redactPdf.exportIdle')}
-        </button>
-      }
-      result={
-        status !== 'idle' || result ? (
-          <div className="space-y-[var(--space-4)]">
-            <ProcessingStatus state={status} progress={progress} message={statusMessage} />
-            {result && status === 'success' && (
-              <div className="flex flex-col gap-[var(--space-3)] lg:flex-row lg:items-end lg:justify-between">
-                <div className="min-w-0 space-y-0.5">
-                  <p
-                    className="tabular-nums"
-                    style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
-                  >
-                    {result.name} · {formatFileSize(result.blob.size)}
-                  </p>
-                  <p
-                    className="tabular-nums"
-                    style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-xs)' }}
-                  >
-                    {(result.redactedPageCount === 1
-                      ? t('redactPdf.summaryPagesWithBoxes')
-                      : t('redactPdf.summaryPagesWithBoxesPlural')
-                    ).replace('{count}', String(result.redactedPageCount))}{' '}
-                    ·{' '}
-                    {(result.pageCount === 1
-                      ? t('redactPdf.summaryTotalFlattened')
-                      : t('redactPdf.summaryTotalFlattenedPlural')
-                    ).replace('{count}', String(result.pageCount))}
-                    {result.flattenedPageCount > 0 && ` ${t('redactPdf.summaryRemovedExtras')}`}
-                  </p>
-                </div>
-                <DownloadButton
-                  blob={result.blob}
-                  filename={result.name}
-                  label={t('redactPdf.download')}
-                  editableName
-                />
-              </div>
-            )}
-          </div>
-        ) : undefined
-      }
+      mobileActions={hasCanvas ? renderExportButton(true) : undefined}
     />
   );
 }

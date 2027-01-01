@@ -44,6 +44,8 @@ export interface PlacementCanvasProps {
   onPageChange: (page: number) => void;
   onOutputFilenameChange: (name: string) => void;
   onMutate: () => void;
+  showTopBorder?: boolean;
+  showFilename?: boolean;
 }
 
 export function PlacementCanvas({
@@ -62,6 +64,8 @@ export function PlacementCanvas({
   onPageChange,
   onOutputFilenameChange,
   onMutate,
+  showTopBorder = true,
+  showFilename = true,
 }: PlacementCanvasProps) {
   const { t } = useI18n();
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -173,8 +177,12 @@ export function PlacementCanvas({
 
   return (
     <div
-      className="space-y-[var(--space-3)] border-t pt-[var(--space-5)]"
-      style={{ borderColor: 'var(--color-border)' }}
+      className={
+        showTopBorder
+          ? 'space-y-[var(--space-3)] border-t pt-[var(--space-5)]'
+          : 'space-y-[var(--space-3)]'
+      }
+      style={showTopBorder ? { borderColor: 'var(--color-border)' } : undefined}
     >
       <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
         <div>
@@ -375,6 +383,7 @@ export function PlacementCanvas({
         onPageChange={onPageChange}
         onOutputFilenameChange={onOutputFilenameChange}
         onMutate={onMutate}
+        showFilename={showFilename}
       />
     </div>
   );

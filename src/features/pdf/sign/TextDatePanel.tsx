@@ -47,7 +47,7 @@ export function TextDatePanel({
         </h2>
       </div>
 
-      <div className="flex flex-col gap-[var(--space-2)] sm:flex-row">
+      <div className="space-y-[var(--space-2)]">
         <input
           type="text"
           value={textInput}
@@ -61,7 +61,7 @@ export function TextDatePanel({
           placeholder={t('signPdf.textPlaceholder')}
           aria-label={t('signPdf.textInputAria')}
           disabled={disabled}
-          className="min-h-[42px] flex-1 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+          className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
           style={{
             backgroundColor: 'var(--color-bg)',
             borderColor: 'var(--color-border)',
@@ -69,34 +69,36 @@ export function TextDatePanel({
             outlineColor: 'var(--color-accent)',
           }}
         />
-        <button
-          type="button"
-          disabled={!hasDocument || !textInput.trim() || disabled}
-          onClick={handleAddText}
-          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-md)] border px-[var(--space-4)] text-[var(--text-sm)] font-medium disabled:opacity-45"
-          style={{
-            backgroundColor: 'var(--color-surface)',
-            borderColor: 'var(--color-border)',
-            color: 'var(--color-text)',
-          }}
-        >
-          <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
-          <span>{t('signPdf.addText')}</span>
-        </button>
-        <button
-          type="button"
-          disabled={!hasDocument || disabled}
-          onClick={() => onAdd('date', formatTodayDate(), textFontSize, textColor)}
-          className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-md)] border px-[var(--space-4)] text-[var(--text-sm)] font-medium disabled:opacity-45"
-          style={{
-            backgroundColor: 'var(--color-surface)',
-            borderColor: 'var(--color-border)',
-            color: 'var(--color-text)',
-          }}
-        >
-          <Calendar size={15} strokeWidth={1.75} aria-hidden="true" />
-          <span>{t('signPdf.addDate')}</span>
-        </button>
+        <div className="grid grid-cols-2 gap-[var(--space-2)]">
+          <button
+            type="button"
+            disabled={!hasDocument || !textInput.trim() || disabled}
+            onClick={handleAddText}
+            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] font-medium disabled:opacity-45"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-text)',
+            }}
+          >
+            <Plus size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span className="truncate">{t('signPdf.addText')}</span>
+          </button>
+          <button
+            type="button"
+            disabled={!hasDocument || disabled}
+            onClick={() => onAdd('date', formatTodayDate(), textFontSize, textColor)}
+            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] font-medium disabled:opacity-45"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-text)',
+            }}
+          >
+            <Calendar size={15} strokeWidth={1.75} aria-hidden="true" />
+            <span className="truncate">{t('signPdf.addDate')}</span>
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-[var(--space-4)]">

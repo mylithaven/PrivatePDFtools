@@ -58,7 +58,7 @@ export function ScreenshotSplitterSettingsPanel({
 
   return (
     <div className="space-y-[var(--space-4)]">
-      <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-1">
         <div className="space-y-1.5">
           <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
             {t('screenshotSplitter.directionLabel')}
@@ -232,7 +232,7 @@ export function ScreenshotSplitterSettingsPanel({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-1">
         <div className="space-y-1.5">
           <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
             {t('screenshotSplitter.downloadAsLabel')}
@@ -314,7 +314,7 @@ export function ScreenshotSplitterSettingsPanel({
       </div>
 
       {outputFormat === 'pdf' && (
-        <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-1">
           <div className="space-y-1.5">
             <label
               htmlFor="splitter-pdf-orientation"

@@ -35,6 +35,7 @@ export const PDF_SECURE_META: ToolRouteMeta[] = [
     keywords: ['sign pdf', 'signature', 'draw signature', 'e-sign', 'fill and sign', 'add date', 'initials'],
     accepts: ['pdf'],
     inputMode: 'single',
+    layout: 'workspace',
     smartDropRank: 10,
     seoTitle: 'Sign PDF Online - Free, No Upload | Private Toolkit',
     seoDescription:
@@ -61,6 +62,7 @@ export const PDF_SECURE_META: ToolRouteMeta[] = [
     keywords: ['redact pdf', 'black out', 'hide text', 'remove sensitive info', 'censor pdf', 'permanent redaction', 'mask'],
     accepts: ['pdf'],
     inputMode: 'single',
+    layout: 'workspace',
     seoTitle: 'Redact PDF Permanently - No Upload | Private Toolkit',
     seoDescription:
       'Draw black redaction boxes on PDF pages locally. Every page is flattened to an image on export so hidden text and shared resources cannot remain.',

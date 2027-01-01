@@ -116,7 +116,7 @@ export function ZipQuickSelectBar({
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-[var(--space-2)] sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-[var(--space-2)] sm:grid-cols-2 lg:grid-cols-1">
           <form
             className="flex min-w-0 items-end gap-2"
             onSubmit={(e) => {
@@ -218,7 +218,7 @@ export function ZipQuickSelectBar({
           type="button"
           onClick={onApplyTopLargest}
           disabled={disabled}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border px-3 font-medium transition-colors duration-150 sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] border px-3 font-medium transition-colors duration-150 sm:w-auto lg:w-full focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
           style={{
             backgroundColor: 'var(--color-surface)',
             borderColor: 'var(--color-border)',

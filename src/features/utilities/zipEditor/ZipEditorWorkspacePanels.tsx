@@ -10,17 +10,102 @@ import { ZipQuickSelectBar } from './ZipQuickSelectBar';
 import { ZipSavedPatterns } from './ZipSavedPatterns';
 import { ZipTreeView } from './ZipTreeView';
 
-export interface ZipEditorSettingsPanelProps {
+export interface ZipEditorWorkspacePanelProps {
   editor: ReturnType<typeof useZipEditor>;
   busy: boolean;
 }
 
-export function ZipEditorSettingsPanel({ editor, busy }: ZipEditorSettingsPanelProps) {
+export function ZipEditorRailControls({ editor, busy }: ZipEditorWorkspacePanelProps) {
   const { t } = useI18n();
   const compressionId = useId();
 
   return (
     <div className="min-w-0 space-y-[var(--space-4)]">
+      <ZipAddFilesPanel
+        targetFolder={editor.addFlow.targetFolder}
+        onTargetFolderChange={editor.addFlow.setTargetFolder}
+        existingFolders={editor.allFolderPaths}
+        onIncomingAdd={editor.addFlow.handleIncomingAdd}
+        pendingConflict={editor.addFlow.pendingConflict}
+        onReplaceExisting={editor.addFlow.confirmReplaceExisting}
+        onSkipExisting={editor.addFlow.skipExistingFiles}
+        onCancelConflict={editor.addFlow.cancelPendingAdd}
+        addStatus={editor.addFlow.addStatus}
+        disabled={busy}
+      />
+
+      <ZipSavedPatterns
+        patterns={editor.savedPatternsState.savedPatterns}
+        patternInput={editor.savedPatternsState.patternInput}
+        onPatternInputChange={editor.savedPatternsState.setPatternInput}
+        onAddPattern={editor.savedPatternsState.addSavedPattern}
+        onRemovePattern={editor.savedPatternsState.removeSavedPattern}
+        onApplyPattern={editor.applySavedPattern}
+        status={editor.savedPatternsState.patternStatus}
+        disabled={busy}
+      />
+
+      <ZipQuickSelectBar
+        searchQuery={editor.searchQuery}
+        onSearchChange={editor.setSearchQuery}
+        minSizeMb={editor.minSizeMb}
+        onMinSizeMbChange={editor.setMinSizeMb}
+        onApplyLargerThan={editor.applyLargerThan}
+        pattern={editor.pattern}
+        onPatternChange={editor.setPattern}
+        onApplyPattern={editor.applyPattern}
+        onApplyTopLargest={editor.applyTopLargest}
+        selectedCount={editor.selectedPaths.size}
+        onClearSelection={editor.clearSelection}
+        disabled={busy}
+        quickSelectNote={editor.quickSelectNote}
+      />
+
+      <div className="min-w-0 space-y-1">
+        <label
+          htmlFor={compressionId}
+          className="block font-medium"
+          style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
+        >
+          {t('zipEditor.compressionLabel')}
+        </label>
+        <select
+          id={compressionId}
+          value={editor.compressionLevel}
+          onChange={(e) =>
+            editor.setCompressionLevel(Number(e.target.value) as CompressionChoice)
+          }
+          disabled={busy}
+          className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+          style={{
+            backgroundColor: 'var(--color-bg)',
+            borderColor: 'var(--color-border)',
+            color: 'var(--color-text)',
+            outlineColor: 'var(--color-accent)',
+          }}
+        >
+          {COMPRESSION_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {t(option.labelKey)}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
+
+export function ZipEditorMainPanel({ editor, busy }: ZipEditorWorkspacePanelProps) {
+  const { t } = useI18n();
+
+  return (
+    <div
+      className="min-w-0 space-y-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)]"
+      style={{
+        backgroundColor: 'var(--color-surface)',
+        borderColor: 'var(--color-border)',
+      }}
+    >
       <div
         className="flex flex-wrap items-center justify-between gap-2 border-b pb-3"
         style={{ borderColor: 'var(--color-border)' }}
@@ -71,46 +156,6 @@ export function ZipEditorSettingsPanel({ editor, busy }: ZipEditorSettingsPanelP
           )}
         </div>
       </div>
-
-      <ZipQuickSelectBar
-        searchQuery={editor.searchQuery}
-        onSearchChange={editor.setSearchQuery}
-        minSizeMb={editor.minSizeMb}
-        onMinSizeMbChange={editor.setMinSizeMb}
-        onApplyLargerThan={editor.applyLargerThan}
-        pattern={editor.pattern}
-        onPatternChange={editor.setPattern}
-        onApplyPattern={editor.applyPattern}
-        onApplyTopLargest={editor.applyTopLargest}
-        selectedCount={editor.selectedPaths.size}
-        onClearSelection={editor.clearSelection}
-        disabled={busy}
-        quickSelectNote={editor.quickSelectNote}
-      />
-
-      <ZipSavedPatterns
-        patterns={editor.savedPatternsState.savedPatterns}
-        patternInput={editor.savedPatternsState.patternInput}
-        onPatternInputChange={editor.savedPatternsState.setPatternInput}
-        onAddPattern={editor.savedPatternsState.addSavedPattern}
-        onRemovePattern={editor.savedPatternsState.removeSavedPattern}
-        onApplyPattern={editor.applySavedPattern}
-        status={editor.savedPatternsState.patternStatus}
-        disabled={busy}
-      />
-
-      <ZipAddFilesPanel
-        targetFolder={editor.addFlow.targetFolder}
-        onTargetFolderChange={editor.addFlow.setTargetFolder}
-        existingFolders={editor.allFolderPaths}
-        onIncomingAdd={editor.addFlow.handleIncomingAdd}
-        pendingConflict={editor.addFlow.pendingConflict}
-        onReplaceExisting={editor.addFlow.confirmReplaceExisting}
-        onSkipExisting={editor.addFlow.skipExistingFiles}
-        onCancelConflict={editor.addFlow.cancelPendingAdd}
-        addStatus={editor.addFlow.addStatus}
-        disabled={busy}
-      />
 
       <ZipTreeView
         nodes={editor.filteredTree}
@@ -193,37 +238,6 @@ export function ZipEditorSettingsPanel({ editor, busy }: ZipEditorSettingsPanelP
       </div>
 
       <ZipChangesPanel changes={editor.changes} />
-
-      <div className="min-w-0 max-w-xs space-y-1">
-        <label
-          htmlFor={compressionId}
-          className="block font-medium"
-          style={{ color: 'var(--color-text)', fontSize: 'var(--text-sm)' }}
-        >
-          {t('zipEditor.compressionLabel')}
-        </label>
-        <select
-          id={compressionId}
-          value={editor.compressionLevel}
-          onChange={(e) =>
-            editor.setCompressionLevel(Number(e.target.value) as CompressionChoice)
-          }
-          disabled={busy}
-          className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-3 text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
-          style={{
-            backgroundColor: 'var(--color-bg)',
-            borderColor: 'var(--color-border)',
-            color: 'var(--color-text)',
-            outlineColor: 'var(--color-accent)',
-          }}
-        >
-          {COMPRESSION_OPTIONS.map((option) => (
-            <option key={option.value} value={option.value}>
-              {t(option.labelKey)}
-            </option>
-          ))}
-        </select>
-      </div>
     </div>
   );
 }

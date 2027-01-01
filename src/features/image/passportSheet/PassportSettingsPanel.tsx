@@ -52,7 +52,7 @@ export function PassportSettingsPanel({
         <legend className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
           {t('passportSheet.size.heading')}
         </legend>
-        <div className="grid grid-cols-2 gap-[var(--space-2)] sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-[var(--space-2)] sm:grid-cols-3 lg:grid-cols-2">
           {PASSPORT_SIZE_PRESETS.map((preset) => {
             const active = presetId === preset.id;
             return (
@@ -147,7 +147,7 @@ export function PassportSettingsPanel({
       </fieldset>
 
       {/* Sheet size & copies */}
-      <div className="grid gap-[var(--space-4)] sm:grid-cols-2">
+      <div className="grid gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-1">
         <fieldset className="space-y-[var(--space-2)]">
           <legend className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
             {t('passportSheet.sheetSizeHeading')}
@@ -212,7 +212,7 @@ export function PassportSettingsPanel({
 
       {/* Cut guides & format */}
       <div
-        className="flex flex-col gap-[var(--space-4)] border-t pt-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between"
+        className="flex flex-col gap-[var(--space-4)] border-t pt-[var(--space-4)] sm:flex-row sm:items-center sm:justify-between lg:flex-col lg:items-start"
         style={{ borderColor: 'var(--color-border)' }}
       >
         <label className="inline-flex cursor-pointer items-center gap-2 text-[var(--text-sm)]" style={{ color: 'var(--color-text)' }}>

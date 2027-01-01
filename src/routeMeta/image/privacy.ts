@@ -36,6 +36,7 @@ export const IMAGE_PRIVACY_META: ToolRouteMeta[] = [
     keywords: ['blur image', 'pixelate', 'mosaic', 'redact image', 'censor photo', 'black out', 'hide face', 'hide text', 'privacy', 'sensitive info'],
     accepts: ['image'],
     inputMode: 'single',
+    layout: 'workspace',
     smartDropRank: 8,
     seoTitle: 'Blur & Black Out Image - No Upload | Private Toolkit',
     seoDescription:

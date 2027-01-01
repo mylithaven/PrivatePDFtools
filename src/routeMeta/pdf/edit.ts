@@ -115,6 +115,7 @@ export const PDF_EDIT_META: ToolRouteMeta[] = [
     keywords: ['pdf bookmarks', 'pdf outline', 'table of contents', 'add bookmarks', 'edit bookmarks', 'toc pdf', 'hindi bookmark', 'marathi bookmark'],
     accepts: ['pdf'],
     inputMode: 'single',
+    layout: 'workspace',
     seoTitle: 'PDF Bookmarks Editor Offline | Private Toolkit',
     seoDescription:
       'View and replace PDF bookmarks (outline) in your browser with Unicode titles including Hindi and Marathi. Sets PageMode to UseOutlines. No uploads.',

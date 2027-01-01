@@ -45,6 +45,7 @@ export const UTILITY_TOOL_META: ToolRouteMeta[] = [
     ],
     accepts: ['zip'],
     inputMode: 'single',
+    layout: 'workspace',
     smartDropRank: 1,
     seoTitle: 'Edit ZIP Online - No Upload | Private Toolkit',
     seoDescription:

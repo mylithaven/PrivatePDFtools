@@ -48,7 +48,7 @@ export function PositionGrid({
 
   return (
     <div
-      className="grid gap-[var(--space-5)] rounded-[var(--radius-lg)] border p-[var(--space-4)] sm:grid-cols-2"
+      className="grid gap-[var(--space-5)] rounded-[var(--radius-lg)] border p-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-1"
       style={{
         backgroundColor: 'var(--color-surface)',
         borderColor: 'var(--color-border)',

@@ -2,7 +2,7 @@ import { AlertCircle, AlertTriangle, Loader2 } from 'lucide-react';
 import { DownloadButton } from '../../../components/DownloadButton';
 import { FileDropzone } from '../../../components/FileDropzone';
 import { ProcessingStatus } from '../../../components/ProcessingStatus';
-import { ToolLayout } from '../../../components/ToolLayout';
+import { ToolEmptyPreview, ToolLayout } from '../../../components/ToolLayout';
 import { useI18n } from '../../../i18n';
 import { formatFileSize } from '../../../lib';
 import { PassportCropper } from './PassportCropper';
@@ -52,6 +52,33 @@ export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolVie
     resetCrop,
   } = usePassportSheetState();
 
+  const renderGenerateButton = (mobile: boolean) => (
+    <button
+      type="button"
+      onClick={() => void handleGenerate()}
+      disabled={!canGenerate}
+      className={`min-h-[44px] items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-5)] py-[var(--space-2)] font-medium text-white transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 ${
+        mobile ? 'inline-flex w-full sm:w-auto' : 'hidden w-full lg:inline-flex'
+      }`}
+      style={{
+        backgroundColor: 'var(--color-accent)',
+        fontSize: 'var(--text-sm)',
+        outlineColor: 'var(--color-accent)',
+      }}
+    >
+      {isProcessing ? (
+        <>
+          <Loader2 size={18} className="shrink-0 animate-spin" aria-hidden="true" />
+          <span>{t('passportSheet.actionBusy')}</span>
+        </>
+      ) : (
+        <span>
+          {t('passportSheet.actionIdle').replace('{format}', format.toUpperCase())}
+        </span>
+      )}
+    </button>
+  );
+
   return (
     <ToolLayout
       title={t('passportSheet.title')}
@@ -59,7 +86,8 @@ export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolVie
       onBack={onBack}
       backLabel={t('nav.image')}
       onReset={sourceImg || result ? handleReset : undefined}
-      dropzone={
+      railSticky
+      rail={
         <div className="space-y-[var(--space-4)]">
           <div
             role="note"
@@ -123,11 +151,82 @@ export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolVie
               <span>{loadError}</span>
             </div>
           )}
+
+          {sourceImg && (
+            <div
+              className="space-y-[var(--space-5)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-border)',
+              }}
+            >
+              <PassportSettingsPanel
+                presetId={presetId}
+                customWidthMm={customWidthMm}
+                customHeightMm={customHeightMm}
+                sheetId={sheetId}
+                copies={copies}
+                cutGuides={cutGuides}
+                format={format}
+                disabled={isProcessing}
+                onPresetChange={setPresetId}
+                onCustomWidthChange={setCustomWidthMm}
+                onCustomHeightChange={setCustomHeightMm}
+                onSheetChange={setSheetId}
+                onCopiesChange={setCopies}
+                onCutGuidesChange={setCutGuides}
+                onFormatChange={setFormat}
+              />
+
+              {renderGenerateButton(false)}
+            </div>
+          )}
+
+          {(status !== 'idle' || result) && (
+            <div className="space-y-[var(--space-4)]">
+              <ProcessingStatus state={status} progress={progress} message={statusMessage} />
+              {result && status === 'success' && (
+                <div
+                  className="flex flex-col gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
+                  style={{
+                    backgroundColor: 'var(--color-surface)',
+                    borderColor: 'var(--color-border)',
+                  }}
+                >
+                  <div className="min-w-0 space-y-0.5 text-[var(--text-sm)]">
+                    <p className="font-medium" style={{ color: 'var(--color-text)' }}>
+                      {result.name}
+                    </p>
+                    <p className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
+                      {t('passportSheet.resultSummary')
+                        .replace('{count}', String(result.placedCopies))
+                        .replace('{w}', String(result.widthPx))
+                        .replace('{h}', String(result.heightPx))}{' '}
+                      · {formatFileSize(result.blob.size)}
+                    </p>
+                  </div>
+                  <DownloadButton
+                    blob={result.blob}
+                    filename={result.name}
+                    label={t('passportSheet.downloadAgain')}
+                    showSize={true}
+                    editableName
+                  />
+                </div>
+              )}
+            </div>
+          )}
         </div>
       }
-      settings={
+      main={
         sourceImg ? (
-          <div className="space-y-[var(--space-6)]">
+          <div
+            className="grid min-w-0 grid-cols-1 gap-[var(--space-6)] rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)] xl:grid-cols-[minmax(260px,300px)_minmax(0,1fr)] xl:items-start"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
             <PassportCropper
               sourceImg={sourceImg}
               frameWidthMm={photoSizeMm.widthMm}
@@ -138,92 +237,17 @@ export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolVie
               onResetCrop={resetCrop}
             />
 
-            <PassportSettingsPanel
-              presetId={presetId}
-              customWidthMm={customWidthMm}
-              customHeightMm={customHeightMm}
-              sheetId={sheetId}
-              copies={copies}
-              cutGuides={cutGuides}
-              format={format}
-              disabled={isProcessing}
-              onPresetChange={setPresetId}
-              onCustomWidthChange={setCustomWidthMm}
-              onCustomHeightChange={setCustomHeightMm}
-              onSheetChange={setSheetId}
-              onCopiesChange={setCopies}
-              onCutGuidesChange={setCutGuides}
-              onFormatChange={setFormat}
-            />
-
             <PassportSheetPreview
               sourceImg={sourceImg}
               options={options}
               layoutPreview={layoutPreview}
             />
           </div>
-        ) : null
+        ) : (
+          <ToolEmptyPreview />
+        )
       }
-      actions={
-        sourceImg ? (
-          <button
-            type="button"
-            onClick={() => void handleGenerate()}
-            disabled={!canGenerate}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-5)] py-[var(--space-2)] font-medium text-white transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-            style={{
-              backgroundColor: 'var(--color-accent)',
-              fontSize: 'var(--text-sm)',
-              outlineColor: 'var(--color-accent)',
-            }}
-          >
-            {isProcessing ? (
-              <>
-                <Loader2 size={18} className="shrink-0 animate-spin" aria-hidden="true" />
-                <span>{t('passportSheet.actionBusy')}</span>
-              </>
-            ) : (
-              <span>
-                {t('passportSheet.actionIdle').replace('{format}', format.toUpperCase())}
-              </span>
-            )}
-          </button>
-        ) : null
-      }
-      result={
-        <>
-          <ProcessingStatus state={status} progress={progress} message={statusMessage} />
-          {result && status === 'success' && (
-            <div
-              className="mt-[var(--space-4)] flex flex-col gap-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)] lg:flex-row lg:items-end lg:justify-between"
-              style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: 'var(--color-border)',
-              }}
-            >
-              <div className="min-w-0 space-y-0.5 text-[var(--text-sm)]">
-                <p className="font-medium" style={{ color: 'var(--color-text)' }}>
-                  {result.name}
-                </p>
-                <p className="tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-                  {t('passportSheet.resultSummary')
-                    .replace('{count}', String(result.placedCopies))
-                    .replace('{w}', String(result.widthPx))
-                    .replace('{h}', String(result.heightPx))}{' '}
-                  · {formatFileSize(result.blob.size)}
-                </p>
-              </div>
-              <DownloadButton
-                blob={result.blob}
-                filename={result.name}
-                label={t('passportSheet.downloadAgain')}
-                showSize={true}
-                editableName
-              />
-            </div>
-          )}
-        </>
-      }
+      mobileActions={sourceImg ? renderGenerateButton(true) : undefined}
     />
   );
 }

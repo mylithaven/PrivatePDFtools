@@ -1,11 +1,10 @@
 import type { DragEvent } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { useI18n } from '../../../i18n';
-import type { ConversionErrorInfo, ConversionResult } from '../../../lib/csvJson';
+import type { ConversionErrorInfo } from '../../../lib/csvJson';
 import { formatFileSize } from '../../../lib/format';
-import { CsvJsonOutputPanel } from '../CsvJsonOutputPanel';
 import { CsvJsonErrorBanner } from './CsvJsonErrorBanner';
-import { toCsvJsonOutputFilename, type CsvJsonDirection } from './csvJsonBatchHelpers';
+import type { CsvJsonDirection } from './csvJsonBatchHelpers';
 
 const LARGE_INPUT_BYTES = 500 * 1024;
 
@@ -19,16 +18,7 @@ interface CsvJsonSinglePanelProps {
   onDragOver: (e: DragEvent<HTMLDivElement>) => void;
   onDragLeave: () => void;
   onDrop: (e: DragEvent<HTMLDivElement>) => void;
-  conversion: {
-    result: ConversionResult | null;
-    error: ConversionErrorInfo | null;
-  };
-  outputBytes: number;
-  outputView: 'code' | 'table';
-  onOutputViewChange: (view: 'code' | 'table') => void;
-  copied: boolean;
-  onCopy: () => void;
-  outputBlob: Blob | null;
+  error: ConversionErrorInfo | null;
 }
 
 export function CsvJsonSinglePanel({
@@ -41,18 +31,12 @@ export function CsvJsonSinglePanel({
   onDragOver,
   onDragLeave,
   onDrop,
-  conversion,
-  outputBytes,
-  outputView,
-  onOutputViewChange,
-  copied,
-  onCopy,
-  outputBlob,
+  error,
 }: CsvJsonSinglePanelProps) {
   const { t } = useI18n();
 
   return (
-    <>
+    <div className="space-y-[var(--space-3)]">
       {inputBytes > LARGE_INPUT_BYTES && (
         <div
           role="note"
@@ -96,7 +80,7 @@ export function CsvJsonSinglePanel({
         </div>
         <textarea
           id="csv-json-input"
-          rows={8}
+          rows={12}
           value={input}
           onChange={(e) => onInputChange(e.target.value)}
           spellCheck={false}
@@ -109,7 +93,7 @@ export function CsvJsonSinglePanel({
           className="w-full resize-y rounded-[var(--radius-lg)] border p-[var(--space-4)] font-mono text-[var(--text-xs)] leading-relaxed focus-visible:outline-2 focus-visible:outline-offset-2 sm:text-[var(--text-sm)]"
           style={{
             backgroundColor: 'var(--color-surface)',
-            borderColor: conversion.error
+            borderColor: error
               ? 'var(--color-error)'
               : isDragging
                 ? 'var(--color-accent)'
@@ -120,21 +104,7 @@ export function CsvJsonSinglePanel({
         />
       </div>
 
-      {conversion.error && <CsvJsonErrorBanner error={conversion.error} />}
-
-      {conversion.result && (
-        <CsvJsonOutputPanel
-          direction={direction}
-          result={conversion.result}
-          outputBytes={outputBytes}
-          outputView={outputView}
-          onOutputViewChange={onOutputViewChange}
-          copied={copied}
-          onCopy={onCopy}
-          outputBlob={outputBlob}
-          downloadFilename={toCsvJsonOutputFilename(sourceFilename, direction)}
-        />
-      )}
-    </>
+      {error && <CsvJsonErrorBanner error={error} />}
+    </div>
   );
 }

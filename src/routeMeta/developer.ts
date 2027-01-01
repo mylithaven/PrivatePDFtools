@@ -38,6 +38,7 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     acceptsSubtypes: ['json'],
     boostSubtypes: ['json'],
     inputMode: 'multiple',
+    layout: 'split',
     seoTitle: 'JSON Formatter, Minifier & Validator | Private Toolkit',
     seoDescription:
       'Format, minify, and validate pasted JSON or multiple .json files locally using JSON.parse only (no eval). ZIP or separate downloads.',
@@ -65,6 +66,7 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     acceptsSubtypes: ['csv', 'json'],
     boostSubtypes: ['csv', 'json'],
     inputMode: 'multiple',
+    layout: 'split',
     smartDropRank: 1,
     seoTitle: 'CSV & JSON Converter | Private Toolkit',
     seoDescription:

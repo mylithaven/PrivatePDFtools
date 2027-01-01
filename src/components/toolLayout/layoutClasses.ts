@@ -18,6 +18,11 @@ export const TOOL_LAYOUT_SPLIT_GRID_CLASS =
 export const TOOL_LAYOUT_RAIL_STICKY_CLASS =
   'min-w-0 lg:sticky lg:top-[calc(var(--nav-height)+var(--space-4))] lg:max-h-[calc(100vh-var(--nav-height)-var(--space-8))] lg:overflow-y-auto';
 
+export const TOOL_LAYOUT_RAIL_SPLIT_CLASS = 'contents lg:block lg:min-w-0';
+
+export const TOOL_LAYOUT_RAIL_SPLIT_STICKY_CLASS =
+  'contents lg:block lg:min-w-0 lg:sticky lg:top-[calc(var(--nav-height)+var(--space-4))] lg:max-h-[calc(100vh-var(--nav-height)-var(--space-8))] lg:overflow-y-auto';
+
 export const TOOL_FOOTER_CONTAINER_CLASS =
   'mx-auto w-full max-w-[var(--container-max)] px-[var(--space-4)] pb-[var(--space-12)] md:px-[var(--space-6)]';
 
@@ -53,6 +58,10 @@ export function getToolLayoutContainerClass(mode: ToolLayoutMode): string {
 
 export function getToolLayoutWorkspaceRailClass(railSticky: boolean): string {
   return railSticky ? TOOL_LAYOUT_RAIL_STICKY_CLASS : 'min-w-0';
+}
+
+export function getToolLayoutWorkspaceRailSplitClass(railSticky: boolean): string {
+  return railSticky ? TOOL_LAYOUT_RAIL_SPLIT_STICKY_CLASS : TOOL_LAYOUT_RAIL_SPLIT_CLASS;
 }
 
 export function getToolLayoutModeForPath(

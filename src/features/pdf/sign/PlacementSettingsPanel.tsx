@@ -15,6 +15,7 @@ export interface PlacementSettingsPanelProps {
   onPageChange: (page: number) => void;
   onOutputFilenameChange: (name: string) => void;
   onMutate: () => void;
+  showFilename?: boolean;
 }
 
 export function PlacementSettingsPanel({
@@ -29,6 +30,7 @@ export function PlacementSettingsPanel({
   onPageChange,
   onOutputFilenameChange,
   onMutate,
+  showFilename = true,
 }: PlacementSettingsPanelProps) {
   const { t } = useI18n();
 
@@ -164,33 +166,35 @@ export function PlacementSettingsPanel({
         </div>
       )}
 
-      <div className="max-w-sm space-y-1.5 pt-1">
-        <label
-          htmlFor="sign-pdf-filename"
-          className="block text-[var(--text-sm)] font-medium"
-          style={{ color: 'var(--color-text)' }}
-        >
-          {t('signPdf.outputFilenameLabel')}
-        </label>
-        <input
-          id="sign-pdf-filename"
-          type="text"
-          value={outputFilename}
-          disabled={isSaving}
-          onChange={(e) => {
-            onOutputFilenameChange(e.target.value);
-            onMutate();
-          }}
-          placeholder="signed-document"
-          className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
-          style={{
-            backgroundColor: 'var(--color-bg)',
-            borderColor: 'var(--color-border)',
-            color: 'var(--color-text)',
-            outlineColor: 'var(--color-accent)',
-          }}
-        />
-      </div>
+      {showFilename && (
+        <div className="max-w-sm space-y-1.5 pt-1">
+          <label
+            htmlFor="sign-pdf-filename"
+            className="block text-[var(--text-sm)] font-medium"
+            style={{ color: 'var(--color-text)' }}
+          >
+            {t('signPdf.outputFilenameLabel')}
+          </label>
+          <input
+            id="sign-pdf-filename"
+            type="text"
+            value={outputFilename}
+            disabled={isSaving}
+            onChange={(e) => {
+              onOutputFilenameChange(e.target.value);
+              onMutate();
+            }}
+            placeholder="signed-document"
+            className="min-h-[42px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60"
+            style={{
+              backgroundColor: 'var(--color-bg)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-text)',
+              outlineColor: 'var(--color-accent)',
+            }}
+          />
+        </div>
+      )}
     </>
   );
 }

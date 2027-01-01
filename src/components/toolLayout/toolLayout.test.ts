@@ -111,6 +111,27 @@ test('workspace mode renders full-width header and rail/main slots with optional
   assert.ok(stickyHtml.includes('lg:sticky'));
   assert.ok(stickyHtml.includes('lg:max-h-[calc(100vh-var(--nav-height)-var(--space-8))]'));
   assert.ok(stickyHtml.includes('lg:overflow-y-auto'));
+
+  const splitRailHtml = renderToStaticMarkup(
+    createElement(ToolLayoutModeProvider, {
+      mode: 'workspace',
+      children: createElement(ToolLayout, {
+        title: 'Split Rail Workspace',
+        description: 'Desc',
+        railSticky: true,
+        rail: createElement('div', null, 'File Card'),
+        railBelow: createElement('div', null, 'Controls Below'),
+        main: createElement('div', null, 'Canvas Pane'),
+      }),
+    })
+  );
+
+  assert.ok(splitRailHtml.includes('contents lg:block lg:min-w-0 lg:sticky'));
+  assert.ok(splitRailHtml.includes('order-1 min-w-0 lg:order-none'));
+  assert.ok(splitRailHtml.includes('order-2 min-w-0 lg:order-none'));
+  assert.ok(splitRailHtml.includes('order-3 min-w-0 lg:order-none'));
+  assert.ok(splitRailHtml.indexOf('File Card') < splitRailHtml.indexOf('Controls Below'));
+  assert.ok(splitRailHtml.indexOf('Controls Below') < splitRailHtml.indexOf('Canvas Pane'));
 });
 
 test('split mode renders full-width header and balanced left/right slots', () => {
@@ -161,20 +182,32 @@ test('layout helpers default to single and resolve routeMeta paths cleanly', () 
       .sort((a, b) => a.path.localeCompare(b.path)),
     [
       { path: '/convert/markdown-to-pdf', layout: 'wide' },
+      { path: '/developer/csv-json', layout: 'split' },
+      { path: '/developer/json-formatter', layout: 'split' },
+      { path: '/image/blur', layout: 'workspace' },
+      { path: '/image/editor', layout: 'workspace' },
+      { path: '/image/favicon', layout: 'workspace' },
       { path: '/image/id-card-merger', layout: 'wide' },
+      { path: '/image/passport-photo-sheet', layout: 'workspace' },
+      { path: '/image/screenshot-splitter', layout: 'workspace' },
+      { path: '/image/watermark', layout: 'workspace' },
+      { path: '/pdf/bookmarks', layout: 'workspace' },
       { path: '/pdf/compare', layout: 'wide' },
       { path: '/pdf/crop', layout: 'wide' },
       { path: '/pdf/delete-pages', layout: 'workspace' },
       { path: '/pdf/duplicate-pages', layout: 'workspace' },
       { path: '/pdf/editor', layout: 'workspace' },
       { path: '/pdf/extract', layout: 'workspace' },
+      { path: '/pdf/redact', layout: 'workspace' },
       { path: '/pdf/reorder', layout: 'workspace' },
       { path: '/pdf/rotate', layout: 'workspace' },
+      { path: '/pdf/sign', layout: 'workspace' },
       { path: '/qr/contact-qr', layout: 'wide' },
       { path: '/qr/qr-generator', layout: 'wide' },
       { path: '/qr/upi-qr', layout: 'wide' },
       { path: '/qr/wifi-qr', layout: 'wide' },
       { path: '/utilities/diff-checker', layout: 'wide' },
+      { path: '/utilities/zip-editor', layout: 'workspace' },
     ]
   );
   assert.ok(PAGE_THUMBNAIL_GRID_CLASS.includes('grid-cols-2'));

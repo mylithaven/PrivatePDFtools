@@ -8,7 +8,7 @@ import {
   Type,
 } from 'lucide-react';
 import { FileDropzone } from '../../components/FileDropzone';
-import { ToolLayout } from '../../components/ToolLayout';
+import { ToolEmptyPreview, ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
 import { LogoWatermarkPanel } from './watermark/LogoWatermarkPanel';
 import { OutputOptionsPanel } from './watermark/OutputOptionsPanel';
@@ -23,6 +23,7 @@ export interface ImageWatermarkToolProps {
 
 export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
   const { t } = useI18n();
+  const state = useImageWatermarkState();
   const {
     files,
     previewIndex,
@@ -57,29 +58,66 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
     canApply,
     isTargetMode,
     canvasRef,
-    handleFilesChange,
-    handleLogoChange,
-    handleModeChange,
-    updateText,
-    updateColor,
-    updatePosition,
-    selectTilePosition,
-    updateSizePercent,
-    updateOpacityPercent,
-    updateRotationDeg,
-    updateMarginPercent,
-    updateOutputFormat,
-    updateSizeMode,
-    updateQuality,
-    updateTargetValue,
-    updateTargetUnit,
-    handlePrevPreview,
-    handleNextPreview,
-    handleApply,
-    handleDownloadAllSeparately,
-    handleCancel,
-    handleReset,
-  } = useImageWatermarkState();
+  } = state;
+
+  const renderPrimaryActions = (mobile: boolean) => (
+    <div
+      className={
+        mobile
+          ? 'flex w-full flex-col gap-[var(--space-2)] sm:flex-row sm:justify-end'
+          : 'hidden space-y-2 lg:block'
+      }
+    >
+      <button
+        type="button"
+        onClick={() => void state.handleApply()}
+        disabled={!canApply}
+        className={`inline-flex min-h-[44px] items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-5)] py-[var(--space-2)] font-medium text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-45 ${
+          mobile ? 'w-full sm:w-auto' : 'w-full'
+        }`}
+        style={{
+          backgroundColor: 'var(--color-accent)',
+          fontSize: 'var(--text-sm)',
+        }}
+      >
+        {isProcessing ? (
+          <>
+            <Loader2 size={18} className="animate-spin shrink-0" aria-hidden="true" />
+            <span>{t('imageWatermark.actionBusy')}</span>
+          </>
+        ) : (
+          <span>
+            {files.length === 1
+              ? t('imageWatermark.actionSingle')
+              : t('imageWatermark.actionMultiple').replace('{count}', String(files.length))}
+          </span>
+        )}
+      </button>
+      {isProcessing && (
+        <button
+          type="button"
+          onClick={state.handleCancel}
+          className={`inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+            mobile ? 'w-full sm:w-auto' : 'w-full'
+          }`}
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            borderColor: 'var(--color-border)',
+            color: 'var(--color-text)',
+            fontSize: 'var(--text-sm)',
+            outlineColor: 'var(--color-accent)',
+          }}
+        >
+          {t('dropzone.cancel')}
+        </button>
+      )}
+      {!mobile && mode === 'logo' && !logoImage && (
+        <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+          {t('imageWatermark.needLogoHint')}
+        </p>
+      )}
+    </div>
+  );
 
   return (
     <ToolLayout
@@ -87,12 +125,13 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
       description={t('imageWatermark.description')}
       onBack={onBack}
       backLabel={t('nav.image')}
-      onReset={files.length > 0 || batchResult ? handleReset : undefined}
-      dropzone={
+      onReset={files.length > 0 || batchResult ? state.handleReset : undefined}
+      railSticky
+      rail={
         <div className="space-y-[var(--space-4)]">
           <FileDropzone
             files={files}
-            onFilesChange={handleFilesChange}
+            onFilesChange={state.handleFilesChange}
             accept="image/jpeg,image/png,image/webp,image/bmp,.jpg,.jpeg,.png,.webp,.bmp"
             multiple={true}
             disabled={isProcessing}
@@ -144,222 +183,178 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
               <span>{mpWarning.message}</span>
             </div>
           )}
+
+          {files.length > 0 && (
+            <>
+              <div
+                className="space-y-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
+                style={{
+                  backgroundColor: 'var(--color-surface)',
+                  borderColor: 'var(--color-border)',
+                }}
+              >
+                <div className="grid grid-cols-2 gap-[var(--space-2)]">
+                  <button
+                    type="button"
+                    onClick={() => state.handleModeChange('text')}
+                    disabled={isProcessing}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] font-medium transition-colors"
+                    style={{
+                      backgroundColor: mode === 'text' ? 'var(--color-accent)' : 'var(--color-bg)',
+                      borderColor: mode === 'text' ? 'var(--color-accent)' : 'var(--color-border)',
+                      color: mode === 'text' ? '#ffffff' : 'var(--color-text)',
+                    }}
+                    aria-pressed={mode === 'text'}
+                  >
+                    <Type size={16} aria-hidden="true" />
+                    <span>{t('imageWatermark.mode.text')}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => state.handleModeChange('logo')}
+                    disabled={isProcessing}
+                    className="inline-flex min-h-[44px] items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] font-medium transition-colors"
+                    style={{
+                      backgroundColor: mode === 'logo' ? 'var(--color-accent)' : 'var(--color-bg)',
+                      borderColor: mode === 'logo' ? 'var(--color-accent)' : 'var(--color-border)',
+                      color: mode === 'logo' ? '#ffffff' : 'var(--color-text)',
+                    }}
+                    aria-pressed={mode === 'logo'}
+                  >
+                    <ImageIcon size={16} aria-hidden="true" />
+                    <span>{t('imageWatermark.mode.logo')}</span>
+                  </button>
+                </div>
+
+                {mode === 'text' ? (
+                  <TextWatermarkPanel
+                    text={text}
+                    color={color}
+                    disabled={isProcessing}
+                    onTextChange={state.updateText}
+                    onColorChange={state.updateColor}
+                  />
+                ) : (
+                  <LogoWatermarkPanel
+                    logoFiles={logoFiles}
+                    logoPreviewUrl={logoPreviewUrl}
+                    logoError={logoError}
+                    disabled={isProcessing}
+                    onLogoChange={state.handleLogoChange}
+                  />
+                )}
+              </div>
+
+              <PositionGrid
+                position={position}
+                sizePercent={sizePercent}
+                opacityPercent={opacityPercent}
+                rotationDeg={rotationDeg}
+                marginPercent={marginPercent}
+                disabled={isProcessing}
+                onSelectPosition={state.updatePosition}
+                onSelectTile={state.selectTilePosition}
+                onSizeChange={state.updateSizePercent}
+                onOpacityChange={state.updateOpacityPercent}
+                onRotationChange={state.updateRotationDeg}
+                onMarginChange={state.updateMarginPercent}
+              />
+
+              <OutputOptionsPanel
+                outputFormat={outputFormat}
+                sizeMode={sizeMode}
+                quality={quality}
+                targetValue={targetValue}
+                targetUnit={targetUnit}
+                disabled={isProcessing}
+                onFormatChange={state.updateOutputFormat}
+                onSizeModeChange={state.updateSizeMode}
+                onQualityChange={state.updateQuality}
+                onTargetValueChange={state.updateTargetValue}
+                onTargetUnitChange={state.updateTargetUnit}
+              />
+
+              {renderPrimaryActions(false)}
+            </>
+          )}
+
+          {(status !== 'idle' || batchResult) && (
+            <ResultList
+              status={status}
+              progress={progress}
+              statusMessage={statusMessage}
+              batchResult={batchResult}
+              downloadMode={downloadMode}
+              isTargetMode={isTargetMode}
+              onDownloadModeChange={setDownloadMode}
+              onDownloadAllSeparately={state.handleDownloadAllSeparately}
+            />
+          )}
         </div>
       }
-      settings={
-        files.length > 0 ? (
-          <div className="space-y-[var(--space-5)]">
+      main={
+        previewImage ? (
+          <div
+            className="min-w-0 space-y-[var(--space-2)] rounded-[var(--radius-lg)] border p-[var(--space-3)] md:p-[var(--space-4)]"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
             <div
-              className="space-y-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
-              style={{
-                backgroundColor: 'var(--color-surface)',
-                borderColor: 'var(--color-border)',
-              }}
+              className="flex flex-wrap items-center justify-between gap-2 text-[var(--text-xs)]"
+              style={{ color: 'var(--color-text-muted)' }}
             >
-              <div className="flex flex-wrap gap-[var(--space-2)]">
-                <button
-                  type="button"
-                  onClick={() => handleModeChange('text')}
-                  disabled={isProcessing}
-                  className="inline-flex min-h-[44px] items-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] font-medium transition-colors"
-                  style={{
-                    backgroundColor: mode === 'text' ? 'var(--color-accent)' : 'var(--color-bg)',
-                    borderColor: mode === 'text' ? 'var(--color-accent)' : 'var(--color-border)',
-                    color: mode === 'text' ? '#ffffff' : 'var(--color-text)',
-                  }}
-                  aria-pressed={mode === 'text'}
-                >
-                  <Type size={16} aria-hidden="true" />
-                  <span>{t('imageWatermark.mode.text')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleModeChange('logo')}
-                  disabled={isProcessing}
-                  className="inline-flex min-h-[44px] items-center gap-[var(--space-2)] rounded-[var(--radius-md)] border px-[var(--space-3)] text-[var(--text-sm)] font-medium transition-colors"
-                  style={{
-                    backgroundColor: mode === 'logo' ? 'var(--color-accent)' : 'var(--color-bg)',
-                    borderColor: mode === 'logo' ? 'var(--color-accent)' : 'var(--color-border)',
-                    color: mode === 'logo' ? '#ffffff' : 'var(--color-text)',
-                  }}
-                  aria-pressed={mode === 'logo'}
-                >
-                  <ImageIcon size={16} aria-hidden="true" />
-                  <span>{t('imageWatermark.mode.logo')}</span>
-                </button>
-              </div>
-
-              {mode === 'text' ? (
-                <TextWatermarkPanel
-                  text={text}
-                  color={color}
-                  disabled={isProcessing}
-                  onTextChange={updateText}
-                  onColorChange={updateColor}
-                />
-              ) : (
-                <LogoWatermarkPanel
-                  logoFiles={logoFiles}
-                  logoPreviewUrl={logoPreviewUrl}
-                  logoError={logoError}
-                  disabled={isProcessing}
-                  onLogoChange={handleLogoChange}
-                />
+              <span className="truncate font-medium" style={{ color: 'var(--color-text)' }}>
+                {t('imageWatermark.previewHeader')
+                  .replace('{name}', previewImage.name)
+                  .replace('{w}', String(previewImage.width))
+                  .replace('{h}', String(previewImage.height))}
+              </span>
+              {files.length > 1 && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-label={t('imageWatermark.prevPreviewAria')}
+                    onClick={state.handlePrevPreview}
+                    disabled={previewIndex === 0}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
+                    style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
+                  >
+                    <ChevronLeft size={16} aria-hidden="true" />
+                  </button>
+                  <span className="tabular-nums">
+                    {previewIndex + 1} / {files.length}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={t('imageWatermark.nextPreviewAria')}
+                    onClick={state.handleNextPreview}
+                    disabled={previewIndex >= files.length - 1}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
+                    style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
+                  >
+                    <ChevronRight size={16} aria-hidden="true" />
+                  </button>
+                </div>
               )}
             </div>
-
-            <PositionGrid
-              position={position}
-              sizePercent={sizePercent}
-              opacityPercent={opacityPercent}
-              rotationDeg={rotationDeg}
-              marginPercent={marginPercent}
-              disabled={isProcessing}
-              onSelectPosition={updatePosition}
-              onSelectTile={selectTilePosition}
-              onSizeChange={updateSizePercent}
-              onOpacityChange={updateOpacityPercent}
-              onRotationChange={updateRotationDeg}
-              onMarginChange={updateMarginPercent}
-            />
-
-            {previewImage && (
-              <div
-                className="space-y-[var(--space-2)] rounded-[var(--radius-lg)] border p-[var(--space-3)]"
-                style={{
-                  backgroundColor: 'var(--color-surface)',
-                  borderColor: 'var(--color-border)',
-                }}
-              >
-                <div
-                  className="flex flex-wrap items-center justify-between gap-2 text-[var(--text-xs)]"
-                  style={{ color: 'var(--color-text-muted)' }}
-                >
-                  <span className="truncate font-medium" style={{ color: 'var(--color-text)' }}>
-                    {t('imageWatermark.previewHeader')
-                      .replace('{name}', previewImage.name)
-                      .replace('{w}', String(previewImage.width))
-                      .replace('{h}', String(previewImage.height))}
-                  </span>
-                  {files.length > 1 && (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        aria-label={t('imageWatermark.prevPreviewAria')}
-                        onClick={handlePrevPreview}
-                        disabled={previewIndex === 0}
-                        className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
-                        style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
-                      >
-                        <ChevronLeft size={16} aria-hidden="true" />
-                      </button>
-                      <span className="tabular-nums">
-                        {previewIndex + 1} / {files.length}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={t('imageWatermark.nextPreviewAria')}
-                        onClick={handleNextPreview}
-                        disabled={previewIndex >= files.length - 1}
-                        className="inline-flex h-11 w-11 items-center justify-center rounded-[var(--radius-sm)] border disabled:opacity-40"
-                        style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
-                      >
-                        <ChevronRight size={16} aria-hidden="true" />
-                      </button>
-                    </div>
-                  )}
-                </div>
-                <div
-                  className="flex justify-center overflow-hidden rounded-[var(--radius-md)]"
-                  style={{ backgroundColor: 'var(--color-bg)' }}
-                >
-                  <canvas
-                    ref={canvasRef}
-                    className="block max-h-[60vh] max-w-full h-auto w-auto"
-                    aria-label={t('imageWatermark.previewCanvasAria')}
-                  />
-                </div>
-              </div>
-            )}
-
-            <OutputOptionsPanel
-              outputFormat={outputFormat}
-              sizeMode={sizeMode}
-              quality={quality}
-              targetValue={targetValue}
-              targetUnit={targetUnit}
-              disabled={isProcessing}
-              onFormatChange={updateOutputFormat}
-              onSizeModeChange={updateSizeMode}
-              onQualityChange={updateQuality}
-              onTargetValueChange={updateTargetValue}
-              onTargetUnitChange={updateTargetUnit}
-            />
-          </div>
-        ) : null
-      }
-      actions={
-        files.length > 0 ? (
-          <div className="flex flex-wrap items-center gap-[var(--space-3)]">
-            <button
-              type="button"
-              onClick={() => void handleApply()}
-              disabled={!canApply}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-5)] py-[var(--space-2)] font-medium text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-              style={{
-                backgroundColor: 'var(--color-accent)',
-                fontSize: 'var(--text-sm)',
-              }}
+            <div
+              className="flex justify-center overflow-hidden rounded-[var(--radius-md)]"
+              style={{ backgroundColor: 'var(--color-bg)' }}
             >
-              {isProcessing ? (
-                <>
-                  <Loader2 size={18} className="animate-spin shrink-0" aria-hidden="true" />
-                  <span>{t('imageWatermark.actionBusy')}</span>
-                </>
-              ) : (
-                <span>
-                  {files.length === 1
-                    ? t('imageWatermark.actionSingle')
-                    : t('imageWatermark.actionMultiple').replace('{count}', String(files.length))}
-                </span>
-              )}
-            </button>
-            {isProcessing && (
-              <button
-                type="button"
-                onClick={handleCancel}
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
-                style={{
-                  backgroundColor: 'var(--color-surface)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text)',
-                  fontSize: 'var(--text-sm)',
-                  outlineColor: 'var(--color-accent)',
-                }}
-              >
-                {t('dropzone.cancel')}
-              </button>
-            )}
-            {mode === 'logo' && !logoImage && (
-              <span className="text-[var(--text-sm)]" style={{ color: 'var(--color-text-muted)' }}>
-                {t('imageWatermark.needLogoHint')}
-              </span>
-            )}
+              <canvas
+                ref={canvasRef}
+                className="block max-h-[70vh] max-w-full h-auto w-auto"
+                aria-label={t('imageWatermark.previewCanvasAria')}
+              />
+            </div>
           </div>
-        ) : null
+        ) : (
+          <ToolEmptyPreview />
+        )
       }
-      result={
-        <ResultList
-          status={status}
-          progress={progress}
-          statusMessage={statusMessage}
-          batchResult={batchResult}
-          downloadMode={downloadMode}
-          isTargetMode={isTargetMode}
-          onDownloadModeChange={setDownloadMode}
-          onDownloadAllSeparately={handleDownloadAllSeparately}
-        />
-      }
+      mobileActions={files.length > 0 ? renderPrimaryActions(true) : undefined}
     />
   );
 }

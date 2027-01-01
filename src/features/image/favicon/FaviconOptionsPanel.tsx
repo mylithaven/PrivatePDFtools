@@ -39,7 +39,7 @@ export function FaviconOptionsPanel({
         borderColor: 'var(--color-border)',
       }}
     >
-      <div className="grid gap-[var(--space-4)] sm:grid-cols-2">
+      <div className="grid gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-1">
         <div className="space-y-1.5">
           <span className="block text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
             {t('favicon.fitModeLabel')}
@@ -109,7 +109,7 @@ export function FaviconOptionsPanel({
         </div>
       </div>
 
-      <div className="grid gap-[var(--space-4)] sm:grid-cols-2">
+      <div className="grid gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-1">
         {fit === 'contain' && (
           <div className="space-y-1">
             <label

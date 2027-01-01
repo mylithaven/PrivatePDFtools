@@ -2,7 +2,7 @@ import { AlertTriangle } from 'lucide-react';
 import { DownloadButton } from '../../components/DownloadButton';
 import { FileDropzone } from '../../components/FileDropzone';
 import { ProcessingStatus } from '../../components/ProcessingStatus';
-import { ToolLayout } from '../../components/ToolLayout';
+import { ToolEmptyPreview, ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
 import { formatFileSize } from '../../lib';
 import { EditorPreview } from './editor/EditorPreview';
@@ -71,6 +71,28 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
     handleResetAll,
   } = useImageEditorState();
 
+  const hasImage = Boolean(file && orientedW > 0);
+  const hasPreview = Boolean(file && previewUrl && orientedW > 0 && orientedH > 0);
+
+  const renderSaveButton = (mobile: boolean) => (
+    <button
+      type="button"
+      onClick={handleSave}
+      disabled={!canSave}
+      className={`min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 ${
+        mobile ? 'inline-flex w-full sm:w-auto' : 'hidden w-full lg:inline-flex'
+      }`}
+      style={{
+        backgroundColor: 'var(--color-accent)',
+        color: '#ffffff',
+        fontSize: 'var(--text-sm)',
+        outlineColor: 'var(--color-accent)',
+      }}
+    >
+      {isProcessing ? t('imageEditor.actionSaving') : t('imageEditor.actionSave')}
+    </button>
+  );
+
   return (
     <ToolLayout
       title={t('imageEditor.title')}
@@ -78,7 +100,8 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
       onBack={onBack}
       backLabel={t('nav.image')}
       onReset={file || result ? handleResetAll : undefined}
-      dropzone={
+      railSticky
+      rail={
         <div className="space-y-[var(--space-4)]">
           <FileDropzone
             files={files}
@@ -90,26 +113,6 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
             label={file ? t('imageEditor.dropzone.replace') : t('imageEditor.dropzone.choose')}
             hint={t('imageEditor.dropzone.hint')}
           />
-
-          {file && previewUrl && orientedW > 0 && orientedH > 0 && (
-            <EditorPreview
-              previewUrl={previewUrl}
-              orientedW={orientedW}
-              orientedH={orientedH}
-              swapSides={swapSides}
-              rotation={rotation}
-              flipX={flipX}
-              flipY={flipY}
-              grayscale={grayscale}
-              filterCss={filterCss}
-              crop={crop}
-              hasAnyCrop={hasAnyCrop}
-              outCropW={outCropW}
-              outCropH={outCropH}
-              isProcessing={isProcessing}
-              onResetEdits={resetEdits}
-            />
-          )}
 
           {mpWarning && (
             <div
@@ -125,70 +128,64 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
               <p className="leading-snug">{mpWarning.message}</p>
             </div>
           )}
-        </div>
-      }
-      settings={
-        file && orientedW > 0 ? (
-          <EditorSettingsPanel
-            tab={tab}
-            onTabChange={setTab}
-            crop={crop}
-            aspectId={aspectId}
-            flipX={flipX}
-            flipY={flipY}
-            brightness={brightness}
-            contrast={contrast}
-            grayscale={grayscale}
-            format={format}
-            sizeMode={sizeMode}
-            quality={quality}
-            targetValue={targetValue}
-            targetUnit={targetUnit}
-            disabled={isProcessing}
-            onSelectAspect={selectAspect}
-            onCropWidthChange={updateCropWidth}
-            onCropHeightChange={updateCropHeight}
-            onCropXChange={updateCropX}
-            onCropYChange={updateCropY}
-            onRotate={applyRotation}
-            onToggleFlipX={toggleFlipX}
-            onToggleFlipY={toggleFlipY}
-            onBrightnessChange={updateBrightness}
-            onContrastChange={updateContrast}
-            onToggleGrayscale={toggleGrayscale}
-            onFormatChange={updateFormat}
-            onSizeModeChange={updateSizeMode}
-            onQualityChange={updateQuality}
-            onTargetValueChange={updateTargetValue}
-            onTargetUnitChange={updateTargetUnit}
-          />
-        ) : undefined
-      }
-      actions={
-        file && orientedW > 0 ? (
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={!canSave}
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 active:opacity-90 disabled:cursor-not-allowed disabled:opacity-45 sm:w-auto"
-            style={{
-              backgroundColor: 'var(--color-accent)',
-              color: '#ffffff',
-              fontSize: 'var(--text-sm)',
-              outlineColor: 'var(--color-accent)',
-            }}
-          >
-            {isProcessing ? t('imageEditor.actionSaving') : t('imageEditor.actionSave')}
-          </button>
-        ) : undefined
-      }
-      result={
-        status !== 'idle' || result ? (
-          <div className="space-y-[var(--space-4)]">
-            <ProcessingStatus state={status} progress={progress} message={statusMessage} />
-            {result && status === 'success' && (
-              <div className="space-y-[var(--space-3)]">
-                <div className="flex flex-col gap-[var(--space-3)] sm:flex-row sm:items-end sm:justify-between">
+
+          {hasImage && (
+            <div
+              className="space-y-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
+              style={{
+                backgroundColor: 'var(--color-surface)',
+                borderColor: 'var(--color-border)',
+              }}
+            >
+              <EditorSettingsPanel
+                tab={tab}
+                onTabChange={setTab}
+                crop={crop}
+                aspectId={aspectId}
+                flipX={flipX}
+                flipY={flipY}
+                brightness={brightness}
+                contrast={contrast}
+                grayscale={grayscale}
+                format={format}
+                sizeMode={sizeMode}
+                quality={quality}
+                targetValue={targetValue}
+                targetUnit={targetUnit}
+                disabled={isProcessing}
+                onSelectAspect={selectAspect}
+                onCropWidthChange={updateCropWidth}
+                onCropHeightChange={updateCropHeight}
+                onCropXChange={updateCropX}
+                onCropYChange={updateCropY}
+                onRotate={applyRotation}
+                onToggleFlipX={toggleFlipX}
+                onToggleFlipY={toggleFlipY}
+                onBrightnessChange={updateBrightness}
+                onContrastChange={updateContrast}
+                onToggleGrayscale={toggleGrayscale}
+                onFormatChange={updateFormat}
+                onSizeModeChange={updateSizeMode}
+                onQualityChange={updateQuality}
+                onTargetValueChange={updateTargetValue}
+                onTargetUnitChange={updateTargetUnit}
+              />
+
+              {renderSaveButton(false)}
+            </div>
+          )}
+
+          {(status !== 'idle' || result) && (
+            <div className="space-y-[var(--space-4)]">
+              <ProcessingStatus state={status} progress={progress} message={statusMessage} />
+              {result && status === 'success' && (
+                <div
+                  className="space-y-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
+                  style={{
+                    backgroundColor: 'var(--color-surface)',
+                    borderColor: 'var(--color-border)',
+                  }}
+                >
                   <p
                     className="tabular-nums"
                     style={{ color: 'var(--color-text-muted)', fontSize: 'var(--text-sm)' }}
@@ -204,36 +201,60 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
                     label={t('imageEditor.download')}
                     editableName
                   />
+                  {result.targetMet === false && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)]"
+                      style={{
+                        backgroundColor: 'var(--color-warning-soft)',
+                        color: 'var(--color-warning)',
+                        fontSize: 'var(--text-xs)',
+                      }}
+                    >
+                      <AlertTriangle
+                        size={16}
+                        strokeWidth={1.75}
+                        className="mt-0.5 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <p className="leading-snug">
+                        {t('imageEditor.targetNotMet').replace(
+                          '{size}',
+                          formatFileSize(result.newSize)
+                        )}
+                      </p>
+                    </div>
+                  )}
                 </div>
-                {result.targetMet === false && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-[var(--space-2)] rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)]"
-                    style={{
-                      backgroundColor: 'var(--color-warning-soft)',
-                      color: 'var(--color-warning)',
-                      fontSize: 'var(--text-xs)',
-                    }}
-                  >
-                    <AlertTriangle
-                      size={16}
-                      strokeWidth={1.75}
-                      className="mt-0.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    <p className="leading-snug">
-                      {t('imageEditor.targetNotMet').replace(
-                        '{size}',
-                        formatFileSize(result.newSize)
-                      )}
-                    </p>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        ) : undefined
+              )}
+            </div>
+          )}
+        </div>
       }
+      main={
+        hasPreview ? (
+          <EditorPreview
+            previewUrl={previewUrl!}
+            orientedW={orientedW}
+            orientedH={orientedH}
+            swapSides={swapSides}
+            rotation={rotation}
+            flipX={flipX}
+            flipY={flipY}
+            grayscale={grayscale}
+            filterCss={filterCss}
+            crop={crop}
+            hasAnyCrop={hasAnyCrop}
+            outCropW={outCropW}
+            outCropH={outCropH}
+            isProcessing={isProcessing}
+            onResetEdits={resetEdits}
+          />
+        ) : (
+          <ToolEmptyPreview />
+        )
+      }
+      mobileActions={hasImage ? renderSaveButton(true) : undefined}
     />
   );
 }

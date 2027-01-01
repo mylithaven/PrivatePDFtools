@@ -142,7 +142,7 @@ export function BlurEffectControls({
       </div>
 
       {showStrengthSlider && (
-        <div className="flex flex-col gap-1.5 pt-1 sm:flex-row sm:items-center sm:gap-[var(--space-4)]">
+        <div className="flex flex-col gap-1.5 pt-1 sm:flex-row sm:items-center sm:gap-[var(--space-4)] lg:flex-col lg:items-stretch lg:gap-1.5">
           <label
             htmlFor="blur-strength"
             className="shrink-0 text-[var(--text-sm)] font-medium"
@@ -165,7 +165,7 @@ export function BlurEffectControls({
             value={selectedRegion ? selectedRegion.strength : strength}
             onChange={(e) => onStrengthChange(Number(e.target.value))}
             disabled={isProcessing}
-            className="h-2 w-full max-w-xs cursor-pointer accent-[var(--color-accent)]"
+            className="h-2 w-full max-w-xs cursor-pointer accent-[var(--color-accent)] lg:max-w-none"
           />
         </div>
       )}
@@ -211,7 +211,7 @@ export function BlurSettingsPanel({
   const { t } = useI18n();
   return (
     <div
-      className="grid gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] sm:grid-cols-2"
+      className="grid gap-[var(--space-4)] rounded-[var(--radius-lg)] border p-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-1"
       style={{
         backgroundColor: 'var(--color-surface)',
         borderColor: 'var(--color-border)',
@@ -274,7 +274,7 @@ export function BlurSettingsPanel({
       </div>
 
       {outputFormat !== 'image/png' && (
-        <div className="space-y-1.5 sm:col-span-2">
+        <div className="space-y-1.5 sm:col-span-2 lg:col-span-1">
           <label
             htmlFor="blur-quality"
             className="block text-[var(--text-sm)] font-medium"
@@ -291,7 +291,7 @@ export function BlurSettingsPanel({
             value={quality}
             onChange={(e) => onQualityChange(Number(e.target.value))}
             disabled={isProcessing}
-            className="h-2 w-full max-w-xs cursor-pointer accent-[var(--color-accent)]"
+            className="h-2 w-full max-w-xs cursor-pointer accent-[var(--color-accent)] lg:max-w-none"
           />
         </div>
       )}

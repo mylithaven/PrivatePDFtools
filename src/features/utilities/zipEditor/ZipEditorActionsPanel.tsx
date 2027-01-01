@@ -11,6 +11,7 @@ export interface ZipEditorActionsPanelProps {
   onExportZip: () => void;
   onRemoveAndExport: () => void;
   onExportWithoutRemoving: () => void;
+  fullWidth?: boolean;
 }
 
 export function ZipEditorActionsPanel({
@@ -23,6 +24,7 @@ export function ZipEditorActionsPanel({
   onExportZip,
   onRemoveAndExport,
   onExportWithoutRemoving,
+  fullWidth = false,
 }: ZipEditorActionsPanelProps) {
   const { t } = useI18n();
 
@@ -78,7 +80,9 @@ export function ZipEditorActionsPanel({
           type="button"
           onClick={onExportZip}
           disabled={busy}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] px-5 font-semibold transition-opacity duration-150 sm:w-auto focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[var(--radius-md)] px-5 font-semibold transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${
+            fullWidth ? '' : 'sm:w-auto'
+          }`}
           style={{
             backgroundColor: 'var(--color-accent)',
             color: '#ffffff',

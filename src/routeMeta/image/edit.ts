@@ -11,6 +11,7 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     accepts: ['image'],
     boostSubtypes: ['svg'],
     inputMode: 'single',
+    layout: 'workspace',
     smartDropRank: 5,
     seoTitle: 'Crop & Edit Image Online - Free, No Upload | Private Toolkit',
     seoDescription:
@@ -37,6 +38,7 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     keywords: ['watermark image', 'add logo', 'stamp photo', 'copyright', 'batch watermark', 'tiled watermark', 'zip'],
     accepts: ['image'],
     inputMode: 'multiple',
+    layout: 'workspace',
     smartDropRank: 10,
     seoTitle: 'Watermark Image (Text & Logo) | Private Toolkit',
     seoDescription:
@@ -63,6 +65,7 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     keywords: ['favicon', 'favicon generator', 'app icon', 'apple touch icon', 'pwa icon', 'png icons', 'site icon', 'zip'],
     accepts: ['image'],
     inputMode: 'single',
+    layout: 'workspace',
     seoTitle: 'Favicon Generator (PNG & ZIP) | Private Toolkit',
     seoDescription:
       'Generate crisp 16, 32, 180, 192, and 512 px PNG favicons from a single image—download separately or as a ZIP—with a copyable HTML link snippet.',
@@ -134,6 +137,7 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     ],
     accepts: ['image'],
     inputMode: 'single',
+    layout: 'workspace',
     seoTitle: 'Passport Photo Sheet Maker | Private Toolkit',
     seoDescription:
       'Crop a portrait to 35×45 mm, 2×2 inch, or custom size and arrange 6, 8, or 12 copies on a 300 DPI 4×6 inch or A4 sheet with optional cut guides.',
@@ -168,6 +172,7 @@ export const IMAGE_EDIT_META: ToolRouteMeta[] = [
     ],
     accepts: ['image'],
     inputMode: 'single',
+    layout: 'workspace',
     seoTitle: 'Screenshot Splitter (ZIP/PDF) | Private Toolkit',
     seoDescription:
       'Split a tall screenshot or wide image into equal tiles by parts or pixel height. Download PNG/JPG tiles separately, as a ZIP, or as a multi-page A4 PDF.',

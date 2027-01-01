@@ -3,6 +3,7 @@ import { useI18n } from '../i18n';
 import {
   getToolLayoutContainerClass,
   getToolLayoutWorkspaceRailClass,
+  getToolLayoutWorkspaceRailSplitClass,
   TOOL_LAYOUT_SPLIT_GRID_CLASS,
   TOOL_LAYOUT_WORKSPACE_GRID_CLASS,
 } from './toolLayout/layoutClasses';
@@ -37,6 +38,7 @@ export interface ToolLayoutProps {
   actions?: ReactNode;
   result?: ReactNode;
   rail?: ReactNode;
+  railBelow?: ReactNode;
   main?: ReactNode;
   railSticky?: boolean;
   left?: ReactNode;
@@ -57,6 +59,7 @@ export function ToolLayout({
   actions,
   result,
   rail,
+  railBelow,
   main,
   railSticky = false,
   left,
@@ -98,9 +101,25 @@ export function ToolLayout({
 
   const renderBody = () => {
     if (mode === 'workspace') {
-      const hasExplicitSlots = rail !== undefined || main !== undefined;
+      const hasExplicitSlots =
+        rail !== undefined || railBelow !== undefined || main !== undefined;
       const railContent = hasExplicitSlots ? rail : renderFallbackControls();
       const mainContent = hasExplicitSlots ? main : result;
+      if (railBelow !== undefined) {
+        return (
+          <div className={TOOL_LAYOUT_WORKSPACE_GRID_CLASS}>
+            <div className={getToolLayoutWorkspaceRailSplitClass(railSticky)}>
+              <div className="order-1 min-w-0 lg:order-none">{railContent}</div>
+              {railBelow ? (
+                <div className="order-3 min-w-0 lg:order-none lg:mt-[var(--space-4)]">
+                  {railBelow}
+                </div>
+              ) : null}
+            </div>
+            <div className="order-2 min-w-0 lg:order-none">{mainContent}</div>
+          </div>
+        );
+      }
       return (
         <div className={TOOL_LAYOUT_WORKSPACE_GRID_CLASS}>
           <div className={getToolLayoutWorkspaceRailClass(railSticky)}>{railContent}</div>
