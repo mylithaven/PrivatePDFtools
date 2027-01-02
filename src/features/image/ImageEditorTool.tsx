@@ -100,7 +100,6 @@ export function ImageEditorTool({ onBack }: ImageEditorToolProps) {
       onBack={onBack}
       backLabel={t('nav.image')}
       onReset={file || result ? handleResetAll : undefined}
-      railSticky
       rail={
         <div className="space-y-[var(--space-4)]">
           <FileDropzone

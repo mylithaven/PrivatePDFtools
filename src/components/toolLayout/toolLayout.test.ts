@@ -23,6 +23,7 @@ import {
 } from './layoutClasses';
 import { MobileActionBar, MobileActionBarPageSpacer } from './MobileActionBar';
 import { ToolEmptyPreview } from './ToolEmptyPreview';
+import { doesElementFitViewport } from './useFitsViewport';
 
 test('single mode keeps original markup unchanged by default', () => {
   const html = renderToStaticMarkup(
@@ -110,9 +111,7 @@ test('workspace mode renders full-width header and rail/main slots with optional
     })
   );
 
-  assert.ok(stickyHtml.includes('lg:sticky'));
-  assert.ok(stickyHtml.includes('lg:top-[calc(var(--nav-height)+var(--space-4))]'));
-  assert.ok(stickyHtml.includes('lg:self-start'));
+  assert.ok(!stickyHtml.includes('lg:sticky'));
   assert.ok(!stickyHtml.includes('lg:max-h-'));
   assert.ok(!stickyHtml.includes('lg:overflow-y-auto'));
 
@@ -130,11 +129,8 @@ test('workspace mode renders full-width header and rail/main slots with optional
     })
   );
 
-  assert.ok(
-    splitRailHtml.includes(
-      'contents lg:block lg:min-w-0 lg:sticky lg:top-[calc(var(--nav-height)+var(--space-4))] lg:self-start'
-    )
-  );
+  assert.ok(splitRailHtml.includes('contents lg:block lg:min-w-0'));
+  assert.ok(!splitRailHtml.includes('lg:sticky'));
   assert.ok(!splitRailHtml.includes('lg:max-h-'));
   assert.ok(!splitRailHtml.includes('lg:overflow-y-auto'));
   assert.ok(splitRailHtml.includes('order-1 min-w-0 lg:order-none'));
@@ -369,4 +365,16 @@ test('ToolEmptyPreview renders icon and t() default message or custom overrides'
   );
   assert.ok(customHtml.includes('Select a PDF to inspect'));
   assert.ok(customHtml.includes('data-custom-icon="true"'));
+});
+
+test('doesElementFitViewport compares height against innerHeight minus nav-height minus 2x space-4', () => {
+  // Available height = 800 - 56 - 2 * 16 = 712
+  assert.equal(doesElementFitViewport(500, 800, 56, 16), true);
+  assert.equal(doesElementFitViewport(712, 800, 56, 16), true);
+  assert.equal(doesElementFitViewport(713, 800, 56, 16), false);
+  assert.equal(doesElementFitViewport(0, 800, 56, 16), false);
+  assert.equal(doesElementFitViewport(-10, 800, 56, 16), false);
+  assert.equal(doesElementFitViewport(100, 80, 56, 16), false);
+  assert.equal(doesElementFitViewport(Number.NaN, 800, 56, 16), false);
+  assert.equal(doesElementFitViewport(500, Number.POSITIVE_INFINITY, 56, 16), false);
 });

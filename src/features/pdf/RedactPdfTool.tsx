@@ -82,7 +82,6 @@ export function RedactPdfTool({ onBack }: RedactPdfToolProps) {
       onBack={onBack}
       backLabel={t('nav.pdf')}
       onReset={file || boxes.length > 0 || result ? handleReset : undefined}
-      railSticky
       rail={
         <div className="space-y-[var(--space-4)]">
           <div

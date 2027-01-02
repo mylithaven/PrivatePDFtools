@@ -88,7 +88,6 @@ export function ImageBlurTool({ onBack }: ImageBlurToolProps) {
       onBack={onBack}
       backLabel={t('nav.image')}
       onReset={file || result ? handleReset : undefined}
-      railSticky
       rail={
         <div className="space-y-[var(--space-4)]">
           <FileDropzone

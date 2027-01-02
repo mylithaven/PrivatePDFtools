@@ -86,7 +86,6 @@ export function PassportPhotoSheetToolView({ onBack }: PassportPhotoSheetToolVie
       onBack={onBack}
       backLabel={t('nav.image')}
       onReset={sourceImg || result ? handleReset : undefined}
-      railSticky
       rail={
         <div className="space-y-[var(--space-4)]">
           <div

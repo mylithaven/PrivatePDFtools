@@ -39,7 +39,6 @@ export function ZipEditorTool({ onBack }: ZipEditorToolProps) {
     <ToolLayout
       title={t('zipEditor.title')}
       description={t('zipEditor.description')}
-      railSticky
       rail={
         <div className="space-y-[var(--space-4)]">
           <ZipEditorDropzonePanel

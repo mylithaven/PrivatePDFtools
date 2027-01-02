@@ -126,7 +126,6 @@ export function ImageWatermarkTool({ onBack }: ImageWatermarkToolProps) {
       onBack={onBack}
       backLabel={t('nav.image')}
       onReset={files.length > 0 || batchResult ? state.handleReset : undefined}
-      railSticky
       rail={
         <div className="space-y-[var(--space-4)]">
           <FileDropzone

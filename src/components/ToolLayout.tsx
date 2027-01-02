@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useI18n } from '../i18n';
 import {
   getToolLayoutContainerClass,
@@ -15,6 +15,7 @@ import {
 } from './toolLayout/ToolLayoutChrome';
 import { MobileActionBar } from './toolLayout/MobileActionBar';
 import { ToolEmptyPreview, type ToolEmptyPreviewProps } from './toolLayout/ToolEmptyPreview';
+import { useFitsViewport } from './toolLayout/useFitsViewport';
 import {
   ToolLayoutModeProvider,
   useToolLayoutMode,
@@ -75,6 +76,9 @@ export function ToolLayout({
 }: ToolLayoutProps) {
   const { t } = useI18n();
   const mode = useToolLayoutMode();
+  const railRef = useRef<HTMLDivElement>(null);
+  const railFitsViewport = useFitsViewport(railRef, mode === 'workspace' && railSticky);
+  const effectiveRailSticky = railSticky && railFitsViewport;
   const resolvedResetLabel = resetLabel ?? t('toolLayout.reset');
   const resolvedPrivacyNote = privacyNote ?? t('toolLayout.defaultPrivacyNote');
   const resolvedBackLabel = backLabel ?? t('toolLayout.back');
@@ -110,7 +114,7 @@ export function ToolLayout({
       if (railBelow !== undefined) {
         return (
           <div className={TOOL_LAYOUT_WORKSPACE_GRID_CLASS}>
-            <div className={getToolLayoutWorkspaceRailSplitClass(railSticky)}>
+            <div ref={railRef} className={getToolLayoutWorkspaceRailSplitClass(effectiveRailSticky)}>
               <div className="order-1 min-w-0 lg:order-none">{railContent}</div>
               {railBelow ? (
                 <div className="order-3 min-w-0 lg:order-none lg:mt-[var(--space-4)]">
@@ -124,7 +128,9 @@ export function ToolLayout({
       }
       return (
         <div className={TOOL_LAYOUT_WORKSPACE_GRID_CLASS}>
-          <div className={getToolLayoutWorkspaceRailClass(railSticky)}>{railContent}</div>
+          <div ref={railRef} className={getToolLayoutWorkspaceRailClass(effectiveRailSticky)}>
+            {railContent}
+          </div>
           <div className="min-w-0">{mainContent}</div>
         </div>
       );

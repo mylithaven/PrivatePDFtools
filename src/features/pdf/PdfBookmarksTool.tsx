@@ -53,7 +53,6 @@ export function PdfBookmarksTool({ onBack }: PdfBookmarksToolProps) {
       onBack={onBack}
       backLabel={t('nav.pdf')}
       onReset={state.file || state.hasLoadedPdf ? state.handleReset : undefined}
-      railSticky
       rail={
         <div className="space-y-[var(--space-4)]">
           <div

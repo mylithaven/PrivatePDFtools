@@ -81,7 +81,6 @@ export function SignPdfTool({ onBack }: SignPdfToolProps) {
       onBack={onBack}
       backLabel={t('nav.pdf')}
       onReset={file || items.length > 0 || downloadBlob ? handleReset : undefined}
-      railSticky
       rail={
         <div className="space-y-[var(--space-4)]">
           <div
