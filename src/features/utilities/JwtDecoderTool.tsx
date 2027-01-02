@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AlertCircle, AlertTriangle, Check, Copy, ShieldAlert, Trash2 } from 'lucide-react';
-import { ToolLayout } from '../../components/ToolLayout';
+import { ToolEmptyPreview, ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
 import { localizeJwtError, localizeRelativeTime } from './devI18nHelpers';
 import { DEMO_JWT_TOKEN, decodeJwt } from './jwt/jwtDecoder';
@@ -44,35 +44,36 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
       backLabel={t('nav.more')}
       onReset={token ? handleReset : undefined}
       privacyNote={t('jwtDecoder.privacyNote')}
-      dropzone={
-        <div className="space-y-[var(--space-4)]">
-          {/* Mandatory security & signature warning */}
-          <div
-            role="alert"
-            className="flex items-start gap-[var(--space-3)] rounded-[var(--radius-md)] border px-[var(--space-4)] py-[var(--space-3)] text-[var(--text-sm)] leading-relaxed"
-            style={{
-              backgroundColor: 'var(--color-warning-soft)',
-              borderColor: 'var(--color-warning)',
-              color: 'var(--color-text)',
-            }}
-          >
-            <ShieldAlert
-              size={18}
-              className="mt-0.5 shrink-0"
-              style={{ color: 'var(--color-warning)' }}
-              aria-hidden="true"
-            />
-            <div className="space-y-1">
-              <p>
-                <strong>{t('jwtDecoder.warningSigBold')}</strong> {t('jwtDecoder.warningSigBody')}
-              </p>
-              <p>
-                <strong>{t('jwtDecoder.warningSecretBold')}</strong>{' '}
-                {t('jwtDecoder.warningSecretBody')}
-              </p>
-            </div>
+      banner={
+        /* Mandatory security & signature warning */
+        <div
+          role="alert"
+          className="flex items-start gap-[var(--space-3)] rounded-[var(--radius-md)] border px-[var(--space-4)] py-[var(--space-3)] text-[var(--text-sm)] leading-relaxed"
+          style={{
+            backgroundColor: 'var(--color-warning-soft)',
+            borderColor: 'var(--color-warning)',
+            color: 'var(--color-text)',
+          }}
+        >
+          <ShieldAlert
+            size={18}
+            className="mt-0.5 shrink-0"
+            style={{ color: 'var(--color-warning)' }}
+            aria-hidden="true"
+          />
+          <div className="space-y-1">
+            <p>
+              <strong>{t('jwtDecoder.warningSigBold')}</strong> {t('jwtDecoder.warningSigBody')}
+            </p>
+            <p>
+              <strong>{t('jwtDecoder.warningSecretBold')}</strong>{' '}
+              {t('jwtDecoder.warningSecretBody')}
+            </p>
           </div>
-
+        </div>
+      }
+      left={
+        <div className="space-y-[var(--space-4)]">
           <div className="space-y-[var(--space-2)]">
             <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
               <label
@@ -115,7 +116,7 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
 
             <textarea
               id="jwt-input"
-              rows={5}
+              rows={10}
               value={token}
               onChange={(e) => setToken(e.target.value)}
               spellCheck={false}
@@ -149,9 +150,15 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
           )}
         </div>
       }
-      settings={
+      right={
         decoded && decoded.ok ? (
-          <div className="space-y-[var(--space-5)]">
+          <div
+            className="space-y-[var(--space-5)] rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)]"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
             {/* Readable timestamps */}
             <div className="space-y-[var(--space-3)]">
               <h2 className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
@@ -336,7 +343,9 @@ export function JwtDecoderTool({ onBack }: JwtDecoderToolProps) {
               </div>
             </div>
           </div>
-        ) : null
+        ) : (
+          <ToolEmptyPreview />
+        )
       }
     />
   );

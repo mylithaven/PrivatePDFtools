@@ -16,12 +16,12 @@ export const TOOL_LAYOUT_SPLIT_GRID_CLASS =
   'grid min-w-0 grid-cols-1 gap-[var(--space-6)] lg:grid-cols-2 lg:items-start';
 
 export const TOOL_LAYOUT_RAIL_STICKY_CLASS =
-  'min-w-0 lg:sticky lg:top-[calc(var(--nav-height)+var(--space-4))] lg:max-h-[calc(100vh-var(--nav-height)-var(--space-8))] lg:overflow-y-auto';
+  'min-w-0 lg:sticky lg:top-[calc(var(--nav-height)+var(--space-4))] lg:self-start';
 
 export const TOOL_LAYOUT_RAIL_SPLIT_CLASS = 'contents lg:block lg:min-w-0';
 
 export const TOOL_LAYOUT_RAIL_SPLIT_STICKY_CLASS =
-  'contents lg:block lg:min-w-0 lg:sticky lg:top-[calc(var(--nav-height)+var(--space-4))] lg:max-h-[calc(100vh-var(--nav-height)-var(--space-8))] lg:overflow-y-auto';
+  'contents lg:block lg:min-w-0 lg:sticky lg:top-[calc(var(--nav-height)+var(--space-4))] lg:self-start';
 
 export const TOOL_FOOTER_CONTAINER_CLASS =
   'mx-auto w-full max-w-[var(--container-max)] px-[var(--space-4)] pb-[var(--space-12)] md:px-[var(--space-6)]';
@@ -32,8 +32,8 @@ export const TOOL_FOOTER_GRID_CLASS =
 export const MOBILE_ACTION_BAR_CLASS =
   'fixed inset-x-0 bottom-0 z-30 border-t px-[var(--space-4)] pt-[var(--space-3)] pb-[calc(var(--space-3)+env(safe-area-inset-bottom,0px))] backdrop-blur-md transition-opacity duration-150 motion-reduce:transition-none md:px-[var(--space-6)] lg:hidden';
 
-export const MOBILE_ACTION_BAR_PAGE_PADDING_CLASS =
-  'has-[[data-mobile-action-bar]]:pb-[calc(var(--space-12)+var(--space-8)+env(safe-area-inset-bottom,0px))] lg:has-[[data-mobile-action-bar]]:pb-0';
+export const MOBILE_ACTION_BAR_SPACER_CLASS =
+  'h-[calc(var(--space-12)+var(--space-8)+env(safe-area-inset-bottom,0px))] shrink-0 lg:hidden';
 
 /**
  * Shared page thumbnail grid density: 2 cols below 480 px, 3 from 480 px,

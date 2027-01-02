@@ -94,4 +94,60 @@
 
 ## 8. Translation Review (`docs/release-audit.md`)
 
-- [ ] Have a native speaker review the **29 draft files** in `docs/translations/` before replacing the **431** English-fallback keys in `src/i18n/dicts/{hi,mr}/`.
+- [ ] Have a native speaker review the Hindi and Marathi translations in `src/i18n/dicts/{hi,mr}/` (including the entries loaded from `docs/translations/ocr-offline.md` and `docs/translations/tool-layout.md`).
+
+---
+
+## 9. Layouts
+
+> **Status:** Not tested in a browser or on a real device yet. Check each tool below at **`320px`, `375px`, `768px`, `1024px`, `1280px`, and `1440px`**, in **light and dark** themes, and in **English, Hindi, and Marathi**. Use real small and large files, open saved outputs in a normal viewer, try a wrong password where passwords apply, and trigger at least one error so you can read the message.
+
+### Checks to run on every tool listed below
+
+- [ ] No sideways scroll at any width from `320px` to `1440px`.
+- [ ] Where a tool has a side rail (`workspace`), the rail scrolls on its own when it is taller than the window.
+- [ ] Keyboard `Tab` order follows the reading order on both phones and wide screens.
+- [ ] On phones, the bottom mobile action bar does not cover buttons, inputs, links, or the last lines of results.
+- [ ] Warnings and privacy/safety notes stay visible where expected (not pushed out of sight or hidden behind a preview).
+- [ ] The page does not jump unexpectedly when a file, image, or sample loads (check the switch from the empty preview box to the real preview).
+
+### Wide layout tools (9)
+
+- [ ] `/convert/markdown-to-pdf` — two text/preview panes side by side at `md`/`lg`, single inputs stay comfortably narrow, real Markdown exported and opened as PDF.
+- [ ] `/image/id-card-merger` — front and back pickers side by side at `lg`, full-width preview below, saved PDF/PNG opened in a viewer.
+- [ ] `/pdf/compare` — side-by-side comparison at `md`/`lg` with small and large PDFs, no sideways scroll on narrow screens, trigger one error (e.g. corrupt or wrong-password PDF).
+- [ ] `/pdf/crop` — crop canvas and controls readable at every width, single inputs do not stretch across the page, saved PDF opened in a reader.
+- [ ] `/qr/qr-generator` — controls left (7 cols) and sticky live QR right (5 cols) at `lg` only; test single and bulk modes plus an invalid line error.
+- [ ] `/qr/upi-qr` — test-payment note stays above the form; controls left and sticky live QR right at `lg` only.
+- [ ] `/qr/wifi-qr` — controls left and sticky live QR right at `lg` only; test with a long network name and password.
+- [ ] `/qr/contact-qr` — controls left and sticky live QR right at `lg` only; check Hindi and Marathi labels for clipping.
+- [ ] `/utilities/diff-checker` — two input panes from `md`, full-width diff output below; no sideways scroll on `320px` and `375px`.
+
+### Workspace layout tools (16)
+
+- [ ] `/pdf/extract` — rail scrolls when tall; page grid shifts cleanly (`2` cols below `480px`, `3` from `480px`, `4` from `md`, `5` from `xl`); Save sits in the mobile action bar on phones without covering content; empty preview swaps cleanly when a PDF loads.
+- [ ] `/pdf/delete-pages` — same grid density, rail scrolling, mobile Save bar, and warning/error check (e.g. try removing all pages).
+- [ ] `/pdf/duplicate-pages` — same grid density, rail scrolling, mobile Save bar, and load stability with a multi-page PDF.
+- [ ] `/pdf/reorder` — rail scrolling, same grid density, mobile Save bar, keyboard order follows the page cards.
+- [ ] `/pdf/rotate` — single mode (rail + grid) and batch mode (rail with queue and angle, main with results); try a wrong password then the right one in batch mode.
+- [ ] `/pdf/editor` — toolbar actions stay in the rail, canvas fills the main pane, mobile action bar covers nothing on phones.
+- [ ] `/pdf/sign` — on phones the canvas appears right after the file card and actions move to the mobile action bar; at `lg` rail scrolls cleanly when tall.
+- [ ] `/pdf/redact` — permanent-removal warning stays first and visible in the rail; on phones the canvas appears right after the file card and actions move to the mobile action bar.
+- [ ] `/pdf/bookmarks` — existing bookmarks, import, and save sit in the rail; editable list sits in the main pane; check keyboard `Tab` order when adding/editing rows.
+- [ ] `/utilities/zip-editor` — add files, saved patterns, quick select, and compression in the rail; tree and changes list in the main pane; test a large ZIP and trigger one error.
+- [ ] `/image/editor` — controls in the rail, canvas in the main pane, actions in the mobile action bar on phones; open exported JPG/WebP/PNG in a photo viewer.
+- [ ] `/image/blur` — "blur is weaker than a solid block" note stays visible above the canvas; controls in the rail, actions in the mobile action bar on phones.
+- [ ] `/image/watermark` — settings in the rail (scrolls when tall), live preview in the main pane; test single image and batch ZIP.
+- [ ] `/image/passport-photo-sheet` — "check the size your form requires" note stays visible first in the rail; cropper and sheet preview in the main pane; open exported PDF/PNG in a viewer.
+- [ ] `/image/screenshot-splitter` — settings in the rail, tile preview in the main pane (empty preview before loading), Export/Cancel in the mobile action bar on phones; test a tall screenshot.
+- [ ] `/image/favicon` — settings in the rail, icon grid and snippet preview in the main pane (empty preview before loading), Generate in the mobile action bar on phones; extract ZIP and inspect PNG icons.
+
+### Split layout tools (6)
+
+- [ ] `/developer/csv-json` — input left, output right at `lg`, stacked input then output below `lg`; Code/Table toggle stays on the output; error message stays directly under the input (trigger a malformed CSV/JSON error); test Files mode as well.
+- [ ] `/developer/json-formatter` — input left, output right at `lg`, stacked below `lg`; invalid JSON error message stays directly under the input; test Batch mode as well.
+- [ ] `/developer/jwt-decoder` — signature and secret warning stays full width above both columns; token input and decode errors on the left, decoded parts on the right.
+- [ ] `/developer/timestamp-converter` — live clock sits above both converters; Timestamp → Date and Date → Timestamp sit side by side from `lg`; trigger an invalid date/timestamp error.
+- [ ] `/qr/barcode-generator` — GS1 note sits above both columns; form on the left, sticky preview on the right at `lg`; test invalid EAN-13 error and bulk mode.
+- [ ] `/private/email-header` — paste or open `.eml` files on the left, results on the right at `lg`; check long header lines for sideways scroll on phones and test exporting a `.txt`/`.json` report.
+

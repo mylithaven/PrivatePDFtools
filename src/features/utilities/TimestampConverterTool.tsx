@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, Check, Clock, Copy, Pause, Play } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
 import { localizeRelativeTime, localizeTimestampError } from './devI18nHelpers';
 import {
+  TimestampCopyButton,
+  TimestampCurrentClock,
+} from './timestamp/TimestampCurrentClock';
+import {
   IST_TIME_ZONE,
   formatDateTimeInputValue,
-  formatIsoLikeInZone,
   formatReadableDateTime,
   formatRelativeTime,
   getDeviceTimeZone,
@@ -42,16 +45,18 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
     return () => window.clearInterval(id);
   }, [clockPaused]);
 
-  const copyValue = async (key: string, text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedKey(key);
-      window.setTimeout(() => {
-        setCopiedKey((prev) => (prev === key ? null : prev));
-      }, 1500);
-    } catch {
-      // Clipboard API unavailable
-    }
+  const copyValue = (key: string, text: string) => {
+    void (async () => {
+      try {
+        await navigator.clipboard.writeText(text);
+        setCopiedKey(key);
+        window.setTimeout(() => {
+          setCopiedKey((prev) => (prev === key ? null : prev));
+        }, 1500);
+      } catch {
+        // Clipboard API unavailable
+      }
+    })();
   };
 
   const tsResult = useMemo(() => parseUnixTimestampInput(tsInput, tsUnit), [tsInput, tsUnit]);
@@ -74,23 +79,6 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
     setDateZone(nextZone);
   };
 
-  const CopyBtn = ({ id, value }: { id: string; value: string }) => (
-    <button
-      type="button"
-      onClick={() => void copyValue(id, value)}
-      aria-label={t('timestamp.copyAria').replace('{value}', value)}
-      className="inline-flex h-8 shrink-0 items-center gap-1 rounded-[var(--radius-sm)] border px-2 text-[var(--text-xs)] transition-colors hover:border-[var(--color-accent)]"
-      style={{
-        backgroundColor: 'var(--color-surface)',
-        borderColor: 'var(--color-border)',
-        color: copiedKey === id ? 'var(--color-accent)' : 'var(--color-text-muted)',
-      }}
-    >
-      {copiedKey === id ? <Check size={12} aria-hidden="true" /> : <Copy size={12} aria-hidden="true" />}
-      <span>{copiedKey === id ? t('timestamp.copied') : t('timestamp.copy')}</span>
-    </button>
-  );
-
   return (
     <ToolLayout
       title={t('timestamp.title')}
@@ -98,321 +86,263 @@ export function TimestampConverterTool({ onBack }: TimestampConverterToolProps) 
       onBack={onBack}
       backLabel={t('nav.more')}
       privacyNote={t('timestamp.privacyNote')}
-      dropzone={
-        <div
-          className="space-y-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)]"
+      banner={
+        <TimestampCurrentClock
+          nowDate={nowDate}
+          nowMs={nowMs}
+          nowSec={nowSec}
+          deviceTz={deviceTz}
+          clockPaused={clockPaused}
+          copiedKey={copiedKey}
+          onCopy={copyValue}
+          onUseNow={handleUseNow}
+          onTogglePause={() => setClockPaused((prev) => !prev)}
+        />
+      }
+      left={
+        /* Timestamp -> Date */
+        <section
+          aria-labelledby="ts-to-date-heading"
+          className="space-y-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)]"
           style={{
             backgroundColor: 'var(--color-surface)',
             borderColor: 'var(--color-border)',
           }}
         >
           <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
-            <div className="flex items-center gap-2">
-              <Clock size={16} style={{ color: 'var(--color-accent)' }} aria-hidden="true" />
-              <span className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                {t('timestamp.currentTime')}
-              </span>
-            </div>
-            <div className="flex items-center gap-[var(--space-2)]">
-              <button
-                type="button"
-                onClick={handleUseNow}
-                className="min-h-[32px] rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium transition-colors hover:border-[var(--color-accent)]"
-                style={{
-                  backgroundColor: 'var(--color-bg)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text)',
-                }}
-              >
-                {t('timestamp.useNow')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setClockPaused((prev) => !prev)}
-                className="inline-flex min-h-[32px] items-center gap-1 rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium transition-colors hover:border-[var(--color-accent)]"
-                style={{
-                  backgroundColor: 'var(--color-bg)',
-                  borderColor: 'var(--color-border)',
-                  color: 'var(--color-text)',
-                }}
-              >
-                {clockPaused ? <Play size={12} aria-hidden="true" /> : <Pause size={12} aria-hidden="true" />}
-                <span>{clockPaused ? t('timestamp.resume') : t('timestamp.pause')}</span>
-              </button>
+            <h2 id="ts-to-date-heading" className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
+              {t('timestamp.tsToDateHeading')}
+            </h2>
+            <div className="flex flex-wrap items-center gap-1">
+              {(['auto', 'seconds', 'milliseconds'] as const).map((unit) => {
+                const active = tsUnit === unit;
+                return (
+                  <button
+                    key={unit}
+                    type="button"
+                    onClick={() => setTsUnit(unit)}
+                    className="min-h-[32px] rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium transition-colors"
+                    style={{
+                      backgroundColor: active ? 'var(--color-accent-soft)' : 'var(--color-bg)',
+                      borderColor: active ? 'var(--color-accent)' : 'var(--color-border)',
+                      color: active ? 'var(--color-accent)' : 'var(--color-text)',
+                    }}
+                  >
+                    {t(`timestamp.unit.${unit}`)}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          <div className="grid gap-[var(--space-2)] sm:grid-cols-2">
+          <input
+            type="text"
+            inputMode="decimal"
+            value={tsInput}
+            onChange={(e) => setTsInput(e.target.value)}
+            placeholder={t('timestamp.tsInputPlaceholder')}
+            aria-label={t('timestamp.tsInputAria')}
+            className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] font-mono text-[var(--text-sm)] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              backgroundColor: 'var(--color-bg)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-text)',
+              outlineColor: 'var(--color-accent)',
+            }}
+          />
+
+          {!tsResult.ok ? (
             <div
-              className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2"
-              style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
-            >
-              <div className="min-w-0">
-                <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  {t('timestamp.unixSeconds')}
-                </p>
-                <p className="font-mono text-[var(--text-sm)] font-medium tabular-nums" style={{ color: 'var(--color-text)' }}>
-                  {nowSec}
-                </p>
-              </div>
-              <CopyBtn id="now-sec" value={String(nowSec)} />
-            </div>
-
-            <div
-              className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2"
-              style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
-            >
-              <div className="min-w-0">
-                <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  {t('timestamp.unixMilliseconds')}
-                </p>
-                <p className="font-mono text-[var(--text-sm)] font-medium tabular-nums" style={{ color: 'var(--color-text)' }}>
-                  {nowMs}
-                </p>
-              </div>
-              <CopyBtn id="now-ms" value={String(nowMs)} />
-            </div>
-          </div>
-
-          <p className="text-[var(--text-xs)] tabular-nums" style={{ color: 'var(--color-text-muted)' }}>
-            IST: {formatIsoLikeInZone(nowDate, IST_TIME_ZONE)} · UTC: {formatIsoLikeInZone(nowDate, 'UTC')} · {t('timestamp.deviceLabel')} ({deviceTz}):{' '}
-            {formatIsoLikeInZone(nowDate, deviceTz === 'Local' ? 'UTC' : deviceTz)}
-          </p>
-        </div>
-      }
-      settings={
-        <div className="space-y-[var(--space-6)]">
-          {/* Timestamp -> Date */}
-          <section className="space-y-[var(--space-3)]" aria-labelledby="ts-to-date-heading">
-            <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
-              <h2 id="ts-to-date-heading" className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                {t('timestamp.tsToDateHeading')}
-              </h2>
-              <div className="flex flex-wrap items-center gap-1">
-                {(['auto', 'seconds', 'milliseconds'] as const).map((unit) => {
-                  const active = tsUnit === unit;
-                  return (
-                    <button
-                      key={unit}
-                      type="button"
-                      onClick={() => setTsUnit(unit)}
-                      className="min-h-[32px] rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium transition-colors"
-                      style={{
-                        backgroundColor: active ? 'var(--color-accent-soft)' : 'var(--color-bg)',
-                        borderColor: active ? 'var(--color-accent)' : 'var(--color-border)',
-                        color: active ? 'var(--color-accent)' : 'var(--color-text)',
-                      }}
-                    >
-                      {t(`timestamp.unit.${unit}`)}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <input
-              type="text"
-              inputMode="decimal"
-              value={tsInput}
-              onChange={(e) => setTsInput(e.target.value)}
-              placeholder={t('timestamp.tsInputPlaceholder')}
-              aria-label={t('timestamp.tsInputAria')}
-              className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] font-mono text-[var(--text-sm)] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
+              role="alert"
+              className="flex items-start gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-[var(--text-xs)]"
               style={{
-                backgroundColor: 'var(--color-bg)',
-                borderColor: 'var(--color-border)',
-                color: 'var(--color-text)',
-                outlineColor: 'var(--color-accent)',
+                backgroundColor: 'var(--color-error-soft)',
+                borderColor: 'var(--color-error)',
+                color: 'var(--color-error)',
               }}
-            />
+            >
+              <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{localizeTimestampError(tsResult.error, t)}</span>
+            </div>
+          ) : (
+            <div className="space-y-[var(--space-2)]">
+              <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+                {t('timestamp.interpretedAs')}{' '}
+                <strong>{t(`timestamp.unit.${tsResult.value.detectedUnit}`)}</strong> ·{' '}
+                {localizeRelativeTime(formatRelativeTime(tsResult.value.ms, nowMs), t)}
+              </p>
 
-            {!tsResult.ok ? (
-              <div
-                role="alert"
-                className="flex items-start gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-[var(--text-xs)]"
-                style={{
-                  backgroundColor: 'var(--color-error-soft)',
-                  borderColor: 'var(--color-error)',
-                  color: 'var(--color-error)',
-                }}
-              >
-                <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>{localizeTimestampError(tsResult.error, t)}</span>
-              </div>
-            ) : (
-              <div className="space-y-[var(--space-2)]">
-                <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                  {t('timestamp.interpretedAs')}{' '}
-                  <strong>{t(`timestamp.unit.${tsResult.value.detectedUnit}`)}</strong> ·{' '}
-                  {localizeRelativeTime(formatRelativeTime(tsResult.value.ms, nowMs), t)}
-                </p>
-
-                <div className="grid gap-[var(--space-2)]">
-                  {[
-                    {
-                      id: 'ts-ist',
-                      label: t('timestamp.rowIst'),
-                      value: `${formatReadableDateTime(tsResult.value.date, IST_TIME_ZONE)} IST`,
-                    },
-                    {
-                      id: 'ts-utc',
-                      label: t('timestamp.rowUtc'),
-                      value: `${formatReadableDateTime(tsResult.value.date, 'UTC')} UTC`,
-                    },
-                    {
-                      id: 'ts-device',
-                      label: t('timestamp.rowDevice').replace('{tz}', deviceTz),
-                      value: formatReadableDateTime(
-                        tsResult.value.date,
-                        deviceTz === 'Local' ? 'UTC' : deviceTz
-                      ),
-                    },
-                    {
-                      id: 'ts-iso',
-                      label: t('timestamp.rowIso'),
-                      value: tsResult.value.date.toISOString(),
-                    },
-                  ].map((row) => (
-                    <div
-                      key={row.id}
-                      className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2"
-                      style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
-                    >
-                      <div className="min-w-0">
-                        <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                          {row.label}
-                        </p>
-                        <p className="break-all font-mono text-[var(--text-xs)] tabular-nums sm:text-[var(--text-sm)]" style={{ color: 'var(--color-text)' }}>
-                          {row.value}
-                        </p>
-                      </div>
-                      <CopyBtn id={row.id} value={row.value} />
+              <div className="grid gap-[var(--space-2)]">
+                {[
+                  {
+                    id: 'ts-ist',
+                    label: t('timestamp.rowIst'),
+                    value: `${formatReadableDateTime(tsResult.value.date, IST_TIME_ZONE)} IST`,
+                  },
+                  {
+                    id: 'ts-utc',
+                    label: t('timestamp.rowUtc'),
+                    value: `${formatReadableDateTime(tsResult.value.date, 'UTC')} UTC`,
+                  },
+                  {
+                    id: 'ts-device',
+                    label: t('timestamp.rowDevice').replace('{tz}', deviceTz),
+                    value: formatReadableDateTime(
+                      tsResult.value.date,
+                      deviceTz === 'Local' ? 'UTC' : deviceTz
+                    ),
+                  },
+                  {
+                    id: 'ts-iso',
+                    label: t('timestamp.rowIso'),
+                    value: tsResult.value.date.toISOString(),
+                  },
+                ].map((row) => (
+                  <div
+                    key={row.id}
+                    className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2"
+                    style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+                        {row.label}
+                      </p>
+                      <p className="break-all font-mono text-[var(--text-xs)] tabular-nums sm:text-[var(--text-sm)]" style={{ color: 'var(--color-text)' }}>
+                        {row.value}
+                      </p>
                     </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </section>
-
-          <hr style={{ borderColor: 'var(--color-border)' }} />
-
-          {/* Date -> Timestamp */}
-          <section className="space-y-[var(--space-3)]" aria-labelledby="date-to-ts-heading">
-            <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
-              <h2 id="date-to-ts-heading" className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
-                {t('timestamp.dateToTsHeading')}
-              </h2>
-              <div className="flex flex-wrap items-center gap-1">
-                {(
-                  [
-                    { id: 'ist', label: t('timestamp.zone.ist') },
-                    { id: 'utc', label: t('timestamp.zone.utc') },
-                    { id: 'local', label: t('timestamp.zone.device') },
-                  ] as const
-                ).map((opt) => {
-                  const active = dateZone === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      onClick={() => handleDateZoneSwitch(opt.id)}
-                      className="min-h-[32px] rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium transition-colors"
-                      style={{
-                        backgroundColor: active ? 'var(--color-accent-soft)' : 'var(--color-bg)',
-                        borderColor: active ? 'var(--color-accent)' : 'var(--color-border)',
-                        color: active ? 'var(--color-accent)' : 'var(--color-text)',
-                      }}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
+                    <TimestampCopyButton id={row.id} value={row.value} copiedKey={copiedKey} onCopy={copyValue} />
+                  </div>
+                ))}
               </div>
             </div>
+          )}
+        </section>
+      }
+      right={
+        /* Date -> Timestamp */
+        <section
+          aria-labelledby="date-to-ts-heading"
+          className="space-y-[var(--space-3)] rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)]"
+          style={{
+            backgroundColor: 'var(--color-surface)',
+            borderColor: 'var(--color-border)',
+          }}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-[var(--space-2)]">
+            <h2 id="date-to-ts-heading" className="text-[var(--text-sm)] font-semibold" style={{ color: 'var(--color-text)' }}>
+              {t('timestamp.dateToTsHeading')}
+            </h2>
+            <div className="flex flex-wrap items-center gap-1">
+              {(
+                [
+                  { id: 'ist', label: t('timestamp.zone.ist') },
+                  { id: 'utc', label: t('timestamp.zone.utc') },
+                  { id: 'local', label: t('timestamp.zone.device') },
+                ] as const
+              ).map((opt) => {
+                const active = dateZone === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => handleDateZoneSwitch(opt.id)}
+                    className="min-h-[32px] rounded-[var(--radius-sm)] border px-2.5 text-[var(--text-xs)] font-medium transition-colors"
+                    style={{
+                      backgroundColor: active ? 'var(--color-accent-soft)' : 'var(--color-bg)',
+                      borderColor: active ? 'var(--color-accent)' : 'var(--color-border)',
+                      color: active ? 'var(--color-accent)' : 'var(--color-text)',
+                    }}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
-            <input
-              type="text"
-              value={dateInput}
-              onChange={(e) => setDateInput(e.target.value)}
-              placeholder="YYYY-MM-DDTHH:mm:ss"
-              aria-label={t('timestamp.dateInputAria')}
-              className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] font-mono text-[var(--text-sm)] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
+          <input
+            type="text"
+            value={dateInput}
+            onChange={(e) => setDateInput(e.target.value)}
+            placeholder="YYYY-MM-DDTHH:mm:ss"
+            aria-label={t('timestamp.dateInputAria')}
+            className="min-h-[44px] w-full rounded-[var(--radius-md)] border px-[var(--space-3)] font-mono text-[var(--text-sm)] tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              backgroundColor: 'var(--color-bg)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-text)',
+              outlineColor: 'var(--color-accent)',
+            }}
+          />
+
+          {!dateResult.ok ? (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-[var(--text-xs)]"
               style={{
-                backgroundColor: 'var(--color-bg)',
-                borderColor: 'var(--color-border)',
-                color: 'var(--color-text)',
-                outlineColor: 'var(--color-accent)',
+                backgroundColor: 'var(--color-error-soft)',
+                borderColor: 'var(--color-error)',
+                color: 'var(--color-error)',
               }}
-            />
-
-            {!dateResult.ok ? (
+            >
+              <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{localizeTimestampError(dateResult.error, t)}</span>
+            </div>
+          ) : (
+            <div className="grid gap-[var(--space-2)] sm:grid-cols-2">
               <div
-                role="alert"
-                className="flex items-start gap-2 rounded-[var(--radius-md)] border px-3 py-2 text-[var(--text-xs)]"
+                className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2"
+                style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
+              >
+                <div className="min-w-0">
+                  <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+                    {t('timestamp.secondsLabel')}
+                  </p>
+                  <p className="font-mono text-[var(--text-sm)] font-medium tabular-nums" style={{ color: 'var(--color-text)' }}>
+                    {Math.floor(dateResult.ms / 1000)}
+                  </p>
+                </div>
+                <TimestampCopyButton id="date-sec" value={String(Math.floor(dateResult.ms / 1000))} copiedKey={copiedKey} onCopy={copyValue} />
+              </div>
+
+              <div
+                className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2"
+                style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
+              >
+                <div className="min-w-0">
+                  <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
+                    {t('timestamp.millisecondsLabel')}
+                  </p>
+                  <p className="font-mono text-[var(--text-sm)] font-medium tabular-nums" style={{ color: 'var(--color-text)' }}>
+                    {dateResult.ms}
+                  </p>
+                </div>
+                <TimestampCopyButton id="date-ms" value={String(dateResult.ms)} copiedKey={copiedKey} onCopy={copyValue} />
+              </div>
+
+              <div
+                className="rounded-[var(--radius-md)] border px-3 py-2 text-[var(--text-xs)] sm:col-span-2"
                 style={{
-                  backgroundColor: 'var(--color-error-soft)',
-                  borderColor: 'var(--color-error)',
-                  color: 'var(--color-error)',
+                  backgroundColor: 'var(--color-bg)',
+                  borderColor: 'var(--color-border)',
+                  color: 'var(--color-text-muted)',
                 }}
               >
-                <AlertCircle size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-                <span>{localizeTimestampError(dateResult.error, t)}</span>
+                <p className="font-mono tabular-nums">
+                  IST: {formatReadableDateTime(dateResult.date, IST_TIME_ZONE)} IST
+                </p>
+                <p className="mt-0.5 font-mono tabular-nums">
+                  UTC: {formatReadableDateTime(dateResult.date, 'UTC')} UTC
+                </p>
+                <p className="mt-0.5 font-mono tabular-nums">
+                  {t('timestamp.deviceLabel')} ({deviceTz}):{' '}
+                  {formatReadableDateTime(dateResult.date, deviceTz === 'Local' ? 'UTC' : deviceTz)}
+                </p>
               </div>
-            ) : (
-              <div className="grid gap-[var(--space-2)] sm:grid-cols-2">
-                <div
-                  className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2"
-                  style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
-                >
-                  <div className="min-w-0">
-                    <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                      {t('timestamp.secondsLabel')}
-                    </p>
-                    <p className="font-mono text-[var(--text-sm)] font-medium tabular-nums" style={{ color: 'var(--color-text)' }}>
-                      {Math.floor(dateResult.ms / 1000)}
-                    </p>
-                  </div>
-                  <CopyBtn id="date-sec" value={String(Math.floor(dateResult.ms / 1000))} />
-                </div>
-
-                <div
-                  className="flex items-center justify-between gap-2 rounded-[var(--radius-md)] border px-3 py-2"
-                  style={{ backgroundColor: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
-                >
-                  <div className="min-w-0">
-                    <p className="text-[var(--text-xs)]" style={{ color: 'var(--color-text-muted)' }}>
-                      {t('timestamp.millisecondsLabel')}
-                    </p>
-                    <p className="font-mono text-[var(--text-sm)] font-medium tabular-nums" style={{ color: 'var(--color-text)' }}>
-                      {dateResult.ms}
-                    </p>
-                  </div>
-                  <CopyBtn id="date-ms" value={String(dateResult.ms)} />
-                </div>
-
-                <div
-                  className="rounded-[var(--radius-md)] border px-3 py-2 text-[var(--text-xs)] sm:col-span-2"
-                  style={{
-                    backgroundColor: 'var(--color-bg)',
-                    borderColor: 'var(--color-border)',
-                    color: 'var(--color-text-muted)',
-                  }}
-                >
-                  <p className="font-mono tabular-nums">
-                    IST: {formatReadableDateTime(dateResult.date, IST_TIME_ZONE)} IST
-                  </p>
-                  <p className="mt-0.5 font-mono tabular-nums">
-                    UTC: {formatReadableDateTime(dateResult.date, 'UTC')} UTC
-                  </p>
-                  <p className="mt-0.5 font-mono tabular-nums">
-                    {t('timestamp.deviceLabel')} ({deviceTz}):{' '}
-                    {formatReadableDateTime(dateResult.date, deviceTz === 'Local' ? 'UTC' : deviceTz)}
-                  </p>
-                </div>
-              </div>
-            )}
-          </section>
-        </div>
+            </div>
+          )}
+        </section>
       }
     />
   );

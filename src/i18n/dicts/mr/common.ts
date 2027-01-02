@@ -78,7 +78,7 @@ export const mrCommon: Partial<Record<TranslationKey, string>> = {
     'सगळं काम तुमच्या ब्राउझरमध्ये होतं. तुमची फाइल या डिवाइसच्या बाहेर जात नाही.',
   'toolLayout.reset': 'रीसेट करा',
   'toolLayout.back': 'मागे जा',
-  'toolLayout.emptyPreview': 'Your preview will appear here',
+  'toolLayout.emptyPreview': 'तुमचा प्रीव्ह्यू इथे दिसेल',
 
   // FileDropzone
   'dropzone.chooseFiles': 'फाइल निवडा',
@@ -153,9 +153,9 @@ export const mrCommon: Partial<Record<TranslationKey, string>> = {
   'ocrOffline.cachingFile': '{filename} सेव्ह होत आहे ({index}/{total})…',
   'ocrOffline.cachedFile': '{filename} सेव्ह झाले ({index}/{total})',
   'ocrOffline.readyDesc':
-    'The local {lang} text-reading files and PDF WASM decoders ({size}) are saved on this device for offline use. Your files are not uploaded.',
+    'ऑफलाइन वापरासाठी लोकल {lang} मजकूर वाचणाऱ्या फाइल्स आणि PDF WASM डिकोडर ({size}) या डिव्हाइसवर सेव्ह आहेत. तुमच्या फाइल्स अपलोड होत नाहीत.',
   'ocrOffline.notReadyDesc':
-    'Connect to the internet the first time you use this tool. Your files are not uploaded. Cache the local {lang} OCR files and PDF WASM decoders ({size}) in browser storage for use without a connection.',
+    'हे टूल पहिल्यांदा वापरताना इंटरनेटशी जोडा. तुमच्या फाइल्स अपलोड होत नाहीत. इंटरनेटशिवाय वापरण्यासाठी लोकल {lang} OCR फाइल्स आणि PDF WASM डिकोडर ({size}) ब्राउझरमध्ये सेव्ह करा.',
 
   // Search
   'search.barPlaceholder':

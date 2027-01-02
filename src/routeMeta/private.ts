@@ -142,6 +142,7 @@ export const PRIVATE_TOOL_META: ToolRouteMeta[] = [
     acceptsSubtypes: ['eml'],
     boostSubtypes: ['eml'],
     inputMode: 'multiple',
+    layout: 'split',
     smartDropRank: 4,
     seoTitle: 'Email Header Analyser | Private Toolkit',
     seoDescription:

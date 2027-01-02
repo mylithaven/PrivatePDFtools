@@ -10,12 +10,12 @@ import { RelatedTools } from './components/RelatedTools';
 import { RouteFallback } from './components/RouteFallback';
 import { SiteFooter } from './components/SiteFooter';
 import {
-  MOBILE_ACTION_BAR_PAGE_PADDING_CLASS,
   TOOL_FOOTER_CONTAINER_CLASS,
   TOOL_FOOTER_GRID_CLASS,
   isWideToolLayoutMode,
   resolveToolLayoutMode,
 } from './components/toolLayout/layoutClasses';
+import { MobileActionBarPageSpacer } from './components/toolLayout/MobileActionBar';
 import { ToolLayoutModeProvider } from './components/toolLayout/useToolLayoutMode';
 import { ToolInfoSection } from './components/ToolInfoSection';
 import type { ToolSearchDialogProps } from './components/ToolSearchDialog';
@@ -365,7 +365,7 @@ export default function App() {
 
   return (
     <I18nProvider locale={locale}>
-      <div className={`flex min-h-dvh flex-col ${MOBILE_ACTION_BAR_PAGE_PADDING_CLASS}`}>
+      <div className="flex min-h-dvh flex-col">
         <Navbar
           activeItem={activeNav}
           onSelect={handleNavSelect}
@@ -378,6 +378,7 @@ export default function App() {
           </ErrorBoundary>
         </main>
         <SiteFooter onNavigate={navigateInLocale} onSelectLocale={handleSelectLocale} />
+        <MobileActionBarPageSpacer />
         {searchOpen && (
           <ErrorBoundary resetKey="tool-search">
             <Suspense fallback={null}>

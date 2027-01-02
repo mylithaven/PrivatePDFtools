@@ -27,9 +27,16 @@ export interface BulkBarcodePanelProps {
   onBackgroundChange: (value: string) => void;
 }
 
-export function BulkBarcodePanel(props: BulkBarcodePanelProps) {
+export type BulkBarcodeController = ReturnType<typeof useBulkBarcodeGenerator>;
+
+export function BulkBarcodeControls({
+  props,
+  controller: s,
+}: {
+  props: BulkBarcodePanelProps;
+  controller: BulkBarcodeController;
+}) {
   const { t } = useI18n();
-  const s = useBulkBarcodeGenerator(props);
 
   return (
     <div className="space-y-[var(--space-4)]">
@@ -53,7 +60,10 @@ export function BulkBarcodePanel(props: BulkBarcodePanelProps) {
               role="tab"
               aria-selected={active}
               disabled={s.isGenerating}
-              onClick={() => { props.onFormatChange(opt.id); s.clearResults(); }}
+              onClick={() => {
+                props.onFormatChange(opt.id);
+                s.clearResults();
+              }}
               className="min-h-[40px] rounded-[var(--radius-sm)] px-3 text-[var(--text-sm)] font-medium transition-colors"
               style={{
                 backgroundColor: active ? 'var(--color-surface)' : 'transparent',
@@ -69,10 +79,17 @@ export function BulkBarcodePanel(props: BulkBarcodePanelProps) {
 
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor="barcode-bulk-input" className="text-[var(--text-sm)] font-medium" style={{ color: 'var(--color-text)' }}>
+          <label
+            htmlFor="barcode-bulk-input"
+            className="text-[var(--text-sm)] font-medium"
+            style={{ color: 'var(--color-text)' }}
+          >
             {t('qrBulk.barcodeInputLabel').replace('{max}', String(MAX_BULK_LINES))}
           </label>
-          <span className="tabular-nums text-[var(--text-xs)]" style={{ color: s.summary.exceedsLimit ? 'var(--color-error)' : 'var(--color-text-muted)' }}>
+          <span
+            className="tabular-nums text-[var(--text-xs)]"
+            style={{ color: s.summary.exceedsLimit ? 'var(--color-error)' : 'var(--color-text-muted)' }}
+          >
             {t('qrBulk.lineCount')
               .replace('{count}', String(s.summary.totalNonEmpty))
               .replace('{max}', String(MAX_BULK_LINES))}
@@ -84,7 +101,10 @@ export function BulkBarcodePanel(props: BulkBarcodePanelProps) {
           value={props.rawText}
           disabled={s.isGenerating}
           spellCheck={false}
-          onChange={(e) => { props.onRawTextChange(e.target.value); s.clearResults(); }}
+          onChange={(e) => {
+            props.onRawTextChange(e.target.value);
+            s.clearResults();
+          }}
           placeholder={
             props.format === 'CODE128'
               ? t('qrBulk.barcodePlaceholderCode128')
@@ -103,7 +123,11 @@ export function BulkBarcodePanel(props: BulkBarcodePanelProps) {
           }}
         />
         {s.summary.exceedsLimit && (
-          <p role="alert" className="flex items-center gap-1.5 text-[var(--text-xs)] font-medium" style={{ color: 'var(--color-error)' }}>
+          <p
+            role="alert"
+            className="flex items-center gap-1.5 text-[var(--text-xs)] font-medium"
+            style={{ color: 'var(--color-error)' }}
+          >
             <AlertCircle size={14} className="shrink-0" aria-hidden="true" />
             <span>
               {t('qrBulk.limitExceeded')
@@ -115,7 +139,15 @@ export function BulkBarcodePanel(props: BulkBarcodePanelProps) {
       </div>
 
       {s.summary.invalidItems.length > 0 && (
-        <div role="alert" className="space-y-2 rounded-[var(--radius-md)] border p-[var(--space-3)]" style={{ backgroundColor: 'var(--color-error-soft)', borderColor: 'var(--color-error)', color: 'var(--color-error)' }}>
+        <div
+          role="alert"
+          className="space-y-2 rounded-[var(--radius-md)] border p-[var(--space-3)]"
+          style={{
+            backgroundColor: 'var(--color-error-soft)',
+            borderColor: 'var(--color-error)',
+            color: 'var(--color-error)',
+          }}
+        >
           <p className="text-[var(--text-xs)] font-semibold">
             {t('qrBulk.barcodeErrorsHeading').replace('{count}', String(s.summary.invalidItems.length))}
           </p>
@@ -127,7 +159,12 @@ export function BulkBarcodePanel(props: BulkBarcodePanelProps) {
                   {s.localizeLineError(item)}
                 </span>
                 {item.suggestedValue && (
-                  <button type="button" onClick={() => s.handleApplySuggestion(item.lineNumber, item.suggestedValue!)} className="rounded px-2 py-0.5 font-semibold underline underline-offset-2" style={{ color: 'var(--color-error)' }}>
+                  <button
+                    type="button"
+                    onClick={() => s.handleApplySuggestion(item.lineNumber, item.suggestedValue!)}
+                    className="rounded px-2 py-0.5 font-semibold underline underline-offset-2"
+                    style={{ color: 'var(--color-error)' }}
+                  >
                     {t('barcode.useSuggested').replace('{value}', item.suggestedValue)}
                   </button>
                 )}
@@ -147,25 +184,76 @@ export function BulkBarcodePanel(props: BulkBarcodePanelProps) {
         displayValue={props.displayValue}
         lineColor={props.lineColor}
         background={props.background}
-        onBarWidthChange={(v) => { props.onBarWidthChange(v); s.clearResults(); }}
-        onBarHeightChange={(v) => { props.onBarHeightChange(v); s.clearResults(); }}
-        onMarginChange={(v) => { props.onMarginChange(v); s.clearResults(); }}
-        onDisplayValueChange={(v) => { props.onDisplayValueChange(v); s.clearResults(); }}
-        onLineColorChange={(v) => { props.onLineColorChange(v); s.clearResults(); }}
-        onBackgroundChange={(v) => { props.onBackgroundChange(v); s.clearResults(); }}
+        onBarWidthChange={(v) => {
+          props.onBarWidthChange(v);
+          s.clearResults();
+        }}
+        onBarHeightChange={(v) => {
+          props.onBarHeightChange(v);
+          s.clearResults();
+        }}
+        onMarginChange={(v) => {
+          props.onMarginChange(v);
+          s.clearResults();
+        }}
+        onDisplayValueChange={(v) => {
+          props.onDisplayValueChange(v);
+          s.clearResults();
+        }}
+        onLineColorChange={(v) => {
+          props.onLineColorChange(v);
+          s.clearResults();
+        }}
+        onBackgroundChange={(v) => {
+          props.onBackgroundChange(v);
+          s.clearResults();
+        }}
       />
 
       <div className="flex flex-wrap items-center gap-[var(--space-2)]">
-        <button type="button" onClick={s.handleGenerate} disabled={!s.canGenerate} className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] text-[var(--text-sm)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45" style={{ backgroundColor: 'var(--color-accent)', color: '#ffffff', outlineColor: 'var(--color-accent)' }}>
+        <button
+          type="button"
+          onClick={s.handleGenerate}
+          disabled={!s.canGenerate}
+          className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] px-[var(--space-6)] py-[var(--space-2)] text-[var(--text-sm)] font-medium transition-opacity duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-45"
+          style={{
+            backgroundColor: 'var(--color-accent)',
+            color: '#ffffff',
+            outlineColor: 'var(--color-accent)',
+          }}
+        >
           {t('qrBulk.generateBarcode').replace('{count}', String(s.summary.validItems.length))}
         </button>
         {s.isGenerating && (
-          <button type="button" onClick={s.handleCancel} className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] py-[var(--space-2)] text-[var(--text-sm)] font-medium" style={{ backgroundColor: 'var(--color-surface)', borderColor: 'var(--color-border)', color: 'var(--color-text)' }}>
+          <button
+            type="button"
+            onClick={s.handleCancel}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[var(--radius-md)] border px-[var(--space-4)] py-[var(--space-2)] text-[var(--text-sm)] font-medium"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+              color: 'var(--color-text)',
+            }}
+          >
             {t('qrBulk.cancel')}
           </button>
         )}
       </div>
+    </div>
+  );
+}
 
+export function BulkBarcodeResults({
+  format,
+  controller: s,
+}: {
+  format: BarcodeFormat;
+  controller: BulkBarcodeController;
+}) {
+  const { t } = useI18n();
+
+  return (
+    <div className="space-y-[var(--space-4)]">
       {(s.status !== 'idle' || s.statusMessage) && (
         <ProcessingStatus state={s.status} progress={s.progress} message={s.statusMessage} />
       )}
@@ -176,7 +264,7 @@ export function BulkBarcodePanel(props: BulkBarcodePanelProps) {
         <BatchDownloadControls
           items={s.generated.map((item) => ({ name: item.name, blob: item.blob }))}
           zipBlob={s.generated.length > 1 ? s.zipBlob : null}
-          zipFilename={`barcodes-${props.format.toLowerCase()}.zip`}
+          zipFilename={`barcodes-${format.toLowerCase()}.zip`}
           downloadMode={s.downloadMode}
           onDownloadModeChange={s.setDownloadMode}
           editableName
@@ -185,5 +273,14 @@ export function BulkBarcodePanel(props: BulkBarcodePanelProps) {
         />
       )}
     </div>
+  );
+}
+
+export function hasBulkBarcodeResults(s: BulkBarcodeController): boolean {
+  return (
+    s.status !== 'idle' ||
+    Boolean(s.statusMessage) ||
+    s.failedLines.length > 0 ||
+    s.generated.length > 0
   );
 }

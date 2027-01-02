@@ -1,4 +1,4 @@
-import { ToolLayout } from '../../components/ToolLayout';
+import { ToolEmptyPreview, ToolLayout } from '../../components/ToolLayout';
 import { useI18n } from '../../i18n';
 import { EmailHeaderInputPanel } from './emailHeader/EmailHeaderInputPanel';
 import { EmailHeaderResults } from './emailHeader/EmailHeaderResults';
@@ -35,7 +35,7 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
       backLabel={t('private.backLabel')}
       onReset={rawInput || files.length > 0 ? handleReset : undefined}
       privacyNote={t('emailHeader.privacyNote')}
-      dropzone={
+      left={
         <EmailHeaderInputPanel
           rawInput={rawInput}
           files={files}
@@ -50,14 +50,24 @@ export function EmailHeaderTool({ onBack }: EmailHeaderToolProps) {
           onReset={handleReset}
         />
       }
-      settings={
+      right={
         analysis ? (
-          <EmailHeaderResults
-            analysis={analysis}
-            activeLabel={activeLabel}
-            reportEntries={reportEntries}
-          />
-        ) : null
+          <div
+            className="rounded-[var(--radius-lg)] border p-[var(--space-4)] md:p-[var(--space-5)]"
+            style={{
+              backgroundColor: 'var(--color-surface)',
+              borderColor: 'var(--color-border)',
+            }}
+          >
+            <EmailHeaderResults
+              analysis={analysis}
+              activeLabel={activeLabel}
+              reportEntries={reportEntries}
+            />
+          </div>
+        ) : (
+          <ToolEmptyPreview />
+        )
       }
     />
   );

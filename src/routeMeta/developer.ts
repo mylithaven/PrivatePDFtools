@@ -93,6 +93,7 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     keywords: ['jwt decoder', 'decode jwt', 'json web token', 'exp iat nbf', 'bearer token', 'jwt ist', 'jwt utc'],
     accepts: [],
     inputMode: 'text',
+    layout: 'split',
     seoTitle: 'JWT Decoder (No Upload, IST & UTC) | Private Toolkit',
     seoDescription:
       'Decode JWT headers and payloads locally and inspect exp, iat, and nbf claims as IST and UTC dates. Does not verify signatures; tokens are secrets.',
@@ -143,6 +144,7 @@ export const DEVELOPER_TOOL_META: ToolRouteMeta[] = [
     keywords: ['timestamp converter', 'unix timestamp', 'epoch converter', 'seconds to date', 'milliseconds to date', 'ist', 'utc'],
     accepts: [],
     inputMode: 'text',
+    layout: 'split',
     seoTitle: 'Unix Timestamp Converter | Private Toolkit',
     seoDescription:
       'Convert Unix epoch seconds or milliseconds to readable dates and back across IST, UTC, and device time locally in your browser with zero network calls.',

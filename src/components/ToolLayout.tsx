@@ -43,6 +43,7 @@ export interface ToolLayoutProps {
   railSticky?: boolean;
   left?: ReactNode;
   right?: ReactNode;
+  banner?: ReactNode;
   mobileActions?: ReactNode;
   onReset?: () => void;
   resetLabel?: string;
@@ -64,6 +65,7 @@ export function ToolLayout({
   railSticky = false,
   left,
   right,
+  banner,
   mobileActions,
   onReset,
   resetLabel,
@@ -160,6 +162,8 @@ export function ToolLayout({
         onReset={onReset}
         resetLabel={resolvedResetLabel}
       />
+
+      {banner ? <div className="mb-[var(--space-6)] min-w-0">{banner}</div> : null}
 
       {renderBody()}
 

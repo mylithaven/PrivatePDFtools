@@ -139,6 +139,7 @@ export const QR_TOOL_META: ToolRouteMeta[] = [
     keywords: ['barcode generator', 'bulk barcode', 'batch barcode', 'code 128', 'code128', 'ean 13', 'ean-13', 'ean13', 'barcode svg', 'barcode png', 'check digit', 'zip'],
     accepts: [],
     inputMode: 'text',
+    layout: 'split',
     seoTitle: 'Barcode Generator (EAN/128) | Private Toolkit',
     seoDescription:
       'Generate single or bulk Code 128 and EAN-13 barcodes (up to 200 lines) with check-digit validation and ZIP or separate PNG download. No GS1 ID.',
